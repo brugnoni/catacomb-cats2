@@ -1,20 +1,7 @@
-import {
-  trainingBonuses,
-  masteryBonuses,
-  masteryLevel,
-  hearthBonuses,
-  trainingPassives,
-  GUARD_TURNS,
-} from "../progression";
+import { GUARD_TURNS } from "../progression";
 import { EXPEDITIONS, expeditionById } from "../expeditions";
 import { isDamaging, type Progress, type Unit } from "./model";
-import {
-  CATS,
-  ENEMY_TRAITS,
-  ITEM_BONUS,
-  SIGNATURE_ABILITIES,
-  REVIVE_ABILITY,
-} from "./data";
+import { CATS, ENEMY_TRAITS, ITEM_BONUS } from "./data";
 
 export function statusFields() {
   return {
@@ -28,54 +15,26 @@ export function statusFields() {
     reflect: 0,
     reflectTurns: 0,
     cooldowns: {},
-    iceArmor: 0,
-    iceCharges: 0,
-    reactiveHeal: 0,
-    reactiveHealCharges: 0,
-    openingAttack: 0,
     critBonus: 0,
     lowHpAttack: 0,
     thorns: 0,
     healed: 0,
     roomHeal: 0,
-    passives: {
-      openingGuard: 0,
-      iceArmor: 0,
-      iceCharges: 0,
-      reactiveHeal: 0,
-      reactiveHealCharges: 0,
-      openingAttack: 0,
-    },
   };
 }
 
 export function buildCat(progress: Progress, id: string): Unit {
   const c = CATS.find((c) => c.id === id);
   if (!c) throw new Error("Unknown companion.");
-  const rank = progress.catLevels[id] ?? 0;
-  const growth = trainingBonuses(id, rank);
-  const mastery = masteryBonuses(masteryLevel(progress.xp));
-  const hearth = hearthBonuses(progress.generalLevel);
   const gear = ITEM_BONUS[progress.equipment[id] ?? ""];
-  const hp = c.hp + growth.hp + mastery.hp + hearth.hp + (gear?.hp ?? 0);
-  const abilities = [
-    ...c.abilities,
-    ...(rank >= 3
-      ? [SIGNATURE_ABILITIES[id]!, ...(id === "clover" ? [REVIVE_ABILITY] : [])]
-      : []),
-  ].map((a) => {
+  const hp = c.hp + (gear?.hp ?? 0);
+  const abilities = c.abilities.map((a) => {
     let bonus = 0;
     if (a.effect === "heal" || a.effect === "heal-all")
-      bonus =
-        growth.healing + mastery.power + hearth.support + (gear?.healing ?? 0);
-    else if (a.effect === "guard")
-      bonus =
-        growth.guard + mastery.power + hearth.support + (gear?.guard ?? 0);
-    else if (a.effect === "fury")
-      bonus = growth.fury + mastery.power + hearth.support + (gear?.fury ?? 0);
-    else if (isDamaging(a))
-      bonus =
-        growth.attack + mastery.power + hearth.attack + (gear?.attack ?? 0);
+      bonus = gear?.healing ?? 0;
+    else if (a.effect === "guard") bonus = gear?.guard ?? 0;
+    else if (a.effect === "fury") bonus = gear?.fury ?? 0;
+    else if (isDamaging(a)) bonus = gear?.attack ?? 0;
     const tweak = gear?.skill?.id === a.id ? gear.skill : undefined;
     const shields = a.effect === "guard" || a.effect === "taunt";
     return {
@@ -92,14 +51,9 @@ export function buildCat(progress: Progress, id: string): Unit {
     name: c.name,
     hp,
     maxHp: hp,
-    initiative:
-      c.initiative +
-      growth.initiative +
-      hearth.initiative +
-      (gear?.initiative ?? 0),
+    initiative: c.initiative + (gear?.initiative ?? 0),
     abilities,
     ...statusFields(),
-    passives: trainingPassives(id, rank),
     critBonus: gear?.crit ?? 0,
     lowHpAttack: gear?.lowHpAttack ?? 0,
     thorns: gear?.thorns ?? 0,

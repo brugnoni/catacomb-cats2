@@ -59,7 +59,7 @@ test("it can be opened again at any time from the Tutorial button", async ({
   await expect(page.getByRole("dialog")).toHaveCount(0);
   await openTutorial(page);
   await expect(coach(page)).toContainText("Welcome to the Burrow");
-  await expect(coach(page)).toContainText("Step 1 of 12");
+  await expect(coach(page)).toContainText("Step 1 of 11");
   await page.getByRole("button", { name: "Skip tutorial" }).click();
   await expect(coach(page)).toHaveCount(0);
   await openTutorial(page);
@@ -74,10 +74,8 @@ test("lobby steps highlight what they explain, then a practice battle starts", a
   await page.getByRole("button", { name: "Start tutorial" }).click();
   await expect(page.locator(".roster.tutorial-spot")).toBeVisible();
   await next(page).click();
-  await expect(coach(page)).toContainText("Training, gold and trinkets");
+  await expect(coach(page)).toContainText("Gold and trinkets");
   await expect(page.locator(".tutorial-spot").first()).toBeVisible();
-  await next(page).click();
-  await expect(coach(page)).toContainText("XP, mastery and the Hearth");
   await next(page).click();
   await expect(coach(page)).toContainText("Rooms and boss");
   await expect(page.locator(".expedition-gate.tutorial-spot")).toBeVisible();
@@ -95,20 +93,18 @@ test("the practice battle teaches by doing and never touches real progress", asy
     localStorage.setItem(
       key,
       JSON.stringify({
-        version: 1,
+        version: 2,
         gold: 77,
-        xp: 40,
-        generalLevel: 0,
-        catLevels: {},
         equipment: {},
         inventory: ["Iron bell"],
         claimedRuns: [],
+        expeditionWins: {},
       }),
     );
   }, progressKey);
   await page.goto("/");
   await page.getByRole("button", { name: "Start tutorial" }).click();
-  for (let i = 0; i < 3; i++) await next(page).click();
+  for (let i = 0; i < 2; i++) await next(page).click();
   await page.getByRole("button", { name: "Start practice battle" }).click();
   await next(page).click();
   await expect(coach(page)).toContainText("Shared ability points");
@@ -161,7 +157,6 @@ test("the practice battle teaches by doing and never touches real progress", asy
   await expect(coach(page)).toHaveCount(0);
   await expect(page.locator(".practice-badge")).toHaveCount(0);
   await expect(page.locator(".currency")).toContainText("77 gold");
-  await expect(page.locator(".top-meta")).toContainText("40 XP");
   expect(
     await page.evaluate(() => localStorage.getItem("catacomb-cats2.tutorial")),
   ).toBe("done");
@@ -173,7 +168,7 @@ test("retreating from the practice battle ends the tutorial without saving rewar
   await answered(page);
   await page.goto("/");
   await openTutorial(page);
-  for (let i = 0; i < 3; i++) await next(page).click();
+  for (let i = 0; i < 2; i++) await next(page).click();
   await page.getByRole("button", { name: "Start practice battle" }).click();
   await page.getByRole("button", { name: "Retreat to lobby" }).click();
   await expect(coach(page)).toHaveCount(0);
@@ -189,7 +184,7 @@ test("the tutorial is available in Spanish", async ({ page }) => {
   await openTutorial(page);
   const guide = page.getByRole("complementary", { name: "Tutorial" });
   await expect(guide).toContainText("Bienvenido a la Madriguera");
-  await expect(guide).toContainText("Paso 1 de 12");
+  await expect(guide).toContainText("Paso 1 de 11");
   await page.getByRole("button", { name: "Saltar tutorial" }).click();
   await expect(guide).toHaveCount(0);
 });

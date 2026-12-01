@@ -28,10 +28,7 @@ test.beforeEach(async ({ page }) => {
   });
 });
 
-async function seedLegacySave(
-  page: Page,
-  overrides: Record<string, unknown> = {},
-) {
+async function seedSave(page: Page, overrides: Record<string, unknown> = {}) {
   await page.addInitScript(
     ({ key, value }) => {
       if (!localStorage.getItem(key))
@@ -40,14 +37,12 @@ async function seedLegacySave(
     {
       key: saveKey,
       value: {
-        version: 1,
+        version: 2,
         gold: 30,
-        xp: 0,
-        generalLevel: 0,
-        catLevels: {},
         equipment: {},
         inventory: ["Iron bell"],
         claimedRuns: [],
+        expeditionWins: {},
         ...overrides,
       },
     },
@@ -98,6 +93,24 @@ test("an enemy turn replaces your skills with what the enemy does", async ({
   await expect(page.getByTestId("end-turn")).toBeVisible();
 });
 
+/** Basic attacks alone do not win: spends the stronger skills first, else passes. */
+async function playBestSkill(page: Page) {
+  const end = page.getByTestId("end-turn");
+  await expect(end).toBeEnabled();
+  for (const name of [
+    /^Moonwell/,
+    /^Needle strike/,
+    /^Dagger line/,
+    /^Stand behind me/,
+    /^(Claw strike|Moon bolt|Valiant slash)/,
+  ]) {
+    const skill = page.getByRole("button", { name });
+    if ((await skill.count()) && (await skill.isEnabled()))
+      return skill.click();
+  }
+  await end.click();
+}
+
 async function pickTarget(page: Page, id: string) {
   await page.locator(`[data-unit="${id}"] .unit-target`).click();
 }
@@ -112,13 +125,12 @@ async function enterDungeon(page: Page) {
   await expect(page.locator(".command-deck")).toBeVisible();
 }
 
-test("an upgraded party completes all three rooms and persists earned rewards", async ({
+test("a party completes all three rooms and persists earned rewards", async ({
   page,
 }) => {
   // Every action now pauses briefly, so a full expedition takes longer.
   test.slow();
   await page.setViewportSize({ width: 1400, height: 400 });
-  await seedLegacySave(page, { generalLevel: 8 });
   await page.goto("/");
   const miso = page
     .locator(".cat-card")
@@ -152,8 +164,8 @@ test("an upgraded party completes all three rooms and persists earned rewards", 
       roomsCleared++;
       await expect(page.locator(".reward-details")).toContainText(
         roomsCleared === 1
-          ? "Room reward: +40 gold, +30 XP"
-          : "Room reward: +60 gold, +45 XP",
+          ? "Room reward: +40 gold."
+          : "Room reward: +60 gold.",
       );
       await expect(page.locator(".strength-banner")).toContainText(
         `Expedition Strength +${roomsCleared} (+${roomsCleared} damage to all cats)`,
@@ -177,12 +189,7 @@ test("an upgraded party completes all three rooms and persists earned rewards", 
       .locator(".enemies .combatant:not(.dead) .unit-target")
       .first()
       .click();
-    const attack = page.getByRole("button", {
-      name: /^(Claw strike|Moon bolt|Valiant slash|Thorn swipe|Cinder jab)/,
-    });
-    await expect(page.getByTestId("end-turn")).toBeEnabled();
-    if (await attack.isEnabled()) await attack.click();
-    else await page.getByTestId("end-turn").click();
+    await playBestSkill(page);
   }
   expect(roomsCleared).toBe(2);
   await expect(
@@ -203,7 +210,6 @@ test("an upgraded party completes all three rooms and persists earned rewards", 
     .getByRole("button", { name: "Return to lobby", exact: true })
     .click();
   await expect(page.locator(".currency")).toContainText("210 gold");
-  await expect(page.locator(".top-meta")).toContainText("135 XP");
   await enterDungeon(page);
   for (const health of await page.locator(".allies .health-value").all()) {
     const values = (await health.innerText()).match(/(\d+) \/ (\d+) HP/)!;
@@ -211,18 +217,13 @@ test("an upgraded party completes all three rooms and persists earned rewards", 
   }
   await page.reload();
   await expect(page.locator(".currency")).toContainText("210 gold");
-  await expect(page.locator(".top-meta")).toContainText("135 XP");
 });
 
-test("defeat resets the expedition while preserving permanent upgrades", async ({
+test("defeat resets the expedition while preserving the camp", async ({
   page,
 }) => {
   await page.goto("/");
-  await page.getByRole("button", { name: /Improve blessing/ }).click();
-  await expect(page.getByText("Hearth blessing · Rank 1")).toBeVisible();
-  await expect(page.locator(".hearth-next")).toContainText(
-    "Next rank 2 · Sharpened claws",
-  );
+  await giveToMiso(page, "Iron bell");
   await enterDungeon(page);
   const end = page.getByTestId("end-turn");
   const lost = page.getByRole("heading", {
@@ -245,9 +246,10 @@ test("defeat resets the expedition while preserving permanent upgrades", async (
   await page
     .getByRole("button", { name: "Return to lobby", exact: true })
     .click();
-  await expect(page.getByText("Hearth blessing · Rank 1")).toBeVisible();
+  const worn = page.locator('[data-worn="miso"]');
+  await expect(worn).toContainText("Iron bell");
   await page.reload();
-  await expect(page.getByText("Hearth blessing · Rank 1")).toBeVisible();
+  await expect(worn).toContainText("Iron bell");
   await enterDungeon(page);
   await expect(
     page.getByRole("heading", { name: "Whispering entrance" }),
@@ -357,47 +359,30 @@ test("1 AP support skills stop after three uses with AP still available", async 
   await expect(page.locator(".round-counter")).toContainText("3 / 6 AP");
 });
 
-test("training explains and applies its permanent health and power improvement", async ({
+test("the camp sells no stats and every skill is ready from the start", async ({
   page,
 }) => {
   await page.goto("/");
-  const miso = page
-    .locator(".cat-card")
-    .filter({ has: page.getByRole("heading", { name: "Miso", exact: true }) });
-  await expect(miso.locator(".training-description")).toContainText(
-    "+3 max HP",
+  const removed =
+    /Train|\bRank\b|Hearth blessing|[Mm]astery|\bXP\b|Second Wind/;
+  await expect(page.locator("body")).not.toContainText(removed);
+  await page.getByRole("button", { name: "FAQ" }).click();
+  await expect(page.locator("body")).not.toContainText(removed);
+  await page.getByRole("tab", { name: "Companions" }).click();
+  await page.getByRole("tab", { name: "Mei" }).click();
+  await expect(page.getByRole("list", { name: "Mei skills" })).toContainText(
+    "Return to the hearth",
   );
-  await expect(miso.getByLabel("Miso skill unlock")).toContainText(
-    "Rank 3 unlocks Stand behind me · now 0/3",
+  await expect(page.locator("body")).not.toContainText(removed);
+  await page.getByRole("button", { name: "FAQ" }).click();
+  await page.getByLabel("Language", { exact: true }).selectOption("es");
+  await expect(page.locator("body")).not.toContainText(
+    /Entrenar|Rango|Bendición del Hogar|[Mm]aestría|\bXP\b/,
   );
-  await miso.getByRole("button", { name: /^Train Miso/ }).click();
-  await expect(miso.locator(".stats")).toContainText("43");
-  await expect(page.locator(".currency")).toContainText("10 gold");
-  await enterDungeon(page);
-  await page.getByTestId("end-turn").click();
-  await page.getByTestId("end-turn").click();
-  await pickTarget(page, "e0");
-  await expect(
-    page.getByRole("button", { name: /^Valiant slash/ }),
-  ).toContainText("5 damage");
 });
 
-test("three trainings cost 100 gold, unlock Moonwell, and its room limit preserves AP", async ({
-  page,
-}) => {
-  await seedLegacySave(page, { gold: 100 });
+test("Moonwell's room limit preserves AP", async ({ page }) => {
   await page.goto("/");
-  const luna = page
-    .locator(".cat-card")
-    .filter({ has: page.getByRole("heading", { name: "Luna", exact: true }) });
-  for (const cost of [20, 30, 50]) {
-    await expect(
-      luna.getByRole("button", { name: /^Train Luna/ }),
-    ).toContainText(`${cost} gold`);
-    await luna.getByRole("button", { name: /^Train Luna/ }).click();
-  }
-  await expect(page.locator(".currency")).toContainText("0 gold");
-  await expect(luna.getByLabel("Luna skill unlock")).toContainText("Moonwell");
   await enterDungeon(page);
   await advanceToCat(page, "Luna");
   const moonwell = page.getByRole("button", { name: /^Moonwell/ });
@@ -412,14 +397,11 @@ test("three trainings cost 100 gold, unlock Moonwell, and its room limit preserv
   await page
     .getByRole("button", { name: "Retreat to lobby", exact: true })
     .click();
-  await page.reload();
-  await expect(luna.getByLabel("Luna skill unlock")).toContainText("Moonwell");
 });
 
-test("trained tank taunts without choosing a target and fully applied Guard rejects duplicate casts", async ({
+test("the tank taunts without choosing a target and fully applied Guard rejects duplicate casts", async ({
   page,
 }) => {
-  await seedLegacySave(page, { catLevels: { miso: 3 } });
   await page.goto("/");
   await enterDungeon(page);
   await advanceToCat(page, "Miso");
@@ -458,21 +440,17 @@ test("trained tank taunts without choosing a target and fully applied Guard reje
   expect(after).toBe(before);
 });
 
-test("legacy saves migrate without losing upgrades", async ({ page }) => {
-  await seedLegacySave(page, {
-    gold: 75,
-    xp: 300,
-    catLevels: { luna: 3 },
-    claimedRuns: ["legacy-win"],
-  });
+test("a save from the previous version is backed up and a new one starts", async ({
+  page,
+}) => {
+  const old = { version: 1, gold: 500, xp: 300, catLevels: { luna: 3 } };
+  await seedSave(page, old);
   await page.goto("/");
-  await expect(page.locator(".currency")).toContainText("75 gold");
-  await expect(
-    page
-      .locator(".cat-card")
-      .filter({ has: page.getByRole("heading", { name: "Luna", exact: true }) })
-      .getByLabel("Luna skill unlock"),
-  ).toContainText("Moonwell");
+  await expect(page.locator(".currency")).toContainText("30 gold");
+  const backup = await page.evaluate(() =>
+    localStorage.getItem("catacomb-cats2.progress.backup"),
+  );
+  expect(JSON.parse(backup!)).toMatchObject(old);
 });
 
 test("attacks retain a living enemy target while ending a turn clears it", async ({
@@ -554,12 +532,9 @@ test("exhausting shared AP resolves enemy turns and skips cats until the next ro
   );
   await strike.click();
   await strike.click();
-  // Two AP remain but Pursian has nothing usable left, so the turn passes by itself.
-  await expect(page.locator(".command-deck h2")).toHaveText("Luna");
+  // The last two AP go to Needle strike, so the round ends by itself.
   await pickTarget(page, "e1");
-  const moonBolt = page.getByRole("button", { name: /^Moon bolt/ });
-  await moonBolt.click();
-  await moonBolt.click();
+  await page.getByRole("button", { name: /^Needle strike/ }).click();
   await expect(page.locator(".round-counter")).toContainText("ROUND 2");
   await expect(page.locator(".round-counter")).toContainText("6 / 6 AP");
   await expect(page.locator(".command-deck h2")).toHaveText("Pursian");
@@ -610,21 +585,21 @@ test("effect icons expose themed descriptions on hover and keyboard focus and Gu
 test("an attack clears a defeated target even when the same cat still has AP", async ({
   page,
 }) => {
-  // Hearth rank 2 and mastery 3 add +2 attack so two bolts leave the rat alive and the third finishes it.
-  await seedLegacySave(page, {
-    catLevels: { luna: 3 },
-    generalLevel: 2,
-    xp: 450,
+  // Every hit critical, so Pursian leaves the rat for Luna's second bolt.
+  await page.addInitScript(() => {
+    (window as unknown as { __CATACOMB_CRIT__: number }).__CATACOMB_CRIT__ =
+      100;
   });
   await page.goto("/");
   await enterDungeon(page);
   await pickTarget(page, "e0");
   await page.getByRole("button", { name: /^Dagger line/ }).click();
+  await page.getByRole("button", { name: /^Needle strike/ }).click();
+  await pickTarget(page, "e0");
   await page.getByRole("button", { name: /^Claw strike/ }).click();
   await page.getByTestId("end-turn").click();
   await pickTarget(page, "e0");
   const bolt = page.getByRole("button", { name: /^Moon bolt/ });
-  await bolt.click();
   await bolt.click();
   await expect(page.locator('[data-unit="e0"] .unit-target')).toHaveAttribute(
     "aria-pressed",
@@ -642,7 +617,10 @@ test("an attack clears a defeated target even when the same cat still has AP", a
 test("Mei can revive at 60 percent with a revive-only cooldown while party healing stays available", async ({
   page,
 }) => {
-  await seedLegacySave(page, { catLevels: { clover: 3 } });
+  // With this seed Luna falls first and the other two last long enough.
+  await page.addInitScript(() => {
+    (window as unknown as { __CATACOMB_SEED__: number }).__CATACOMB_SEED__ = 8;
+  });
   await page.goto("/");
   const card = (name: string) =>
     page
@@ -714,7 +692,6 @@ test("Mei can revive at 60 percent with a revive-only cooldown while party heali
 test("Tuntun Flame paw has a one-turn cooldown while Cinder jab has none", async ({
   page,
 }) => {
-  await seedLegacySave(page, { catLevels: { ember: 3 } });
   await page.goto("/");
   const card = (name: string) =>
     page
@@ -758,7 +735,6 @@ test("Tuntun Flame paw has a one-turn cooldown while Cinder jab has none", async
 test("an eligible shield refresh restores consumed absorption as well as duration", async ({
   page,
 }) => {
-  await seedLegacySave(page, { catLevels: { miso: 6 } });
   // With this seed an enemy goes for Luna and eats her whole shield.
   await page.addInitScript(() => {
     (window as unknown as { __CATACOMB_SEED__: number }).__CATACOMB_SEED__ = 8;
@@ -768,7 +744,7 @@ test("an eligible shield refresh restores consumed absorption as well as duratio
   await advanceToCat(page, "Miso");
   await pickTarget(page, "luna");
   const guard = page.getByRole("button", { name: /^Nine lives/ });
-  await expect(guard).toContainText("Shield 1 ally for 10");
+  await expect(guard).toContainText("Shield 1 ally for 8");
   await guard.click();
   await page.getByTestId("end-turn").click();
   await advanceToCat(page, "Miso");
@@ -776,42 +752,16 @@ test("an eligible shield refresh restores consumed absorption as well as duratio
     .locator(".allies .combatant")
     .filter({ has: page.getByRole("heading", { name: "Luna", exact: true }) });
   await expect(
-    // The enemy hit (10 power) consumed the whole 10 point shield.
+    // The enemy hit consumed the whole 8 point shield.
     luna.getByRole("button", { name: /^Guard:/ }),
   ).toHaveCount(0);
   await pickTarget(page, "luna");
   await expect(guard).toBeEnabled();
   await guard.click();
-  const shield = luna.getByRole("button", { name: "Guard: 10", exact: true });
+  const shield = luna.getByRole("button", { name: "Guard: 8", exact: true });
   await expect(shield).toBeVisible();
   await shield.hover();
   await expect(page.getByRole("tooltip")).toContainText("Lasts 3 turns");
-});
-
-test("the field guide exposes all eight training ranks for every companion", async ({
-  page,
-}) => {
-  await page.goto("/");
-  await page.getByRole("button", { name: "FAQ", exact: true }).click();
-  await page.getByRole("tab", { name: /Companions/ }).click();
-  for (const name of ["Miso", "Luna", "Mei", "Pursian", "Tuntun"]) {
-    await page.getByRole("tab", { name, exact: true }).click();
-    const track = page.getByRole("list", {
-      name: `${name} training ranks`,
-      exact: true,
-    });
-    await expect(track.getByRole("listitem")).toHaveCount(8);
-    await expect(track.getByRole("listitem").nth(2)).toContainText("Rank 3");
-    await expect(track.getByRole("listitem").nth(7)).toContainText("Rank 8");
-  }
-  await page.getByRole("tab", { name: "Mei", exact: true }).click();
-  await expect(
-    page.getByRole("list", { name: "Mei training ranks", exact: true }),
-  ).toContainText("60%");
-  await page.getByRole("tab", { name: "Luna", exact: true }).click();
-  await expect(
-    page.getByRole("list", { name: "Luna training ranks", exact: true }),
-  ).toContainText("Ice");
 });
 
 test("hovering an enemy shows its marked cat and what it will do next", async ({
@@ -971,24 +921,13 @@ test("ability tags are centered in their button", async ({ page }) => {
   expect(centered).toBe("center");
 });
 
-test("lobby cat cards line up row by row even with different skill texts", async ({
-  page,
-}) => {
-  await seedLegacySave(page, {
-    catLevels: { clover: 3, ember: 3, luna: 1, pip: 2, miso: 1 },
-  });
+test("lobby cat cards line up row by row", async ({ page }) => {
   await page.goto("/");
   await expect(page.locator(".cat-card")).toHaveCount(5);
   const rows = await page
     .locator(".cat-card")
     .evaluateAll((cards) =>
-      [
-        ".milestone-progress",
-        ".party-toggle",
-        ".trinket-worn",
-        ".training-description",
-        ".train-button",
-      ].map((selector) =>
+      [".party-toggle", ".trinket-worn"].map((selector) =>
         cards.map((card) =>
           Math.round(card.querySelector(selector)!.getBoundingClientRect().top),
         ),
@@ -1018,7 +957,7 @@ test("the field guide has two sections and shows skills as cards", async ({
   await expect(faqTab).toHaveAttribute("aria-selected", "true");
   await expect(page.locator(".faq-entries details").first()).toBeVisible();
   // Only the most important questions are kept.
-  await expect(page.locator(".faq-entries details")).toHaveCount(13);
+  await expect(page.locator(".faq-entries details")).toHaveCount(10);
   await expect(page.locator(".guide-companions")).toHaveCount(0);
   await companionsTab.click();
   await expect(companionsTab).toHaveAttribute("aria-selected", "true");
@@ -1095,10 +1034,6 @@ test("the Language menu switches between English and Spanish at any time", async
   await expect(
     page.getByRole("heading", { name: "La Madriguera" }),
   ).toBeVisible();
-  await expect(page.getByText("Maestría de la compañía")).toBeVisible();
-  await expect(
-    page.getByRole("button", { name: /Entrenar a Miso/ }),
-  ).toBeVisible();
   // Enemies, skills and the log are translated in the middle of an expedition.
   await page.getByRole("button", { name: /Entrar en la mazmorra/ }).click();
   await expect(page.getByRole("button", { name: /^Zarpazo/ })).toBeVisible();
@@ -1145,11 +1080,8 @@ test("the field guide is fully available in Spanish", async ({ page }) => {
   );
   await page.getByRole("tab", { name: /Compañeros/ }).click();
   await expect(
-    page.getByRole("list", {
-      name: "Rangos de entrenamiento de Miso",
-      exact: true,
-    }),
-  ).toContainText("Patas robustas");
+    page.getByRole("list", { name: "Habilidades de Miso", exact: true }),
+  ).toContainText("Tras de mí");
   await page.getByRole("tab", { name: "Tuntun", exact: true }).click();
   const skills = page.getByRole("list", {
     name: "Habilidades de Tuntun",
@@ -1160,21 +1092,7 @@ test("the field guide is fully available in Spanish", async ({ page }) => {
   await expect(skills).toContainText("Enfriamiento: 1 turno");
 });
 
-test("lobby says which rank is the next one", async ({ page }) => {
-  await page.goto("/");
-  const miso = page
-    .locator(".cat-card")
-    .filter({ has: page.getByRole("heading", { name: "Miso", exact: true }) });
-  await expect(miso.locator(".training-description")).toContainText(
-    "Next rank 1 · Sturdy paws",
-  );
-  await expect(page.locator(".hearth-next")).toContainText(
-    "Next rank 1 · Warm embers",
-  );
-});
-
 test("a curse is drawn as a violet thread", async ({ page }) => {
-  await seedLegacySave(page, { generalLevel: 8 });
   await page.goto("/");
   await enterDungeon(page);
   for (let step = 0; step < 80; step++) {
@@ -1208,7 +1126,6 @@ test("a curse is drawn as a violet thread", async ({ page }) => {
 });
 
 test("Taunt draws the next round's attacks to Miso", async ({ page }) => {
-  await seedLegacySave(page, { catLevels: { miso: 3 } });
   await page.goto("/");
   await enterDungeon(page);
   await advanceToCat(page, "Miso");
@@ -1269,12 +1186,11 @@ test("a critical hit is announced over its target", async ({ page }) => {
 test("Needle strike ignores armor and shields in the preview and the result", async ({
   page,
 }) => {
-  await seedLegacySave(page, { catLevels: { pip: 3 } });
   await page.goto("/");
   await enterDungeon(page);
   await pickTarget(page, "e0");
   const needle = page.getByRole("button", { name: /^Needle strike/ });
-  await expect(needle).toContainText("Ignores armor, shields and Ice Ward.");
+  await expect(needle).toContainText("Ignores armor and shields.");
   await expect(needle).toContainText(/Deals \d+ · \d+ HP left/);
   await expect(needle).not.toContainText("blocked");
 });
@@ -1562,7 +1478,7 @@ test("a skill under the mouse is outlined only after the threat preview and a sh
 test("Mei's group heal outlines all living allies and Sweeping embers all enemies", async ({
   page,
 }) => {
-  await seedLegacySave(page, { catLevels: { clover: 3, ember: 3 } });
+  await seedSave(page, { catLevels: { clover: 3, ember: 3 } });
   await page.goto("/");
   await chooseParty(page, ["Mei", "Tuntun"], ["Luna", "Pursian"]);
   await enterDungeon(page);
@@ -1644,7 +1560,7 @@ test("hovering Dagger line outlines only the chosen enemy", async ({
 test("hovering Healing purr outlines the chosen ally, or Mei when nobody is chosen", async ({
   page,
 }) => {
-  await seedLegacySave(page, { catLevels: { clover: 3, ember: 3 } });
+  await seedSave(page, { catLevels: { clover: 3, ember: 3 } });
   await page.goto("/");
   await chooseParty(page, ["Mei", "Tuntun"], ["Luna", "Pursian"]);
   await enterDungeon(page);
@@ -1710,7 +1626,7 @@ test("the turn button stays under Shared AP and the skills fit the deck", async 
 test("Mei's four skills sit in one row inside the deck without clipping", async ({
   page,
 }) => {
-  await seedLegacySave(page, { catLevels: { clover: 8, miso: 8, ember: 8 } });
+  await seedSave(page, { catLevels: { clover: 8, miso: 8, ember: 8 } });
   await page.addInitScript(() =>
     localStorage.setItem(
       "catacomb-cats2.party",
@@ -1742,7 +1658,7 @@ test("Mei's four skills sit in one row inside the deck without clipping", async 
 test("the skills deck keeps the same height for every cat, in both languages", async ({
   page,
 }) => {
-  await seedLegacySave(page, { catLevels: { clover: 8, miso: 8, ember: 8 } });
+  await seedSave(page, { catLevels: { clover: 8, miso: 8, ember: 8 } });
   await page.addInitScript(() =>
     localStorage.setItem(
       "catacomb-cats2.party",
@@ -1805,12 +1721,9 @@ test("every camp card shows all its rows without overlap, in both languages", as
       ".cat-name-line",
       ".role",
       ".stats",
-      ".milestone-progress",
       ".party-toggle",
       ".trinket-worn",
       "label.equipment-label",
-      ".training-description",
-      ".train-button",
     ];
     const layout = await cards.evaluateAll((els, selectors) => {
       const box = (e: Element) => {
@@ -1895,7 +1808,7 @@ test("ten quick clicks on the Burrow lantern pay out and stop after five", async
 test("progress exports to a file and imports back, rejecting a bad file", async ({
   page,
 }) => {
-  await seedLegacySave(page, { gold: 77 });
+  await seedSave(page, { gold: 77 });
   await page.goto("/");
   const download = page.waitForEvent("download");
   await page.getByRole("button", { name: "Export progress" }).click();
@@ -1908,11 +1821,13 @@ test("progress exports to a file and imports back, rejecting a bad file", async 
   });
   await expect(page.locator(".notice")).toContainText("Nothing was changed");
   await expect(page.locator(".currency")).toContainText("77 gold");
-  await page.getByRole("button", { name: /Improve blessing/ }).click();
-  await expect(page.locator(".currency")).not.toContainText("77 gold");
+  // The lantern shortcut changes the gold before the import puts it back.
+  const lamp = page.locator(".lamp-hotspot");
+  for (let i = 0; i < 10; i++) await lamp.dispatchEvent("click");
+  await expect(page.locator(".currency")).toContainText("1077 gold");
   page.once("dialog", (dialog) => void dialog.accept());
   await picker.setInputFiles(file);
-  await expect(page.locator(".currency")).toContainText("77 gold");
+  await expect(page.locator(".currency")).toHaveText(/^77 gold/);
 });
 
 // Relic offers have their own test; the rest start straight in the room.
@@ -1976,7 +1891,6 @@ test("a won run picks a Relic before every room and banks its Trinkets", async (
       window as unknown as { __CATACOMB_RELICS__: boolean }
     ).__CATACOMB_RELICS__ = true;
   });
-  await seedLegacySave(page, { generalLevel: 8 });
   await page.goto("/");
   await page.getByRole("button", { name: "Enter the dungeon" }).click();
   const cards = page.locator(".relic-cards button");
@@ -2001,12 +1915,7 @@ test("a won run picks a Relic before every room and banks its Trinkets", async (
     // The last blow can land just before the room screen replaces the field.
     if (!(await foe.count())) continue;
     await foe.first().click();
-    const attack = page.getByRole("button", {
-      name: /^(Claw strike|Moon bolt|Valiant slash|Thorn swipe|Cinder jab)/,
-    });
-    await expect(end).toBeEnabled();
-    if (await attack.isEnabled()) await attack.click();
-    else await end.click();
+    await playBestSkill(page);
   }
   await expect(won).toBeVisible();
   expect(picks).toBe(3);

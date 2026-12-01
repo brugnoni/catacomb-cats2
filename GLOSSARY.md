@@ -1,6 +1,6 @@
 # Catacomb Cats
 
-A browser roguelite where a party of cats fights through a fixed expedition and spends the loot on permanent upgrades at the camp.
+A browser roguelite where a party of cats fights through a fixed expedition and brings the loot back to the camp.
 
 ## Language
 
@@ -24,12 +24,8 @@ _Avoid_: Trinket, perk, upgrade, buff
 A Companion skill that gives the team a bonus, such as Moon blessing, Nine lives, Stand behind me or Moonwell. Healing and reviving skills are not Blessings.
 _Avoid_: Buff, spell
 
-**Hearth blessing**:
-The permanent upgrade for the whole team, bought at the camp before entering an Expedition.
-_Avoid_: Global blessing, Blessing (alone, for this)
-
 **Field Guide**:
-The rules screen opened from FAQ, with a short list of frequently asked questions and one sheet per Companion showing its skills and training ranks.
+The rules screen opened from FAQ, with a short list of frequently asked questions and one sheet per Companion showing its skills.
 _Avoid_: Help, manual, wiki
 
 **Expedition**:

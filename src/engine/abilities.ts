@@ -72,7 +72,6 @@ export function abilityPower(run: Run, actor: Unit, ability: Ability): number {
   const bonus =
     inspired +
     (damaging && actor.hp * 2 < actor.maxHp ? actor.lowHpAttack : 0) +
-    (damaging ? actor.openingAttack : 0) +
     (damaging && run.party.some((u) => u.id === actor.id) ? run.bonus : 0);
   return Math.max(0, ability.power + bonus - actor.curse);
 }

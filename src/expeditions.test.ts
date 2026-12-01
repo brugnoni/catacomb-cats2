@@ -1,8 +1,6 @@
 import { describe, it, expect } from "vitest";
 import {
   act,
-  buildCat,
-  buyUpgrade,
   claimRewards,
   createRun,
   initialProgress,
@@ -45,17 +43,6 @@ describe("expedition choice", () => {
 });
 
 describe("victories per Expedition", () => {
-  it("an old save counts its victories for the first Expedition", () => {
-    const old = { ...initialProgress(), wins: 4, claimedRuns: ["a"] } as Record<
-      string,
-      unknown
-    >;
-    delete old.expeditionWins;
-    expect(parseProgress(JSON.stringify(old)).expeditionWins).toEqual({
-      [EXPEDITIONS[0]!.id]: 4,
-    });
-  });
-
   it("a win is counted for the Expedition it was played in", () => {
     const run = {
       ...createRun(initialProgress(), party),
@@ -107,9 +94,8 @@ describe("unlock rule", () => {
 describe("base enemies", () => {
   const owned: Progress = {
     ...initialProgress(),
-    xp: 100000,
-    generalLevel: 8,
-    catLevels: { miso: 8, pip: 8, clover: 8 },
+    gold: 100000,
+    equipment: { pip: "Iron bell" },
     expeditionWins: { catacombs: 30 },
   };
   const rooms = (progress: Progress) => {
@@ -128,16 +114,6 @@ describe("base enemies", () => {
 
   it("are the same whatever the player owns", () => {
     expect(rooms(owned)).toEqual(rooms(initialProgress()));
-  });
-
-  it("training, Hearth and mastery have no limit but their own track", () => {
-    let p: Progress = { ...initialProgress(), gold: 5000 };
-    for (let i = 0; i < 9; i++) p = buyUpgrade(buyUpgrade(p, "pip"));
-    expect(p.catLevels.pip).toBe(8);
-    expect(p.generalLevel).toBe(8);
-    expect(buildCat({ ...initialProgress(), xp: 100000 }, "clover").maxHp).toBe(
-      56,
-    );
   });
 });
 

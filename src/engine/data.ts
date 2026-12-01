@@ -31,6 +31,15 @@ export const CATS: Cat[] = [
         target: "ally",
         effect: "guard",
       },
+      {
+        id: "taunt",
+        name: "Stand behind me",
+        cost: 2,
+        power: 5,
+        target: "self",
+        effect: "taunt",
+        turnLimit: 1,
+      },
     ],
   },
   {
@@ -49,6 +58,16 @@ export const CATS: Cat[] = [
         power: 2,
         target: "ally",
         effect: "fury",
+        turnLimit: 1,
+      },
+      {
+        id: "surge",
+        name: "Moonwell",
+        cost: 1,
+        power: 2,
+        target: "self",
+        effect: "ap",
+        roomLimit: 1,
         turnLimit: 1,
       },
     ],
@@ -73,6 +92,15 @@ export const CATS: Cat[] = [
         cooldownTurns: 1,
         lifesteal: 30,
       },
+      {
+        id: "pierce",
+        name: "Needle strike",
+        cost: 2,
+        power: 8,
+        target: "enemy",
+        effect: "pierce",
+        turnLimit: 1,
+      },
     ],
   },
   {
@@ -91,6 +119,25 @@ export const CATS: Cat[] = [
         power: 7,
         target: "ally",
         effect: "heal",
+      },
+      {
+        id: "renewal",
+        name: "Circle of renewal",
+        cost: 3,
+        power: 5,
+        target: "all-allies",
+        effect: "heal-all",
+        turnLimit: 1,
+      },
+      {
+        id: "revive",
+        name: "Return to the hearth",
+        cost: 3,
+        power: 60,
+        target: "fallen-ally",
+        effect: "revive",
+        turnLimit: 1,
+        cooldownTurns: 2,
       },
     ],
   },
@@ -112,71 +159,20 @@ export const CATS: Cat[] = [
         cooldownTurns: 1,
         lifesteal: 30,
       },
+      {
+        id: "cleave",
+        name: "Sweeping embers",
+        cost: 3,
+        power: 8,
+        target: "all-enemies",
+        effect: "cleave",
+        turnLimit: 1,
+        cooldownTurns: 1,
+        lifesteal: 30,
+      },
     ],
   },
 ];
-
-export const SIGNATURE_ABILITIES: Record<string, Ability> = {
-  miso: {
-    id: "taunt",
-    name: "Stand behind me",
-    cost: 2,
-    power: 5,
-    target: "self",
-    effect: "taunt",
-    turnLimit: 1,
-  },
-  luna: {
-    id: "surge",
-    name: "Moonwell",
-    cost: 1,
-    power: 2,
-    target: "self",
-    effect: "ap",
-    roomLimit: 1,
-    turnLimit: 1,
-  },
-  clover: {
-    id: "renewal",
-    name: "Circle of renewal",
-    cost: 3,
-    power: 5,
-    target: "all-allies",
-    effect: "heal-all",
-    turnLimit: 1,
-  },
-  pip: {
-    id: "pierce",
-    name: "Needle strike",
-    cost: 2,
-    power: 8,
-    target: "enemy",
-    effect: "pierce",
-    turnLimit: 1,
-  },
-  ember: {
-    id: "cleave",
-    name: "Sweeping embers",
-    cost: 3,
-    power: 8,
-    target: "all-enemies",
-    effect: "cleave",
-    turnLimit: 1,
-    cooldownTurns: 1,
-    lifesteal: 30,
-  },
-};
-
-export const REVIVE_ABILITY: Ability = {
-  id: "revive",
-  name: "Return to the hearth",
-  cost: 3,
-  power: 60,
-  target: "fallen-ally",
-  effect: "revive",
-  turnLimit: 1,
-  cooldownTurns: 2,
-};
 
 /** What a Trinket adds to the cat wearing it; a missing field adds nothing. */
 export interface TrinketBonus {
@@ -241,16 +237,12 @@ export const SKINS: Record<string, [string, string]> = {
 
 export function initialProgress(): Progress {
   return {
-    version: 1,
+    version: 2,
     gold: 30,
-    xp: 0,
-    generalLevel: 0,
-    catLevels: {},
     equipment: {},
     inventory: [ITEMS[0]!],
     claimedRuns: [],
     expeditionWins: {},
-    spentGold: 0,
     skins: {},
     lampBoosts: 0,
   };
@@ -260,7 +252,6 @@ export function initialProgress(): Progress {
 export interface EnemyTraits {
   /** Plan for the rounds whose number modulo 3 is the key; it falls back to an attack when it has no one to act on. */
   cycle?: Partial<Record<0 | 1 | 2, EnemyPlanKind>>;
-  /** Armor before the Ascension bonus. */
   armor?: number;
   /** Guard shield (lasting 2 turns) each room opens with. */
   openingGuard?: number;

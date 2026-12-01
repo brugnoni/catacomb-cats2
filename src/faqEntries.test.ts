@@ -9,12 +9,8 @@ const answers = buildEntries(identityT)
 
 describe("Field Guide answers", () => {
   it("name the cooldowns the skills really have", () => {
-    const trained = {
-      ...initialProgress(),
-      catLevels: { clover: 3, ember: 3 },
-    };
     const cooldown = (id: string, ability: string) =>
-      buildCat(trained, id).abilities.find((a) => a.id === ability)!
+      buildCat(initialProgress(), id).abilities.find((a) => a.id === ability)!
         .cooldownTurns;
     expect([
       cooldown("clover", "revive"),

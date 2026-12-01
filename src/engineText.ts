@@ -9,8 +9,8 @@ import type { Translate } from "./i18n";
 export const RULES: [RegExp, string][] = [
   [/^The descent begins\.$/, "The descent begins."],
   [
-    /^Room rewards: \+(\d+) gold, \+(\d+) XP\. Spoils are banked when the boss is defeated\.$/,
-    "Room rewards: +{1} gold, +{2} XP. Spoils are banked when the boss is defeated.",
+    /^Room rewards: \+(\d+) gold\. Spoils are banked when the boss is defeated\.$/,
+    "Room rewards: +{1} gold. Spoils are banked when the boss is defeated.",
   ],
   [/^Relic chosen: (.+)\.$/, "Relic chosen: {1}."],
   [
@@ -44,8 +44,8 @@ export const RULES: [RegExp, string][] = [
     "Room cleared. Choose your next descent.",
   ],
   [
-    /^Your expedition has fallen\. Permanent upgrades remain\.$/,
-    "Your expedition has fallen. Permanent upgrades remain.",
+    /^Your expedition has fallen\. Banked treasures remain\.$/,
+    "Your expedition has fallen. Banked treasures remain.",
   ],
   [/^(.+)'s Guard fades\.$/, "{1}'s Guard fades."],
   [/^(.+) is no longer cursed\.$/, "{1} is no longer cursed."],
@@ -72,12 +72,8 @@ export const RULES: [RegExp, string][] = [
     "{1} gains Inspired +{2} for {3} turns.",
   ],
   [
-    /^(.+) hits (.+): (\d+) damage \((\d+) attack power, (\d+) armor, (\d+) Guard blocked, (\d+) Ice Ward blocked; (\d+)\/(\d+) HP\)\.$/,
-    "{1} hits {2}: {3} damage ({4} attack power, {5} armor, {6} Guard blocked, {7} Ice Ward blocked; {8}/{9} HP).",
-  ],
-  [
-    /^(.+) triggers Soothing Spirit: \+(\d+) HP \((\d+) charges left; (\d+)\/(\d+) HP\)\.$/,
-    "{1} triggers Soothing Spirit: +{2} HP ({3} charges left; {4}/{5} HP).",
+    /^(.+) hits (.+): (\d+) damage \((\d+) attack power, (\d+) armor, (\d+) Guard blocked; (\d+)\/(\d+) HP\)\.$/,
+    "{1} hits {2}: {3} damage ({4} attack power, {5} armor, {6} Guard blocked; {7}/{8} HP).",
   ],
   [
     /^(.+) reflects (\d+) damage to (.+) \((\d+)\/(\d+) HP\)\.$/,
@@ -130,10 +126,6 @@ export const RULES: [RegExp, string][] = [
   [
     /^(.+) has no usable skills left and passes\.$/,
     "{1} has no usable skills left and passes.",
-  ],
-  [
-    /^Second Wind! (.+) rises at (\d+)% HP \((\d+)\/(\d+)\)\. It works once per expedition\.$/,
-    "Second Wind! {1} rises at {2}% HP ({3}/{4}). It works once per expedition.",
   ],
   [
     /^(.+) scores a critical hit on (.+)!$/,

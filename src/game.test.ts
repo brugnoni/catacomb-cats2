@@ -9,7 +9,6 @@ import {
   abilityTargetUnavailableReason,
   damagePreview,
   buildCat,
-  buyUpgrade,
   CATS,
   claimRewards,
   createRun,
@@ -24,8 +23,6 @@ import {
   ITEMS,
   nextRoom,
   parseProgress,
-  SIGNATURE_ABILITIES,
-  REVIVE_ABILITY,
   cooldownRemaining,
   type Progress,
   type Run,
@@ -48,14 +45,17 @@ function turn(run: Run, id: string) {
   run.ap = run.maxAp;
   return run;
 }
-function trained(id: string): Run {
-  const p = { ...initialProgress(), catLevels: { [id]: 3 } };
+/** A Run on `id`'s turn. */
+function turnOf(id: string): Run {
   const party = [
     id,
     ...["pip", "miso", "clover"].filter((c) => c !== id),
   ].slice(0, 3);
-  return turn(createRun(p, party), id);
+  return turn(createRun(initialProgress(), party), id);
 }
+const revival = CATS.find((c) => c.id === "clover")!.abilities.find(
+  (a) => a.id === "revive",
+)!;
 function clear(run: Run): Run {
   run.enemies.forEach((e) => (e.hp = 0));
   run.enemies[0]!.hp = 1;
@@ -109,7 +109,7 @@ describe("basic expedition and lobby regression", () => {
     expect(act(r, "heal", "miso")).toBe(r);
   });
   it("Moon blessing works once per turn", () => {
-    const r = act(trained("luna"), "fury", "luna");
+    const r = act(turnOf("luna"), "fury", "luna");
     expect(r.ap).toBeGreaterThanOrEqual(2);
     expect(act(r, "fury", "pip")).toBe(r);
   });
@@ -125,7 +125,7 @@ describe("basic expedition and lobby regression", () => {
     let r = start();
     for (let i = 0; i < 200 && r.status === "combat"; i++) r = endTurn(r);
     expect(r.status).toBe("defeat");
-    const p = buyUpgrade(initialProgress());
+    const p = initialProgress();
     expect(claimRewards(p, r)).toBe(p);
   });
   it("room rewards/recovery happen once immediately and loot accumulates", () => {
@@ -134,7 +134,6 @@ describe("basic expedition and lobby regression", () => {
     r = clear(r);
     expect(r.status).toBe("reward");
     expect(r.gold).toBe(40);
-    expect(r.xp).toBe(30);
     expect(r.bonus).toBe(1);
     expect(r.party[0]!.hp).toBe(
       r.party[0]!.maxHp - 20 + roomHeal(r.party[0]!.maxHp),
@@ -148,7 +147,6 @@ describe("basic expedition and lobby regression", () => {
     expect(r.status).toBe("victory");
     const p = claimRewards(initialProgress(), r);
     expect(p.gold).toBe(30 + EXPEDITION_REWARD.gold);
-    expect(p.xp).toBe(135);
     expect(p.expeditionWins).toEqual({ catacombs: 1 });
     expect(claimRewards(p, r)).toBe(p);
   });
@@ -182,58 +180,7 @@ describe("basic expedition and lobby regression", () => {
     expect(buildCat(p, "miso").maxHp).toBe(46);
   });
 });
-describe("training, migration and increasing challenge", () => {
-  it("third training costs total100 and unlocks class signature for all classes", () => {
-    for (const id of ["miso", "luna", "clover", "pip", "ember"]) {
-      let p = { ...initialProgress(), gold: 100 };
-      for (let rank = 0; rank < 3; rank++) p = buyUpgrade(p, id);
-      expect(p.gold).toBe(0);
-      expect(p.spentGold).toBe(100);
-      expect(buildCat(p, id).abilities[2]!.id).toBe(
-        SIGNATURE_ABILITIES[id]!.id,
-      );
-      expect(buildCat(initialProgress(), id).abilities).toHaveLength(2);
-    }
-  });
-  it("training grows classes differently and cannot buy above cap", () => {
-    const p = {
-      ...initialProgress(),
-      gold: 1000,
-      catLevels: { miso: 8, pip: 1, clover: 2 },
-    };
-    expect(buyUpgrade(p, "miso")).toBe(p);
-    expect(buildCat(p, "miso").maxHp).toBe(56);
-    expect(buildCat(p, "pip").initiative).toBe(21);
-    expect(buildCat(p, "clover").abilities[1]!.power).toBe(8);
-  });
-  it("mastery increases HP slowly and every numerical skill every third mastery", () => {
-    const p = { ...initialProgress(), xp: 450 };
-    const c = buildCat(p, "clover");
-    expect(c.maxHp).toBe(42);
-    expect(c.abilities[0]!.power).toBe(5);
-    expect(c.abilities[1]!.power).toBe(8);
-    expect(buildCat({ ...p, xp: 100000 }, "clover").maxHp).toBe(56);
-  });
-  it("migrates old saves without losing ranks or resources and validates additions", () => {
-    const p: Partial<Progress> = {
-      ...initialProgress(),
-      gold: 77,
-      xp: 135,
-      catLevels: { miso: 12 },
-      claimedRuns: ["legacy-victory"],
-    };
-    delete p.expeditionWins;
-    delete p.spentGold;
-    const q = parseProgress(JSON.stringify(p));
-    expect(q.gold).toBe(77);
-    expect(q.catLevels.miso).toBe(12);
-    expect(q.expeditionWins).toEqual({ catacombs: 1 });
-    expect(q.spentGold).toBe(1560);
-    expect(buildCat(q, "miso").maxHp).toBe(56);
-    expect(parseProgress(JSON.stringify({ ...q, wins: -1 }))).toEqual(
-      initialProgress(),
-    );
-  });
+describe("saved progress validation", () => {
   it("corrupt saves fall back safely", () => {
     for (const raw of [
       "{",
@@ -243,6 +190,44 @@ describe("training, migration and increasing challenge", () => {
       JSON.stringify({ ...initialProgress(), gold: -1 }),
     ])
       expect(parseProgress(raw)).toEqual(initialProgress());
+  });
+});
+describe("the camp sells no stats", () => {
+  it("a new save holds no ranks, Hearth, mastery or XP", () => {
+    expect(Object.keys(initialProgress()).sort()).toEqual([
+      "claimedRuns",
+      "equipment",
+      "expeditionWins",
+      "gold",
+      "inventory",
+      "lampBoosts",
+      "skins",
+      "version",
+    ]);
+    expect(initialProgress().version).toBe(2);
+  });
+  it("every Companion starts a Run with all its skills", () => {
+    const skills = (id: string) => {
+      const others = CATS.map((c) => c.id).filter((c) => c !== id);
+      const run = createRun(initialProgress(), [id, ...others.slice(0, 2)]);
+      return run.party[0]!.abilities.map((a) => a.id);
+    };
+    expect(skills("miso")).toEqual(["strike", "guard", "taunt"]);
+    expect(skills("luna")).toEqual(["strike", "fury", "surge"]);
+    expect(skills("pip")).toEqual(["strike", "line", "pierce"]);
+    expect(skills("clover")).toEqual(["strike", "heal", "renewal", "revive"]);
+    expect(skills("ember")).toEqual(["strike", "slam", "cleave"]);
+  });
+  it("does not carry over a save from the previous version", () => {
+    const old = {
+      ...initialProgress(),
+      version: 1,
+      gold: 500,
+      xp: 300,
+      generalLevel: 2,
+      catLevels: { miso: 3 },
+    };
+    expect(parseProgress(JSON.stringify(old))).toEqual(initialProgress());
   });
 });
 describe("non-stacking effects and exact numeric outcomes", () => {
@@ -321,7 +306,7 @@ describe("non-stacking effects and exact numeric outcomes", () => {
 });
 describe("signature mechanics", () => {
   it("tank taunt redirects attacks and expires exactly when tank next begins", () => {
-    let r = trained("miso");
+    let r = turnOf("miso");
     const tank = r.party.find((u) => u.id === "miso")!;
     tank.hp = 35;
     r.party.find((u) => u.id === "pip")!.hp = 1;
@@ -339,7 +324,7 @@ describe("signature mechanics", () => {
     expect(r.tauntId).toBeUndefined();
   });
   it("Moonwell pays1 gives2 AP plus persistent roomcapacity and cannot repeat or scale", () => {
-    let r = trained("luna");
+    let r = turnOf("luna");
     const a = r.party[0]!.abilities[2]!;
     expect(abilityTargetUnavailableReason(r, a, "luna")).toBeUndefined();
     r = act(r, "surge", "luna");
@@ -354,7 +339,7 @@ describe("signature mechanics", () => {
     expect(r.roomUses).toEqual({});
   });
   it("area heal restores all living allies without reviving fallen cats once perturn", () => {
-    let r = trained("clover");
+    let r = turnOf("clover");
     r.party[0]!.hp -= 10;
     r.party[1]!.hp -= 10;
     r.party[2]!.hp = 0;
@@ -366,7 +351,7 @@ describe("signature mechanics", () => {
     expect(act(r, "renewal", "clover")).toBe(r);
   });
   it("rogue signature ignores armor while regular attack is mitigated", () => {
-    let r = trained("pip");
+    let r = turnOf("pip");
     r.enemies[0]!.armor = 99;
     const before = r.enemies[0]!.hp;
     r = act(r, "pierce", "e0");
@@ -374,7 +359,7 @@ describe("signature mechanics", () => {
     expect(act(r, "pierce", "e0")).toBe(r);
   });
   it("brawler signature hits every enemy once", () => {
-    let r = trained("ember");
+    let r = turnOf("ember");
     const before = r.enemies.map((e) => e.hp);
     r = act(r, "cleave", "ember");
     expect(r.enemies.every((e, i) => e.hp < before[i]!)).toBe(true);
@@ -477,22 +462,22 @@ describe("revival, inspiration and safe targeting regressions", () => {
     expect(wiped.party.every((c) => c.hp === 0)).toBe(true);
   });
   it("Inspired improves actual healing and shields and cannot boost itself or Moonwell", () => {
-    let r = trained("clover");
+    let r = turnOf("clover");
     r.party[0]!.fury = 2;
     r.party[0]!.furyTurns = 3;
     r.party[1]!.hp -= 15;
     const before = r.party[1]!.hp;
     const healing = r.party[0]!.abilities.find((a) => a.id === "heal")!;
-    expect(abilityPower(r, r.party[0]!, healing)).toBe(10);
+    expect(abilityPower(r, r.party[0]!, healing)).toBe(9);
     r = act(r, "heal", r.party[1]!.id);
-    expect(r.party[1]!.hp).toBe(before + 10);
+    expect(r.party[1]!.hp).toBe(before + 9);
     r = turn(r, "miso");
     const tank = r.party.find((c) => c.id === "miso")!;
     tank.fury = 2;
     tank.furyTurns = 3;
     const guard = tank.abilities.find((a) => a.id === "guard")!;
     expect(abilityPower(r, tank, guard)).toBe(10);
-    const mage = trained("luna");
+    const mage = turnOf("luna");
     const luna = mage.party[0]!;
     luna.fury = 2;
     luna.furyTurns = 3;
@@ -544,7 +529,7 @@ describe("revival, inspiration and safe targeting regressions", () => {
     expect(r.party.find((c) => c.id === "pip")!.guardTurns).toBe(GUARD_TURNS);
   });
   it("lets a stronger shield replace Stand behind me at full duration, never adding to it", () => {
-    let r = turn(trained("miso"), "miso");
+    let r = turn(turnOf("miso"), "miso");
     r.ap = 10;
     r = act(r, "taunt", "miso");
     const miso = () => r.party.find((c) => c.id === "miso")!;
@@ -558,7 +543,7 @@ describe("revival, inspiration and safe targeting regressions", () => {
     expect(abilityTargetUnavailableReason(r, guard, "miso")).toBeDefined();
   });
   it("prevents full-HP single and area healing without spending resources, while injured allies remain legal", () => {
-    const r = trained("clover");
+    const r = turnOf("clover");
     expect(act(r, "heal", "clover")).toBe(r);
     expect(act(r, "renewal", "clover")).toBe(r);
     r.party[1]!.hp--;
@@ -582,15 +567,13 @@ describe("revival, inspiration and safe targeting regressions", () => {
       power: 6,
       armor: 2,
       blocked: 0,
-      iceBlocked: 0,
-      reactiveHealing: 0,
       damage: 1,
       remainingHp: 0,
     });
     r = act(r, "strike", "e0");
     expect(r.enemies[0]!.hp).toBe(0);
     expect(r.log.at(-1)).toContain(
-      "1 damage (6 attack power, 2 armor, 0 Guard blocked, 0 Ice Ward blocked; 0/37 HP)",
+      "1 damage (6 attack power, 2 armor, 0 Guard blocked; 0/37 HP)",
     );
   });
   it("a fallen enemy leaves the initiative queue at once and the turn pointer follows", () => {
@@ -626,8 +609,6 @@ describe("revival, inspiration and safe targeting regressions", () => {
       power: 6,
       armor: 2,
       blocked: 4,
-      iceBlocked: 0,
-      reactiveHealing: 0,
       damage: 0,
       remainingHp: 1,
     });
@@ -635,7 +616,7 @@ describe("revival, inspiration and safe targeting regressions", () => {
     expect(r.enemies[0]!.hp).toBe(preview.remainingHp);
     expect(r.enemies[0]!.guard).toBe(2);
     expect(r.log.at(-1)).toContain(
-      "0 damage (6 attack power, 2 armor, 4 Guard blocked, 0 Ice Ward blocked; 1/37 HP)",
+      "0 damage (6 attack power, 2 armor, 4 Guard blocked; 1/37 HP)",
     );
   });
 });
@@ -702,7 +683,7 @@ describe("owner-start clocks, automatic exhaustion and expedition recovery", () 
     },
   );
   it("exhausted auto-passes end Taunt only when Miso next starts", () => {
-    let r = trained("miso");
+    let r = turnOf("miso");
     r.order = ["miso", "pip", "e0", "clover", "e1"];
     r = act(r, "taunt", "miso");
     r.ap = 1;
@@ -755,7 +736,7 @@ describe("owner-start clocks, automatic exhaustion and expedition recovery", () 
   });
 });
 
-describe("revival choices, cooldown timing and trained passives", () => {
+describe("revival choices and cooldown timing", () => {
   function onlyOwnTurns(run: Run, id: string) {
     run.party.find((c) => c.id === id)!.initiative = 100;
     run.order = [id];
@@ -763,7 +744,7 @@ describe("revival choices, cooldown timing and trained passives", () => {
     return endTurn(run);
   }
   it("only Mei's revive skips the next two own turns while healing stays available", () => {
-    let r = trained("clover");
+    let r = turnOf("clover");
     const mei = r.party.find((c) => c.id === "clover")!;
     expect(mei.abilities.map((a) => a.id)).toContain("revive");
     const fallen = r.party.find((c) => c.id !== "clover")!;
@@ -773,7 +754,7 @@ describe("revival choices, cooldown timing and trained passives", () => {
     const restored = r.party.find((c) => c.id === fallen.id)!;
     expect(restored.hp).toBe(Math.ceil(restored.maxHp * 0.6));
     expect(r.ap).toBe(3);
-    expect(cooldownRemaining(r.party[0]!, REVIVE_ABILITY)).toBe(3);
+    expect(cooldownRemaining(r.party[0]!, revival)).toBe(3);
     const heal = r.party[0]!.abilities.find((a) => a.id === "renewal")!;
     const singleHeal = r.party[0]!.abilities.find((a) => a.id === "heal")!;
     expect(heal.cooldownTurns).toBeUndefined();
@@ -781,20 +762,20 @@ describe("revival choices, cooldown timing and trained passives", () => {
     expect(act(r, "renewal", "clover")).not.toBe(r);
     expect(act(r, "heal", r.party[2]!.id)).not.toBe(r);
     r = onlyOwnTurns(r, "clover");
-    expect(cooldownRemaining(r.party[0]!, REVIVE_ABILITY)).toBe(2);
-    expect(abilityUnavailableReason(r, REVIVE_ABILITY)).toContain("Cooldown");
+    expect(cooldownRemaining(r.party[0]!, revival)).toBe(2);
+    expect(abilityUnavailableReason(r, revival)).toContain("Cooldown");
     expect(abilityUnavailableReason(r, heal)).toBeUndefined();
     expect(abilityUnavailableReason(r, singleHeal)).toBeUndefined();
     r = onlyOwnTurns(r, "clover");
-    expect(cooldownRemaining(r.party[0]!, REVIVE_ABILITY)).toBe(1);
-    expect(abilityUnavailableReason(r, REVIVE_ABILITY)).toContain("Cooldown");
+    expect(cooldownRemaining(r.party[0]!, revival)).toBe(1);
+    expect(abilityUnavailableReason(r, revival)).toContain("Cooldown");
     expect(abilityUnavailableReason(r, heal)).toBeUndefined();
     r = onlyOwnTurns(r, "clover");
-    expect(cooldownRemaining(r.party[0]!, REVIVE_ABILITY)).toBe(0);
-    expect(abilityUnavailableReason(r, REVIVE_ABILITY)).toBeUndefined();
+    expect(cooldownRemaining(r.party[0]!, revival)).toBe(0);
+    expect(abilityUnavailableReason(r, revival)).toBeUndefined();
   });
   it("revival rejects living allies and enemies without consuming AP and joins revived allies next round", () => {
-    let r = trained("clover");
+    let r = turnOf("clover");
     expect(act(r, "revive", "clover")).toBe(r);
     expect(act(r, "revive", "e0")).toBe(r);
     const fallen = r.party.find((c) => c.id !== "clover")!;
@@ -811,10 +792,10 @@ describe("revival choices, cooldown timing and trained passives", () => {
     expect(revived.cooldowns.strike).toBe(2);
   });
   it("party healing has no cross-turn cooldown, does not block revive, and room entry resets revive cooldown", () => {
-    let r = trained("clover");
+    let r = turnOf("clover");
     r.party[1]!.hp -= 20;
     r = act(r, "renewal", "clover");
-    expect(abilityUnavailableReason(r, REVIVE_ABILITY)).toBeUndefined();
+    expect(abilityUnavailableReason(r, revival)).toBeUndefined();
     expect(r.party[0]!.cooldowns).toEqual({});
     expect(act(r, "renewal", "clover")).toBe(r); // once-per-own-turn limit remains
     r = onlyOwnTurns(r, "clover");
@@ -824,7 +805,7 @@ describe("revival choices, cooldown timing and trained passives", () => {
     expect(r.party.find((c) => c.id === "clover")!.cooldowns).toEqual({});
   });
   it("Tuntun Cinder jab never has a cooldown and Flame paw waits one own turn", () => {
-    let r = trained("ember");
+    let r = turnOf("ember");
     r.enemies.forEach((e) => (e.hp = e.maxHp = 100));
     const claw = r.party[0]!.abilities[0]!;
     const slam = r.party[0]!.abilities.find((a) => a.id === "slam")!;
@@ -842,7 +823,7 @@ describe("revival choices, cooldown timing and trained passives", () => {
     expect(abilityUnavailableReason(r, claw)).toBeUndefined();
   });
   it("Tuntun Flame paw is blocked for one own turn and returns on the second", () => {
-    let r = trained("ember");
+    let r = turnOf("ember");
     r.enemies.forEach((e) => (e.hp = e.maxHp = 100));
     const slam = r.party[0]!.abilities.find((a) => a.id === "slam")!;
     r = act(r, "slam", "e0");
@@ -855,7 +836,7 @@ describe("revival choices, cooldown timing and trained passives", () => {
     expect(act(r, "slam", "e0")).not.toBe(r);
   });
   it("Tuntun Sweeping embers keeps its own one-turn cooldown", () => {
-    let r = trained("ember");
+    let r = turnOf("ember");
     r.enemies.forEach((e) => (e.hp = e.maxHp = 100));
     const cleave = r.party[0]!.abilities.find((a) => a.id === "cleave")!;
     r = act(r, "cleave", "ember");
@@ -870,117 +851,6 @@ describe("revival choices, cooldown timing and trained passives", () => {
     const claw = flame[0]!;
     const slam = flame[1]!;
     expect(slam.power / slam.cost).toBeGreaterThan(claw.power / claw.cost);
-  });
-  it("mastery improves native heal, Guard and blessing without changing revive percentage or AP", () => {
-    const p = {
-      ...initialProgress(),
-      xp: 450,
-      catLevels: { clover: 3, luna: 3 },
-    };
-    expect(
-      buildCat(p, "clover").abilities.find((a) => a.id === "heal")!.power,
-    ).toBe(9);
-    expect(
-      buildCat(p, "miso").abilities.find((a) => a.id === "guard")!.power,
-    ).toBe(9);
-    expect(
-      buildCat(p, "luna").abilities.find((a) => a.id === "fury")!.power,
-    ).toBe(3);
-    expect(
-      buildCat(p, "clover").abilities.find((a) => a.id === "revive")!.power,
-    ).toBe(60);
-    expect(
-      buildCat(p, "luna").abilities.find((a) => a.id === "surge")!.power,
-    ).toBe(2);
-  });
-  it("Miso and Tuntun start every room with their trained shield", () => {
-    const p = { ...initialProgress(), catLevels: { miso: 5, ember: 8 } };
-    let r = createRun(p, ["pip", "miso", "ember"]);
-    expect(r.party.find((c) => c.id === "miso")!.guard).toBe(4);
-    expect(r.party.find((c) => c.id === "ember")!.guard).toBe(5);
-    r.party.find((c) => c.id === "miso")!.guard = 0;
-    r = nextRoom(clear(r));
-    const absorbed = r.events.reduce(
-      (sum, e) =>
-        sum + (e.type === "hit" && e.targetId === "miso" ? e.absorbed : 0),
-      0,
-    );
-    expect(r.party.find((c) => c.id === "miso")!.guard + absorbed).toBe(4);
-  });
-  it("Ice Ward reduces the next qualifying attacks and consumes charges once per attack", () => {
-    let r = createRun({ ...initialProgress(), catLevels: { luna: 5 } }, [
-      "pip",
-      "luna",
-      "miso",
-    ]);
-    const luna = r.party.find((c) => c.id === "luna")!;
-    luna.hp = 10;
-    r.order = ["pip", "e0", "luna", "miso", "e1"];
-    r.turn = 0;
-    r = endTurn(r);
-    const after = r.party.find((c) => c.id === "luna")!;
-    expect(after.hp).toBe(3);
-    expect(after.iceCharges).toBe(2);
-    expect(r.log.some((line) => line.includes("2 Ice Ward blocked"))).toBe(
-      true,
-    );
-  });
-  it("Mei's reactive healing is capped by charges and never revives from lethal damage", () => {
-    let r = createRun({ ...initialProgress(), catLevels: { clover: 5 } }, [
-      "pip",
-      "clover",
-      "miso",
-    ]);
-    r.party.find((c) => c.id === "clover")!.hp = 10;
-    r.order = ["pip", "e0", "clover", "miso", "e1"];
-    r.turn = 0;
-    r.enemies[0]!.plan = { kind: "attack", targetId: "clover" };
-    r = endTurn(r);
-    const mei = r.party.find((c) => c.id === "clover")!;
-    expect(mei.hp).toBe(3);
-    expect(mei.reactiveHealCharges).toBe(2);
-    mei.hp = 1;
-    r.order = ["pip", "e0", "clover", "miso", "e1"];
-    r.turn = 0;
-    r.enemies[0]!.plan = { kind: "attack", targetId: "clover" };
-    r = endTurn(r);
-    expect(r.party.find((c) => c.id === "clover")!.hp).toBe(0);
-  });
-  it("Pursian's opening bonus applies to one damaging cast and resets per room", () => {
-    let r = createRun({ ...initialProgress(), catLevels: { pip: 5 } }, [
-      "pip",
-      "miso",
-      "clover",
-    ]);
-    const power = abilityPower(r, r.party[0]!, r.party[0]!.abilities[0]!);
-    expect(power).toBe(7);
-    r = act(r, "strike", "e0");
-    expect(r.party[0]!.openingAttack).toBe(0);
-    expect(abilityPower(r, r.party[0]!, r.party[0]!.abilities[0]!)).toBe(5);
-    r = nextRoom(clear(r));
-    expect(r.party.find((c) => c.id === "pip")!.openingAttack).toBe(2);
-  });
-});
-
-describe("reactive passive preview consistency", () => {
-  it("predicts final HP including a surviving target's reactive heal", () => {
-    let r = start();
-    const target = r.enemies[0]!;
-    target.hp = 10;
-    target.reactiveHeal = 2;
-    target.reactiveHealCharges = 1;
-    const preview = damagePreview(
-      r,
-      r.party[0]!,
-      r.party[0]!.abilities[0]!,
-      target,
-    );
-    expect(preview.damage).toBe(4);
-    expect(preview.reactiveHealing).toBe(2);
-    expect(preview.remainingHp).toBe(8);
-    r = act(r, "strike", target.id);
-    expect(r.enemies[0]!.hp).toBe(preview.remainingHp);
-    expect(r.enemies[0]!.reactiveHealCharges).toBe(0);
   });
 });
 
@@ -1075,65 +945,9 @@ describe("enemy marks and combat events", () => {
   });
 });
 
-describe("Hearth blessing in combat", () => {
-  const catIds = ["pip", "miso", "clover"];
-  const withHearth = (generalLevel: number) => ({
-    ...initialProgress(),
-    generalLevel,
-  });
-  it("rank 8 gives +1 AP only in the first round of each room", () => {
-    let r = createRun(withHearth(8), catIds);
-    expect(r.ap).toBe(7);
-    expect(r.maxAp).toBe(6);
-    r = clear(r);
-    r = nextRoom(r);
-    expect(r.ap).toBe(7);
-    expect(createRun(withHearth(7), catIds).ap).toBe(6);
-  });
-  it("Second Wind raises the first fallen cat once per expedition", () => {
-    let r = createRun(withHearth(3), catIds);
-    const mei = r.party.find((c) => c.id === "clover")!;
-    mei.hp = 1;
-    r.enemies[0]!.plan = { kind: "attack", targetId: "clover" };
-    r = endTurn(r);
-    const risen = r.party.find((c) => c.id === "clover")!;
-    expect(risen.hp).toBe(Math.ceil(risen.maxHp * 0.4));
-    expect(r.secondWind).toBe(0);
-    expect(r.log.join(" ")).toContain("Second Wind!");
-    risen.hp = 1;
-    r.enemies.forEach((e) => (e.plan = { kind: "attack", targetId: "clover" }));
-    for (let i = 0; i < 6 && risen.hp > 0; i++) r = endTurn(r);
-    expect(r.party.find((c) => c.id === "clover")!.hp).toBe(0);
-  });
-  it("Second Wind restores 60 percent from rank 7", () => {
-    let r = createRun(withHearth(7), catIds);
-    r.party.find((c) => c.id === "clover")!.hp = 1;
-    r.enemies[0]!.plan = { kind: "attack", targetId: "clover" };
-    r = endTurn(r);
-    const risen = r.party.find((c) => c.id === "clover")!;
-    expect(risen.hp).toBe(Math.ceil(risen.maxHp * 0.6));
-  });
-  it("Second Wind prevents defeat when the last cat falls", () => {
-    let r = createRun(withHearth(3), catIds);
-    for (const cat of r.party) if (cat.id !== "clover") cat.hp = 0;
-    r.party.find((c) => c.id === "clover")!.hp = 1;
-    r.enemies[0]!.plan = { kind: "attack", targetId: "clover" };
-    r = endTurn(r);
-    expect(r.status).toBe("combat");
-    expect(r.party.find((c) => c.id === "clover")!.hp).toBeGreaterThan(0);
-  });
-  it("without Hearth rank 3 a fallen cat stays down", () => {
-    let r = createRun(withHearth(2), catIds);
-    r.party.find((c) => c.id === "clover")!.hp = 1;
-    r.enemies[0]!.plan = { kind: "attack", targetId: "clover" };
-    r = endTurn(r);
-    expect(r.party.find((c) => c.id === "clover")!.hp).toBe(0);
-  });
-});
-
 describe("automatic pass when no skill is usable", () => {
   it("passes Tuntun's turn after three Cinder jabs leave 1 AP and nothing else fits", () => {
-    let r = trained("ember");
+    let r = turnOf("ember");
     r.enemies.forEach((e) => (e.hp = e.maxHp = 200));
     r.ap = 4;
     r = act(r, "strike", "e0");
@@ -1147,7 +961,7 @@ describe("automatic pass when no skill is usable", () => {
     expect(r.log.join(" ")).toContain("Tuntun has no usable skills left");
   });
   it("keeps the turn while any skill is still usable", () => {
-    let r = trained("ember");
+    let r = turnOf("ember");
     r.enemies.forEach((e) => (e.hp = e.maxHp = 200));
     r = act(r, "strike", "e0");
     r = act(r, "strike", "e0");
@@ -1161,34 +975,30 @@ describe("automatic pass when no skill is usable", () => {
 describe("piercing attacks ignore every defense", () => {
   const needleOf = (r: Run) =>
     r.party[0]!.abilities.find((a) => a.id === "pierce")!;
-  it("deals its full power through armor, Guard and Ice Ward", () => {
-    let r = trained("pip");
+  it("deals its full power through armor and Guard", () => {
+    let r = turnOf("pip");
     const foe = r.enemies[0]!;
     foe.hp = foe.maxHp = 100;
     foe.armor = 2;
     foe.guard = 6;
     foe.guardTurns = 2;
-    foe.iceArmor = 2;
-    foe.iceCharges = 3;
     const needle = needleOf(r);
     const power = abilityPower(r, r.party[0]!, needle);
     expect(damagePreview(r, r.party[0]!, needle, foe)).toMatchObject({
       armor: 0,
       blocked: 0,
-      iceBlocked: 0,
       damage: power,
     });
     r = act(r, "pierce", "e0");
     expect(r.enemies[0]!.hp).toBe(100 - power);
-    // Nothing was spent: the shield and the Ice Ward charges are untouched.
+    // Nothing was spent: the shield is untouched.
     expect(r.enemies[0]!.guard).toBe(6);
-    expect(r.enemies[0]!.iceCharges).toBe(3);
     expect(r.log.join(" ")).toContain(
-      `${power} damage (${power} attack power, 0 armor, 0 Guard blocked, 0 Ice Ward blocked`,
+      `${power} damage (${power} attack power, 0 armor, 0 Guard blocked`,
     );
   });
   it("reported case: a 40 HP enemy with 2 armor takes the whole hit", () => {
-    let r = trained("pip");
+    let r = turnOf("pip");
     const foe = r.enemies[0]!;
     foe.hp = foe.maxHp = 40;
     foe.armor = 2;
@@ -1197,7 +1007,7 @@ describe("piercing attacks ignore every defense", () => {
     expect(r.enemies[0]!.hp).toBe(40 - power);
   });
   it("a regular attack on the same defended target is still mitigated", () => {
-    const r = trained("pip");
+    const r = turnOf("pip");
     const foe = r.enemies[0]!;
     foe.hp = foe.maxHp = 100;
     foe.armor = 2;
@@ -1209,20 +1019,18 @@ describe("piercing attacks ignore every defense", () => {
     expect(preview.damage).toBeLessThan(strike.power);
   });
   it("preview and resolution agree for every defense mix", () => {
-    for (const [armor, guard, charges] of [
-      [0, 0, 0],
-      [2, 0, 0],
-      [0, 6, 0],
-      [3, 4, 2],
+    for (const [armor, guard] of [
+      [0, 0],
+      [2, 0],
+      [0, 6],
+      [3, 4],
     ] as const) {
-      let r = trained("pip");
+      let r = turnOf("pip");
       const foe = r.enemies[0]!;
       foe.hp = foe.maxHp = 100;
       foe.armor = armor;
       foe.guard = guard;
       foe.guardTurns = guard ? 2 : 0;
-      foe.iceArmor = 2;
-      foe.iceCharges = charges;
       const needle = needleOf(r);
       const expected = damagePreview(r, r.party[0]!, needle, foe).damage;
       r = act(r, "pierce", "e0");
@@ -1303,8 +1111,7 @@ describe("Dagger line", () => {
 
 describe("Taunt on attacks and curses", () => {
   const tauntRun = (seed = 1) => {
-    const p = { ...initialProgress(), catLevels: { miso: 3 } };
-    const r = createRun(p, ["miso", "pip", "clover"], seed);
+    const r = createRun(initialProgress(), ["miso", "pip", "clover"], seed);
     r.enemies.forEach((e) => (e.hp = e.maxHp = 500));
     return turn(r, "miso");
   };
@@ -1346,32 +1153,14 @@ describe("critical hits", () => {
     const hit = act(r, "strike", "e0");
     expect(hit.events.every((e) => !e.crit)).toBe(true);
   });
-  it("use 10 percent for everyone and add Hearth bonuses only for cats", () => {
+  it("use 10 percent for everyone", () => {
     const base = createRun(initialProgress(), party, 1, { crit: "on" });
     expect(base.critChance).toBe(10);
     expect(base.enemyCritChance).toBe(10);
-    for (const [rank, chance] of [
-      [5, 10],
-      [6, 15],
-      [8, 20],
-    ] as const) {
-      const r = createRun(
-        { ...initialProgress(), generalLevel: rank },
-        party,
-        1,
-        {
-          crit: "on",
-        },
-      );
-      expect(r.critChance).toBe(chance);
-      expect(r.enemyCritChance).toBe(10);
-    }
   });
-  it("the Run's base chance ignores mastery, training and stat Trinkets", () => {
+  it("the Run's base chance ignores stat Trinkets", () => {
     const rich: Progress = {
       ...initialProgress(),
-      xp: 1500,
-      catLevels: { pip: 8 },
       equipment: { pip: "Iron bell" },
     };
     expect(createRun(rich, party, 1, { crit: "on" }).critChance).toBe(10);
@@ -1412,9 +1201,10 @@ describe("critical hits", () => {
   it("roll each target of an area attack separately", () => {
     const rates = new Set<number>();
     for (let seed = 1; seed <= 40; seed++) {
-      const p = { ...initialProgress(), catLevels: { ember: 3 } };
       let r = turn(
-        createRun(p, ["ember", "pip", "miso"], seed, { crit: 50 }),
+        createRun(initialProgress(), ["ember", "pip", "miso"], seed, {
+          crit: 50,
+        }),
         "ember",
       );
       r.enemies.forEach((e) => (e.hp = e.maxHp = 500));
@@ -1454,7 +1244,7 @@ describe("lifesteal and Miso's shield", () => {
       e.armor = e.guard = 0;
     });
   it("Flame paw heals Tuntun for 30 percent of the damage dealt, rounded up", () => {
-    let r = trained("ember");
+    let r = turnOf("ember");
     foes(r);
     r.party[0]!.hp = 10;
     const power = abilityPower(r, r.party[0]!, r.party[0]!.abilities[1]!);
@@ -1468,20 +1258,20 @@ describe("lifesteal and Miso's shield", () => {
     );
   });
   it("only drains from damage that reaches HP and never over max HP", () => {
-    let r = trained("ember");
+    let r = turnOf("ember");
     foes(r);
     r.enemies[0]!.armor = 999;
     r.party[0]!.hp = 10;
     r = act(r, "slam", "e0");
     expect(r.party[0]!.hp).toBe(10);
-    r = trained("ember");
+    r = turnOf("ember");
     foes(r);
     r.party[0]!.hp = r.party[0]!.maxHp - 1;
     r = act(r, "slam", "e0");
     expect(r.party[0]!.hp).toBe(r.party[0]!.maxHp);
   });
   it("Sweeping embers drains once per enemy hit", () => {
-    let r = trained("ember");
+    let r = turnOf("ember");
     foes(r);
     r.party[0]!.hp = 5;
     const sweep = r.party[0]!.abilities.find((a) => a.id === "cleave")!;
@@ -1508,7 +1298,7 @@ describe("lifesteal and Miso's shield", () => {
     expect(hits.every((e) => (e as { crit?: boolean }).crit)).toBe(true);
   });
   it("Miso's Stand behind me also shields him for three turns", () => {
-    let r = trained("miso");
+    let r = turnOf("miso");
     foes(r);
     r = act(r, "taunt", "miso");
     expect(r.tauntId).toBe("miso");
@@ -1613,7 +1403,7 @@ describe("misses and evasion", () => {
 
 describe("cooldown ready events", () => {
   it("announces when a cooling-down skill becomes usable again", () => {
-    let r = trained("ember");
+    let r = turnOf("ember");
     r.enemies.forEach((e) => (e.hp = e.maxHp = 500));
     r = act(r, "slam", "e0");
     const slam = r.party[0]!.abilities.find((a) => a.id === "slam")!;
@@ -1653,11 +1443,11 @@ describe("curse lowers received healing too", () => {
   });
   it("applies to every target of a group heal", () => {
     let r = turn(start(), "clover");
-    r = trained("clover");
+    r = turnOf("clover");
     r.party.forEach((c) => (c.hp = 1));
     r.party.find((c) => c.id === "pip")!.curse = 3;
     r.party.find((c) => c.id === "pip")!.curseTurns = 2;
-    const power = abilityPower(r, r.party[0]!, SIGNATURE_ABILITIES.clover!);
+    const power = abilityPower(r, r.party[0]!, r.party[0]!.abilities[2]!);
     r = act(r, "renewal", "clover");
     const gained = (id: string) => r.party.find((c) => c.id === id)!.hp - 1;
     const others = r.party.filter((c) => c.id !== "pip");
@@ -1680,7 +1470,7 @@ describe("Mei lifts curses", () => {
     expect(r.log.some((l) => l.includes("lifts the curse on Miso"))).toBe(true);
   });
   it("Circle of renewal lifts every curse even when everyone is at full HP", () => {
-    let r = trained("clover");
+    let r = turnOf("clover");
     expect(act(r, "renewal", "clover")).toBe(r);
     for (const c of r.party.slice(1)) {
       c.curse = 1;
@@ -1757,10 +1547,10 @@ describe("ability reach", () => {
 });
 
 describe("lantern easter egg", () => {
-  it("grants 1000 gold and XP up to the cap, then does nothing", () => {
+  it("grants 1000 gold up to the cap, then does nothing", () => {
     let p = initialProgress();
     for (let i = 0; i < LAMP_BOOST_MAX; i++) p = lampBoost(p);
-    expect([p.gold, p.xp, p.lampBoosts]).toEqual([5030, 5000, 5]);
+    expect([p.gold, p.lampBoosts]).toEqual([5030, 5]);
     expect(lampBoost(p)).toBe(p);
   });
   it("is kept by the save, and older saves start at zero", () => {

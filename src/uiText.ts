@@ -1,38 +1,15 @@
-import { ITEM_BONUS, REVIVE_ABILITY, type TrinketBonus } from "./game";
-import { HEARTH_TRACK, MAX_TRAINING_RANK, trainingTrack } from "./progression";
+import { CATS, ITEM_BONUS, type TrinketBonus } from "./game";
 import type { Translate } from "./i18n";
 
-/** The next training rank for a cat, as one line in the chosen language. */
-export function nextTrainingText(
-  catId: string,
-  rank: number,
-  t: Translate,
-): string {
-  if (rank >= MAX_TRAINING_RANK) return t("Maximum training rank reached.");
-  const next = trainingTrack(catId)[rank];
-  return next
-    ? t("Next rank {n} · {title}: {desc}", {
-        n: next.rank,
-        title: t(next.title),
-        desc: t(next.description),
-      })
-    : t("No training available.");
-}
-export function nextHearthText(rank: number, t: Translate): string {
-  if (rank >= MAX_TRAINING_RANK) return t("Maximum Hearth rank reached.");
-  const next = HEARTH_TRACK[rank]!;
-  return t("Next rank {n} · {title}: {desc}", {
-    n: next.rank,
-    title: t(next.title),
-    desc: t(next.description),
-  });
-}
 export const ROOM_NAMES = [
   "Whispering entrance",
   "The forgotten hall",
   "The king beneath",
 ];
 export const ROOM_PATH = ["Entrance", "Forgotten hall", "Boss chamber"];
+
+const revivePercent = () =>
+  CATS.flatMap((c) => c.abilities).find((a) => a.id === "revive")!.power;
 
 function skillText(
   skill: NonNullable<TrinketBonus["skill"]>,
@@ -48,7 +25,7 @@ function skillText(
       });
     case "revive":
       return t("Return to the hearth revives at {n}%", {
-        n: REVIVE_ABILITY.power + n,
+        n: revivePercent() + n,
       });
     case "taunt":
       return t("+{n} shield on Stand behind me", { n });

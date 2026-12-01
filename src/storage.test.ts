@@ -91,7 +91,7 @@ describe("saved progress", () => {
 
 describe("backup of a save about to be reset", () => {
   it("keeps the latest unreadable save unchanged", () => {
-    for (const bad of ["{broken", '{"version":1,"gold":-5}']) {
+    for (const bad of ["{broken", '{"version":2,"gold":-5}']) {
       memory.set(SAVE_KEY, bad);
       expect(loadProgress()).toEqual(initialProgress());
       expect(memory.get(BACKUP_KEY)).toBe(bad);

@@ -27,7 +27,7 @@ describe("tutorial steps", () => {
     );
     const phases = TUTORIAL_STEPS.map((s) => s.phase);
     expect(phases.indexOf("battle")).toBe(phases.lastIndexOf("lobby") + 1);
-    expect(phases.slice(0, 4).every((p) => p === "lobby")).toBe(true);
+    expect(phases.slice(0, 3).every((p) => p === "lobby")).toBe(true);
   });
   it("starts the practice battle once and finishes on the last step", () => {
     expect(TUTORIAL_STEPS.filter((s) => s.next === "practice")).toHaveLength(1);
@@ -40,11 +40,8 @@ describe("tutorial steps", () => {
     const text = TUTORIAL_STEPS.map((s) => `${s.title} ${s.body}`).join(" ");
     for (const word of [
       "Add to party",
-      "training",
+      "trinket",
       "gold",
-      "XP",
-      "mastery",
-      "Hearth",
       "initiative",
       "ability points",
       "Pass to",

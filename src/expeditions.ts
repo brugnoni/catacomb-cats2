@@ -10,7 +10,7 @@ export interface Expedition {
   id: string;
   name: string;
   theme: string;
-  /** Multiplies the gold and XP of every room. */
+  /** Multiplies the gold of every room. */
   rewardMultiplier: number;
   /** Victories in another Expedition needed to open this one. */
   unlock?: { from: string; wins: number };
@@ -106,23 +106,20 @@ export function expeditionById(id: string): Expedition {
 export const expeditionUnlocked = (progress: Wins, e: Expedition) =>
   !e.unlock || (progress.expeditionWins[e.unlock.from] ?? 0) >= e.unlock.wins;
 /** Loot for clearing a room (0-2). Banked when the boss falls. */
-export const ROOM_REWARD = { gold: [40, 60, 80], xp: [30, 45, 60] } as const;
+export const ROOM_REWARD = { gold: [40, 60, 80] } as const;
 /** Room loot of an Expedition (the first one by default). */
 export const roomReward = (room: number, expedition = EXPEDITIONS[0]!.id) => {
   const { rewardMultiplier } = expeditionById(expedition);
   return {
     gold: Math.round((ROOM_REWARD.gold[room] ?? 0) * rewardMultiplier),
-    xp: Math.round((ROOM_REWARD.xp[room] ?? 0) * rewardMultiplier),
   };
 };
-/** Gold and XP for clearing all three rooms of an Expedition. */
-export const expeditionReward = (expedition: string) =>
-  [0, 1, 2].reduce(
-    (sum, room) => {
-      const loot = roomReward(room, expedition);
-      return { gold: sum.gold + loot.gold, xp: sum.xp + loot.xp };
-    },
-    { gold: 0, xp: 0 },
-  );
+/** Gold for clearing all three rooms of an Expedition. */
+export const expeditionReward = (expedition: string) => ({
+  gold: [0, 1, 2].reduce(
+    (sum, room) => sum + roomReward(room, expedition).gold,
+    0,
+  ),
+});
 /** Base loot of the first Expedition. */
 export const EXPEDITION_REWARD = expeditionReward(EXPEDITIONS[0]!.id);

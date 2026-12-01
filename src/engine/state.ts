@@ -138,14 +138,6 @@ export function clearEffects(unit: Unit) {
 export function prepareRoom(unit: Unit) {
   clearEffects(unit);
   unit.cooldowns = {};
-  const p = unit.passives;
-  unit.guard = p.openingGuard;
-  unit.guardTurns = p.openingGuard > 0 ? 2 : 0;
-  unit.iceArmor = p.iceArmor;
-  unit.iceCharges = p.iceCharges;
-  unit.reactiveHeal = p.reactiveHeal;
-  unit.reactiveHealCharges = p.reactiveHealCharges;
-  unit.openingAttack = p.openingAttack;
 }
 
 /** Snack bag: heals as the room opens. */

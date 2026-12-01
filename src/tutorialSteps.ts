@@ -44,18 +44,11 @@ export const TUTORIAL_STEPS: TutorialStep[] = [
     body: "This is your camp. You lead a company of five cats, and every expedition takes three of them underground. Choose who goes with Add to party or Remove from party. HP is a cat's health and INIT decides who acts first.",
   },
   {
-    id: "training",
+    id: "trinkets",
     phase: "lobby",
-    spot: ".cat-card .train-button, .cat-card .trinket-worn, .bag",
-    title: "Training, gold and trinkets",
-    body: "Gold buys training for one cat. Each rank improves its stats, and rank 3 unlocks a signature skill. A trinket gives one cat a small bonus. You earn gold by clearing rooms, but they are only banked when you beat the boss.",
-  },
-  {
-    id: "xp",
-    phase: "lobby",
-    spot: ".xp-summary, .camp-upgrades",
-    title: "XP, mastery and the Hearth",
-    body: "XP is never spent: every 150 XP raises the mastery level of all your cats. The Hearth blessing on the right is bought with gold and helps every cat: more HP, power and critical chance, and a Second Wind that stands up the first cat to fall.",
+    spot: ".cat-card .trinket-worn, .bag",
+    title: "Gold and trinkets",
+    body: "A trinket gives one cat a small bonus; pick it in the Bag. You earn gold by clearing rooms, but it is only banked when you beat the boss.",
   },
   {
     id: "rooms",
@@ -122,7 +115,7 @@ export const TUTORIAL_STEPS: TutorialStep[] = [
     phase: "battle",
     spot: ".result",
     title: "Loot and what comes next",
-    body: "Clearing a room gives gold, XP and sometimes a Trinket, but they are only banked when the boss falls. Practice rewards are not kept. You can open this tutorial again any time from the Tutorial button.",
+    body: "Clearing a room gives gold and sometimes a Trinket, but they are only banked when the boss falls. Practice rewards are not kept. You can open this tutorial again any time from the Tutorial button.",
     next: "finish",
   },
 ];

@@ -22,10 +22,6 @@ import { itemBonusText } from "./uiText";
 const PARTY = ["miso", "pip", "clover"];
 const owned = { ...initialProgress(), inventory: [...ITEMS] };
 const wear = (cat: string, item: string) => equip(owned, cat, item);
-const trained = (cat: string, item: string) => ({
-  ...wear(cat, item),
-  catLevels: { [cat]: 3 },
-});
 const cat = (r: Run, id: string) => r.party.find((u) => u.id === id)!;
 const skill = (r: Run, id: string, ability: string) =>
   cat(r, id).abilities.find((a) => a.id === ability)!;
@@ -112,8 +108,8 @@ const TRINKETS: Record<string, [string, Record<string, unknown>]> = {
 function changes(item: string) {
   const out: Record<string, unknown> = {};
   for (const id of CATS_IDS) {
-    const bare = buildCat(trained(id, ""), id);
-    const worn = buildCat(trained(id, item), id);
+    const bare = buildCat(wear(id, ""), id);
+    const worn = buildCat(wear(id, item), id);
     for (const stat of [
       "maxHp",
       "initiative",
@@ -149,7 +145,7 @@ describe("every Trinket", () => {
   );
 });
 
-/** Who gets nothing from a Trinket, with signature skills unlocked. */
+/** Who gets nothing from a Trinket. */
 const NOBODY_ELSE = (user: string) => CATS_IDS.filter((id) => id !== user);
 const IDLE: Record<string, string[]> = {
   "Herb pouch": NOBODY_ELSE("clover"),
@@ -164,7 +160,7 @@ const IDLE: Record<string, string[]> = {
 describe("no effect on the wearer", () => {
   it.each(Object.keys(TRINKETS))("%s is marked exactly there", (item) => {
     expect(
-      CATS_IDS.filter((id) => trinketIdle(trained(id, item), id, item)),
+      CATS_IDS.filter((id) => trinketIdle(wear(id, item), id, item)),
     ).toEqual(IDLE[item] ?? []);
   });
 });
@@ -172,12 +168,6 @@ describe("no effect on the wearer", () => {
 describe("an empty slot", () => {
   it("is never marked as having no effect", () => {
     expect(trinketIdle(owned, "miso", "")).toBe(false);
-  });
-});
-
-describe("no effect before the skill is unlocked", () => {
-  it("marks Beacon stone on an untrained Miso", () => {
-    expect(trinketIdle(owned, "miso", "Beacon stone")).toBe(true);
   });
 });
 
@@ -236,7 +226,7 @@ describe("Brave bell", () => {
     expect(dealt(miso.maxHp / 2 - 1)).toBe(6);
   });
   it("keeps preview and resolution equal when lifesteal crosses half mid-sweep", () => {
-    const p = trained("ember", "Brave bell");
+    const p = wear("ember", "Brave bell");
     const r = turnOf(createRun(p, ["miso", "ember", "clover"]), "ember");
     const ember = cat(r, "ember");
     ember.hp = Math.ceil(ember.maxHp / 2) - 1;
@@ -298,7 +288,7 @@ describe("Snack bag", () => {
 
 describe("Pocket lantern", () => {
   it("makes only the wearer's Guards last one more turn, and says so", () => {
-    const p = trained("miso", "Pocket lantern");
+    const p = wear("miso", "Pocket lantern");
     const r = turnOf(createRun(p, PARTY), "miso");
     expect(cat(act(r, "guard", "pip"), "pip").guardTurns).toBe(4);
     expect(cat(act(r, "taunt", "miso"), "miso").guardTurns).toBe(4);
@@ -320,7 +310,7 @@ describe("skill Trinkets", () => {
     );
   });
   it("Hearthstone revives at 75%", () => {
-    const p = trained("clover", "Hearthstone");
+    const p = wear("clover", "Hearthstone");
     const r = turnOf(createRun(p, PARTY), "clover");
     cat(r, "miso").hp = 0;
     const revive = skill(r, "clover", "revive");

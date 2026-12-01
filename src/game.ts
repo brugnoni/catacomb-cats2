@@ -13,8 +13,6 @@ export type {
 } from "./engine/model";
 export {
   CATS,
-  SIGNATURE_ABILITIES,
-  REVIVE_ABILITY,
   ITEMS,
   ITEM_BONUS,
   TRINKET_DROP_CHANCE,
@@ -43,8 +41,6 @@ export {
   claimRewards,
   holdLootSeed,
   releaseLootSeed,
-  upgradeCost,
-  buyUpgrade,
   equip,
   lampBoost,
   LAMP_BOOST_MAX,

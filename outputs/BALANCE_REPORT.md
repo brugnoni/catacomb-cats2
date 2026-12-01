@@ -12,7 +12,18 @@ BALANCE_REPORT=1 SIM_OUT=report.txt SIM_SEEDS=16 SIM_STAGES=0,2,4,6,9,12 SIM_BOT
 
 - **Medium**: attentive casual player. Revives, heals below 60% HP, shields the cat the strongest enemy has marked, blesses, then spends AP on the best damage per AP. Target: **75-85%** wins.
 - **Optimal**: beam search over the rest of each round using the deterministic engine (crits off). Target: **92-97%**.
-- `playerAfter(wins, team)` builds a typical save: 180 gold and 135 XP per victory, spent round-robin on the team's training, then the Hearth up to half the training rank.
+- `playerAfter(wins, team)` builds a typical save: after the first victory the team wears Trinkets. Before December 2026 it also spent gold on training and the Hearth; the sections below that mention ranks, Hearth, mastery, XP or Ascension describe removed rules.
+
+## Current: no numeric progression (1 December 2026)
+
+Training, the Hearth, mastery and XP were removed and every skill is available from the start. No balance value changed. Medium bot, 20 seeds, 10 teams, luck off:
+
+| Stage (wins) | Win rate | Rounds per Run | HP left after rooms 1 / 2 |
+| ------------ | -------- | -------------- | ------------------------- |
+| 0            | 99%      | 15.2           | 98% / 81%                 |
+| 1            | 100%     | 15.6           | 98% / 85%                 |
+
+**Known gap:** the first descent is far above the 75-85% target and room 1 costs almost no HP. The balance ticket of the MVP tunes it.
 
 ## Before (initial balance)
 

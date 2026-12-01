@@ -53,9 +53,6 @@
   grid-template-rows: subgrid;
   row-gap: 6px;
 }
-.cat-info > .milestone-progress {
-  align-self: start;
-}
 
 /* Heal: the healed units' borders flash green for 1s */
 .combatant.heal-0 {
@@ -173,15 +170,9 @@
   height: 180px;
   filter: drop-shadow(3px 5px 0 #0b1018aa);
 }
-.guide-ranks {
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-}
 @media (max-width: 760px) {
   .guide-cat .cat-sheet {
     grid-template-columns: 1fr;
-  }
-  .guide-ranks {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 .skills-heading {
@@ -213,11 +204,6 @@
 }
 .ability-card .ability-detail {
   max-width: none;
-}
-.ability-unlock {
-  margin-top: 4px;
-  font-size: 14px;
-  color: #cdb7ef;
 }
 .relic-pick {
   text-align: center;

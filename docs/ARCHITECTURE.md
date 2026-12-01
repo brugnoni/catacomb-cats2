@@ -4,11 +4,11 @@ How the code is built. Process rules are in `CLAUDE.md`.
 
 ## Engine
 
-`src/game.ts` is only a facade re-exporting the public API of `src/engine/`, a pure, immutable rules engine layered `model` (types) → `data` (cats, abilities, items) → `units` (builders) → `state` (turn order, marks, RNG, effects) → `abilities` (availability, power) → `damage` → `enemyAI` → `actions` (`createRun`, `act`, `endTurn`, `nextRoom`, `pickRelic`), plus `relics` and `save` (`parseProgress`, upgrades).
+`src/game.ts` is only a facade re-exporting the public API of `src/engine/`, a pure, immutable rules engine layered `model` (types) → `data` (cats, abilities, items) → `units` (builders) → `state` (turn order, marks, RNG, effects) → `abilities` (availability, power) → `damage` → `enemyAI` → `actions` (`createRun`, `act`, `endTurn`, `nextRoom`, `pickRelic`), plus `relics` and `save` (`parseProgress`, equipment, Skins).
 
 - Imports only go down that list. Add new public names to the facade. ESLint stops the UI from importing `engine/` and the engine from importing anything above it except `progression` and `expeditions`.
 - Public actions clone state and return a new `Run`; invalid actions return the _same_ object (tests rely on `toBe(r)`).
-- `src/progression.ts` holds shared balance data (training tracks, Hearth, mastery, crit constants). Engine, UI and FAQ read from it. `src/expeditions.ts` defines Expeditions (only the first is offered), rooms, unlocks and rewards.
+- `src/progression.ts` holds shared balance data (crit, miss, Guard and room heal constants). Engine, UI and FAQ read from it. `src/expeditions.ts` defines Expeditions (only the first is offered), rooms, unlocks and rewards.
 - Enemy turns: `planRound` stores what every living enemy declares when a round starts (`Unit.plan`, built by `planEnemyAction` in `engine/state.ts`); `resolveEnemies` executes it and `enemyIntent` previews it. Taunt moves pending attacks only.
 
 ## Determinism

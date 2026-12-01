@@ -140,15 +140,11 @@ function Game({ onLanguage }: { onLanguage: (lang: Lang) => void }) {
       return;
     }
     if (run?.status === "victory") {
-      setNotice(
-        t(
-          "Expedition complete. Your treasures and experience are safely home.",
-        ),
-      );
+      setNotice(t("Expedition complete. Your treasures are safely home."));
       // Stored again so a failed save at victory is retried and reported.
       storeProgress(progress);
     } else
-      setNotice(t("The expedition is over. Your permanent upgrades are safe."));
+      setNotice(t("The expedition is over. Your banked treasures are safe."));
     setRun(null);
   };
   return (
@@ -170,7 +166,6 @@ function Game({ onLanguage }: { onLanguage: (lang: Lang) => void }) {
             <span className="currency">
               {progress.gold} {t("gold")}
             </span>
-            <span>{progress.xp} XP</span>
             <label className="lang-switch">
               <span>{t("Language")}</span>
               <select

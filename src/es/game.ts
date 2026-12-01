@@ -1,4 +1,4 @@
-/** Spanish for game content: names, training, Hearth and the engine's messages. */
+/** Spanish for game content: names and the engine's messages. */
 export const GAME: Record<string, string> = {
   // Roles
   Vanguard: "Vanguardia",
@@ -130,115 +130,11 @@ export const GAME: Record<string, string> = {
   "{n} hits": "{n} golpes",
   enemy: "enemigo",
   ally: "aliado",
-  // Training titles
-  "Sturdy paws": "Patas robustas",
-  "Shield practice": "Práctica de escudo",
-  "Ready stance": "Postura lista",
-  "Prepared defender": "Defensor preparado",
-  "Hold the line": "Mantén la línea",
-  "Veteran claws": "Garras veteranas",
-  "Burrow guardian": "Guardián de la Madriguera",
-  "Moon studies": "Estudios lunares",
-  "Quick incantation": "Conjuro rápido",
-  "Brighter blessing": "Bendición más brillante",
-  "Ice ward": "Barrera de hielo",
-  "Focused moonlight": "Luz de luna enfocada",
-  "Astral rhythm": "Ritmo astral",
-  "Winter moon": "Luna de invierno",
-  "Gentle paws": "Patas gentiles",
-  "First responder": "Primera respuesta",
-  "Restorative touch": "Toque reparador",
-  "Soothing spirit": "Espíritu sereno",
-  "Steady hands": "Manos firmes",
-  "Healing rhythm": "Ritmo sanador",
-  "Unbroken spirit": "Espíritu inquebrantable",
-  "Light feet": "Pies ligeros",
-  "Sharp edge": "Filo afilado",
-  "Cave runner": "Corredor de cuevas",
-  Ambush: "Emboscada",
-  "Honed claws": "Garras afiladas",
-  "Fleet scout": "Explorador veloz",
-  "Perfect opening": "Apertura perfecta",
-  "Iron constitution": "Constitución de hierro",
-  "Heavy paws": "Patas pesadas",
-  "Battle rhythm": "Ritmo de batalla",
-  "Battle ready": "Listo para la batalla",
-  "Tempered strength": "Fuerza templada",
-  "Relentless stride": "Zancada implacable",
-  "Forged in fire": "Forjado en fuego",
-  // Training descriptions
-  "+3 max HP.": "+3 PV máx.",
-  "+2 max HP and +1 Guard power.": "+2 PV máx. y +1 de poder de Guardia.",
-  "Unlock Taunt: draw enemy attacks until your next turn.":
-    "Desbloquea Provocación: atrae los ataques enemigos hasta tu siguiente turno.",
-  "+3 max HP and +1 initiative.": "+3 PV máx. y +1 de iniciativa.",
-  "Start each room with a 4-point Guard shield.":
-    "Empieza cada sala con un escudo de Guardia de 4 puntos.",
-  "+3 max HP and +1 attack power.": "+3 PV máx. y +1 de poder de ataque.",
-  "+3 max HP, +1 Guard power; opening shield improves to 6 points.":
-    "+3 PV máx., +1 de poder de Guardia; el escudo inicial mejora a 6 puntos.",
-  "+1 max HP and +1 attack power.": "+1 PV máx. y +1 de poder de ataque.",
-  "+1 max HP and +1 initiative.": "+1 PV máx. y +1 de iniciativa.",
-  "Unlock Moonwell: raise shared AP by 2 for this room, once per room.":
-    "Desbloquea Pozo lunar: sube en 2 los PA compartidos durante esta sala, una vez por sala.",
-  "+1 Inspired blessing power.": "+1 de poder de la bendición Inspirado.",
-  "Start each room reducing damage by 2 for the next 3 incoming attacks.":
-    "Empieza cada sala reduciendo en 2 el daño de los siguientes 3 ataques recibidos.",
-  "+2 max HP and +1 attack power.": "+2 PV máx. y +1 de poder de ataque.",
-  "+1 initiative and +1 Inspired blessing power.":
-    "+1 de iniciativa y +1 de poder de la bendición Inspirado.",
-  "+3 max HP; Ice Ward protects against 4 incoming attacks per room.":
-    "+3 PV máx.; la Barrera de hielo protege contra 4 ataques recibidos por sala.",
-  "+2 max HP and +1 healing power.": "+2 PV máx. y +1 de poder de curación.",
-  "Unlock a choice: heal the party or revive one fallen ally at 60% HP.":
-    "Desbloquea una elección: curar al equipo o revivir a un aliado caído con el 60% de PV.",
-  "Recover 2 HP when an attack damages you, up to 3 times per room.":
-    "Recupera 2 PV cuando un ataque te daña, hasta 3 veces por sala.",
-  "+1 initiative and +1 healing power.":
-    "+1 de iniciativa y +1 de poder de curación.",
-  "+3 max HP; Soothing Spirit can trigger 5 times per room.":
-    "+3 PV máx.; el Espíritu sereno puede activarse 5 veces por sala.",
-  "Unlock Needle strike: a precise attack that ignores armor.":
-    "Desbloquea Estocada de aguja: un ataque preciso que ignora la armadura.",
-  "+2 max HP and +1 initiative.": "+2 PV máx. y +1 de iniciativa.",
-  "Your first damaging skill each room gains +2 attack power.":
-    "Tu primera habilidad de daño de cada sala gana +2 de poder de ataque.",
-  "+2 max HP, +1 attack power; Ambush improves to +3 power.":
-    "+2 PV máx., +1 de poder de ataque; la Emboscada mejora a +3 de poder.",
-  "Unlock Sweeping embers: strike every living enemy.":
-    "Desbloquea Brasas arrasadoras: golpea a todos los enemigos vivos.",
-  "Start each room with a 3-point Guard shield.":
-    "Empieza cada sala con un escudo de Guardia de 3 puntos.",
-  "+3 max HP, +1 attack power; opening shield improves to 5 points.":
-    "+3 PV máx., +1 de poder de ataque; el escudo inicial mejora a 5 puntos.",
-  // Hearth
-  "Warm embers": "Brasas cálidas",
-  "Sharpened claws": "Garras amoladas",
-  "Second Wind": "Segundo aliento",
   "Thick fur": "Pelaje denso",
-  "Soothing light": "Luz serena",
-  "Hunter's focus": "Enfoque de cazador",
-  "Stronger flame": "Llama más fuerte",
-  Hearthlight: "Luz del hogar",
-  "+2 max HP and +1 initiative for every cat.":
-    "+2 PV máx. y +1 de iniciativa para cada gato.",
-  "+1 attack power for every cat.": "+1 de poder de ataque para cada gato.",
-  "+1 attack power and +5% critical chance for every cat.":
-    "+1 de poder de ataque y +5% de probabilidad de crítico para cada gato.",
-  "Once per expedition, the first cat to fall rises at once with 40% HP.":
-    "Una vez por expedición, el primer gato que cae se levanta al instante con el 40% de PV.",
-  "+3 max HP and +1 initiative for every cat.":
-    "+3 PV máx. y +1 de iniciativa para cada gato.",
-  "+1 healing, Guard and Inspired power for every cat.":
-    "+1 de poder de curación, Guardia e Inspirado para cada gato.",
-  "Second Wind restores 60% HP. +3 max HP for every cat.":
-    "Segundo aliento restaura el 60% de PV. +3 PV máx. para cada gato.",
-  "+1 AP in the first round of every room and +5% critical chance for every cat.":
-    "+1 PA en la primera ronda de cada sala y +5% de probabilidad de crítico para cada gato.",
   // Engine log lines
   "The descent begins.": "El descenso comienza.",
-  "Room rewards: +{1} gold, +{2} XP. Spoils are banked when the boss is defeated.":
-    "Recompensas de sala: +{1} de oro, +{2} XP. El botín se guarda al derrotar al jefe.",
+  "Room rewards: +{1} gold. Spoils are banked when the boss is defeated.":
+    "Recompensas de sala: +{1} de oro. El botín se guarda al derrotar al jefe.",
   "Trinket found: {1}.": "Amuleto encontrado: {1}.",
   "No new Trinket to find: +{1} gold.":
     "No quedan amuletos nuevos: +{1} de oro.",
@@ -252,8 +148,8 @@ export const GAME: Record<string, string> = {
   "The Hollow King is defeated!": "¡El Rey Hueco ha sido derrotado!",
   "Room cleared. Choose your next descent.":
     "Sala superada. Elige tu próximo descenso.",
-  "Your expedition has fallen. Permanent upgrades remain.":
-    "Tu expedición ha caído. Las mejoras permanentes se conservan.",
+  "Your expedition has fallen. Banked treasures remain.":
+    "Tu expedición ha caído. Los tesoros guardados se conservan.",
   "{1}'s Guard fades.": "La Guardia de {1} se desvanece.",
   "{1} is no longer cursed.": "{1} ya no sufre la maldición.",
   "{1} lifts the curse on {2}.": "{1} libera a {2} de la maldición.",
@@ -267,10 +163,8 @@ export const GAME: Record<string, string> = {
     "{1} renueva Inspirado +{2} durante {3} turnos.",
   "{1} gains Inspired +{2} for {3} turns.":
     "{1} gana Inspirado +{2} durante {3} turnos.",
-  "{1} hits {2}: {3} damage ({4} attack power, {5} armor, {6} Guard blocked, {7} Ice Ward blocked; {8}/{9} HP).":
-    "{1} golpea a {2}: {3} de daño ({4} de poder de ataque, {5} de armadura, {6} bloqueado por Guardia, {7} bloqueado por Barrera de hielo; {8}/{9} PV).",
-  "{1} triggers Soothing Spirit: +{2} HP ({3} charges left; {4}/{5} HP).":
-    "{1} activa el Espíritu sereno: +{2} PV ({3} cargas restantes; {4}/{5} PV).",
+  "{1} hits {2}: {3} damage ({4} attack power, {5} armor, {6} Guard blocked; {7}/{8} HP).":
+    "{1} golpea a {2}: {3} de daño ({4} de poder de ataque, {5} de armadura, {6} bloqueado por Guardia; {7}/{8} PV).",
   "{1} reflects {2} damage to {3} ({4}/{5} HP).":
     "{1} refleja {2} de daño a {3} ({4}/{5} PV).",
   "{1} heals {2}: +{3} HP ({4} healing power; {5}/{6} HP).":
@@ -297,8 +191,6 @@ export const GAME: Record<string, string> = {
     "{1} pasa automáticamente: no quedan PA compartidos.",
   "{1} has no usable skills left and passes.":
     "{1} no tiene habilidades utilizables y pasa.",
-  "Second Wind! {1} rises at {2}% HP ({3}/{4}). It works once per expedition.":
-    "¡Segundo aliento! {1} se levanta con el {2}% de PV ({3}/{4}). Funciona una vez por expedición.",
   "{1} scores a critical hit on {2}!": "¡{1} asesta un golpe crítico a {2}!",
   "{1} lands a critical heal on {2}!":
     "¡{1} logra una curación crítica en {2}!",

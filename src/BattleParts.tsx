@@ -43,15 +43,14 @@ export function BattleResult({
           <h2>{t("The way opens.")}</h2>
           <div className="reward-details">
             <p>
-              {t("Room reward: +{gold} gold, +{xp} XP.", {
+              {t("Room reward: +{gold} gold.", {
                 gold: roomReward(run.room, run.expedition).gold,
-                xp: roomReward(run.room, run.expedition).xp,
               })}
             </p>
             <DropLine run={run} />
             <p>
               {t(
-                "Added to expedition loot. Gold, XP and items are banked when the boss is defeated.",
+                "Added to expedition loot. Gold and items are banked when the boss is defeated.",
               )}
             </p>
             <p>
@@ -90,12 +89,11 @@ export function BattleResult({
           </h2>
           <p>
             {run.status === "victory"
-              ? t("Bring home {gold} gold, {xp} XP and your discoveries.", {
+              ? t("Bring home {gold} gold and your discoveries.", {
                   gold: run.gold,
-                  xp: run.xp,
                 })
               : t(
-                  "Your permanent upgrades remain. Return home and choose a new team.",
+                  "Your banked treasures remain. Return home and choose a new team.",
                 )}
           </p>
           {run.status === "victory" && <DropLine run={run} />}
@@ -129,7 +127,7 @@ export function FieldNotes({
       <span className="eyebrow">{t("FIELD NOTES")}</span>
       <h2>{t("The descent")}</h2>
       <div className="run-loot">
-        {run.gold} {t("gold")} <span>/</span> {run.xp} XP
+        {run.gold} {t("gold")}
         <p>{t("Unbanked expedition loot · secured after boss victory.")}</p>
         <p>
           {t("Items: {list}", {

@@ -4,7 +4,6 @@ import {
   abilityTargetUnavailableReason,
   abilityUnavailableReason,
   act,
-  buyUpgrade,
   createRun,
   currentUnit,
   damagePreview,
@@ -17,7 +16,7 @@ import {
   type Progress,
   type Run,
 } from "./game";
-import { EXPEDITIONS, EXPEDITION_REWARD } from "./expeditions";
+import { EXPEDITIONS } from "./expeditions";
 
 /** Balance simulator: plays whole expeditions with a bot and reports what happened. */
 export type BotName = "medium" | "optimal";
@@ -232,15 +231,10 @@ export function playRun(
   };
 }
 
-/**
- * A typical player's save after `wins` expedition victories: each win banks 90
- * gold and 135 XP, spent round-robin on the party's training, then the Hearth.
- */
+/** A typical player's save after `wins` expedition victories: only Trinkets grow. */
 export function playerAfter(wins: number, party: string[]): Progress {
   let p: Progress = {
     ...initialProgress(),
-    gold: 30 + EXPEDITION_REWARD.gold * wins,
-    xp: EXPEDITION_REWARD.xp * wins,
     expeditionWins: { [EXPEDITIONS[0]!.id]: wins },
   };
   if (wins >= 1) p = { ...p, inventory: [...ITEMS] };
@@ -248,24 +242,6 @@ export function playerAfter(wins: number, party: string[]): Progress {
     const item = ITEMS[i]!;
     if (p.inventory.includes(item)) p = equip(p, id, item);
   });
-  return spendAll(p, (q) => {
-    const lowest = [...party].sort(
-      (a, b) => (q.catLevels[a] ?? 0) - (q.catLevels[b] ?? 0),
-    )[0]!;
-    const trainRank = q.catLevels[lowest] ?? 0;
-    const wantHearth =
-      trainRank >= 3 && q.generalLevel < Math.floor(trainRank / 2);
-    return wantHearth ? buyUpgrade(q) : buyUpgrade(q, lowest);
-  });
-}
-
-/** Applies `buy` until it stops changing the save (nothing affordable or allowed). */
-function spendAll(p: Progress, buy: (p: Progress) => Progress): Progress {
-  for (let guard = 0; guard < 200; guard++) {
-    const next = buy(p);
-    if (next === p) break;
-    p = next;
-  }
   return p;
 }
 

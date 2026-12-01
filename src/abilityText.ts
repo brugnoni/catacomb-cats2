@@ -75,7 +75,7 @@ function textOf(
     case "pierce":
       return {
         text: t("Deal {power} damage to 1 enemy.", { power }),
-        note: t("Ignores armor, shields and Ice Ward."),
+        note: t("Ignores armor and shields."),
       };
     case "line": {
       const share = ability.falloff ?? LINE_FALLOFF;

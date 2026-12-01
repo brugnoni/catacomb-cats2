@@ -1,5 +1,3 @@
-import { trainingPassives } from "../progression";
-
 export interface Ability {
   id: string;
   name: string;
@@ -51,17 +49,13 @@ export interface Cat {
 }
 
 export interface Progress {
-  version: 1;
+  version: 2;
   gold: number;
-  xp: number;
-  generalLevel: number;
-  catLevels: Record<string, number>;
   equipment: Record<string, string>;
   inventory: string[];
   claimedRuns: string[];
   /** Victories per Expedition id; unlocks read this. */
   expeditionWins: Record<string, number>;
-  spentGold: number;
   /** Chosen Skin per Companion id: 1 or 2; a missing id wears the original. */
   skins: Record<string, number>;
   /** Times the Burrow lantern easter egg has paid out. */
@@ -88,18 +82,12 @@ export interface Unit {
   reflectTurns: number;
   color: string;
   cooldowns: Record<string, number>;
-  iceArmor: number;
-  iceCharges: number;
-  reactiveHeal: number;
-  reactiveHealCharges: number;
-  openingAttack: number;
   /** From the Trinket worn; 0 without one (see TrinketBonus). */
   critBonus: number;
   lowHpAttack: number;
   thorns: number;
   healed: number;
   roomHeal: number;
-  passives: ReturnType<typeof trainingPassives>;
   /** Enemy only: what it declared for this round; gone once it has acted. */
   plan?: EnemyPlan;
 }
@@ -159,7 +147,6 @@ export interface Run {
   relicRng: number;
   log: string[];
   gold: number;
-  xp: number;
   /** Trinkets found in this Run, banked with the loot. */
   items: string[];
   /** What the last cleared room dropped: a Trinket name, or gold. */
@@ -172,10 +159,6 @@ export interface Run {
   uses: Record<string, number>;
   roomUses: Record<string, number>;
   tauntId?: string;
-  /** Hearth Second Wind: percent of max HP restored to the first cat to fall; 0 = unused or locked. */
-  secondWind: number;
-  /** Hearth: extra shared AP in the first round of every room. */
-  hearthAp: number;
   /** Percent chance that a cat's hit or heal is critical. */
   critChance: number;
   /** Percent chance that an enemy's hit or heal is critical. */
@@ -191,7 +174,7 @@ export interface RunOptions {
   relics?: boolean;
   /** Seeds Relic offers and drops apart from the combat seed. */
   lootSeed?: number;
-  /** "off" (default) disables critical hits; "on" uses the base chance plus Hearth; a number fixes the chance. */
+  /** "off" (default) disables critical hits; "on" uses the base chance; a number fixes the chance. */
   crit?: "off" | "on" | number;
   /** Expedition id; defaults to the first one. */
   expedition?: string;
@@ -201,8 +184,6 @@ export interface DamagePreview {
   power: number;
   armor: number;
   blocked: number;
-  iceBlocked: number;
-  reactiveHealing: number;
   damage: number;
   remainingHp: number;
 }

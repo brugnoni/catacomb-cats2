@@ -1,6 +1,6 @@
 # Catacomb Cats: accepted decisions and behavior
 
-Checked against the code on 2026-11-29. If a note here disagrees with the code, the code wins; fix the note. Working rules are in `CLAUDE.md`, the code layout in `docs/ARCHITECTURE.md`, vocabulary in `GLOSSARY.md`.
+Checked against the code on 2026-12-01. If a note here disagrees with the code, the code wins; fix the note. Working rules are in `CLAUDE.md`, the code layout in `docs/ARCHITECTURE.md`, vocabulary in `GLOSSARY.md`.
 
 ## The repository
 
@@ -8,9 +8,9 @@ Checked against the code on 2026-11-29. If a note here disagrees with the code, 
 
 ## The game
 
-A party of cats explores a dungeon turn by turn, brings back loot and spends it at camp. The tone mixes a cosy shelter (**The Burrow**) with dark catacombs. Desktop browser game, English and Spanish. The generic dashboard look and cats drawn with CSS were explicitly rejected.
+A party of cats explores a dungeon turn by turn, and brings the loot back to camp. The tone mixes a cosy shelter (**The Burrow**) with dark catacombs. Desktop browser game, English and Spanish. The generic dashboard look and cats drawn with CSS were explicitly rejected.
 
-There are five cats and the player picks three: Miso (Vanguard), Luna (Mystic), Pursian (Scout), Mei (Healer) and Tuntun (Brawler). **Internal ids do not follow the visible names** (Mei is `clover`, Pursian is `pip`, Tuntun is `ember`); never rename them, since training, equipment and saves depend on them.
+There are five cats and the player picks three: Miso (Vanguard), Luna (Mystic), Pursian (Scout), Mei (Healer) and Tuntun (Brawler). **Internal ids do not follow the visible names** (Mei is `clover`, Pursian is `pip`, Tuntun is `ember`); never rename them, since equipment, Skins and saves depend on them.
 
 Flow: camp → three rooms → victory or defeat → camp. In The Catacombs the first room has two enemies, the second three, and the last The Hollow King with two companions.
 
@@ -28,9 +28,9 @@ Flow: camp → three rooms → victory or defeat → camp. In The Catacombs the 
 - **Curse** lowers the damage, healing and shields the cursed cat gives **and** the healing, shields and Inspired it receives (minimum 0). It lasts two of that cat's turns; a new one refreshes the duration and the stronger penalty stays, never added.
 - **Mei lifts curses:** Healing purr and Circle of renewal clear the curse on whom they heal, and can be cast on a cursed ally at full HP.
 - **Lifesteal:** Flame paw, Sweeping embers and Dagger line heal the caster for 30% of the damage that reaches HP, per target, rounded up, never from armor or shields nor above maximum HP. Critical hits do not raise the percentage.
-- **Piercing (Needle strike)** ignores armor, Guard and Ice Ward and spends no charges or shield.
+- **Piercing (Needle strike)** ignores armor and Guard and spends no shield.
 - **Dagger line** (1 AP, power 5, once per turn, cooldown 1): hits the target for 100%, the next living enemy to its right for 50% and the one after for 35% (`LINE_FALLOFF`). Armor and shields reduce each hit. It never hits enemies in front of the target.
-- Damage order, shared by resolution and preview (`damagePreview()`): modified power → armor → Ice Ward → Guard → HP lost, including reactive healing.
+- Damage order, shared by resolution and preview (`damagePreview()`): modified power → armor → Guard → HP lost.
 - An attack keeps its living enemy target during the same cat turn.
 
 ### Enemy plans, Taunt and intent
@@ -43,11 +43,13 @@ Flow: camp → three rooms → victory or defeat → camp. In The Catacombs the 
 
 ### Luck
 
-- Every hit and heal (cats and enemies) has a 10% critical chance (`BASE_CRIT_CHANCE`), ×1.5, rounded up, before armor. Hearth ranks 6 and 8 add +5% each for cats; some Relics and Trinkets add more. Each target of an area attack rolls separately.
+- Every hit and heal (cats and enemies) has a 10% critical chance (`BASE_CRIT_CHANCE`), ×1.5, rounded up, before armor. Some Relics and Trinkets add to it for cats. Each target of an area attack rolls separately.
 - In the real game each hit also has a 5% miss chance (`MISS_CHANCE`), and the target evades 1% per initiative point above 12, at most 12%. Healing, shields and blessings never miss.
 - Luck uses `Run.critRng`, so it never disturbs marks. The engine, tests and simulator run with luck off or fixed, so **measured balance does not include misses or evasion**.
 
 ## Skills
+
+Every Companion has all its skills from the start; nothing is unlocked or trained.
 
 | Cat     | Theme            | Skills                                                             |
 | ------- | ---------------- | ------------------------------------------------------------------ |
@@ -57,15 +59,14 @@ Flow: camp → three rooms → victory or defeat → camp. In The Catacombs the 
 | Mei     | Herbs and hearth | Thorn swipe, Healing purr, Circle of renewal, Return to the hearth |
 | Tuntun  | Fire             | Cinder jab, Flame paw, Sweeping embers                             |
 
-Rank 3 unlocks:
-
-| Cat     | Unlock and limits                                                                                                                                           |
-| ------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Miso    | Stand behind me: Taunt, 2 AP, once per turn.                                                                                                                |
-| Luna    | Moonwell: 1 AP, +2 current AP and +2 maximum per round for that room, once per room.                                                                        |
-| Mei     | Circle of renewal: heals all living allies, 3 AP, once per turn, no cooldown. Also Return to the hearth: revives a fallen ally at 60% HP, rounded up, 3 AP. |
-| Pursian | Needle strike: 2 AP, ignores armor and shields, once per turn.                                                                                              |
-| Tuntun  | Sweeping embers: 3 AP, power 8, all living enemies, once per turn, cooldown 1.                                                                              |
+| Skill                | Limits                                                                   |
+| -------------------- | ------------------------------------------------------------------------ |
+| Stand behind me      | Taunt, 2 AP, once per turn.                                              |
+| Moonwell             | 1 AP, +2 current AP and +2 maximum per round for that room, once a room. |
+| Circle of renewal    | Heals all living allies, 3 AP, once per turn, no cooldown.               |
+| Return to the hearth | Revives a fallen ally at 60% HP, rounded up, 3 AP.                       |
+| Needle strike        | 2 AP, ignores armor and shields, once per turn.                          |
+| Sweeping embers      | 3 AP, power 8, all living enemies, once per turn, cooldown 1.            |
 
 - **Only Mei's revive has a two-turn cooldown**, not shared with her heals. Used on turn N, it is blocked on N+1 and N+2. The revived cat acts from the next round.
 - **Tuntun:** Cinder jab has no cooldown. Flame paw (power 24, 3 AP) has cooldown 1 and must deal more damage per AP than repeating Cinder jab (tested).
@@ -76,12 +77,7 @@ Base HP: Miso 40, Luna 30, Pursian 40, Mei 36, Tuntun 42. Tuntun's initiative is
 
 ## Progression
 
-`src/progression.ts` is the single source for the engine, FAQ and camp texts.
-
-- **Training:** eight ranks per cat costing 20, 30, 50, 70, 90, 110, 130 and 150 gold. Rank 3 unlocks the signature skill, rank 5 a passive and rank 8 improves it. The camp shows only the next rank ("Next rank N · …"); the FAQ shows all eight.
-- **Passives:** Miso and Tuntun start each room with a shield (4 → 6 and 3 → 5). Luna's Ice Ward reduces the next 3 incoming attacks by 2 (4 charges at rank 8). Mei's Soothing Spirit recovers 2 HP when an attack hurts her, 3 times per room (5 at rank 8). Pursian's first damaging skill of each room gets +2 power (+3 at rank 8).
-- **Mastery:** every 150 banked XP is one level for all cats: +2 HP, and every third level +1 power of attacks, healing, Guard and blessings. Maximum 10. It does not change AP, taunt, revive percentage or passive values.
-- **Hearth blessing:** eight ranks costing 20 + 20 × current rank. R1 +2 HP and +1 initiative; R2 +1 attack; R3 Second Wind (once per Run the first fallen cat rises at 40% HP); R4 +3 HP and +1 initiative; R5 +1 healing, Guard and Inspired; R6 +1 attack and +5% critical; R7 Second Wind at 60% and +3 HP; R8 +1 AP in the first round of each room and +5% critical.
+Permanent progress gives no numbers (`docs/adr/0002-options-instead-of-numeric-progression.md`): training ranks and passives, the Hearth blessing (with Second Wind and the extra AP), mastery and XP were removed. A cat's numbers are its base values plus its Trinket. Gold is still earned and kept, but nothing sells for it until skills can be bought.
 
 ## Trinkets and Relics
 
@@ -91,14 +87,15 @@ Base HP: Miso 40, Luna 30, Pursian 40, Mei 36, Tuntun 42. Tuntun's initiative is
 
 ## Rooms, rewards and saves
 
-- Room rewards: 40/30, 60/45 and 80/60 gold/XP (`ROOM_REWARD`), multiplied by the Expedition (x1 in The Catacombs).
-- Gold, XP and Trinkets are **carried loot**, banked the moment the boss falls. Trinkets found mid-Run cannot be equipped yet. Defeat, retreat or reload loses unbanked loot.
+- Room rewards: 40, 60 and 80 gold (`ROOM_REWARD`), multiplied by the Expedition (x1 in The Catacombs).
+- Gold and Trinkets are **carried loot**, banked the moment the boss falls. Trinkets found mid-Run cannot be equipped yet. Defeat, retreat or reload loses unbanked loot.
 - After rooms one and two, surviving cats recover 33% of maximum HP (at least 8, `ROOM_HEAL`; Warm broth adds 20 points), the party gains +1 damage for the Run, and fallen cats rise at 25% HP without the extra recovery.
 - Beating the boss heals and revives everyone and clears effects. A full-party defeat revives no one.
 - Permanent progress is in `localStorage` under `catacomb-cats2.progress.v1`. The active Run is never saved. It depends on origin, port and browser profile.
+- Save version 2, under the same storage key: gold, Trinkets and who wears them, claimed Runs, victories, Skins, lantern uses and loot seeds. Version 1 saves and files are not migrated; they count as unreadable.
 - An unreadable save is copied to `catacomb-cats2.progress.backup`. The camp can **export and import** progress as a file. Keep migrations and validation.
 - A local Run record (`catacomb-cats2.runs`, last 1000) travels in the export. It has no screen and nothing is sent anywhere.
-- **Burrow lantern easter egg:** ten quick clicks give +1000 gold and +1000 XP, at most five times. It is a testing shortcut.
+- **Burrow lantern easter egg:** ten quick clicks give +1000 gold, at most five times. It is a testing shortcut.
 - Skins: two extra color variants per cat, cosmetic only.
 
 ## Difficulty and Expeditions
@@ -106,7 +103,6 @@ Base HP: Miso 40, Luna 30, Pursian 40, Mei 36, Tuntun 42. Tuntun's initiative is
 - Only **The Catacombs** is offered, and every Run meets its base enemies, whatever the player owns. There is one difficulty; nothing scales with what was bought. The balance simulator is `src/sim.ts`.
 - Moss Warrens and Bone Vault keep their data and unlock rule in `src/expeditions.ts`, but the camp has no way to choose them. Their balance is not maintained or tested.
 - `Progress.expeditionWins` still counts wins; the old `wins` field is read only to migrate.
-- Training and the Hearth go to rank 8 and mastery to level 10, with no other limit.
 
 ## Battle interface
 
@@ -122,15 +118,15 @@ Base HP: Miso 40, Luna 30, Pursian 40, Mei 36, Tuntun 42. Tuntun's initiative is
 
 ## Tutorial and languages
 
-- **Tutorial:** 12 steps, 4 in camp and 8 in a practice battle (first room, enemies at 60% HP and power 3, never saved). Steps with a `gate` advance when the player does the action. Offered on first visit after the language choice; the top-bar button replays it except during a real Run.
-- **Languages:** the first visit asks for English or Spanish (`catacomb-cats2.lang`, separate from progress); the top-bar menu changes it any time. Spanish terms: PV (HP), PA (AP), Guardia, Barrera de hielo, Hogar (Hearth), Madriguera (Burrow). How translation works: `docs/ARCHITECTURE.md`.
+- **Tutorial:** 11 steps, 3 in camp and 8 in a practice battle (first room, enemies at 60% HP and power 3, never saved). Steps with a `gate` advance when the player does the action. Offered on first visit after the language choice; the top-bar button replays it except during a real Run.
+- **Languages:** the first visit asks for English or Spanish (`catacomb-cats2.lang`, separate from progress); the top-bar menu changes it any time. Spanish terms: PV (HP), PA (AP), Guardia, Barrera de hielo, Madriguera (Burrow). How translation works: `docs/ARCHITECTURE.md`.
 
 ## Balance notes
 
 Historical measurements, not re-measured for this document, and older than the longer Inspired and curses.
 
 - The older figures in `outputs/BALANCE_REPORT.md` include enemy scaling that no longer exists. With base enemies a fully trained team wins almost every simulated Run.
-- Rounds per room at level 1: about 3.3 / 5.2 / 6.9.
+- Since every skill is available from the start the medium bot wins 99% of first Runs and room 1 costs almost no HP (`outputs/BALANCE_REPORT.md`). Not tuned yet: `src/balance.test.ts` has no room 1 bound until it is.
 - **How to measure:** luck off and a greedy bot exaggerate differences between parties. Compare parties with luck on, 12 or more seeds and a width-3 planner (`optimalPlan(run, 3)`). Bots almost always win; absolute difficulty needs human games.
 - **Not measured:** balance with Relics and the new Trinkets (the simulator picks no Relics). Long thread, Warm milk and Four-leaf clover looked weak.
 

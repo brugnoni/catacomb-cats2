@@ -31,17 +31,16 @@ function rollDrop(run: Run, boss: boolean) {
 export function settleRoom(run: Run): boolean {
   if (run.party.every((u) => u.hp <= 0)) {
     run.status = "defeat";
-    run.log.push("Your expedition has fallen. Permanent upgrades remain.");
+    run.log.push("Your expedition has fallen. Banked treasures remain.");
     return true;
   }
   if (run.enemies.every((u) => u.hp <= 0)) {
     const reward = roomReward(run.room, run.expedition);
     const boss = run.room === expeditionById(run.expedition).rooms.length - 1;
     run.gold += reward.gold;
-    run.xp += reward.xp;
     run.status = boss ? "victory" : "reward";
     run.log.push(
-      `Room rewards: +${reward.gold} gold, +${reward.xp} XP. Spoils are banked when the boss is defeated.`,
+      `Room rewards: +${reward.gold} gold. Spoils are banked when the boss is defeated.`,
     );
     rollDrop(run, boss);
     if (!boss) {
@@ -55,7 +54,6 @@ export function settleRoom(run: Run): boolean {
         c.hp = c.maxHp;
         clearEffects(c);
         c.cooldowns = {};
-        c.iceCharges = c.reactiveHealCharges = c.openingAttack = 0;
         run.log.push(
           `${c.name} fully recovers after expedition victory (${c.hp}/${c.maxHp} HP).`,
         );

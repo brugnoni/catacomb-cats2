@@ -1,11 +1,10 @@
-import { hearthBonuses, BASE_CRIT_CHANCE } from "../progression";
+import { BASE_CRIT_CHANCE } from "../progression";
 import {
   EXPEDITIONS,
   expeditionById,
   expeditionUnlocked,
 } from "../expeditions";
 import {
-  isDamaging,
   LINE_FALLOFF,
   type Ability,
   type Progress,
@@ -59,21 +58,16 @@ export function createRun(
   const chosen = expeditionById(options.expedition ?? EXPEDITIONS[0]!.id);
   if (!expeditionUnlocked(progress, chosen))
     throw new Error("That expedition is still locked.");
-  const hearth = hearthBonuses(progress.generalLevel);
   const crit = options.crit ?? "off";
+  const chance =
+    crit === "off" ? 0 : typeof crit === "number" ? crit : BASE_CRIT_CHANCE;
   const run: Run = {
     id: `${seed}-${Date.now().toString(36)}`,
     rng: seed >>> 0,
     critRng: (seed ^ 0x9e3779b9) >>> 0,
     luck: crit === "on",
-    critChance:
-      crit === "off"
-        ? 0
-        : typeof crit === "number"
-          ? crit
-          : BASE_CRIT_CHANCE + hearth.crit,
-    enemyCritChance:
-      crit === "off" ? 0 : typeof crit === "number" ? crit : BASE_CRIT_CHANCE,
+    critChance: chance,
+    enemyCritChance: chance,
     events: [],
     eventId: 0,
     party: party.map((id) => buildCat(progress, id)),
@@ -81,22 +75,19 @@ export function createRun(
     order: [],
     turn: 0,
     round: 1,
-    ap: 6 + hearth.openingAp,
+    ap: 6,
     maxAp: 6,
     room: 0,
     expedition: chosen.id,
     status: "combat",
     log: ["The descent begins."],
     gold: 0,
-    xp: 0,
     items: [],
     owned: [...progress.inventory],
     dropRng: ((options.lootSeed ?? seed) ^ 0x5bd1e995) >>> 0,
     bonus: 0,
     uses: {},
     roomUses: {},
-    secondWind: hearth.secondWind,
-    hearthAp: hearth.openingAp,
     relics: [],
     offer: [],
     useRelics: options.relics ?? false,
@@ -289,7 +280,6 @@ export function act(state: Run, abilityId: string, targetId: string): Run {
       a.cooldowns[ability.cooldownGroup ?? ability.id] =
         ability.cooldownTurns + 1;
     applyAbility(run, a, ability, t);
-    if (isDamaging(ability)) a.openingAttack = 0;
     // The turn ends by itself when nothing usable is left (Kindling casts at 0 AP).
     if (!settleRoom(run) && !canAct(run, currentUnit(run)!)) {
       if (run.ap > 0)
@@ -315,7 +305,7 @@ export function nextRoom(state: Run): Run {
     run.enemies = roomEnemies(run.room, run.expedition);
     run.round = 1;
     run.maxAp = 6;
-    run.ap = 6 + run.hearthAp;
+    run.ap = 6;
     run.status = "combat";
     run.uses = {};
     run.roomUses = {};
