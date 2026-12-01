@@ -25,7 +25,6 @@ import { PLURAL_WORDS, identityT, makeT } from "./i18n";
 import {
   HEARTH_TRACK,
   TRAINING_TRACKS,
-  getDifficulty,
   nextHearthDescription,
   nextTrainingDescription,
 } from "./progression";
@@ -33,8 +32,6 @@ import { TUTORIAL_STEPS } from "./tutorialSteps";
 import {
   ROOM_NAMES,
   ROOM_PATH,
-  difficultyDescription,
-  difficultyLabel,
   nextHearthText,
   nextTrainingText,
 } from "./uiText";
@@ -101,7 +98,7 @@ const SAME = new Set([
   "{1}",
 ]);
 
-/** Every Expedition opened: no Rank cap holds the numbers back. */
+/** Every Expedition opened. */
 const OPEN = { catacombs: 3, warrens: 5 };
 describe("Spanish dictionary", () => {
   it("covers every literal t(...) key used in the interface", () => {
@@ -180,18 +177,6 @@ describe("Spanish dictionary", () => {
 });
 
 describe("translated helpers match the English rules text", () => {
-  it("builds the same English difficulty text as the engine", () => {
-    for (let wins = 0; wins <= 14; wins++) {
-      const d = getDifficulty({
-        expeditionWins: wins === 0 ? {} : OPEN,
-        xp: wins * 90,
-        generalLevel: Math.min(8, wins),
-        catLevels: { miso: Math.min(8, wins), pip: Math.min(8, wins) },
-      });
-      expect(difficultyLabel(d, identityT)).toBe(d.label);
-      expect(difficultyDescription(d, identityT)).toBe(d.description);
-    }
-  });
   it("builds the same English training and Hearth lines", () => {
     for (const cat of Object.keys(TRAINING_TRACKS))
       for (let rank = 0; rank <= 8; rank++)
@@ -202,12 +187,6 @@ describe("translated helpers match the English rules text", () => {
       expect(nextHearthText(rank, identityT)).toBe(nextHearthDescription(rank));
   });
   it("renders Spanish for the lobby helpers", () => {
-    const d = getDifficulty({
-      expeditionWins: OPEN,
-      xp: 0,
-      catLevels: { miso: 8, pip: 1 },
-    });
-    expect(difficultyLabel(d, es)).toBe("Ascensión 3");
     expect(nextTrainingText("miso", 0, es)).toBe(
       "Siguiente rango 1 · Patas robustas: +3 PV máx.",
     );

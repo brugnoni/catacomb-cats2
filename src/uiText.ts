@@ -1,47 +1,7 @@
 import { ITEM_BONUS, REVIVE_ABILITY, type TrinketBonus } from "./game";
-import {
-  HEARTH_TRACK,
-  MAX_TRAINING_RANK,
-  tierFacts,
-  trainingTrack,
-  type Difficulty,
-} from "./progression";
+import { HEARTH_TRACK, MAX_TRAINING_RANK, trainingTrack } from "./progression";
 import type { Translate } from "./i18n";
 
-export function difficultyLabel(difficulty: Difficulty, t: Translate): string {
-  return difficulty.tier === 0
-    ? t("First descent")
-    : t("Ascension {n}", { n: difficulty.tier });
-}
-export function difficultyDescription(
-  difficulty: Difficulty,
-  t: Translate,
-): string {
-  const tier = difficulty.tier;
-  if (tier === 0)
-    return t(
-      "Base encounters. Ascension begins after your first boss victory.",
-    );
-  const facts = tierFacts(tier);
-  return t(
-    "Enemies have +{hp}% HP, +{power} power and +{init} initiative. {extra}{armor}Based on victories, gold spent and mastery; fixed for this expedition.",
-    {
-      hp: facts.hpPercent,
-      power: facts.power,
-      init: facts.initiative,
-      extra:
-        facts.reinforcements > 1
-          ? t("2 extra reinforcements per room; ")
-          : facts.reinforcements === 1
-            ? t("1 extra reinforcement per room; ")
-            : "",
-      armor:
-        facts.armor > 0
-          ? t("armored foes gain +{n} armor. ", { n: facts.armor })
-          : "",
-    },
-  );
-}
 /** The next training rank for a cat, as one line in the chosen language. */
 export function nextTrainingText(
   catId: string,

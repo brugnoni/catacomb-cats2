@@ -1,13 +1,13 @@
 import {
   trainingBonuses,
   masteryBonuses,
-  masteryOf,
+  masteryLevel,
   hearthBonuses,
   trainingPassives,
   GUARD_TURNS,
 } from "../progression";
 import { EXPEDITIONS, expeditionById } from "../expeditions";
-import { isDamaging, type Progress, type Unit, type Run } from "./model";
+import { isDamaging, type Progress, type Unit } from "./model";
 import {
   CATS,
   ENEMY_TRAITS,
@@ -54,7 +54,7 @@ export function buildCat(progress: Progress, id: string): Unit {
   if (!c) throw new Error("Unknown companion.");
   const rank = progress.catLevels[id] ?? 0;
   const growth = trainingBonuses(id, rank);
-  const mastery = masteryBonuses(masteryOf(progress));
+  const mastery = masteryBonuses(masteryLevel(progress.xp));
   const hearth = hearthBonuses(progress.generalLevel);
   const gear = ITEM_BONUS[progress.equipment[id] ?? ""];
   const hp = c.hp + growth.hp + mastery.hp + hearth.hp + (gear?.hp ?? 0);
@@ -148,7 +148,6 @@ export function enemy(
 
 export function roomEnemies(
   room: number,
-  d: Run["difficulty"],
   expedition = EXPEDITIONS[0]!.id,
 ): Unit[] {
   const { rooms } = expeditionById(expedition);
@@ -156,22 +155,9 @@ export function roomEnemies(
     ([name, hp, initiative, power], i) =>
       enemy(`e${i}`, name, hp, initiative, power),
   );
-  for (let i = 0; i < d.extraEnemies; i++)
-    team.push(
-      enemy(
-        `e${team.length}`,
-        i === 0 ? "Cave bat" : "Bone squire",
-        i === 0 ? 20 : 26,
-        i === 0 ? 21 : 8,
-        4,
-      ),
-    );
   for (const u of team) {
-    u.hp = u.maxHp = Math.round(u.hp * d.hpMultiplier);
-    u.initiative += d.initiativeBonus;
-    u.abilities[0]!.power += d.damageBonus;
     const { armor, openingGuard } = ENEMY_TRAITS[u.name] ?? {};
-    if (armor !== undefined) u.armor = armor + d.armorBonus;
+    if (armor !== undefined) u.armor = armor;
     if (openingGuard) {
       u.guard = openingGuard;
       u.guardTurns = 2;

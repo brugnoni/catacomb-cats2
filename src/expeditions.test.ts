@@ -1,6 +1,7 @@
 import { describe, it, expect } from "vitest";
 import {
   act,
+  buildCat,
   buyUpgrade,
   claimRewards,
   createRun,
@@ -11,11 +12,9 @@ import {
   type Run,
 } from "./game";
 import { ENEMY_TRAITS } from "./engine/data";
-import { powerPoints } from "./progression";
 import {
   EXPEDITIONS,
   expeditionUnlocked,
-  rankCap,
   roomReward,
   type Expedition,
 } from "./expeditions";
@@ -105,28 +104,40 @@ describe("unlock rule", () => {
   });
 });
 
-describe("rank cap", () => {
-  const rich = { ...initialProgress(), gold: 5000 };
+describe("base enemies", () => {
+  const owned: Progress = {
+    ...initialProgress(),
+    xp: 100000,
+    generalLevel: 8,
+    catLevels: { miso: 8, pip: 8, clover: 8 },
+    expeditionWins: { catacombs: 30 },
+  };
+  const rooms = (progress: Progress) => {
+    let run = createRun(progress, party);
+    return [0, 1, 2].map((room) => {
+      if (room) run = nextRoom({ ...run, status: "reward" } as Run);
+      return run.enemies.map((e) => [
+        e.name,
+        e.maxHp,
+        e.initiative,
+        e.abilities[0]!.power,
+        e.armor,
+      ]);
+    });
+  };
 
-  it("training and Hearth stop at the cap and keep the same object", () => {
-    let p = rich;
-    for (let i = 0; i < 4; i++) p = buyUpgrade(buyUpgrade(p, "pip"));
-    expect(p.catLevels.pip).toBe(4);
-    expect(p.generalLevel).toBe(4);
-    expect(buyUpgrade(p, "pip")).toBe(p);
-    expect(buyUpgrade(p)).toBe(p);
+  it("are the same whatever the player owns", () => {
+    expect(rooms(owned)).toEqual(rooms(initialProgress()));
   });
 
-  it("surplus XP is banked but mastery stops at the cap", () => {
-    const p = { ...rich, xp: 1500, wins: 1 };
-    expect(powerPoints(p)).toBe(4);
-    expect(p.xp).toBe(1500);
-  });
-
-  it("ranks already owned above the cap are kept", () => {
-    const p = { ...rich, catLevels: { pip: 6 } };
-    expect(parseProgress(JSON.stringify(p)).catLevels.pip).toBe(6);
-    expect(powerPoints(p)).toBe(6);
+  it("training, Hearth and mastery have no limit but their own track", () => {
+    let p: Progress = { ...initialProgress(), gold: 5000 };
+    for (let i = 0; i < 9; i++) p = buyUpgrade(buyUpgrade(p, "pip"));
+    expect(p.catLevels.pip).toBe(8);
+    expect(p.generalLevel).toBe(8);
+    expect(buildCat({ ...initialProgress(), xp: 100000 }, "clover").maxHp).toBe(
+      56,
+    );
   });
 });
 
@@ -182,16 +193,6 @@ describe("later Expeditions", () => {
     expect(loot("warrens").gold).toBe(roomReward(0, "warrens").gold);
     expect(loot("vault").gold).toBe(roomReward(0, "vault").gold);
     expect(roomReward(0, "vault").gold).toBe(80);
-  });
-
-  it("raise the Rank cap as they unlock", () => {
-    expect(rankCap(initialProgress())).toBe(4);
-    expect(rankCap(won(3))).toBe(6);
-    expect(rankCap(won(3, 5))).toBe(8);
-    let p: Progress = { ...won(3), gold: 5000 };
-    for (let i = 0; i < 6; i++) p = buyUpgrade(p, "pip");
-    expect(p.catLevels.pip).toBe(6);
-    expect(buyUpgrade(p, "pip")).toBe(p);
   });
 });
 

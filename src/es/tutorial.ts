@@ -28,9 +28,9 @@ export const TUTORIAL: Record<string, string> = {
   "XP, mastery and the Hearth": "XP, maestría y el Hogar",
   "XP is never spent: every 150 XP raises the mastery level of all your cats. The Hearth blessing on the right is bought with gold and helps every cat: more HP, power and critical chance, and a Second Wind that stands up the first cat to fall.":
     "El XP nunca se gasta: cada 150 XP sube el nivel de maestría de todos tus gatos. La bendición del Hogar de la derecha se compra con oro y ayuda a todos los gatos: más PV, poder y probabilidad de crítico, y un Segundo aliento que levanta al primer gato que cae.",
-  "Rooms, boss and Threat": "Salas, jefe y Amenaza",
-  "An expedition has three chambers: two rooms and then the boss. After your first victory the Threat level grows as you get stronger, so enemies keep up with you. Press Start practice battle to try combat; nothing in it is saved.":
-    "Una expedición tiene tres cámaras: dos salas y luego el jefe. Tras tu primera victoria, el nivel de Amenaza crece a medida que te vuelves más fuerte, así que los enemigos te siguen el ritmo. Pulsa Empezar batalla de práctica para probar el combate; nada de lo que pase se guarda.",
+  "Rooms and boss": "Salas y jefe",
+  "An expedition has three chambers: two rooms and then the boss. Press Start practice battle to try combat; nothing in it is saved.":
+    "Una expedición tiene tres cámaras: dos salas y luego el jefe. Pulsa Empezar batalla de práctica para probar el combate; nada de lo que pase se guarda.",
   "Turn order": "Orden de turnos",
   "Cats and enemies act one at a time, by initiative. The arrow over a unit marks whose turn it is, and the TURN ORDER bar shows who comes next.":
     "Gatos y enemigos actúan uno a uno, por iniciativa. La flecha sobre una unidad marca de quién es el turno y la barra ORDEN DE TURNOS muestra quién sigue.",

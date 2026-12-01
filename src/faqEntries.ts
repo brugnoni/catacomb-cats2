@@ -3,16 +3,14 @@ import {
   BASE_CRIT_CHANCE,
   MISS_CHANCE,
   evadeChance,
-  DIFFICULTY_TUNING,
   ROOM_HEAL,
-  tierFacts,
   HEARTH_TRACK,
   MAX_TRAINING_RANK,
   masteryLevel,
   trainingCost,
 } from "./progression";
 import { TRINKET_DROP_CHANCE, TRINKET_DROP_GOLD } from "./game";
-import { EXPEDITIONS, EXPEDITION_REWARD, roomReward } from "./expeditions";
+import { EXPEDITION_REWARD, roomReward } from "./expeditions";
 
 /** The Field Guide's frequently asked questions, as [question, answer] pairs. */
 export function buildEntries(t: Translate): [string, string][] {
@@ -63,7 +61,7 @@ export function buildEntries(t: Translate): [string, string][] {
     [
       t("What are Relics?"),
       t(
-        "A Relic is a bonus that lasts one expedition. Before each of the three rooms you are offered three and must pick one. Some belong to one companion and only appear when that cat is in the party, and some take something in exchange. Relics never raise your Power or the enemies' Ascension.",
+        "A Relic is a bonus that lasts one expedition. Before each of the three rooms you are offered three and must pick one. Some belong to one companion and only appear when that cat is in the party, and some take something in exchange.",
       ),
     ],
     [
@@ -91,7 +89,7 @@ export function buildEntries(t: Translate): [string, string][] {
       t("What does the Hearth blessing buy?"),
       t(
         t(
-          "The Hearth is a global blessing: each rank helps every cat in future expeditions, up to rank {max}. {ranks} Second Wind works once per expedition and raises the first cat to fall. Hearth does not unlock signature skills. Its investment also counts toward future difficulty after a boss victory.",
+          "The Hearth is a global blessing: each rank helps every cat in future expeditions, up to rank {max}. {ranks} Second Wind works once per expedition and raises the first cat to fall. Hearth does not unlock signature skills.",
         ),
         {
           max: MAX_TRAINING_RANK,
@@ -129,43 +127,6 @@ export function buildEntries(t: Translate): [string, string][] {
           xt: EXPEDITION_REWARD.xp,
           pct: ROOM_HEAL.percent,
           flat: ROOM_HEAL.flat,
-        },
-      ),
-    ],
-    [
-      t("How do expeditions, unlocks and rank caps work?"),
-      t(
-        "There are {n} expeditions of three rooms each; pick one in the camp before you enter. After {w1} victories in {a}, {b} opens, and after {w2} victories in {b}, {c} opens. Later expeditions pay more (x{m1} and x{m2}) and are tuned for a stronger party: the list shows a recommended Power, and a warning if yours is lower, but you may always try. Training, Hearth blessings and mastery can only grow up to the cap of the highest expedition you have opened: ranks {c1}, {c2} and {c3}, and mastery levels {k1}, {k2} and {k3}. Extra gold and XP stay banked. Ascension still follows your Power in every expedition.",
-        {
-          n: EXPEDITIONS.length,
-          a: t(EXPEDITIONS[0]!.name),
-          b: t(EXPEDITIONS[1]!.name),
-          c: t(EXPEDITIONS[2]!.name),
-          w1: EXPEDITIONS[1]!.unlock!.wins,
-          w2: EXPEDITIONS[2]!.unlock!.wins,
-          m1: EXPEDITIONS[1]!.rewardMultiplier,
-          m2: EXPEDITIONS[2]!.rewardMultiplier,
-          c1: EXPEDITIONS[0]!.rankCap,
-          c2: EXPEDITIONS[1]!.rankCap,
-          c3: EXPEDITIONS[2]!.rankCap,
-          k1: EXPEDITIONS[0]!.masteryCap,
-          k2: EXPEDITIONS[1]!.masteryCap,
-          k3: EXPEDITIONS[2]!.masteryCap,
-        },
-      ),
-    ],
-    [
-      t("How does repeat-expedition difficulty work?"),
-      t(
-        "Your first expedition has a fixed introductory difficulty. Afterwards, difficulty follows the permanent power you have bought: the ranks of your three best cats, the Hearth blessing and your mastery level add up to Power, and every {per} Power adds one Ascension tier, up to tier {max}. Winning, spending gold or losing never change it on their own. Each tier gives enemies +{hp}% HP, +1 power every {pe} tiers and +1 initiative every {ie} tiers; from tier {r} there is one extra reinforcement per room and from tier {a} armored foes gain +1 armor. The lobby shows the next expedition's tier and modifiers; they are fixed when you enter and never change during combat. The balance aims for a careful player to win about four out of five expeditions, so some teams will find it harder than others.",
-        {
-          per: DIFFICULTY_TUNING.pointsPerTier,
-          max: DIFFICULTY_TUNING.maxTier,
-          hp: tierFacts(1).hpPercent,
-          pe: DIFFICULTY_TUNING.powerEveryTiers,
-          ie: DIFFICULTY_TUNING.initiativeEveryTiers,
-          r: DIFFICULTY_TUNING.reinforcementTiers[0],
-          a: DIFFICULTY_TUNING.armorEveryTiers,
         },
       ),
     ],

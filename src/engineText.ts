@@ -7,7 +7,7 @@ import type { Translate } from "./i18n";
  * themselves when they are names (enemies, skills, items, labels).
  */
 export const RULES: [RegExp, string][] = [
-  [/^The descent begins\. (.+)\.$/, "The descent begins. {1}."],
+  [/^The descent begins\.$/, "The descent begins."],
   [
     /^Room rewards: \+(\d+) gold, \+(\d+) XP\. Spoils are banked when the boss is defeated\.$/,
     "Room rewards: +{1} gold, +{2} XP. Spoils are banked when the boss is defeated.",
@@ -173,8 +173,7 @@ export const RULES: [RegExp, string][] = [
   [/^Cooldown: ready in (\d+) turns$/, "Cooldown: ready in {1} turns"],
 ];
 function name(t: Translate, text: string): string {
-  const ascension = /^Ascension (\d+)$/.exec(text);
-  return ascension ? t("Ascension {n}", { n: ascension[1]! }) : t(text);
+  return t(text);
 }
 /** The English template for a message, or undefined if no rule covers it. */
 export function engineTemplate(text: string): string | undefined {

@@ -9,10 +9,8 @@ import { Battle } from "./Battle";
 import { RelicPick } from "./RelicPick";
 import { useTutorial } from "./useTutorial";
 import {
-  EXPEDITION_KEY,
   PARTY_KEY,
   SAVE_KEY,
-  loadExpedition,
   loadParty,
   loadProgress,
   recordRun,
@@ -23,7 +21,7 @@ import {
 import { TutorialCoach, TutorialOffer } from "./Tutorial";
 import { preloadArt } from "./preload";
 
-import { playableExpedition } from "./expeditions";
+import { EXPEDITIONS } from "./expeditions";
 
 import {
   LangContext,
@@ -71,16 +69,6 @@ function Game({ onLanguage }: { onLanguage: (lang: Lang) => void }) {
       /* The party simply is not remembered. */
     }
   }, [party]);
-  const [expedition, setExpedition] = useState(loadExpedition);
-  useEffect(() => {
-    try {
-      localStorage.setItem(EXPEDITION_KEY, expedition);
-    } catch {
-      /* The Expedition simply is not remembered. */
-    }
-  }, [expedition]);
-  // A saved choice that is locked (for example after a save reset) falls back to the first Expedition.
-  const open = playableExpedition(progress, expedition).id;
   const [run, setRun] = useState<Run | null>(null);
   // Battle remounts for every room; its scroll position is put back before paint.
   const keptScroll = useRef<number | null>(null);
@@ -225,23 +213,22 @@ function Game({ onLanguage }: { onLanguage: (lang: Lang) => void }) {
           <Lobby
             progress={progress}
             party={party}
-            expedition={open}
-            onExpedition={setExpedition}
             entering={entering}
             onChoose={choose}
             onStore={storeProgress}
             onNotice={setNotice}
             onEnter={() => {
               setNotice("");
+              const expedition = EXPEDITIONS[0]!.id;
               // Saved before any offer is seen, so leaving cannot re-roll it.
-              const held = holdLootSeed(progress, open, runSeed());
+              const held = holdLootSeed(progress, expedition, runSeed());
               storeProgress(held);
               void startRun(() =>
                 createRun(held, party, runSeed(), {
                   crit: runCrit(),
                   relics: runRelics(),
-                  expedition: open,
-                  lootSeed: held.lootSeeds![open],
+                  expedition,
+                  lootSeed: held.lootSeeds![expedition],
                 }),
               );
             }}

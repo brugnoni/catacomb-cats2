@@ -45,7 +45,6 @@ describe("tutorial steps", () => {
       "XP",
       "mastery",
       "Hearth",
-      "Threat",
       "initiative",
       "ability points",
       "Pass to",

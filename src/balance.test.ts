@@ -1,8 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { initialProgress, type Progress } from "./game";
-import { getDifficulty } from "./progression";
-import { playRun, playerAfter, playerAtCap, summarize } from "./sim";
-import { EXPEDITIONS } from "./expeditions";
+import { playRun, playerAfter, summarize } from "./sim";
 
 /** Win rate of the medium bot over several seeds; fully deterministic. */
 function winRate(progress: Progress, team: string[], seeds = 12) {
@@ -54,54 +52,9 @@ describe("balance targets (medium bot)", () => {
     expect(s.avgHpAtClear[0]).toBeLessThan(100);
     expect(s.avgHpAtClear[1]).toBeLessThan(95);
   });
-  it("the maximum tier is attainable with a fully trained team", () => {
-    const progress: Progress = {
-      ...initialProgress(),
-      xp: 1500,
-      expeditionWins: { catacombs: 3, warrens: 5 },
-      generalLevel: 8,
-      catLevels: { miso: 8, luna: 8, clover: 8, ember: 8, pip: 8 },
-      equipment: {
-        miso: "Iron bell",
-        luna: "Lucky fang",
-        clover: "Silk ribbon",
-      },
-      inventory: ["Iron bell", "Silk ribbon", "Lucky fang"],
-    };
-    expect(getDifficulty(progress).tier).toBe(14);
-    const s = winRate(progress, ["luna", "ember", "clover"]);
-    expect(s.winRate).toBeGreaterThan(0.4);
-  });
   it("a victory leaves the whole party healed and loot banked only after the boss", () => {
     const won = playRun(playerAfter(3, TEAMS[1]!), TEAMS[1]!, 1, "optimal");
     expect(won.won).toBe(true);
     expect(won.rounds).toHaveLength(3);
   });
-});
-
-/**
- * Each Expedition is tuned for a party at its own Rank cap. Ascension follows
- * Power, so the same party also faces tougher enemies after it trains: a party
- * at the previous cap is not reliably weaker in the next Expedition.
- */
-describe("expedition balance (capped party, medium bot)", () => {
-  // Expedition 1 has a lower floor: accepted when Inspired and curse got longer, and
-  // again when a curse on the receiver started lowering Inspired.
-  it.each([
-    [1, 0.33],
-    [2, 0.4],
-  ])(
-    "a party at the cap wins Expedition %i between %f and 0.7",
-    (index, floor) => {
-      const rates = TEAMS.map((team) => {
-        const progress = playerAtCap(index, team);
-        const runs = Array.from({ length: 16 }, (_, i) =>
-          playRun(progress, team, i + 1, "medium", EXPEDITIONS[index]!.id),
-        );
-        return summarize(runs).winRate;
-      });
-      expect(average(rates)).toBeGreaterThanOrEqual(floor);
-      expect(average(rates)).toBeLessThanOrEqual(0.7);
-    },
-  );
 });

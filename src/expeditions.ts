@@ -1,4 +1,4 @@
-/** A foe in a room: name, HP, initiative and attack power before Ascension. */
+/** A foe in a room: name, HP, initiative and attack power. */
 export type EnemySpec = readonly [
   name: string,
   hp: number,
@@ -14,19 +14,13 @@ export interface Expedition {
   rewardMultiplier: number;
   /** Victories in another Expedition needed to open this one. */
   unlock?: { from: string; wins: number };
-  /** Highest training and Hearth rank this Expedition allows. */
-  rankCap: number;
-  /** Highest mastery level this Expedition allows. */
-  masteryCap: number;
-  recommendedPower: number;
   /** Enemy teams, one per room; the last room holds the boss. */
   rooms: readonly (readonly EnemySpec[])[];
 }
 
 /**
- * Every Expedition, in unlock order. Stats are tuned against the Ascension a
- * party at the Rank cap meets (see outputs/BALANCE_REPORT.md), so a later route
- * can have weaker base enemies than an earlier one.
+ * Every Expedition, in unlock order. Only the first one is offered; the others
+ * are hidden until they are designed again.
  */
 export const EXPEDITIONS: readonly Expedition[] = [
   {
@@ -34,9 +28,6 @@ export const EXPEDITIONS: readonly Expedition[] = [
     name: "The Catacombs",
     theme: "Rats, slimes and a hollow king.",
     rewardMultiplier: 1,
-    rankCap: 4,
-    masteryCap: 4,
-    recommendedPower: 0,
     rooms: [
       [
         ["Crypt rat", 36, 14, 9],
@@ -60,9 +51,6 @@ export const EXPEDITIONS: readonly Expedition[] = [
     theme: "Slimes, imps and bats led by a royal wisp.",
     rewardMultiplier: 1.5,
     unlock: { from: "catacombs", wins: 3 },
-    rankCap: 6,
-    masteryCap: 7,
-    recommendedPower: 31,
     rooms: [
       [
         ["Moss slime", 67, 7, 11],
@@ -87,9 +75,6 @@ export const EXPEDITIONS: readonly Expedition[] = [
     theme: "Sentries and squires guarding a bone captain.",
     rewardMultiplier: 2,
     unlock: { from: "warrens", wins: 5 },
-    rankCap: 8,
-    masteryCap: 10,
-    recommendedPower: 42,
     rooms: [
       [
         ["Bone sentry", 45, 13, 10],
@@ -120,23 +105,6 @@ export function expeditionById(id: string): Expedition {
 }
 export const expeditionUnlocked = (progress: Wins, e: Expedition) =>
   !e.unlock || (progress.expeditionWins[e.unlock.from] ?? 0) >= e.unlock.wins;
-/** The chosen Expedition if it is open, otherwise the first one (for example after a save reset). */
-export const playableExpedition = (progress: Wins, id: string) => {
-  const chosen = EXPEDITIONS.find((e) => e.id === id);
-  return chosen && expeditionUnlocked(progress, chosen)
-    ? chosen
-    : EXPEDITIONS[0]!;
-};
-/** The first Expedition the player has not opened yet, which holds back the Rank cap. */
-export const nextLockedExpedition = (progress: Wins) =>
-  EXPEDITIONS.find((e) => !expeditionUnlocked(progress, e));
-/** The highest Expedition opened sets the Rank cap. */
-const highestUnlocked = (progress: Wins) =>
-  EXPEDITIONS.filter((e) => expeditionUnlocked(progress, e)).at(-1)!;
-export const rankCap = (progress: Wins) => highestUnlocked(progress).rankCap;
-export const masteryCap = (progress: Wins) =>
-  highestUnlocked(progress).masteryCap;
-
 /** Loot for clearing a room (0-2). Banked when the boss falls. */
 export const ROOM_REWARD = { gold: [40, 60, 80], xp: [30, 45, 60] } as const;
 /** Room loot of an Expedition (the first one by default). */
@@ -156,7 +124,5 @@ export const expeditionReward = (expedition: string) =>
     },
     { gold: 0, xp: 0 },
   );
-export const totalWins = (progress: Wins) =>
-  Object.values(progress.expeditionWins).reduce((sum, n) => sum + n, 0);
 /** Base loot of the first Expedition. */
 export const EXPEDITION_REWARD = expeditionReward(EXPEDITIONS[0]!.id);

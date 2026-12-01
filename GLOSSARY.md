@@ -1,6 +1,6 @@
 # Catacomb Cats
 
-A browser roguelite where a party of cats fights through fixed expeditions and spends the loot on permanent upgrades at the camp.
+A browser roguelite where a party of cats fights through a fixed expedition and spends the loot on permanent upgrades at the camp.
 
 ## Language
 
@@ -17,7 +17,7 @@ The grid in the camp, under the Companions, that shows every Trinket (the ones n
 _Avoid_: Inventory screen, backpack
 
 **Relic**:
-A temporary bonus the player picks, one out of three on offer, at the start of a Run and after each Room before the boss. It lasts only for that Run, some Relics trade a drawback for their bonus, and it never counts toward Power.
+A temporary bonus the player picks, one out of three on offer, at the start of a Run and after each Room before the boss. It lasts only for that Run, and some Relics trade a drawback for their bonus.
 _Avoid_: Trinket, perk, upgrade, buff
 
 **Blessing**:
@@ -43,22 +43,6 @@ _Avoid_: Game, session, descent
 **Room**:
 A single combat inside an Expedition; the last one holds the boss. The screen that shows a Room is called the Battle screen.
 _Avoid_: Fight, encounter
-
-**Power**:
-The total of permanent upgrades the player has bought: ranks of the three best cats, the Hearth rank and the mastery level.
-_Avoid_: Level (alone), strength
-
-**Ascension**:
-The difficulty tier applied to every enemy in a Run, derived from Power after the first boss victory.
-_Avoid_: Difficulty level, hard mode
-
-**Rank cap**:
-The highest training, Hearth and mastery level the player may reach, raised by each Expedition they unlock.
-_Avoid_: Level cap, limit
-
-**Recommended Power**:
-The Power an Expedition expects the player to have before entering it; shown as a warning, never enforced.
-_Avoid_: Required power, minimum level
 
 **Round**:
 One full pass through the turn order of a Room; announced on screen by a banner before the enemies act.

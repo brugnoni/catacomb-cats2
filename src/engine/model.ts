@@ -1,4 +1,4 @@
-import { getDifficulty, trainingPassives } from "../progression";
+import { trainingPassives } from "../progression";
 
 export interface Ability {
   id: string;
@@ -59,7 +59,7 @@ export interface Progress {
   equipment: Record<string, string>;
   inventory: string[];
   claimedRuns: string[];
-  /** Victories per Expedition id; unlocks and rank caps read this. */
+  /** Victories per Expedition id; unlocks read this. */
   expeditionWins: Record<string, number>;
   spentGold: number;
   /** Chosen Skin per Companion id: 1 or 2; a missing id wears the original. */
@@ -172,7 +172,6 @@ export interface Run {
   uses: Record<string, number>;
   roomUses: Record<string, number>;
   tauntId?: string;
-  difficulty: ReturnType<typeof getDifficulty>;
   /** Hearth Second Wind: percent of max HP restored to the first cat to fall; 0 = unused or locked. */
   secondWind: number;
   /** Hearth: extra shared AP in the first round of every room. */

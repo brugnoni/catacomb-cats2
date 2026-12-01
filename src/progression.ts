@@ -1,4 +1,3 @@
-import { masteryCap, totalWins } from "./expeditions";
 /** Shared balance rules. Keep UI explanations and engine calculations on these values. */
 export const MAX_TRAINING_RANK = 8;
 export const MAX_MASTERY_LEVEL = 10;
@@ -459,11 +458,6 @@ export function nextHearthDescription(rank: number): string {
 export function masteryLevel(xp: number): number {
   return Math.min(MAX_MASTERY_LEVEL, Math.floor(whole(xp) / XP_PER_MASTERY));
 }
-/** The mastery level in effect: the XP level, held down by the Rank cap. */
-export const masteryOf = (progress: {
-  xp: number;
-  expeditionWins: Record<string, number>;
-}) => Math.min(masteryLevel(progress.xp), masteryCap(progress));
 export function masteryBonuses(level: number): {
   hp: number;
   power: number;
@@ -481,57 +475,6 @@ export function nextTrainingDescription(catId: string, rank: number): string {
     ? `Next rank ${next.rank} · ${next.title}: ${next.description}`
     : "No training available.";
 }
-export interface DifficultyProgress {
-  expeditionWins: Record<string, number>;
-  xp: number;
-  generalLevel?: number;
-  catLevels?: Record<string, number>;
-}
-/**
- * How much permanent power a player brings: the ranks of the party's cats (the
- * three best owned when no party is given), the Hearth and the mastery level.
- * Difficulty follows this, not gold.
- */
-export function powerPoints(
-  progress: DifficultyProgress,
-  party?: readonly string[],
-): number {
-  const ranks = party
-    ? party.map((id) => progress.catLevels?.[id] ?? 0)
-    : Object.values(progress.catLevels ?? {});
-  const top3 = ranks
-    .map(whole)
-    .sort((a, b) => b - a)
-    .slice(0, 3)
-    .reduce((a, b) => a + Math.min(b, MAX_TRAINING_RANK), 0);
-  return (
-    top3 +
-    Math.min(MAX_TRAINING_RANK, whole(progress.generalLevel ?? 0)) +
-    masteryOf(progress)
-  );
-}
-export interface Difficulty {
-  tier: number;
-  hpMultiplier: number;
-  damageBonus: number;
-  initiativeBonus: number;
-  extraEnemies: number;
-  armorBonus: number;
-  label: string;
-  description: string;
-}
-/** Difficulty tuning: one place to rebalance how fast Ascension grows. */
-export const DIFFICULTY_TUNING = {
-  maxTier: 14,
-  /** Power points (see powerPoints) for one tier. */
-  pointsPerTier: 3,
-  hpPerTier: 0.13,
-  powerEveryTiers: 2,
-  initiativeEveryTiers: 4,
-  /** Tiers that add a reinforcement to every room (first and second). */
-  reinforcementTiers: [10] as const,
-  armorEveryTiers: 8,
-};
 /** Chance in percent that any hit misses; only when luck is on. */
 export const MISS_CHANCE = 5;
 /** Fast units dodge: one percent per initiative point above 12, at most 12. */
@@ -541,46 +484,3 @@ export const evadeChance = (initiative: number) =>
 export const GUARD_TURNS = 3;
 /** Healing a surviving cat gets when a room is cleared: the larger of a flat amount and a share of max HP. */
 export const ROOM_HEAL = { flat: 8, percent: 33 };
-/** The numbers a tier adds to every enemy; shared by the engine, lobby text and FAQ. */
-export function tierFacts(tier: number) {
-  return {
-    hpPercent: Math.round(tier * DIFFICULTY_TUNING.hpPerTier * 100),
-    power: Math.ceil(tier / DIFFICULTY_TUNING.powerEveryTiers),
-    initiative: Math.floor(tier / DIFFICULTY_TUNING.initiativeEveryTiers),
-    reinforcements: DIFFICULTY_TUNING.reinforcementTiers.filter(
-      (t) => tier >= t,
-    ).length,
-    armor: Math.min(2, Math.floor(tier / DIFFICULTY_TUNING.armorEveryTiers)),
-  };
-}
-/** No hidden scaling from unspent gold. Snapshot this once when a run begins. */
-export function getDifficulty(
-  progress: DifficultyProgress,
-  party?: readonly string[],
-): Difficulty {
-  const tier =
-    totalWins(progress) === 0
-      ? 0
-      : Math.min(
-          DIFFICULTY_TUNING.maxTier,
-          Math.floor(
-            powerPoints(progress, party) / DIFFICULTY_TUNING.pointsPerTier,
-          ),
-        );
-  return {
-    tier,
-    hpMultiplier: 1 + tier * DIFFICULTY_TUNING.hpPerTier,
-    damageBonus: tierFacts(tier).power,
-    initiativeBonus: tierFacts(tier).initiative,
-    extraEnemies: tierFacts(tier).reinforcements,
-    armorBonus: tierFacts(tier).armor,
-    label: tier === 0 ? "First descent" : `Ascension ${tier}`,
-    description:
-      tier === 0
-        ? "Base encounters. Ascension begins after your first boss victory."
-        : (({ hpPercent, power, initiative, reinforcements, armor }) =>
-            `Enemies have +${hpPercent}% HP, +${power} power and +${initiative} initiative. ${reinforcements > 0 ? `${reinforcements} extra reinforcement${reinforcements > 1 ? "s" : ""} per room; ` : ""}${armor > 0 ? `armored foes gain +${armor} armor. ` : ""}Based on victories, gold spent and mastery; fixed for this expedition.`)(
-            tierFacts(tier),
-          ),
-  };
-}

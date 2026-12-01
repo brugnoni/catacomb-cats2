@@ -1,5 +1,5 @@
-import { trainingCost } from "../progression";
-import { EXPEDITIONS, rankCap } from "../expeditions";
+import { MAX_TRAINING_RANK, trainingCost } from "../progression";
+import { EXPEDITIONS } from "../expeditions";
 import { type Progress, type Run } from "./model";
 import { CATS, ITEMS, SKINS, initialProgress } from "./data";
 
@@ -80,7 +80,7 @@ export function upgradeCost(progress: Progress, catId?: string): number {
 export function buyUpgrade(progress: Progress, catId?: string): Progress {
   if (catId && !CATS.some((c) => c.id === catId)) return progress;
   const rank = catId ? (progress.catLevels[catId] ?? 0) : progress.generalLevel;
-  if (rank >= rankCap(progress)) return progress;
+  if (rank >= MAX_TRAINING_RANK) return progress;
   const cost = upgradeCost(progress, catId);
   if (progress.gold < cost) return progress;
   return {

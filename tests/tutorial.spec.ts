@@ -79,7 +79,7 @@ test("lobby steps highlight what they explain, then a practice battle starts", a
   await next(page).click();
   await expect(coach(page)).toContainText("XP, mastery and the Hearth");
   await next(page).click();
-  await expect(coach(page)).toContainText("Rooms, boss and Threat");
+  await expect(coach(page)).toContainText("Rooms and boss");
   await expect(page.locator(".expedition-gate.tutorial-spot")).toBeVisible();
   await page.getByRole("button", { name: "Start practice battle" }).click();
   await expect(page.locator(".practice-badge")).toBeVisible();

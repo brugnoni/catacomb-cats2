@@ -71,7 +71,6 @@ describe.skipIf(!report)("balance report (BALANCE_REPORT=1)", () => {
         }
         const s = summarize(all);
         out(`${bot} wins=${wins}`, {
-          tier: s.tier,
           winRate: pct(s.winRate),
           avgRounds: Math.round(s.avgRounds * 10) / 10,
           avgFewestAlive: Math.round(s.avgFewestAlive * 100) / 100,

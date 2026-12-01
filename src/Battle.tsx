@@ -11,7 +11,7 @@ import { pace } from "./storage";
 
 import { useT } from "./i18n";
 import { translateEngine } from "./engineText";
-import { ROOM_NAMES as roomNames, ROOM_PATH, difficultyLabel } from "./uiText";
+import { ROOM_NAMES as roomNames, ROOM_PATH } from "./uiText";
 
 import { endTurn, isDamaging, type Ability, type Run } from "./game";
 
@@ -110,12 +110,7 @@ export function Battle({
           )}
         </div>
       </header>
-      <div
-        className="difficulty-banner"
-        aria-label={t("Active expedition difficulty")}
-      >
-        {difficultyLabel(run.difficulty, t)} · {t("Threat")}{" "}
-        {run.difficulty.tier} · {t("Fixed for this expedition")} ·{" "}
+      <div className="strength-banner">
         <strong className="expedition-strength">
           {t("Expedition Strength +{n} (+{n} damage to all cats)", {
             n: run.bonus,
