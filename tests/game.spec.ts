@@ -155,7 +155,7 @@ test("an upgraded party completes all three rooms and persists earned rewards", 
           ? "Room reward: +40 gold, +30 XP"
           : "Room reward: +60 gold, +45 XP",
       );
-      await expect(page.locator(".difficulty-banner")).toContainText(
+      await expect(page.locator(".strength-banner")).toContainText(
         `Expedition Strength +${roomsCleared} (+${roomsCleared} damage to all cats)`,
       );
       await expect(page.locator(".run-loot")).toContainText(
@@ -414,9 +414,6 @@ test("three trainings cost 100 gold, unlock Moonwell, and its room limit preserv
     .click();
   await page.reload();
   await expect(luna.getByLabel("Luna skill unlock")).toContainText("Moonwell");
-  await expect(page.getByLabel("Expedition difficulty")).toContainText(
-    "Power 3",
-  );
 });
 
 test("trained tank taunts without choosing a target and fully applied Guard rejects duplicate casts", async ({
@@ -461,9 +458,7 @@ test("trained tank taunts without choosing a target and fully applied Guard reje
   expect(after).toBe(before);
 });
 
-test("legacy saves migrate without losing upgrades and show ascension before entry", async ({
-  page,
-}) => {
+test("legacy saves migrate without losing upgrades", async ({ page }) => {
   await seedLegacySave(page, {
     gold: 75,
     xp: 300,
@@ -472,19 +467,12 @@ test("legacy saves migrate without losing upgrades and show ascension before ent
   });
   await page.goto("/");
   await expect(page.locator(".currency")).toContainText("75 gold");
-  await expect(page.getByLabel("Expedition difficulty")).toContainText(
-    "Ascension",
-  );
   await expect(
     page
       .locator(".cat-card")
       .filter({ has: page.getByRole("heading", { name: "Luna", exact: true }) })
       .getByLabel("Luna skill unlock"),
   ).toContainText("Moonwell");
-  await enterDungeon(page);
-  await expect(page.getByLabel("Active expedition difficulty")).toContainText(
-    "Fixed for this expedition",
-  );
 });
 
 test("attacks retain a living enemy target while ending a turn clears it", async ({
@@ -1014,7 +1002,7 @@ test("Expedition Strength is shown in the header under the room name", async ({
 }) => {
   await page.goto("/");
   await enterDungeon(page);
-  await expect(page.locator(".difficulty-banner")).toContainText(
+  await expect(page.locator(".strength-banner")).toContainText(
     "Expedition Strength +0 (+0 damage to all cats)",
   );
   await expect(page.locator(".expedition-effects")).toHaveCount(0);
@@ -1030,7 +1018,7 @@ test("the field guide has two sections and shows skills as cards", async ({
   await expect(faqTab).toHaveAttribute("aria-selected", "true");
   await expect(page.locator(".faq-entries details").first()).toBeVisible();
   // Only the most important questions are kept.
-  await expect(page.locator(".faq-entries details")).toHaveCount(15);
+  await expect(page.locator(".faq-entries details")).toHaveCount(13);
   await expect(page.locator(".guide-companions")).toHaveCount(0);
   await companionsTab.click();
   await expect(companionsTab).toHaveAttribute("aria-selected", "true");
@@ -1114,7 +1102,7 @@ test("the Language menu switches between English and Spanish at any time", async
   // Enemies, skills and the log are translated in the middle of an expedition.
   await page.getByRole("button", { name: /Entrar en la mazmorra/ }).click();
   await expect(page.getByRole("button", { name: /^Zarpazo/ })).toBeVisible();
-  await expect(page.locator(".difficulty-banner")).toContainText(
+  await expect(page.locator(".strength-banner")).toContainText(
     "Fuerza de expedición +0 (+0 de daño a todos los gatos)",
   );
   await expect(page.getByLabel("Registro de combate")).toContainText(
@@ -1682,61 +1670,6 @@ test("the cat whose turn it is announces it and actions pause briefly", async ({
   await page.getByRole("button", { name: /^Claw strike/ }).click();
   await expect(page.getByTestId("end-turn")).toBeDisabled();
   await expect(page.getByTestId("end-turn")).toBeEnabled();
-});
-
-/** A save strong enough for Ascension 10+, so Moss Warrens opens with four enemies. */
-async function seedFourEnemies(page: Page) {
-  await page.addInitScript(() => {
-    localStorage.setItem(
-      "catacomb-cats2.progress.v1",
-      JSON.stringify({
-        version: 1,
-        gold: 0,
-        xp: 1500,
-        generalLevel: 8,
-        catLevels: { miso: 8, luna: 8, pip: 8 },
-        equipment: {},
-        inventory: [],
-        claimedRuns: [],
-        expeditionWins: { catacombs: 10, warrens: 10 },
-      }),
-    );
-    localStorage.setItem("catacomb-cats2.expedition", "warrens");
-  });
-}
-
-test("with four enemies every Threats label stays inside the field and apart from the others", async ({
-  page,
-}) => {
-  await seedFourEnemies(page);
-  await page.goto("/");
-  await enterDungeon(page);
-  await previewDone(page);
-  await expect(page.locator(".enemies .combatant")).toHaveCount(4);
-  await page.getByTestId("threats-button").hover();
-  const tags = page.locator(".next-target");
-  expect(await tags.count()).toBeGreaterThanOrEqual(3);
-  const field = (await page.locator(".battlefield").boundingBox())!;
-  const boxes = await tags.evaluateAll((els) =>
-    els.map((el) => el.getBoundingClientRect().toJSON()),
-  );
-  for (const b of boxes) {
-    expect(b.left).toBeGreaterThanOrEqual(field.x);
-    expect(b.right).toBeLessThanOrEqual(field.x + field.width);
-    expect(b.top).toBeGreaterThanOrEqual(field.y);
-  }
-  for (const [i, a] of boxes.entries())
-    for (const b of boxes.slice(i + 1))
-      expect(
-        a.right <= b.left ||
-          b.right <= a.left ||
-          a.bottom <= b.top ||
-          b.bottom <= a.top,
-      ).toBe(true);
-  // The field never changes size when the threads appear.
-  await page.mouse.move(0, 0);
-  const after = (await page.locator(".battlefield").boundingBox())!;
-  expect(after.height).toBe(field.height);
 });
 
 test("the turn button stays under Shared AP and the skills fit the deck", async ({

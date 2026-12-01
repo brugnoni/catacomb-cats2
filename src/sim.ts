@@ -17,7 +17,6 @@ import {
   type Progress,
   type Run,
 } from "./game";
-import { XP_PER_MASTERY } from "./progression";
 import { EXPEDITIONS, EXPEDITION_REWARD } from "./expeditions";
 
 /** Balance simulator: plays whole expeditions with a bot and reports what happened. */
@@ -36,7 +35,6 @@ export interface RunResult {
   fewestAlive: number;
   /** Party HP percent when each room was cleared. */
   hpAtClear: number[];
-  tier: number;
 }
 
 export const ALL_TEAMS: string[][] = CATS.flatMap((a, i) =>
@@ -231,7 +229,6 @@ export function playRun(
     rounds,
     fewestAlive,
     hpAtClear,
-    tier: run.difficulty.tier,
   };
 }
 
@@ -272,37 +269,6 @@ function spendAll(p: Progress, buy: (p: Progress) => Progress): Progress {
   return p;
 }
 
-/**
- * A save whose training sits at the Rank cap of Expedition `capIndex`, with
- * Expedition `playIndex` (default the same) just unlocked. Used to measure
- * how hard an Expedition is for a party that has bought everything it allows.
- */
-export function playerAtCap(
-  capIndex: number,
-  party: string[],
-  playIndex = capIndex,
-): Progress {
-  const unlocking = (index: number) => {
-    const wins: Record<string, number> = {};
-    for (const e of EXPEDITIONS.slice(0, index + 1))
-      if (e.unlock) wins[e.unlock.from] = e.unlock.wins;
-    return wins;
-  };
-  const cap = EXPEDITIONS[capIndex]!;
-  let p: Progress = {
-    ...initialProgress(),
-    gold: 1000000,
-    xp: cap.masteryCap * XP_PER_MASTERY,
-    expeditionWins: unlocking(capIndex),
-    inventory: [...ITEMS],
-  };
-  party.forEach((id, i) => (p = equip(p, id, ITEMS[i]!)));
-  p = spendAll(p, (q) =>
-    [...party, undefined].reduce<Progress>((r, id) => buyUpgrade(r, id), q),
-  );
-  return { ...p, expeditionWins: unlocking(playIndex) };
-}
-
 export interface Summary {
   runs: number;
   winRate: number;
@@ -310,7 +276,6 @@ export interface Summary {
   avgFewestAlive: number;
   avgHpAtClear: number[];
   lostInRoom: number[];
-  tier: number;
 }
 export function summarize(results: RunResult[]): Summary {
   const n = results.length;
@@ -331,6 +296,5 @@ export function summarize(results: RunResult[]): Summary {
     lostInRoom: [0, 1, 2].map(
       (room) => results.filter((r) => !r.won && r.endRoom === room).length,
     ),
-    tier: results[0]?.tier ?? 0,
   };
 }

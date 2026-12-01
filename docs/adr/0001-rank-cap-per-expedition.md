@@ -1,5 +1,7 @@
 # Rank cap per Expedition instead of reduced repeat loot
 
+Status: no longer applied. The Rank cap and Ascension were removed for the MVP, which offers one Expedition.
+
 Repeating the first Expedition could max every upgrade (about 20 Runs) and leave later Expeditions with no progression. We cap training, Hearth and mastery ranks by the highest unlocked Expedition (4/6/8 and 4/7/10), keep rewards rising per Expedition (x1, x1.5, x2) and never penalise repeating a Run. Unspent gold and XP stay banked.
 
 ## Considered Options

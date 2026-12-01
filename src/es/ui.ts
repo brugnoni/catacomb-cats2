@@ -15,7 +15,6 @@ export const UI: Record<string, string> = {
     "Compañeros seleccionados para la expedición",
   "EXPEDITION 0{n}": "EXPEDICIÓN 0{n}",
   "The Hollow Below": "El Hueco Subterráneo",
-  "Choose expedition": "Elegir expedición",
   "The Catacombs": "Las Catacumbas",
   "Moss Warrens": "Las Madrigueras de Musgo",
   "Bone Vault": "La Cripta de Huesos",
@@ -24,17 +23,7 @@ export const UI: Record<string, string> = {
     "Limos, duendes y murciélagos liderados por una voluta real.",
   "Sentries and squires guarding a bone captain.":
     "Centinelas y escuderos que custodian a un capitán de huesos.",
-  "3 chambers · {gold} gold · {xp} XP": "3 cámaras · {gold} de oro · {xp} XP",
-  "Locked · win {name} {need} times ({have}/{need})":
-    "Bloqueada · gana {name} {need} veces ({have}/{need})",
-  "Recommended Power {n}, you have {have}":
-    "Poder recomendado {n}, tienes {have}",
-  "Recommended Power {n}": "Poder recomendado {n}",
-  "Unlock {name} to train further": "Desbloquea {name} para entrenar más",
   "3 chambers · 1 crown": "3 cámaras · 1 corona",
-  Threat: "Amenaza",
-  "First descent": "Primer descenso",
-  "Ascension {n}": "Ascensión {n}",
   "Entering the dungeon…": "Entrando en la mazmorra…",
   "Enter the dungeon →": "Entrar en la mazmorra →",
   "Your party is ready.": "Tu equipo está listo.",
@@ -49,12 +38,10 @@ export const UI: Record<string, string> = {
   "/ 3 READY": "/ 3 LISTOS",
   "Company mastery · Rank {n}": "Maestría de la compañía · Rango {n}",
   "Mastery cap reached": "Tope de maestría alcanzado",
-  "Unlock {name} to raise the mastery cap":
-    "Desbloquea {name} para subir el tope de maestría",
   "{xp} / {max} XP to next level": "{xp} / {max} XP para el siguiente nivel",
   "Experience toward next level": "Experiencia hacia el siguiente nivel",
-  "Every 150 banked XP grants +2 max HP to all cats. Every third mastery level adds +1 power to attacks, healing, Guard and blessings. Mastery is capped by your highest unlocked Expedition, up to level 10.":
-    "Cada 150 XP guardados dan +2 PV máx. a todos los gatos. Cada tercer nivel de maestría suma +1 de poder a los ataques, la curación, la Guardia y las bendiciones. La maestría está limitada por tu expedición más alta desbloqueada, hasta el nivel 10.",
+  "Every 150 banked XP grants +2 max HP to all cats. Every third mastery level adds +1 power to attacks, healing, Guard and blessings. Mastery stops at level 10.":
+    "Cada 150 XP guardados dan +2 PV máx. a todos los gatos. Cada tercer nivel de maestría suma +1 de poder a los ataques, la curación, la Guardia y las bendiciones. La maestría se detiene en el nivel 10.",
   RANK: "RANGO",
   HP: "PV",
   INIT: "INIC",
@@ -87,19 +74,6 @@ export const UI: Record<string, string> = {
   "Leave a light on.": "Deja una luz encendida.",
   "Hearth blessing · Rank {n}": "Bendición del Hogar · Rango {n}",
   "Improve blessing · {cost} gold": "Mejorar bendición · {cost} de oro",
-  "Expedition difficulty": "Dificultad de la expedición",
-  "Base encounters. Ascension begins after your first boss victory.":
-    "Encuentros base. La Ascensión empieza tras tu primera victoria contra un jefe.",
-  "Enemies have +{hp}% HP, +{power} power and +{init} initiative. {extra}{armor}Based on victories, gold spent and mastery; fixed for this expedition.":
-    "Los enemigos tienen +{hp}% de PV, +{power} de poder y +{init} de iniciativa. {extra}{armor}Según las victorias, el oro gastado y la maestría; fija para esta expedición.",
-  "1 extra reinforcement per room; ": "1 refuerzo extra por sala; ",
-  "2 extra reinforcements per room; ": "2 refuerzos extra por sala; ",
-  "armored foes gain +{n} armor. ":
-    "los enemigos acorazados ganan +{n} de armadura. ",
-  "{wins} victories · Power {points} · Mastery {level}":
-    "{wins} victorias · Poder {points} · Maestría {level}",
-  "Difficulty is fixed when you enter. Future victories and permanent investment strengthen the next expedition.":
-    "La dificultad queda fija al entrar. Las futuras victorias y la inversión permanente refuerzan la próxima expedición.",
   "Blessing complete": "Bendición completa",
   "Your turn!": "¡Tu turno!",
   "+{n} HEAL": "+{n} CURA",
@@ -155,8 +129,6 @@ export const UI: Record<string, string> = {
     "La expedición ha terminado. Tus mejoras permanentes están a salvo.",
   // Battle
   "THE HOLLOW BELOW / CHAMBER 0{n}": "EL HUECO SUBTERRÁNEO / CÁMARA 0{n}",
-  "Active expedition difficulty": "Dificultad activa de la expedición",
-  "Fixed for this expedition": "Fija para esta expedición",
   "Expedition Strength +{n} (+{n} damage to all cats)":
     "Fuerza de expedición +{n} (+{n} de daño a todos los gatos)",
   "Expedition progress": "Progreso de la expedición",

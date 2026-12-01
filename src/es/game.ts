@@ -236,7 +236,7 @@ export const GAME: Record<string, string> = {
   "+1 AP in the first round of every room and +5% critical chance for every cat.":
     "+1 PA en la primera ronda de cada sala y +5% de probabilidad de crítico para cada gato.",
   // Engine log lines
-  "The descent begins. {1}.": "El descenso comienza. {1}.",
+  "The descent begins.": "El descenso comienza.",
   "Room rewards: +{1} gold, +{2} XP. Spoils are banked when the boss is defeated.":
     "Recompensas de sala: +{1} de oro, +{2} XP. El botín se guarda al derrotar al jefe.",
   "Trinket found: {1}.": "Amuleto encontrado: {1}.",

@@ -212,34 +212,7 @@ describe("training, migration and increasing challenge", () => {
     expect(c.maxHp).toBe(42);
     expect(c.abilities[0]!.power).toBe(5);
     expect(c.abilities[1]!.power).toBe(8);
-    expect(
-      buildCat(
-        { ...p, xp: 100000, expeditionWins: { catacombs: 3, warrens: 5 } },
-        "clover",
-      ).maxHp,
-    ).toBe(56);
-    expect(buildCat({ ...p, xp: 100000 }, "clover").maxHp).toBe(44);
-  });
-  it("difficulty increases after a win using investment and mastery but unspentgold does not matter", () => {
-    const p = initialProgress();
-    const first = createRun({ ...p, gold: 9999 }, ["pip", "miso", "clover"]);
-    expect(first.difficulty.tier).toBe(0);
-    const trained = {
-      expeditionWins: { catacombs: 2 },
-      xp: 600,
-      generalLevel: 8,
-      catLevels: { miso: 8, pip: 8, clover: 8 },
-    };
-    const harder = createRun({ ...p, ...trained }, ["pip", "miso", "clover"]);
-    expect(harder.difficulty.tier).toBeGreaterThan(first.difficulty.tier);
-    expect(harder.enemies[0]!.maxHp).toBeGreaterThan(first.enemies[0]!.maxHp);
-    expect(harder.enemies.length).toBe(3);
-    expect(
-      createRun({ ...p, ...trained, xp: 99999 }, ["pip", "miso", "clover"])
-        .enemies,
-    ).toHaveLength(3);
-    const snapshot = structuredClone(harder.difficulty);
-    expect(nextRoom(clear(harder)).difficulty).toEqual(snapshot);
+    expect(buildCat({ ...p, xp: 100000 }, "clover").maxHp).toBe(56);
   });
   it("migrates old saves without losing ranks or resources and validates additions", () => {
     const p: Partial<Progress> = {

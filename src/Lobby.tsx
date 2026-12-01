@@ -1,7 +1,6 @@
 import { useRef } from "react";
 import { Bag } from "./Bag";
 import { CatCard } from "./CatCard";
-import { ExpeditionPicker } from "./ExpeditionPicker";
 import { SaveFile } from "./SaveFile";
 import { Sprite } from "./Sprite";
 import { useT } from "./i18n";
@@ -13,32 +12,18 @@ import {
   type Progress,
 } from "./game";
 import {
+  MAX_MASTERY_LEVEL,
   MAX_TRAINING_RANK,
   XP_PER_MASTERY,
-  getDifficulty,
-  masteryOf,
-  powerPoints,
+  masteryLevel,
 } from "./progression";
-import {
-  EXPEDITIONS,
-  expeditionById,
-  masteryCap,
-  nextLockedExpedition,
-  rankCap,
-  totalWins,
-} from "./expeditions";
-import {
-  difficultyDescription,
-  difficultyLabel,
-  nextHearthText,
-} from "./uiText";
+import { EXPEDITIONS } from "./expeditions";
+import { nextHearthText } from "./uiText";
 
 /** The camp: choose the party, train, equip, bless the Hearth and enter the dungeon. */
 export function Lobby({
   progress,
   party,
-  expedition,
-  onExpedition,
   entering,
   onChoose,
   onStore,
@@ -47,9 +32,6 @@ export function Lobby({
 }: {
   progress: Progress;
   party: string[];
-  /** Id of the Expedition the next Run will enter. */
-  expedition: string;
-  onExpedition: (id: string) => void;
   /** True while the battle art loads, so the entrance is locked. */
   entering: boolean;
   onChoose: (catId: string) => void;
@@ -72,17 +54,8 @@ export function Lobby({
     onStore(next);
     onNotice(t("The lantern flares up. +1000 gold and +1000 XP."));
   };
-  const difficulty = getDifficulty(progress, party);
-  const chosen = expeditionById(expedition);
-  const mastery = masteryOf(progress);
-  const masteryDone = mastery >= masteryCap(progress);
-  const trainCap = rankCap(progress);
-  const heldBack = nextLockedExpedition(progress);
-  /** Button text that explains the Rank cap once `rank` has reached it. */
-  const capLabel = (rank: number) =>
-    heldBack && rank >= trainCap
-      ? t("Unlock {name} to train further", { name: t(heldBack.name) })
-      : undefined;
+  const mastery = masteryLevel(progress.xp);
+  const masteryDone = mastery >= MAX_MASTERY_LEVEL;
   return (
     <>
       <section
@@ -106,20 +79,9 @@ export function Lobby({
           ))}
         </div>
         <div className="expedition-gate">
-          <span className="eyebrow">
-            {t("EXPEDITION 0{n}", { n: EXPEDITIONS.indexOf(chosen) + 1 })}
-          </span>
-          <h2>{t(chosen.name)}</h2>
+          <span className="eyebrow">{t("EXPEDITION 0{n}", { n: 1 })}</span>
+          <h2>{t(EXPEDITIONS[0]!.name)}</h2>
           <p>{t("3 chambers · 1 crown")}</p>
-          <ExpeditionPicker
-            party={party}
-            progress={progress}
-            selected={expedition}
-            onSelect={onExpedition}
-          />
-          <p className="difficulty-preview">
-            {difficultyLabel(difficulty, t)} · {t("Threat")} {difficulty.tier}
-          </p>
           <button
             className="primary"
             disabled={party.length !== 3 || entering}
@@ -163,11 +125,7 @@ export function Lobby({
             </strong>
             <span>
               {masteryDone
-                ? heldBack
-                  ? t("Unlock {name} to raise the mastery cap", {
-                      name: t(heldBack.name),
-                    })
-                  : t("Mastery cap reached")
+                ? t("Mastery cap reached")
                 : t("{xp} / {max} XP to next level", {
                     xp: progress.xp % XP_PER_MASTERY,
                     max: XP_PER_MASTERY,
@@ -183,7 +141,7 @@ export function Lobby({
             />
             <p>
               {t(
-                "Every 150 banked XP grants +2 max HP to all cats. Every third mastery level adds +1 power to attacks, healing, Guard and blessings. Mastery is capped by your highest unlocked Expedition, up to level 10.",
+                "Every 150 banked XP grants +2 max HP to all cats. Every third mastery level adds +1 power to attacks, healing, Guard and blessings. Mastery stops at level 10.",
               )}
             </p>
           </div>
@@ -194,8 +152,6 @@ export function Lobby({
                 cat={cat}
                 progress={progress}
                 party={party}
-                trainCap={trainCap}
-                capLabel={capLabel}
                 onChoose={onChoose}
                 onStore={onStore}
                 onNotice={onNotice}
@@ -218,40 +174,18 @@ export function Lobby({
           <p className="hearth-next">
             {nextHearthText(progress.generalLevel, t)}
           </p>
-          <div
-            className="difficulty-details"
-            aria-label={t("Expedition difficulty")}
-          >
-            <h3>
-              {difficultyLabel(difficulty, t)} · {t("Threat")} {difficulty.tier}
-            </h3>
-            <p>{difficultyDescription(difficulty, t)}</p>
-            <p>
-              {t("{wins} victories · Power {points} · Mastery {level}", {
-                wins: totalWins(progress),
-                points: powerPoints(progress, party),
-                level: mastery,
-              })}
-            </p>
-            <p>
-              {t(
-                "Difficulty is fixed when you enter. Future victories and permanent investment strengthen the next expedition.",
-              )}
-            </p>
-          </div>
           <button
             onClick={() => onStore(buyUpgrade(progress))}
             disabled={
-              progress.generalLevel >= trainCap ||
+              progress.generalLevel >= MAX_TRAINING_RANK ||
               progress.gold < upgradeCost(progress)
             }
           >
             {progress.generalLevel >= MAX_TRAINING_RANK
               ? t("Blessing complete")
-              : (capLabel(progress.generalLevel) ??
-                t("Improve blessing · {cost} gold", {
+              : t("Improve blessing · {cost} gold", {
                   cost: upgradeCost(progress),
-                }))}
+                })}
           </button>
           <div className="camp-rule">
             {t("Upgrades stay.")}

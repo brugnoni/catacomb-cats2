@@ -1,7 +1,5 @@
 import { CATS, initialProgress, readProgress, type Progress } from "./game";
 
-import { EXPEDITIONS } from "./expeditions";
-
 declare global {
   interface Window {
     /** Optional fixed seed so browser tests get reproducible enemy marks. */
@@ -24,17 +22,6 @@ export const SAVE_KEY = "catacomb-cats2.progress.v1";
 /** The last save the game could not read, kept before a fresh one replaces it. */
 export const BACKUP_KEY = "catacomb-cats2.progress.backup";
 export const PARTY_KEY = "catacomb-cats2.party";
-export const EXPEDITION_KEY = "catacomb-cats2.expedition";
-/** The last chosen Expedition, or the first when nothing valid was saved. */
-export function loadExpedition(): string {
-  try {
-    const id = localStorage.getItem(EXPEDITION_KEY);
-    if (EXPEDITIONS.some((e) => e.id === id)) return id!;
-  } catch {
-    /* Fall back to the first Expedition. */
-  }
-  return EXPEDITIONS[0]!.id;
-}
 const defaultParty = () => CATS.slice(0, 3).map((cat) => cat.id);
 /** The last chosen party, or the default when nothing valid was saved. */
 export function loadParty(): string[] {

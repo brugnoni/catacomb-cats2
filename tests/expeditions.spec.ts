@@ -39,55 +39,34 @@ async function seedSave(page: Page, overrides: Record<string, unknown> = {}) {
   );
 }
 
-test("the expedition picker shows locked routes and enters an unlocked one", async ({
+test("only The Catacombs is offered, with no difficulty to read", async ({
   page,
 }) => {
   await seedSave(page, {
+    gold: 5000,
+    xp: 5000,
     claimedRuns: ["a", "b", "c"],
     expeditionWins: { catacombs: 3 },
   });
-  await page.goto("/");
-  await expect(page.getByRole("dialog")).toHaveCount(0);
-  await page.getByRole("button", { name: "Choose expedition" }).click();
-  const dialog = page.getByRole("dialog", { name: "Choose expedition" });
-  await expect(dialog.getByRole("heading")).toHaveText("Choose expedition");
-  const vault = page.locator('[data-expedition="vault"]');
-  await expect(vault).toContainText("Locked · win Moss Warrens 5 times (0/5)");
-  await expect(vault.getByRole("button")).toBeDisabled();
-  // Escape closes it without changing the choice.
-  await page.keyboard.press("Escape");
-  await expect(dialog).toHaveCount(0);
-  await expect(page.locator(".expedition-gate > h2")).toHaveText(
-    "The Catacombs",
-  );
-  await page.getByRole("button", { name: "Choose expedition" }).click();
-  await page.locator('[data-expedition="warrens"] button').click();
-  // Picking an open route closes the window by itself.
-  await expect(dialog).toHaveCount(0);
-  await expect(page.locator(".expedition-gate > h2")).toHaveText(
-    "Moss Warrens",
-  );
-  await page.getByRole("button", { name: "Enter the dungeon" }).click();
-  await expect(page.locator(".command-deck")).toBeVisible();
-  await expect(
-    page.getByRole("button", { name: "Target Moss slime", exact: true }),
-  ).toBeVisible();
-});
-
-test("a saved but locked expedition falls back to the first one", async ({
-  page,
-}) => {
-  await seedSave(page);
+  // A choice saved before the other routes were hidden is ignored.
   await page.addInitScript(() =>
-    localStorage.setItem("catacomb-cats2.expedition", "vault"),
+    localStorage.setItem("catacomb-cats2.expedition", "warrens"),
   );
   await page.goto("/");
   await expect(page.locator(".expedition-gate > h2")).toHaveText(
     "The Catacombs",
   );
   await expect(
-    page.getByRole("button", { name: "Enter the dungeon" }),
-  ).toBeEnabled();
+    page.getByRole("button", { name: "Choose expedition" }),
+  ).toHaveCount(0);
+  const removed = /Ascension|Threat \d|Recommended|\bPower\b|Rank cap/;
+  await expect(page.locator("body")).not.toContainText(removed);
+  await page.getByRole("button", { name: "FAQ" }).click();
+  await expect(page.locator("body")).not.toContainText(removed);
+  await page.getByRole("button", { name: "FAQ" }).click();
+  await page.getByRole("button", { name: "Enter the dungeon" }).click();
+  await expect(page.locator(".enemies .combatant")).toHaveCount(2);
+  await expect(page.locator("body")).not.toContainText(removed);
 });
 
 // Relic offers have their own test; the rest start straight in the room.

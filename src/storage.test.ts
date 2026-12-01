@@ -8,7 +8,6 @@ import {
   loadRunLog,
   recordRun,
   RUNS_KEY,
-  EXPEDITION_KEY,
   PARTY_KEY,
   SAVE_KEY,
   loadParty,
@@ -36,7 +35,6 @@ describe("storage keys", () => {
       BACKUP_KEY,
       RUNS_KEY,
       PARTY_KEY,
-      EXPEDITION_KEY,
       LANG_KEY,
       TUTORIAL_KEY,
     ])

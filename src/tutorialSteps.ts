@@ -61,8 +61,8 @@ export const TUTORIAL_STEPS: TutorialStep[] = [
     id: "rooms",
     phase: "lobby",
     spot: ".expedition-gate",
-    title: "Rooms, boss and Threat",
-    body: "An expedition has three chambers: two rooms and then the boss. After your first victory the Threat level grows as you get stronger, so enemies keep up with you. Press Start practice battle to try combat; nothing in it is saved.",
+    title: "Rooms and boss",
+    body: "An expedition has three chambers: two rooms and then the boss. Press Start practice battle to try combat; nothing in it is saved.",
     next: "practice",
   },
   {

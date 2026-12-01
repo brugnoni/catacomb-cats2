@@ -1,4 +1,4 @@
-import { hearthBonuses, getDifficulty, BASE_CRIT_CHANCE } from "../progression";
+import { hearthBonuses, BASE_CRIT_CHANCE } from "../progression";
 import {
   EXPEDITIONS,
   expeditionById,
@@ -59,7 +59,6 @@ export function createRun(
   const chosen = expeditionById(options.expedition ?? EXPEDITIONS[0]!.id);
   if (!expeditionUnlocked(progress, chosen))
     throw new Error("That expedition is still locked.");
-  const difficulty = getDifficulty(progress, party);
   const hearth = hearthBonuses(progress.generalLevel);
   const crit = options.crit ?? "off";
   const run: Run = {
@@ -78,7 +77,7 @@ export function createRun(
     events: [],
     eventId: 0,
     party: party.map((id) => buildCat(progress, id)),
-    enemies: roomEnemies(0, difficulty, chosen.id),
+    enemies: roomEnemies(0, chosen.id),
     order: [],
     turn: 0,
     round: 1,
@@ -87,7 +86,7 @@ export function createRun(
     room: 0,
     expedition: chosen.id,
     status: "combat",
-    log: [`The descent begins. ${difficulty.label}.`],
+    log: ["The descent begins."],
     gold: 0,
     xp: 0,
     items: [],
@@ -96,7 +95,6 @@ export function createRun(
     bonus: 0,
     uses: {},
     roomUses: {},
-    difficulty,
     secondWind: hearth.secondWind,
     hearthAp: hearth.openingAp,
     relics: [],
@@ -314,7 +312,7 @@ export function nextRoom(state: Run): Run {
   if (state.status !== "reward") return state;
   return transition(state, (run) => {
     run.room++;
-    run.enemies = roomEnemies(run.room, run.difficulty, run.expedition);
+    run.enemies = roomEnemies(run.room, run.expedition);
     run.round = 1;
     run.maxAp = 6;
     run.ap = 6 + run.hearthAp;

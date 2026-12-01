@@ -1,5 +1,6 @@
 import { Sprite } from "./Sprite";
 import { useT } from "./i18n";
+import { MAX_TRAINING_RANK } from "./progression";
 import {
   SIGNATURE_ABILITIES,
   buildCat,
@@ -18,8 +19,6 @@ export function CatCard({
   cat,
   progress,
   party,
-  trainCap,
-  capLabel,
   onChoose,
   onStore,
   onNotice,
@@ -27,10 +26,6 @@ export function CatCard({
   cat: Cat;
   progress: Progress;
   party: string[];
-  /** Highest rank the unlocked Expeditions allow. */
-  trainCap: number;
-  /** Button text that explains the Rank cap once a rank has reached it. */
-  capLabel: (rank: number) => string | undefined;
   onChoose: (catId: string) => void;
   onStore: (next: Progress) => void;
   onNotice: (message: string) => void;
@@ -144,14 +139,14 @@ export function CatCard({
               onStore(buyUpgrade(progress, cat.id));
             }}
             disabled={
-              rank >= trainCap || progress.gold < upgradeCost(progress, cat.id)
+              rank >= MAX_TRAINING_RANK ||
+              progress.gold < upgradeCost(progress, cat.id)
             }
           >
-            {capLabel(rank) ??
-              t("Train {name} · {cost} gold", {
-                name: cat.name,
-                cost: upgradeCost(progress, cat.id),
-              })}
+            {t("Train {name} · {cost} gold", {
+              name: cat.name,
+              cost: upgradeCost(progress, cat.id),
+            })}
           </button>
         </div>
       </div>

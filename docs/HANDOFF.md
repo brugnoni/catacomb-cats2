@@ -12,7 +12,7 @@ A party of cats explores a dungeon turn by turn, brings back loot and spends it 
 
 There are five cats and the player picks three: Miso (Vanguard), Luna (Mystic), Pursian (Scout), Mei (Healer) and Tuntun (Brawler). **Internal ids do not follow the visible names** (Mei is `clover`, Pursian is `pip`, Tuntun is `ember`); never rename them, since training, equipment and saves depend on them.
 
-Flow: camp → three rooms → victory or defeat → camp. In The Catacombs the first room has two enemies, the second three, and the last The Hollow King with two companions. Ascension can add reinforcements.
+Flow: camp → three rooms → victory or defeat → camp. In The Catacombs the first room has two enemies, the second three, and the last The Hollow King with two companions.
 
 ## Combat rules to preserve
 
@@ -86,12 +86,12 @@ Base HP: Miso 40, Luna 30, Pursian 40, Mei 36, Tuntun 42. Tuntun's initiative is
 ## Trinkets and Relics
 
 - **Trinkets:** 20, permanent, one per cat, equipped from the Bag. A cleared room before the boss drops one 50% of the time, the boss always; never a duplicate; once all are owned the drop is 20 gold. Never rename one: an unknown name invalidates the save. The Bag shows who wears each one, which cat it suits best and when it does nothing for its wearer. Rules that need care: Brave bell works strictly below half HP; Thorn ring only if the hit removes HP; Warm milk adds to skill healing, not lifesteal or room recovery.
-- **Relics** (`src/engine/relics.ts`): 14, five with a drawback. Before each room up to three are offered and one must be picked. They last for that Run and never count toward Power. Companion Relics appear only with that cat in the party; Warm broth is never offered before the boss. Own generator (`Run.relicRng`).
+- **Relics** (`src/engine/relics.ts`): 14, five with a drawback. Before each room up to three are offered and one must be picked. They last for that Run. Companion Relics appear only with that cat in the party; Warm broth is never offered before the boss. Own generator (`Run.relicRng`).
 - Offers and drops use a loot seed saved per Expedition until a Run there is won or lost, so retreating or reloading cannot re-roll them.
 
 ## Rooms, rewards and saves
 
-- Room rewards: 40/30, 60/45 and 80/60 gold/XP (`ROOM_REWARD`), multiplied by the Expedition.
+- Room rewards: 40/30, 60/45 and 80/60 gold/XP (`ROOM_REWARD`), multiplied by the Expedition (x1 in The Catacombs).
 - Gold, XP and Trinkets are **carried loot**, banked the moment the boss falls. Trinkets found mid-Run cannot be equipped yet. Defeat, retreat or reload loses unbanked loot.
 - After rooms one and two, surviving cats recover 33% of maximum HP (at least 8, `ROOM_HEAL`; Warm broth adds 20 points), the party gains +1 damage for the Run, and fallen cats rise at 25% HP without the extra recovery.
 - Beating the boss heals and revives everyone and clears effects. A full-party defeat revives no one.
@@ -101,21 +101,12 @@ Base HP: Miso 40, Luna 30, Pursian 40, Mei 36, Tuntun 42. Tuntun's initiative is
 - **Burrow lantern easter egg:** ten quick clicks give +1000 gold and +1000 XP, at most five times. It is a testing shortcut.
 - Skins: two extra color variants per cat, cosmetic only.
 
-## Difficulty
+## Difficulty and Expeditions
 
-- After the first boss victory, Ascension is fixed on entering from **Power** (`powerPoints()`): training ranks of the chosen party, plus Hearth rank, plus mastery level. Gold held does not change it.
-- `tier = min(14, floor(Power / 3))`, 0 before the first victory. Enemy HP × (1 + 0.13 × tier); power + ceil(tier / 2); initiative + floor(tier / 4); one reinforcement per room from tier 10; armor + floor(tier / 8), at most 2. Numbers live in `DIFFICULTY_TUNING` and `tierFacts()`.
-- Target: medium bot wins 75–85%, optimal bot 92–97%. Measurements are in `outputs/BALANCE_REPORT.md`; the simulator is `src/sim.ts`.
-
-## Expeditions
-
-Rank cap decision: `docs/adr/0001-rank-cap-per-expedition.md`.
-
-- Three Expeditions of three rooms (`src/expeditions.ts`): The Catacombs, Moss Warrens and Bone Vault. The last two reuse sprites and enemy types with their own stats.
-- **Unlock:** Moss Warrens after 3 wins in The Catacombs; Bone Vault after 5 in Moss Warrens. `Progress.expeditionWins` is the only source; the old `wins` field is read only to migrate.
-- **Rank cap:** training and Hearth 4/6/8 and mastery 4/7/10 by the highest unlocked Expedition. Ranks already bought stay; spare gold and XP stay banked; effective mastery (so Power) is held to the cap.
-- **Rewards:** ×1, ×1.5, ×2 per room. Repeating never pays less.
-- **Ascension** is global, with no floor per Expedition. The picker shows Recommended Power (31 and 42 for the later two) as a warning, never a block.
+- Only **The Catacombs** is offered, and every Run meets its base enemies, whatever the player owns. There is one difficulty; nothing scales with what was bought. The balance simulator is `src/sim.ts`.
+- Moss Warrens and Bone Vault keep their data and unlock rule in `src/expeditions.ts`, but the camp has no way to choose them. Their balance is not maintained or tested.
+- `Progress.expeditionWins` still counts wins; the old `wins` field is read only to migrate.
+- Training and the Hearth go to rank 8 and mastery to level 10, with no other limit.
 
 ## Battle interface
 
@@ -124,7 +115,7 @@ Rank cap decision: `docs/adr/0001-rank-cap-per-expedition.md`.
 - While enemies play, an "Enemy turn" panel replaces the skills and shared AP, keeping the same height. It shows only the acting enemy and, once its hit lands, a short version of its log line (no numbers breakdown, no actor name). The combat log keeps the full line.
 - Threads are not always on: the Threats button shows every pending plan (hover, focus or click to pin), and hovering or focusing a unit shows only what concerns it.
 - Hovering or focusing a skill outlines its reachable targets in yellow, after a short delay if the cursor was already resting there.
-- The turn button says "Pass to {next cat}", or "End turn" for the last one. AP is explained as shared. The chosen party and Expedition are remembered.
+- The turn button says "Pass to {next cat}", or "End turn" for the last one. AP is explained as shared. The chosen party is remembered.
 - Hits flash red and heals green on the card; a shield keeps a silver border; status icons show tooltips on hover or focus; cooldown badges sit above each cat; "ready", "MISS!" and "EVADED!" are announced.
 - `src/abilityText.ts` writes each skill's type, target and a short sentence; durations are stated in turns.
 - Accessibility (`tests/a11y.spec.ts`): named controls and 4.5 contrast in camp, offer and battle (background images are not measured); targets describe their HP; the latest log line is announced; focus moves to the Relic offer and the result.
@@ -138,11 +129,8 @@ Rank cap decision: `docs/adr/0001-rank-cap-per-expedition.md`.
 
 Historical measurements, not re-measured for this document, and older than the longer Inspired and curses.
 
-- **Current test floors** (`src/balance.test.ts`, medium bot, party at the Rank cap): Moss Warrens 33–70%, Bone Vault 40–70%. The Moss Warrens floor was lowered from 40% by decision: to 35% when Inspired and curses got longer (measured 35.4%, was 43.8%) and to 33% when a curse on the receiver started lowering Inspired.
-
-- **Last balance round:** enemies +15% HP and +1 base power (Bone Vault +10% more HP). Saving AP between rounds was tried and dropped: no better decisions and 13% longer fights.
-- At the Rank cap the medium bot won about 58% in Moss Warrens and 60% in Bone Vault. The goal "under 30% with the previous cap" was not met (about 71% and 52%) because Ascension rises with Power. The Catacombs at its cap is almost always won: it is the starting route.
-- Rounds per room, level 1 without Ascension: about 3.3 / 5.2 / 6.9; at the cap with Ascension 10: about 5.2 / 7.4 / 9.7.
+- The older figures in `outputs/BALANCE_REPORT.md` include enemy scaling that no longer exists. With base enemies a fully trained team wins almost every simulated Run.
+- Rounds per room at level 1: about 3.3 / 5.2 / 6.9.
 - **How to measure:** luck off and a greedy bot exaggerate differences between parties. Compare parties with luck on, 12 or more seeds and a width-3 planner (`optimalPlan(run, 3)`). Bots almost always win; absolute difficulty needs human games.
 - **Not measured:** balance with Relics and the new Trinkets (the simulator picks no Relics). Long thread, Warm milk and Four-leaf clover looked weak.
 
@@ -154,5 +142,4 @@ Backgrounds and atlases are generated raster pixel art, reviewed and integrated;
 
 1. Playtest balance with humans, including the longer Inspired and curses, and tune absolute difficulty step by step. Mei still spends about half her turns idle with the competent bot.
 2. Recalibrate bots, enemies and the boss for Relics and Trinkets, and re-measure `outputs/BALANCE_REPORT.md`, which predates the current effect timing.
-3. Decide whether the jump between Expeditions needs hardening, without touching the Ascension formula.
-4. Own sprites and backgrounds for Moss Warrens and Bone Vault; more rooms per Expedition; optional unlock goals.
+3. Own sprites and backgrounds for Moss Warrens and Bone Vault; more rooms per Expedition; optional unlock goals.
