@@ -19,7 +19,7 @@ Enemy targets use the seeded `Run.rng`, crits `Run.critRng` and Relic offers `Ru
 
 - `src/App.tsx` only coordinates: language, progress, party, which screen, top bar. `Lobby.tsx` is the camp.
 - `Battle.tsx` is one fight and **remounts for every run and room**, so selection, hover and previews live there and reset by key. It uses `Combatant.tsx`, `useThreatPreview.ts`, `useCombatFeedback.tsx`, `battleView.ts` (pure derivations), `AbilityButton.tsx`, `BattleParts.tsx` and `IntentArrows.tsx`.
-- `useTutorial.ts` holds the tutorial (steps are data in `src/tutorialSteps.ts`), `storage.ts` the `localStorage` loaders (progress key `catacomb-cats.progress.v1`; active runs are never saved). `Faq.tsx` is the field guide, `UnitEffects.tsx` the status badges.
+- `useTutorial.ts` holds the tutorial (steps are data in `src/tutorialSteps.ts`), `storage.ts` the `localStorage` loaders (progress key `catacomb-cats2.progress.v1`; active runs are never saved). `Faq.tsx` is the field guide, `UnitEffects.tsx` the status badges.
 - Keep new state next to the component that needs it: props down, callbacks up, no global store.
 - Combat feedback: each transition resets `Run.events` and bumps `Run.eventId`; the UI replays them as card flashes (alternating `-0/-1` classes restart animations). `IntentArrows.tsx` measures with `getBoundingClientRect` and corrects for the `zoom: 0.9` on `.app`.
 - `styles.css` only imports `src/styles/NN-*.css` in order. New rules go in the file for their area; relative `url()` paths in CSS custom properties resolve from that file.

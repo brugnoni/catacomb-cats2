@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 
-const progressKey = "catacomb-cats.progress.v1";
+const progressKey = "catacomb-cats2.progress.v1";
 
 test.beforeEach(async ({ page }) => {
   // Battle pauses are covered by the "enemy phase" tests; the rest skip them.
@@ -15,7 +15,7 @@ test.beforeEach(async ({ page }) => {
     };
     w.__CATACOMB_SEED__ = 1;
     w.__CATACOMB_CRIT__ = "off";
-    localStorage.setItem("catacomb-cats.lang", "en");
+    localStorage.setItem("catacomb-cats2.lang", "en");
   });
 });
 
@@ -24,12 +24,12 @@ const freshVisit = (page: Page) =>
   page.addInitScript(() => {
     if (sessionStorage.getItem("test-first-load")) return;
     sessionStorage.setItem("test-first-load", "1");
-    localStorage.removeItem("catacomb-cats.tutorial");
+    localStorage.removeItem("catacomb-cats2.tutorial");
   });
 const answered = (page: Page) =>
   page.addInitScript(() => {
-    if (!localStorage.getItem("catacomb-cats.tutorial"))
-      localStorage.setItem("catacomb-cats.tutorial", "skipped");
+    if (!localStorage.getItem("catacomb-cats2.tutorial"))
+      localStorage.setItem("catacomb-cats2.tutorial", "skipped");
   });
 const coach = (page: Page) =>
   page.getByRole("complementary", { name: "Tutorial" });
@@ -47,7 +47,7 @@ test("the first visit asks once and remembers the answer", async ({ page }) => {
   await page.reload();
   await expect(page.getByRole("dialog")).toHaveCount(0);
   expect(
-    await page.evaluate(() => localStorage.getItem("catacomb-cats.tutorial")),
+    await page.evaluate(() => localStorage.getItem("catacomb-cats2.tutorial")),
   ).toBe("skipped");
 });
 
@@ -163,7 +163,7 @@ test("the practice battle teaches by doing and never touches real progress", asy
   await expect(page.locator(".currency")).toContainText("77 gold");
   await expect(page.locator(".top-meta")).toContainText("40 XP");
   expect(
-    await page.evaluate(() => localStorage.getItem("catacomb-cats.tutorial")),
+    await page.evaluate(() => localStorage.getItem("catacomb-cats2.tutorial")),
   ).toBe("done");
 });
 
@@ -183,7 +183,7 @@ test("retreating from the practice battle ends the tutorial without saving rewar
 test("the tutorial is available in Spanish", async ({ page }) => {
   await answered(page);
   await page.addInitScript(() =>
-    localStorage.setItem("catacomb-cats.lang", "es"),
+    localStorage.setItem("catacomb-cats2.lang", "es"),
   );
   await page.goto("/");
   await openTutorial(page);

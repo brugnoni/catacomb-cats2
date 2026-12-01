@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 
-const saveKey = "catacomb-cats.progress.v1";
+const saveKey = "catacomb-cats2.progress.v1";
 
 // A fixed seed keeps the random enemy marks reproducible in every test.
 test.beforeEach(async ({ page }) => {
@@ -11,9 +11,9 @@ test.beforeEach(async ({ page }) => {
   });
   // English by default so the game starts without the language screen.
   await page.addInitScript(() => {
-    localStorage.setItem("catacomb-cats.lang", "en");
+    localStorage.setItem("catacomb-cats2.lang", "en");
     // The tutorial question has its own tests (tests/tutorial.spec.ts).
-    localStorage.setItem("catacomb-cats.tutorial", "skipped");
+    localStorage.setItem("catacomb-cats2.tutorial", "skipped");
   });
   await page.addInitScript(() => {
     const w = window as unknown as {
@@ -1075,7 +1075,9 @@ test("the field guide has two sections and shows skills as cards", async ({
 test("the first visit shows only a language screen and remembers the choice", async ({
   page,
 }) => {
-  await page.addInitScript(() => localStorage.removeItem("catacomb-cats.lang"));
+  await page.addInitScript(() =>
+    localStorage.removeItem("catacomb-cats2.lang"),
+  );
   await page.goto("/");
   await expect(
     page.getByRole("heading", { name: "Select Your Language" }),
@@ -1090,7 +1092,7 @@ test("the first visit shows only a language screen and remembers the choice", as
     page.getByRole("button", { name: /Entrar en la mazmorra/ }),
   ).toBeVisible();
   expect(
-    await page.evaluate(() => localStorage.getItem("catacomb-cats.lang")),
+    await page.evaluate(() => localStorage.getItem("catacomb-cats2.lang")),
   ).toBe("es");
   expect(await page.evaluate(() => document.documentElement.lang)).toBe("es");
 });
@@ -1140,7 +1142,7 @@ test("the Language menu switches between English and Spanish at any time", async
 
 test("the field guide is fully available in Spanish", async ({ page }) => {
   await page.addInitScript(() =>
-    localStorage.setItem("catacomb-cats.lang", "es"),
+    localStorage.setItem("catacomb-cats2.lang", "es"),
   );
   await page.goto("/");
   await page.getByRole("button", { name: "FAQ", exact: true }).click();
@@ -1510,7 +1512,7 @@ test("the chosen party is remembered after a reload", async ({ page }) => {
 
 test("a broken saved party falls back to the default", async ({ page }) => {
   await page.addInitScript(() =>
-    localStorage.setItem("catacomb-cats.party", '["x","miso","miso"]'),
+    localStorage.setItem("catacomb-cats2.party", '["x","miso","miso"]'),
   );
   await page.goto("/");
   await expect(page.locator(".party-count")).toContainText("3");
@@ -1686,7 +1688,7 @@ test("the cat whose turn it is announces it and actions pause briefly", async ({
 async function seedFourEnemies(page: Page) {
   await page.addInitScript(() => {
     localStorage.setItem(
-      "catacomb-cats.progress.v1",
+      "catacomb-cats2.progress.v1",
       JSON.stringify({
         version: 1,
         gold: 0,
@@ -1699,7 +1701,7 @@ async function seedFourEnemies(page: Page) {
         expeditionWins: { catacombs: 10, warrens: 10 },
       }),
     );
-    localStorage.setItem("catacomb-cats.expedition", "warrens");
+    localStorage.setItem("catacomb-cats2.expedition", "warrens");
   });
 }
 
@@ -1778,7 +1780,7 @@ test("Mei's four skills sit in one row inside the deck without clipping", async 
   await seedLegacySave(page, { catLevels: { clover: 8, miso: 8, ember: 8 } });
   await page.addInitScript(() =>
     localStorage.setItem(
-      "catacomb-cats.party",
+      "catacomb-cats2.party",
       JSON.stringify(["clover", "ember", "miso"]),
     ),
   );
@@ -1810,13 +1812,13 @@ test("the skills deck keeps the same height for every cat, in both languages", a
   await seedLegacySave(page, { catLevels: { clover: 8, miso: 8, ember: 8 } });
   await page.addInitScript(() =>
     localStorage.setItem(
-      "catacomb-cats.party",
+      "catacomb-cats2.party",
       JSON.stringify(["clover", "ember", "miso"]),
     ),
   );
   for (const lang of ["en", "es"]) {
     await page.addInitScript(
-      (l) => localStorage.setItem("catacomb-cats.lang", l),
+      (l) => localStorage.setItem("catacomb-cats2.lang", l),
       lang,
     );
     await page.goto("/");
@@ -1859,7 +1861,7 @@ test("every camp card shows all its rows without overlap, in both languages", as
 }) => {
   for (const lang of ["en", "es"]) {
     await page.addInitScript(
-      (l) => localStorage.setItem("catacomb-cats.lang", l),
+      (l) => localStorage.setItem("catacomb-cats2.lang", l),
       lang,
     );
     await page.goto("/");

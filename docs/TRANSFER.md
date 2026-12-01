@@ -1,6 +1,6 @@
 # Moving Catacomb Cats to another computer
 
-The simplest way is to clone the public repository, https://github.com/brugnoni/catacomb-cats. Without GitHub access, use the portable ZIP.
+The simplest way is to clone the public repository, https://github.com/brugnoni/catacomb-cats2. Without GitHub access, use the portable ZIP.
 
 ## Portable ZIP
 

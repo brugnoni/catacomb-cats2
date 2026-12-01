@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 
-const saveKey = "catacomb-cats.progress.v1";
+const saveKey = "catacomb-cats2.progress.v1";
 
 test.beforeEach(async ({ page }) => {
   // Battle pauses are covered by the "enemy phase" tests; the rest skip them.
@@ -9,9 +9,9 @@ test.beforeEach(async ({ page }) => {
       true;
   });
   await page.addInitScript(() => {
-    localStorage.setItem("catacomb-cats.lang", "en");
+    localStorage.setItem("catacomb-cats2.lang", "en");
     // The tutorial question has its own tests (tests/tutorial.spec.ts).
-    localStorage.setItem("catacomb-cats.tutorial", "skipped");
+    localStorage.setItem("catacomb-cats2.tutorial", "skipped");
   });
 });
 
@@ -79,7 +79,7 @@ test("a saved but locked expedition falls back to the first one", async ({
 }) => {
   await seedSave(page);
   await page.addInitScript(() =>
-    localStorage.setItem("catacomb-cats.expedition", "vault"),
+    localStorage.setItem("catacomb-cats2.expedition", "vault"),
   );
   await page.goto("/");
   await expect(page.locator(".expedition-gate > h2")).toHaveText(

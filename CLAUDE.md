@@ -2,7 +2,7 @@
 
 Source of truth for how software is built in Catacomb Cats, for agents and people. A rule lives here once; other files link to it. If another document disagrees with this one about process, this one wins; about game behavior, the code (`src/game.ts`, `src/progression.ts`) wins. Fix the stale document when you notice it.
 
-Personal browser roguelite: React 19, TypeScript, Vite, Node 24. Public repository, deployed to https://brugnoni.github.io/catacomb-cats/.
+Personal browser roguelite: React 19, TypeScript, Vite, Node 24. Public repository, deployed to https://brugnoni.github.io/catacomb-cats2/. It is the MVP rebuild of github.com/brugnoni/catacomb-cats, which stays as it is: never push there.
 
 ## Read when
 
@@ -100,8 +100,8 @@ The pre-commit hook runs `pnpm check` (format check only for documentation-only 
 - The repository is public: never commit secrets, personal data or anything private.
 - Personal project: never access or reuse company information, code, credentials or integrations.
 - No backend, telemetry or remote services; those need a new threat review.
-- One remote (`origin`, github.com/brugnoni/catacomb-cats). Never force-push `main`. Deploy only to GitHub Pages through `.github/workflows/ci.yml`.
-- Never write to `localStorage` of `http://localhost:5173` in a shared browser: it is the user's real save. Seed saves on `127.0.0.1` or in Playwright.
+- One remote (`origin`, github.com/brugnoni/catacomb-cats2). Never force-push `main`. Deploy only to GitHub Pages through `.github/workflows/ci.yml`.
+- Never write to `localStorage` of `http://localhost:5173` in a shared browser: it holds the user's real save of the original game. Storage keys here start with `catacomb-cats2.`. Seed saves on `127.0.0.1` or in Playwright.
 
 ## Code rules
 

@@ -20,11 +20,11 @@ export const runSeed = () =>
   window.__CATACOMB_SEED__ ?? crypto.getRandomValues(new Uint32Array(1))[0]!;
 export const runCrit = () => window.__CATACOMB_CRIT__ ?? "on";
 export const runRelics = () => window.__CATACOMB_RELICS__ ?? true;
-export const SAVE_KEY = "catacomb-cats.progress.v1";
+export const SAVE_KEY = "catacomb-cats2.progress.v1";
 /** The last save the game could not read, kept before a fresh one replaces it. */
-export const BACKUP_KEY = "catacomb-cats.progress.backup";
-export const PARTY_KEY = "catacomb-cats.party";
-export const EXPEDITION_KEY = "catacomb-cats.expedition";
+export const BACKUP_KEY = "catacomb-cats2.progress.backup";
+export const PARTY_KEY = "catacomb-cats2.party";
+export const EXPEDITION_KEY = "catacomb-cats2.expedition";
 /** The last chosen Expedition, or the first when nothing valid was saved. */
 export function loadExpedition(): string {
   try {
@@ -64,7 +64,7 @@ export function loadProgress(): Progress {
   return initialProgress();
 }
 /** Finished Runs, for tuning difficulty. It never leaves this browser. */
-export const RUNS_KEY = "catacomb-cats.runs";
+export const RUNS_KEY = "catacomb-cats2.runs";
 export interface RunRecord {
   id: string;
   expedition: string;
