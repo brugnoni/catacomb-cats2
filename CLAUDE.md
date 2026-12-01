@@ -120,6 +120,7 @@ Write an ADR in `docs/adr/` only when a decision is hard to reverse, surprising 
 
 One chat = one branch = one worktree = one PR. `pnpm stack <cmd>` (`scripts/stack.mjs`) keeps the registry `.scratch/lanes.json` in the primary checkout (git-ignored): `status`, `new <branch> [--on parent] [--files a,b]`, `adopt <branch>`, `submit [tip]`, `land [tip]`.
 
+- **Planning chats are the exception** (grilling, specs, tickets: nothing outside `.scratch/`): start them without a worktree, in the primary checkout, with no branch or lane. If one starts in a worktree anyway, say so before writing: its edit tools cannot reach the primary checkout, and its ignored files are lost with the worktree. Give the user the copy command; never work around the block.
 - **Overlap check before the first edit**, even for a quick fix: run `status` and `gh pr list --state open`; compare the files you expect to change (`git diff --name-only origin/main...<lane>`). If another lane, open PR or chat touches one, stop and tell the user. Otherwise register your lane. Repeat if the plan grows. Never edit another chat's branch or worktree.
 - Hot spots: `src/engine/units.ts`, `src/es/ui.ts`, `src/progression.ts`, `src/styles/*.css`.
 - Branch from `main`; stack (`--on parent`) only when B needs A's code, at most 3 deep.
