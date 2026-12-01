@@ -4,7 +4,7 @@ import { ES } from "./es";
 export type Lang = "en" | "es";
 export type Params = Record<string, string | number>;
 export type Translate = (key: string, params?: Params) => string;
-export const LANG_KEY = "catacomb-cats.lang";
+export const LANG_KEY = "catacomb-cats2.lang";
 
 const fill = (text: string, params?: Params) =>
   params

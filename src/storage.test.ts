@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import { initialProgress } from "./game";
+import { LANG_KEY } from "./i18n";
 import {
   BACKUP_KEY,
   exportSave,
@@ -7,11 +8,13 @@ import {
   loadRunLog,
   recordRun,
   RUNS_KEY,
+  EXPEDITION_KEY,
   PARTY_KEY,
   SAVE_KEY,
   loadParty,
   loadProgress,
 } from "./storage";
+import { TUTORIAL_KEY } from "./tutorialSteps";
 
 const memory = new Map<string, string>();
 beforeEach(() => {
@@ -22,6 +25,22 @@ beforeEach(() => {
       getItem: (key: string) => memory.get(key) ?? null,
       setItem: (key: string, value: string) => void memory.set(key, value),
     },
+  });
+});
+
+describe("storage keys", () => {
+  // The original game shares localhost:5173 and brugnoni.github.io with this one.
+  it("never collide with the original game's", () => {
+    for (const key of [
+      SAVE_KEY,
+      BACKUP_KEY,
+      RUNS_KEY,
+      PARTY_KEY,
+      EXPEDITION_KEY,
+      LANG_KEY,
+      TUTORIAL_KEY,
+    ])
+      expect(key).toMatch(/^catacomb-cats2\./);
   });
 });
 

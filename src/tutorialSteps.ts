@@ -1,6 +1,6 @@
 import { createRun, initialProgress, type Run } from "./game";
 
-export const TUTORIAL_KEY = "catacomb-cats.tutorial";
+export const TUTORIAL_KEY = "catacomb-cats2.tutorial";
 export type TutorialFlag = "done" | "skipped";
 
 export function loadTutorialFlag(): TutorialFlag | null {

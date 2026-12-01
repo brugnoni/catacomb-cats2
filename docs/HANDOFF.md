@@ -2,6 +2,10 @@
 
 Checked against the code on 2026-11-29. If a note here disagrees with the code, the code wins; fix the note. Working rules are in `CLAUDE.md`, the code layout in `docs/ARCHITECTURE.md`, vocabulary in `GLOSSARY.md`.
 
+## The repository
+
+`catacomb-cats2` is the MVP rebuild; the original `catacomb-cats` and its deployed game stay as they are. Storage keys start with `catacomb-cats2.` so both can share an origin; progress does not carry over by itself.
+
 ## The game
 
 A party of cats explores a dungeon turn by turn, brings back loot and spends it at camp. The tone mixes a cosy shelter (**The Burrow**) with dark catacombs. Desktop browser game, English and Spanish. The generic dashboard look and cats drawn with CSS were explicitly rejected.
@@ -91,9 +95,9 @@ Base HP: Miso 40, Luna 30, Pursian 40, Mei 36, Tuntun 42. Tuntun's initiative is
 - Gold, XP and Trinkets are **carried loot**, banked the moment the boss falls. Trinkets found mid-Run cannot be equipped yet. Defeat, retreat or reload loses unbanked loot.
 - After rooms one and two, surviving cats recover 33% of maximum HP (at least 8, `ROOM_HEAL`; Warm broth adds 20 points), the party gains +1 damage for the Run, and fallen cats rise at 25% HP without the extra recovery.
 - Beating the boss heals and revives everyone and clears effects. A full-party defeat revives no one.
-- Permanent progress is in `localStorage` under `catacomb-cats.progress.v1`. The active Run is never saved. It depends on origin, port and browser profile.
-- An unreadable save is copied to `catacomb-cats.progress.backup`. The camp can **export and import** progress as a file. Keep migrations and validation.
-- A local Run record (`catacomb-cats.runs`, last 1000) travels in the export. It has no screen and nothing is sent anywhere.
+- Permanent progress is in `localStorage` under `catacomb-cats2.progress.v1`. The active Run is never saved. It depends on origin, port and browser profile.
+- An unreadable save is copied to `catacomb-cats2.progress.backup`. The camp can **export and import** progress as a file. Keep migrations and validation.
+- A local Run record (`catacomb-cats2.runs`, last 1000) travels in the export. It has no screen and nothing is sent anywhere.
 - **Burrow lantern easter egg:** ten quick clicks give +1000 gold and +1000 XP, at most five times. It is a testing shortcut.
 - Skins: two extra color variants per cat, cosmetic only.
 
@@ -128,7 +132,7 @@ Rank cap decision: `docs/adr/0001-rank-cap-per-expedition.md`.
 ## Tutorial and languages
 
 - **Tutorial:** 12 steps, 4 in camp and 8 in a practice battle (first room, enemies at 60% HP and power 3, never saved). Steps with a `gate` advance when the player does the action. Offered on first visit after the language choice; the top-bar button replays it except during a real Run.
-- **Languages:** the first visit asks for English or Spanish (`catacomb-cats.lang`, separate from progress); the top-bar menu changes it any time. Spanish terms: PV (HP), PA (AP), Guardia, Barrera de hielo, Hogar (Hearth), Madriguera (Burrow). How translation works: `docs/ARCHITECTURE.md`.
+- **Languages:** the first visit asks for English or Spanish (`catacomb-cats2.lang`, separate from progress); the top-bar menu changes it any time. Spanish terms: PV (HP), PA (AP), Guardia, Barrera de hielo, Hogar (Hearth), Madriguera (Burrow). How translation works: `docs/ARCHITECTURE.md`.
 
 ## Balance notes
 

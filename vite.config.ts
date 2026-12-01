@@ -1,7 +1,7 @@
 import { defineConfig } from "vitest/config";
 import react from "@vitejs/plugin-react";
 export default defineConfig({
-  // Relative asset paths: the build works from any folder, e.g. GitHub Pages' /catacomb-cats/.
+  // Relative asset paths: the build works from any folder, e.g. GitHub Pages' /catacomb-cats2/.
   base: "./",
   plugins: [react()],
   // Seeded simulations are slow when several chats run checks at once.
