@@ -1,0 +1,7 @@
+[extend]
+useDefault = true
+
+# False positive: localStorage key names, not secrets. Only values under our own prefix.
+[allowlist]
+description = "catacomb-cats2 localStorage key names"
+regexes = ['''^catacomb-cats2\.[a-z0-9.]+$''']
