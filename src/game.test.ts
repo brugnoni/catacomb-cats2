@@ -11,6 +11,7 @@ import {
   buildCat,
   CATS,
   claimRewards,
+  runPayout,
   createRun,
   currentUnit,
   enemyIntent,
@@ -121,12 +122,33 @@ describe("basic expedition and lobby regression", () => {
     expect(r.ap).toBe(6);
     expect(abilityUses(r, "strike")).toBe(0);
   });
-  it("defeat does not reward carried spoils", () => {
-    let r = start();
+  const fallIn = (room: number, from = start()) => {
+    let r = from;
+    for (let i = 0; i < room; i++) r = nextRoom(clear(r));
     for (let i = 0; i < 200 && r.status === "combat"; i++) r = endTurn(r);
-    expect(r.status).toBe("defeat");
-    const p = initialProgress();
+    expect([r.status, r.room]).toEqual(["defeat", room]);
+    return r;
+  };
+  it.each([
+    [0, 0],
+    [1, 10],
+    [2, 25],
+  ])("defeat in room index %i pays %i gold, once", (room, paid) => {
+    const r = fallIn(room);
+    const p = claimRewards(initialProgress(), r);
+    expect(runPayout(r)).toBe(paid);
+    expect(p.gold).toBe(30 + paid);
+    expect(p.inventory).toEqual(initialProgress().inventory);
+    expect(p.expeditionWins).toEqual({});
     expect(claimRewards(p, r)).toBe(p);
+  });
+  it("an unfinished Run, left by retreat or reload, pays nothing", () => {
+    const reward = clear(nextRoom(clear(start())));
+    for (const r of [start(), reward, nextRoom(reward)]) {
+      const p = initialProgress();
+      expect(runPayout(r)).toBe(0);
+      expect(claimRewards(p, r)).toBe(p);
+    }
   });
   it("room rewards/recovery happen once immediately and loot accumulates", () => {
     let r = start();

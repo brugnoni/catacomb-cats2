@@ -161,6 +161,8 @@ export const UI: Record<string, string> = {
     "Tus tesoros guardados se conservan. Vuelve a casa y elige un equipo nuevo.",
   "All companions are fully healed and combat effects are cleared. Your next expedition starts at full HP.":
     "Todos los compañeros están completamente curados y los efectos de combate se han limpiado. Tu próxima expedición empieza con la vida completa.",
+  "Gold paid for the rooms you cleared: {gold}.":
+    "Oro pagado por las salas superadas: {gold}.",
   "Return to lobby": "Volver a la Madriguera",
   "FIELD NOTES": "NOTAS DE CAMPO",
   "The descent": "El descenso",

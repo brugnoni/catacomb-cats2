@@ -48,7 +48,7 @@ export const TUTORIAL_STEPS: TutorialStep[] = [
     phase: "lobby",
     spot: ".cat-card .trinket-worn, .bag",
     title: "Gold and trinkets",
-    body: "A trinket gives one cat a small bonus; pick it in the Bag. You earn gold by clearing rooms, but it is only banked when you beat the boss.",
+    body: "A trinket gives one cat a small bonus; pick it in the Bag. You earn gold by clearing rooms. It is banked in full when you beat the boss; a defeat pays only a small share.",
   },
   {
     id: "rooms",
@@ -115,7 +115,7 @@ export const TUTORIAL_STEPS: TutorialStep[] = [
     phase: "battle",
     spot: ".result",
     title: "Loot and what comes next",
-    body: "Clearing a room gives gold and sometimes a Trinket, but they are only banked when the boss falls. Practice rewards are not kept. You can open this tutorial again any time from the Tutorial button.",
+    body: "Clearing a room gives gold and sometimes a Trinket, but they are only banked in full when the boss falls; a defeat pays a small share of the gold. Practice rewards are not kept. You can open this tutorial again any time from the Tutorial button.",
     next: "finish",
   },
 ];

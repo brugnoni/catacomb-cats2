@@ -107,6 +107,8 @@ export const expeditionUnlocked = (progress: Wins, e: Expedition) =>
   !e.unlock || (progress.expeditionWins[e.unlock.from] ?? 0) >= e.unlock.wins;
 /** Loot for clearing a room (0-2). Banked when the boss falls. */
 export const ROOM_REWARD = { gold: [40, 60, 80] } as const;
+/** Percent of the cleared Rooms' gold that a defeat pays. */
+export const DEFEAT_GOLD_PCT = 25;
 /** Room loot of an Expedition (the first one by default). */
 export const roomReward = (room: number, expedition = EXPEDITIONS[0]!.id) => {
   const { rewardMultiplier } = expeditionById(expedition);

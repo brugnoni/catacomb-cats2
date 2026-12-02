@@ -39,6 +39,7 @@ export { createRun, act, endTurn, nextRoom, pickRelic } from "./engine/actions";
 export { RELICS, type Relic } from "./engine/relics";
 export {
   claimRewards,
+  runPayout,
   holdLootSeed,
   releaseLootSeed,
   equip,
