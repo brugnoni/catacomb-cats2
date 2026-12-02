@@ -9,7 +9,7 @@ A playable cat of the camp; three of them make the party of a Run. The five are 
 _Avoid_: Cat (in visible text), hero, character
 
 **Trinket**:
-A single piece of permanent gear a Companion can wear, dropped at random by the Rooms of an Expedition; it adds one small bonus, each Companion wears one, and each one can be worn by only one Companion at a time. You never own the same Trinket twice.
+A single piece of permanent gear a Companion can wear, dropped at random by the Rooms of an Expedition; it changes one rule for its wearer, each Companion wears one, and each one can be worn by only one Companion at a time. You never own the same Trinket twice.
 _Avoid_: Item, equipment
 
 **Bag**:

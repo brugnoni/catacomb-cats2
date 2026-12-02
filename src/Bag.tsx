@@ -11,18 +11,6 @@ import {
 } from "./game";
 import { itemBonusText } from "./uiText";
 
-/** The one Companion whose skills a Trinket improves; undefined when anyone gains. */
-function bestOn(item: string): string | undefined {
-  const bonus = ITEM_BONUS[item] ?? {};
-  const skill = bonus.skill?.id;
-  if (bonus.healing || skill === "revive") return "Mei";
-  if (bonus.guard || bonus.guardTurns || skill === "taunt") return "Miso";
-  if (bonus.fury) return "Luna";
-  if (skill === "line") return "Pursian";
-  if (skill === "slam") return "Tuntun";
-  return undefined;
-}
-
 /** Every Trinket in the camp: pick one, then the Companion who wears it. */
 export function Bag({
   progress,
@@ -51,7 +39,8 @@ export function Bag({
               </li>
             );
           const on = CATS.find((cat) => progress.equipment[cat.id] === item);
-          const best = bestOn(item);
+          // Only Pocket lantern depends on a skill: the shields it lengthens are Miso's.
+          const best = ITEM_BONUS[item]?.guardTurns ? "Miso" : undefined;
           return (
             <li key={item}>
               <button

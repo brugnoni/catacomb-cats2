@@ -6,7 +6,7 @@ import {
   ROOM_HEAL,
 } from "./progression";
 import { SKILL_PRICE, TRINKET_DROP_CHANCE, TRINKET_DROP_GOLD } from "./game";
-import { EXPEDITION_REWARD, roomReward } from "./expeditions";
+import { DEFEAT_GOLD_PCT, EXPEDITION_REWARD, roomReward } from "./expeditions";
 
 /** The Field Guide's frequently asked questions, as [question, answer] pairs. */
 export function buildEntries(t: Translate): [string, string][] {
@@ -50,7 +50,7 @@ export function buildEntries(t: Translate): [string, string][] {
     [
       t("How do critical hits, misses and evasion work?"),
       t(
-        "Every hit and every heal, from cats and from enemies, has a {base}% chance to be critical and deal 50% more damage or healing (rounded up). Attack and healing bonuses do not change it; only the Four-leaf clover Trinket and the Lucky whisker Relic raise it for your cats. Every hit also has a {miss}% chance to miss, and fast units can evade: 1% for each point of initiative above 12, at most {max}% (for example Pursian with 20 initiative evades 8% of hits). A miss or an evasion deals no damage and its skill still costs AP; healing, shields and blessings never miss. Area attacks and Dagger line roll separately for each target. CRITICAL!, MISS! and EVADED! show over the target and are written in Field Notes.",
+        "Every hit and every heal, from cats and from enemies, has a {base}% chance to be critical and deal 50% more damage or healing (rounded up). Attack and healing bonuses do not change it; only the Lucky whisker Relic raises it for your cats. Every hit also has a {miss}% chance to miss, and fast units can evade: 1% for each point of initiative above 12, at most {max}% (for example Pursian with 20 initiative evades 8% of hits). A miss or an evasion deals no damage and its skill still costs AP; healing, shields and blessings never miss. Area attacks and Dagger line roll separately for each target. CRITICAL!, MISS! and EVADED! show over the target and are written in Field Notes.",
         { base: BASE_CRIT_CHANCE, miss: MISS_CHANCE, max: evadeChance(99) },
       ),
     ],
@@ -77,12 +77,13 @@ export function buildEntries(t: Translate): [string, string][] {
     [
       t("When do I receive loot, and what applies after a room?"),
       t(
-        "Room rewards are provisional, carried loot. Clearing a room DOES NOT add its gold or items to your permanent lobby inventory. Room 1 adds {g1} gold, room 2 adds {g2} gold, and the boss adds {g3} gold to the expedition's carried total. To keep the loot, defeat the final boss: the full {gt} gold and discovered items are banked the moment it falls. Defeat, retreat or reloading during a run loses carried loot; previously banked progress is preserved. Separately, clearing either of the first two rooms immediately restores {pct}% of maximum HP (at least {flat}) to each surviving cat, revives fallen cats at 25% maximum HP (rounded up, minimum 1 HP) and grants +1 damage to all cat attacks for the rest of the run, stacking to +2 after room 2. Defeating the final boss fully heals and revives the whole party.",
+        "Room rewards are provisional, carried loot. Clearing a room DOES NOT add its gold or items to your permanent lobby inventory. Room 1 adds {g1} gold, room 2 adds {g2} gold, and the boss adds {g3} gold to the expedition's carried total. To keep the loot, defeat the final boss: the full {gt} gold and discovered items are banked the moment it falls. A defeat pays only {share}% of the room gold of the rooms you cleared, rounded down, and no items. Retreat or reloading during a run pays nothing; previously banked progress is preserved. Separately, clearing either of the first two rooms immediately restores {pct}% of maximum HP (at least {flat}) to each surviving cat, revives fallen cats at 25% maximum HP (rounded up, minimum 1 HP) and grants +1 damage to all cat attacks for the rest of the run, stacking to +2 after room 2. Defeating the final boss fully heals and revives the whole party.",
         {
           g1: roomReward(0).gold,
           g2: roomReward(1).gold,
           g3: roomReward(2).gold,
           gt: EXPEDITION_REWARD.gold,
+          share: DEFEAT_GOLD_PCT,
           pct: ROOM_HEAL.percent,
           flat: ROOM_HEAL.flat,
         },

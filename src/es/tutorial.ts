@@ -23,8 +23,8 @@ export const TUTORIAL: Record<string, string> = {
   "This is your camp. You lead a company of five cats, and every expedition takes three of them underground. Choose who goes with Add to party or Remove from party. HP is a cat's health and INIT decides who acts first.":
     "Este es tu campamento. Lideras una compañía de cinco gatos y cada expedición lleva a tres de ellos bajo tierra. Elige quién va con Añadir al equipo o Quitar del equipo. Los PV son la salud del gato y la INIC decide quién actúa primero.",
   "Gold and trinkets": "Oro y amuletos",
-  "A trinket gives one cat a small bonus; pick it in the Bag. You earn gold by clearing rooms, but it is only banked when you beat the boss.":
-    "Un amuleto da a un gato un pequeño bono; elígelo en la Bolsa. Ganas oro al superar salas, pero solo se guarda al derrotar al jefe.",
+  "A trinket changes a rule for one cat; pick it in the Bag once you find one. You earn gold by clearing rooms. It is banked in full when you beat the boss; a defeat pays only a small share.":
+    "Un amuleto cambia una regla de un gato; elígelo en la Bolsa cuando encuentres uno. Ganas oro al superar salas. Se guarda entero al derrotar al jefe; una derrota paga solo una pequeña parte.",
   "Rooms and boss": "Salas y jefe",
   "An expedition has three chambers: two rooms and then the boss. Press Start practice battle to try combat; nothing in it is saved.":
     "Una expedición tiene tres cámaras: dos salas y luego el jefe. Pulsa Empezar batalla de práctica para probar el combate; nada de lo que pase se guarda.",
@@ -49,6 +49,6 @@ export const TUTORIAL: Record<string, string> = {
   "Keep attacking and passing the turn until both enemies fall. Critical hits, misses and ready skills are announced over the cats as you play.":
     "Sigue atacando y pasando el turno hasta que caigan los dos enemigos. Los críticos, los fallos y las habilidades listas se anuncian sobre los gatos mientras juegas.",
   "Loot and what comes next": "Botín y lo que sigue",
-  "Clearing a room gives gold and sometimes a Trinket, but they are only banked when the boss falls. Practice rewards are not kept. You can open this tutorial again any time from the Tutorial button.":
-    "Superar una sala da oro y a veces un amuleto, pero solo se guardan cuando cae el jefe. Las recompensas de práctica no se conservan. Puedes abrir este tutorial otra vez cuando quieras desde el botón Tutorial.",
+  "Clearing a room gives gold and sometimes a Trinket, but they are only banked in full when the boss falls; a defeat pays a small share of the gold. Practice rewards are not kept. You can open this tutorial again any time from the Tutorial button.":
+    "Superar una sala da oro y a veces un amuleto, pero solo se guardan enteros cuando cae el jefe; una derrota paga una pequeña parte del oro. Las recompensas de práctica no se conservan. Puedes abrir este tutorial otra vez cuando quieras desde el botón Tutorial.",
 };

@@ -77,18 +77,19 @@ Base HP: Miso 40, Luna 30, Pursian 40, Mei 36, Tuntun 42. Tuntun's initiative is
 
 ## Progression
 
-Permanent progress gives no numbers (`docs/adr/0002-options-instead-of-numeric-progression.md`): training ranks and passives, the Hearth blessing (with Second Wind and the extra AP), mastery and XP were removed. A cat's numbers are its base values plus its Trinket. Gold is earned, kept and spent on skills of the pool.
+Permanent progress gives no numbers (`docs/adr/0002-options-instead-of-numeric-progression.md`): training ranks and passives, the Hearth blessing (with Second Wind and the extra AP), mastery and XP were removed. A cat's numbers are its base values; a Trinket changes a rule, never a stat. Gold is earned, kept and spent on skills of the pool.
 
 ## Trinkets and Relics
 
-- **Trinkets:** 20, permanent, one per cat, equipped from the Bag. A cleared room before the boss drops one 50% of the time, the boss always; never a duplicate; once all are owned the drop is 20 gold. Never rename one: an unknown name invalidates the save. The Bag shows who wears each one, which cat it suits best and when it does nothing for its wearer. Rules that need care: Brave bell works strictly below half HP; Thorn ring only if the hit removes HP; Warm milk adds to skill healing, not lifesteal or room recovery.
+- **Trinkets:** four, all rule-changing: Thorn ring, Pocket lantern, Snack bag, Brave bell. Permanent, one per cat, equipped from the Bag; a new save starts with none. A cleared room before the boss drops one 50% of the time, the boss always; never a duplicate; once all four are owned the drop is 20 gold. How Trinkets are obtained is to be redesigned after the MVP. Never rename one: an unknown name invalidates the save (the 16 stat and skill Trinkets were removed, so a save holding one is unreadable). The Bag shows who wears each one, which cat it suits best and when it does nothing for its wearer. Rules that need care: Brave bell works strictly below half HP; Thorn ring only if the hit removes HP.
 - **Relics** (`src/engine/relics.ts`): 14, five with a drawback. Before each room up to three are offered and one must be picked. They last for that Run. Companion Relics appear only with that cat in the party; Warm broth is never offered before the boss. Own generator (`Run.relicRng`).
 - Offers and drops use a loot seed saved per Expedition until a Run there is won or lost, so retreating or reloading cannot re-roll them.
 
 ## Rooms, rewards and saves
 
 - Room rewards: 40, 60 and 80 gold (`ROOM_REWARD`), multiplied by the Expedition (x1 in The Catacombs).
-- Gold and Trinkets are **carried loot**, banked the moment the boss falls. Trinkets found mid-Run cannot be equipped yet. Defeat, retreat or reload loses unbanked loot.
+- Gold and Trinkets are **carried loot**, banked in full the moment the boss falls. Trinkets found mid-Run cannot be equipped yet.
+- A defeat pays 25% (`DEFEAT_GOLD_PCT`) of the Room gold of the cleared Rooms, rounded down: 0, 10 or 25 in The Catacombs. Duplicate-drop gold and Trinkets are lost. Retreat and reload pay nothing. `runPayout()` is the single rule; a Run is claimed once (`claimedRuns`).
 - After rooms one and two, surviving cats recover 33% of maximum HP (at least 8, `ROOM_HEAL`; Warm broth adds 20 points), the party gains +1 damage for the Run, and fallen cats rise at 25% HP without the extra recovery.
 - Beating the boss heals and revives everyone and clears effects. A full-party defeat revives no one.
 - Permanent progress is in `localStorage` under `catacomb-cats2.progress.v1`. The active Run is never saved. It depends on origin, port and browser profile.
@@ -128,7 +129,7 @@ Historical measurements, not re-measured for this document, and older than the l
 - The older figures in `outputs/BALANCE_REPORT.md` include enemy scaling that no longer exists. With base enemies a fully trained team wins almost every simulated Run.
 - Since every skill is available from the start the medium bot wins 99% of first Runs and room 1 costs almost no HP (`outputs/BALANCE_REPORT.md`). Not tuned yet: `src/balance.test.ts` has no room 1 bound until it is.
 - **How to measure:** luck off and a greedy bot exaggerate differences between parties. Compare parties with luck on, 12 or more seeds and a width-3 planner (`optimalPlan(run, 3)`). Bots almost always win; absolute difficulty needs human games.
-- **Not measured:** balance with Relics and the new Trinkets (the simulator picks no Relics). Long thread, Warm milk and Four-leaf clover looked weak.
+- **Not measured:** balance with Relics and the four Trinkets (the simulator picks no Relics).
 
 ## Visual state and limits
 

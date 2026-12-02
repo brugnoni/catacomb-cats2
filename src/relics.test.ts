@@ -204,22 +204,6 @@ describe("Kindling without shared AP", () => {
 });
 
 describe("Relics and Trinkets that touch the same thing", () => {
-  it("add up on max HP and initiative", () => {
-    // 40 + 6 from the bell, then a quarter more.
-    const big = geared("miso", "Iron bell", ["Heavy collars"]);
-    expect(cat(big, "miso").maxHp).toBe(58);
-    const slow = geared("miso", "Silk ribbon", ["Heavy collars", "Iron coat"]);
-    expect(cat(slow, "miso").initiative).toBe(12 + 3 - 4 - 6);
-  });
-  it.each([
-    ["miso", "Lucky fang", "Reckless torch", PARTY, "strike", 9],
-    ["miso", "Knight's button", "Stone den", PARTY, "guard", 13],
-    ["clover", "Herb pouch", "Hurried remedy", MEI, "heal", 6],
-    ["ember", "Ember glove", "Overheat", TUNTUN, "slam", 28],
-  ])("%s: %s with %s", (id, item, relic, party, ability, power) => {
-    const run = geared(id, item, [relic], party);
-    expect(skill(run, id, ability).power).toBe(power);
-  });
   it("Full moon splits the power Reckless torch added, in either order", () => {
     for (const order of [
       ["Full moon", "Reckless torch"],
@@ -245,28 +229,10 @@ describe("Relics and Trinkets that touch the same thing", () => {
       "Guard and Stand behind me shields cast by your cats are 3 stronger.",
     );
   });
-  it("Smoke step keeps the Long thread shares", () => {
-    const line = skill(
-      geared("pip", "Long thread", ["Smoke step"]),
-      "pip",
-      "line",
-    );
-    expect(line.falloff).toEqual([1, 0.6, 0.45]);
-    expect(line.cooldownTurns).toBeUndefined();
-  });
-  it("Warm milk adds to the Healing thorns heal", () => {
-    const run = geared("luna", "Warm milk", ["Healing thorns"], MEI);
-    cat(run, "luna").hp = 10;
-    expect(cat(cast(run, "clover", "strike"), "luna").hp).toBe(15);
-  });
   it("Pocket lantern lengthens the Shield stance shield", () => {
     const run = geared("miso", "Pocket lantern", ["Shield stance"]);
     cat(run, "miso").guard = 0;
     expect(cat(cast(run, "miso", "strike"), "miso").guardTurns).toBe(4);
-  });
-  it("Four-leaf clover stacks on Lucky whisker", () => {
-    const run = geared("miso", "Four-leaf clover", ["Lucky whisker"]);
-    expect([run.critChance, cat(run, "miso").critBonus]).toEqual([10, 5]);
   });
   it("Brave bell counts the half of the raised max HP", () => {
     const run = turnOf(geared("miso", "Brave bell", ["Heavy collars"]), "miso");

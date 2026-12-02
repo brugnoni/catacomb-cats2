@@ -96,7 +96,7 @@ test("the practice battle teaches by doing and never touches real progress", asy
         version: 2,
         gold: 77,
         equipment: {},
-        inventory: ["Iron bell"],
+        inventory: ["Snack bag"],
         claimedRuns: [],
         expeditionWins: {},
       }),
