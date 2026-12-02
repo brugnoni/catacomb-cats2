@@ -4,6 +4,8 @@ import { relicRandom } from "./state";
 export interface Relic {
   /** The Companion it belongs to; it is only offered when that cat is in the party. */
   companion?: string;
+  /** Skills it changes; it is only offered while the party has one equipped. */
+  skills?: readonly string[];
   text: string;
   drawback?: string;
   /** Only useful if a room follows, so never offered before the boss. */
@@ -46,6 +48,7 @@ export const RELICS: Record<string, Relic> = {
   },
   "Stone den": {
     text: "Guard and Stand behind me shields cast by your cats are 3 stronger.",
+    skills: ["guard", "taunt"],
     apply: (run) =>
       each(run, (c) => {
         for (const a of c.abilities)
@@ -79,6 +82,7 @@ export const RELICS: Record<string, Relic> = {
     companion: "clover",
     text: "Healing purr costs 1 AP.",
     drawback: "Healing purr heals 3 less.",
+    skills: ["heal"],
     apply: (run) =>
       tune(run, "clover", "heal", (a) => {
         a.cost = 1;
@@ -109,6 +113,7 @@ export const RELICS: Record<string, Relic> = {
     companion: "ember",
     text: "Flame paw has no cooldown.",
     drawback: "Each Flame paw costs Tuntun 5 HP, never the last one.",
+    skills: ["slam"],
     apply: (run) =>
       tune(run, "ember", "slam", (a) => {
         delete a.cooldownTurns;
@@ -127,6 +132,7 @@ export const RELICS: Record<string, Relic> = {
   "Smoke step": {
     companion: "pip",
     text: "Dagger line has no cooldown.",
+    skills: ["line"],
     apply: (run) =>
       tune(run, "pip", "line", (a) => {
         delete a.cooldownTurns;
@@ -149,7 +155,11 @@ export function rollOffer(run: Run, bossNext: boolean): string[] {
       return (
         !run.relics.includes(name) &&
         !(r.early && bossNext) &&
-        (!r.companion || run.party.some((u) => u.id === r.companion))
+        (!r.companion || run.party.some((u) => u.id === r.companion)) &&
+        (!r.skills ||
+          run.party.some((u) =>
+            u.abilities.some((a) => r.skills!.includes(a.id)),
+          ))
       );
     })
     .slice(0, 3);

@@ -1,6 +1,7 @@
 import { EXPEDITIONS } from "../expeditions";
 import { type Progress, type Run } from "./model";
 import { CATS, ITEMS, SKINS, initialProgress } from "./data";
+import { readSkills } from "./skills";
 
 export function claimRewards(progress: Progress, run: Run): Progress {
   if (run.status !== "victory" || progress.claimedRuns.includes(run.id))
@@ -151,6 +152,7 @@ export function readProgress(raw: string | null): Progress | null {
       ),
       lampBoosts: Math.min(LAMP_BOOST_MAX, x.lampBoosts ?? 0),
       ...readLootSeeds(x.lootSeeds),
+      ...readSkills(x),
       // Older saves have no Skins; bad entries are dropped instead of resetting the save.
       skins: Object.fromEntries(
         Object.entries(

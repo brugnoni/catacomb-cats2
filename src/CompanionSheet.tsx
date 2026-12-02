@@ -3,9 +3,9 @@ import { AbilityHead } from "./AbilityCard";
 import { cooldownText } from "./abilityText";
 import { plural, useT, type Translate } from "./i18n";
 import { Sprite } from "./Sprite";
-import { CATS, abilityLimit, type Ability } from "./game";
+import { CATS, SKILL_PRICE, abilityLimit, type Ability } from "./game";
 
-function usageText(ability: Ability, t: Translate): string {
+export function usageText(ability: Ability, t: Translate): string {
   if (ability.roomLimit)
     return t("{uses} per room", { uses: plural(t, ability.roomLimit, "use") });
   const limit = abilityLimit(ability);
@@ -58,7 +58,7 @@ export function CompanionSheet() {
               className="skill-cards"
               aria-label={t("{name} skills", { name: cat.name })}
             >
-              {cat.abilities.map((ability) => (
+              {cat.abilities.map((ability, i) => (
                 <li className="ability-card" key={ability.id}>
                   <AbilityHead ability={ability} power={ability.power} />
                   {ability.cooldownTurns ? (
@@ -67,6 +67,13 @@ export function CompanionSheet() {
                     </span>
                   ) : null}
                   <span className="ability-usage">{usageText(ability, t)}</span>
+                  <strong className="skill-status">
+                    {i === 0
+                      ? t("Basic attack: always carried")
+                      : cat.free.includes(ability.id)
+                        ? t("Free")
+                        : t("Locked · {n} gold", { n: SKILL_PRICE })}
+                  </strong>
                 </li>
               ))}
             </ul>

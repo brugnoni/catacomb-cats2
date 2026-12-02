@@ -2,6 +2,7 @@ import { GUARD_TURNS } from "../progression";
 import { EXPEDITIONS, expeditionById } from "../expeditions";
 import { isDamaging, type Progress, type Unit } from "./model";
 import { CATS, ENEMY_TRAITS, ITEM_BONUS } from "./data";
+import { equippedSkills } from "./skills";
 
 export function statusFields() {
   return {
@@ -28,7 +29,12 @@ export function buildCat(progress: Progress, id: string): Unit {
   if (!c) throw new Error("Unknown companion.");
   const gear = ITEM_BONUS[progress.equipment[id] ?? ""];
   const hp = c.hp + (gear?.hp ?? 0);
-  const abilities = c.abilities.map((a) => {
+  const equipped = equippedSkills(progress, c);
+  // Only the basic attack and the equipped skills go underground.
+  const carried = c.abilities.filter(
+    (a, i) => i === 0 || equipped.includes(a.id),
+  );
+  const abilities = carried.map((a) => {
     let bonus = 0;
     if (a.effect === "heal" || a.effect === "heal-all")
       bonus = gear?.healing ?? 0;

@@ -45,7 +45,10 @@ export interface Cat {
   color: string;
   hp: number;
   initiative: number;
+  /** The basic attack first, then the skill pool. */
   abilities: Ability[];
+  /** The two skills of the pool owned from the start. */
+  free: readonly string[];
 }
 
 export interface Progress {
@@ -58,6 +61,10 @@ export interface Progress {
   expeditionWins: Record<string, number>;
   /** Chosen Skin per Companion id: 1 or 2; a missing id wears the original. */
   skins: Record<string, number>;
+  /** Locked skills bought with gold. */
+  boughtSkills: string[];
+  /** Equipped pair per Companion id; a missing id has the free pair. */
+  skills: Record<string, string[]>;
   /** Times the Burrow lantern easter egg has paid out. */
   lampBoosts: number;
   /** Per Expedition, what fixes its Relic offers and drops until a Run is won or lost. */

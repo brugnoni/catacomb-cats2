@@ -21,6 +21,7 @@ export const CATS: Cat[] = [
     color: "#f4ae68",
     hp: 40,
     initiative: 12,
+    free: ["guard", "taunt"],
     abilities: [
       { ...strike, name: "Valiant slash", power: 5 },
       {
@@ -49,6 +50,7 @@ export const CATS: Cat[] = [
     color: "#a99bea",
     hp: 30,
     initiative: 15,
+    free: ["fury", "surge"],
     abilities: [
       { ...strike, name: "Moon bolt", power: 5 },
       {
@@ -79,6 +81,7 @@ export const CATS: Cat[] = [
     color: "#88ceb3",
     hp: 40,
     initiative: 20,
+    free: ["line", "pierce"],
     abilities: [
       strike,
       {
@@ -110,6 +113,7 @@ export const CATS: Cat[] = [
     color: "#d2d98d",
     hp: 36,
     initiative: 10,
+    free: ["heal", "revive"],
     abilities: [
       { ...strike, name: "Thorn swipe" },
       {
@@ -148,6 +152,7 @@ export const CATS: Cat[] = [
     color: "#e98e91",
     hp: 42,
     initiative: 12,
+    free: ["slam", "cleave"],
     abilities: [
       { ...strike, name: "Cinder jab", power: 5 },
       {
@@ -173,6 +178,9 @@ export const CATS: Cat[] = [
     ],
   },
 ];
+
+/** Gold to unlock a skill of a pool. */
+export const SKILL_PRICE = 120;
 
 /** What a Trinket adds to the cat wearing it; a missing field adds nothing. */
 export interface TrinketBonus {
@@ -244,6 +252,8 @@ export function initialProgress(): Progress {
     claimedRuns: [],
     expeditionWins: {},
     skins: {},
+    boughtSkills: [],
+    skills: {},
     lampBoosts: 0,
   };
 }

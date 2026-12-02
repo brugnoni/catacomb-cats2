@@ -20,6 +20,13 @@ _Avoid_: Inventory screen, backpack
 A temporary bonus the player picks, one out of three on offer, at the start of a Run and after each Room before the boss. It lasts only for that Run, and some Relics trade a drawback for their bonus.
 _Avoid_: Trinket, perk, upgrade, buff
 
+**Basic attack**:
+The one fixed skill of a Companion (Claw strike, Valiant slash...), always carried into a Run.
+
+**Skill pool**:
+The skills of a Companion besides its basic attack. Two are free; the others are bought with gold in the camp. The player equips two of them, and only those appear in a Run.
+_Avoid_: Loadout, spellbook
+
 **Blessing**:
 A Companion skill that gives the team a bonus, such as Moon blessing, Nine lives, Stand behind me or Moonwell. Healing and reviving skills are not Blessings.
 _Avoid_: Buff, spell

@@ -237,3 +237,13 @@
   gap: 2px;
   margin-bottom: 8px;
 }
+.skill-status {
+  margin-top: 8px;
+  color: var(--gold);
+}
+.skill-pool .ability-card button {
+  margin-top: 6px;
+}
+.skill-pool {
+  margin-top: 18px;
+}

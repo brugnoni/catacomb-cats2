@@ -18,10 +18,17 @@ export {
   TRINKET_DROP_CHANCE,
   TRINKET_DROP_GOLD,
   SKINS,
+  SKILL_PRICE,
   initialProgress,
 } from "./engine/data";
 export type { TrinketBonus } from "./engine/data";
 export { buildCat, trinketIdle } from "./engine/units";
+export {
+  ownsSkill,
+  equippedSkills,
+  buySkill,
+  equipSkill,
+} from "./engine/skills";
 export { currentUnit } from "./engine/state";
 export {
   abilityLimit,

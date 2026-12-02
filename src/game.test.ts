@@ -33,7 +33,12 @@ import { dropFallenEnemies } from "./engine/state";
 /** Healing a surviving cat gets when a room is cleared. */
 const roomHeal = (maxHp: number) =>
   Math.max(ROOM_HEAL.flat, Math.ceil((maxHp * ROOM_HEAL.percent) / 100));
-const start = () => createRun(initialProgress(), ["pip", "miso", "clover"]);
+/** Mei carries her three skills at once, to test them against each other. */
+const allSkills = (): Progress => ({
+  ...initialProgress(),
+  skills: { clover: ["heal", "renewal", "revive"] },
+});
+const start = () => createRun(allSkills(), ["pip", "miso", "clover"]);
 function turn(run: Run, id: string) {
   run.order = [
     id,
@@ -51,7 +56,7 @@ function turnOf(id: string): Run {
     id,
     ...["pip", "miso", "clover"].filter((c) => c !== id),
   ].slice(0, 3);
-  return turn(createRun(initialProgress(), party), id);
+  return turn(createRun(allSkills(), party), id);
 }
 const revival = CATS.find((c) => c.id === "clover")!.abilities.find(
   (a) => a.id === "revive",
@@ -195,28 +200,18 @@ describe("saved progress validation", () => {
 describe("the camp sells no stats", () => {
   it("a new save holds no ranks, Hearth, mastery or XP", () => {
     expect(Object.keys(initialProgress()).sort()).toEqual([
+      "boughtSkills",
       "claimedRuns",
       "equipment",
       "expeditionWins",
       "gold",
       "inventory",
       "lampBoosts",
+      "skills",
       "skins",
       "version",
     ]);
     expect(initialProgress().version).toBe(2);
-  });
-  it("every Companion starts a Run with all its skills", () => {
-    const skills = (id: string) => {
-      const others = CATS.map((c) => c.id).filter((c) => c !== id);
-      const run = createRun(initialProgress(), [id, ...others.slice(0, 2)]);
-      return run.party[0]!.abilities.map((a) => a.id);
-    };
-    expect(skills("miso")).toEqual(["strike", "guard", "taunt"]);
-    expect(skills("luna")).toEqual(["strike", "fury", "surge"]);
-    expect(skills("pip")).toEqual(["strike", "line", "pierce"]);
-    expect(skills("clover")).toEqual(["strike", "heal", "renewal", "revive"]);
-    expect(skills("ember")).toEqual(["strike", "slam", "cleave"]);
   });
   it("does not carry over a save from the previous version", () => {
     const old = {

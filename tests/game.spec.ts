@@ -48,6 +48,11 @@ async function seedSave(page: Page, overrides: Record<string, unknown> = {}) {
     },
   );
 }
+/** Mei has bought Circle of renewal and carries it with Return to the hearth. */
+const meiWithRenewal = {
+  boughtSkills: ["renewal"],
+  skills: { clover: ["renewal", "revive"] },
+};
 async function advanceToCat(page: Page, name: string) {
   for (let i = 0; i < 12; i++) {
     if ((await page.locator(".command-deck h2").textContent()) === name) return;
@@ -621,6 +626,7 @@ test("Mei can revive at 60 percent with a revive-only cooldown while party heali
   await page.addInitScript(() => {
     (window as unknown as { __CATACOMB_SEED__: number }).__CATACOMB_SEED__ = 8;
   });
+  await seedSave(page, meiWithRenewal);
   await page.goto("/");
   const card = (name: string) =>
     page
@@ -687,6 +693,55 @@ test("Mei can revive at 60 percent with a revive-only cooldown while party heali
   await expect(revive.locator(".ability-cooldown")).toContainText(
     "Cooldown: 2 turns",
   );
+});
+
+test("skills are bought with gold, equipped two at a time and remembered", async ({
+  page,
+}) => {
+  await seedSave(page, { gold: 130 });
+  await page.goto("/");
+  const pool = page.getByRole("region", { name: "Skills" });
+  await pool.getByRole("button", { name: "Mei" }).click();
+  const buy = pool.getByRole("button", {
+    name: "Buy Circle of renewal for 120 gold",
+  });
+  await expect(buy).toBeEnabled();
+  await buy.click();
+  await expect(page.locator(".currency")).toHaveText("10 gold");
+  const swap = pool.getByRole("button", {
+    name: "Equip Circle of renewal in place of Return to the hearth",
+  });
+  await swap.focus();
+  await page.keyboard.press("Enter");
+  await expect(
+    pool.locator(".ability-card", { hasText: "Circle of renewal · 3 AP" }),
+  ).toContainText("Equipped");
+  await expect(
+    pool.locator(".ability-card", { hasText: "Return to the hearth · 3 AP" }),
+  ).toContainText("Owned");
+  await page.reload();
+  await expect(page.locator(".currency")).toHaveText("10 gold");
+  await chooseParty(page, ["Mei"], ["Pursian"]);
+  await enterDungeon(page);
+  await advanceToCat(page, "Mei");
+  await expect(
+    page.getByRole("button", { name: /^Circle of renewal/ }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: /^Return to the hearth/ }),
+  ).toHaveCount(0);
+});
+
+test("a locked skill cannot be bought without enough gold", async ({
+  page,
+}) => {
+  await page.goto("/");
+  const pool = page.getByRole("region", { name: "Skills" });
+  await pool.getByRole("button", { name: "Mei" }).click();
+  await expect(
+    pool.getByRole("button", { name: "Buy Circle of renewal for 120 gold" }),
+  ).toBeDisabled();
+  await expect(pool).toContainText("90 more gold needed");
 });
 
 test("Tuntun Flame paw has a one-turn cooldown while Cinder jab has none", async ({
@@ -957,7 +1012,7 @@ test("the field guide has two sections and shows skills as cards", async ({
   await expect(faqTab).toHaveAttribute("aria-selected", "true");
   await expect(page.locator(".faq-entries details").first()).toBeVisible();
   // Only the most important questions are kept.
-  await expect(page.locator(".faq-entries details")).toHaveCount(10);
+  await expect(page.locator(".faq-entries details")).toHaveCount(11);
   await expect(page.locator(".guide-companions")).toHaveCount(0);
   await companionsTab.click();
   await expect(companionsTab).toHaveAttribute("aria-selected", "true");
@@ -1478,7 +1533,7 @@ test("a skill under the mouse is outlined only after the threat preview and a sh
 test("Mei's group heal outlines all living allies and Sweeping embers all enemies", async ({
   page,
 }) => {
-  await seedSave(page, { catLevels: { clover: 3, ember: 3 } });
+  await seedSave(page, meiWithRenewal);
   await page.goto("/");
   await chooseParty(page, ["Mei", "Tuntun"], ["Luna", "Pursian"]);
   await enterDungeon(page);
@@ -1623,10 +1678,10 @@ test("the turn button stays under Shared AP and the skills fit the deck", async 
   expect(new Set(positions).size).toBe(1);
 });
 
-test("Mei's four skills sit in one row inside the deck without clipping", async ({
+test("Mei's three skills sit in one row inside the deck without clipping", async ({
   page,
 }) => {
-  await seedSave(page, { catLevels: { clover: 8, miso: 8, ember: 8 } });
+  await seedSave(page);
   await page.addInitScript(() =>
     localStorage.setItem(
       "catacomb-cats2.party",
@@ -1641,7 +1696,7 @@ test("Mei's four skills sit in one row inside the deck without clipping", async 
   const skills = page.locator(
     '.ability-grid:not(.ghost) button[data-testid="ability"]',
   );
-  await expect(skills).toHaveCount(4);
+  await expect(skills).toHaveCount(3);
   const rows = await skills.evaluateAll((els) =>
     els.map((el) => ({
       ...el.getBoundingClientRect().toJSON(),

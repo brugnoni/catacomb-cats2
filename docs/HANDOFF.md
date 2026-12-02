@@ -49,15 +49,15 @@ Flow: camp → three rooms → victory or defeat → camp. In The Catacombs the 
 
 ## Skills
 
-Every Companion has all its skills from the start; nothing is unlocked or trained.
+Each Companion has a fixed **basic attack** (always carried) and a **skill pool**. The player equips two skills of the pool; the rest are unlocked with 120 gold (`SKILL_PRICE`). Only the basic attack and the two equipped skills appear in a Run. Equipping puts an owned skill in place of an equipped one, so a Companion always has exactly two. Buying does not equip. Purchases and choices are saved (`boughtSkills`, `skills`); a missing or unusable entry falls back to the free pair. A Relic about a skill is offered only while some party Companion has it equipped (`Relic.skills`). Pools are not full yet; the rest arrive in later tickets.
 
-| Cat     | Theme            | Skills                                                             |
-| ------- | ---------------- | ------------------------------------------------------------------ |
-| Miso    | Knight           | Valiant slash, Nine lives, Stand behind me                         |
-| Luna    | Moon             | Moon bolt, Moon blessing, Moonwell                                 |
-| Pursian | Rogue            | Claw strike, Dagger line, Needle strike                            |
-| Mei     | Herbs and hearth | Thorn swipe, Healing purr, Circle of renewal, Return to the hearth |
-| Tuntun  | Fire             | Cinder jab, Flame paw, Sweeping embers                             |
+| Cat     | Theme            | Basic attack  | Free                               | Bought (120 gold) |
+| ------- | ---------------- | ------------- | ---------------------------------- | ----------------- |
+| Miso    | Knight           | Valiant slash | Nine lives, Stand behind me        |                   |
+| Luna    | Moon             | Moon bolt     | Moon blessing, Moonwell            |                   |
+| Pursian | Rogue            | Claw strike   | Dagger line, Needle strike         |                   |
+| Mei     | Herbs and hearth | Thorn swipe   | Healing purr, Return to the hearth | Circle of renewal |
+| Tuntun  | Fire             | Cinder jab    | Flame paw, Sweeping embers         |                   |
 
 | Skill                | Limits                                                                   |
 | -------------------- | ------------------------------------------------------------------------ |
@@ -77,7 +77,7 @@ Base HP: Miso 40, Luna 30, Pursian 40, Mei 36, Tuntun 42. Tuntun's initiative is
 
 ## Progression
 
-Permanent progress gives no numbers (`docs/adr/0002-options-instead-of-numeric-progression.md`): training ranks and passives, the Hearth blessing (with Second Wind and the extra AP), mastery and XP were removed. A cat's numbers are its base values plus its Trinket. Gold is still earned and kept, but nothing sells for it until skills can be bought.
+Permanent progress gives no numbers (`docs/adr/0002-options-instead-of-numeric-progression.md`): training ranks and passives, the Hearth blessing (with Second Wind and the extra AP), mastery and XP were removed. A cat's numbers are its base values plus its Trinket. Gold is earned, kept and spent on skills of the pool.
 
 ## Trinkets and Relics
 

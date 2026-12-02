@@ -5,7 +5,7 @@ import {
   evadeChance,
   ROOM_HEAL,
 } from "./progression";
-import { TRINKET_DROP_CHANCE, TRINKET_DROP_GOLD } from "./game";
+import { SKILL_PRICE, TRINKET_DROP_CHANCE, TRINKET_DROP_GOLD } from "./game";
 import { EXPEDITION_REWARD, roomReward } from "./expeditions";
 
 /** The Field Guide's frequently asked questions, as [question, answer] pairs. */
@@ -20,7 +20,7 @@ export function buildEntries(t: Translate): [string, string][] {
     [
       t("What do the special skills do?"),
       t(
-        "Miso's taunt costs 2 AP, once per turn: enemy damaging attacks still pending in the round, and those chosen when a round starts while it is active, target Miso; he gains a shield and the effect lasts until the start of his next turn. Curses and support spells are not redirected. Luna's AP skill costs 1 AP, once per room: it grants 2 current AP and raises the team's round AP maximum by 2 until that room ends. Mei has two actions costing 3 AP: heal all living allies, or revive one fallen ally at 60% of maximum HP (rounded up); click a fallen cat before reviving. Pursian has a 2 AP attack that ignores armor and shields. Tuntun has a 3 AP attack against every living enemy. The Companions section lists every skill with its limits and cooldowns.",
+        "Miso's taunt costs 2 AP, once per turn: enemy damaging attacks still pending in the round, and those chosen when a round starts while it is active, target Miso; he gains a shield and the effect lasts until the start of his next turn. Curses and support spells are not redirected. Luna's AP skill costs 1 AP, once per room: it grants 2 current AP and raises the team's round AP maximum by 2 until that room ends. Mei's Circle of renewal (bought at camp) costs 3 AP and heals all living allies; her Return to the hearth costs 3 AP and revives one fallen ally at 60% of maximum HP (rounded up); click a fallen cat before reviving. Pursian has a 2 AP attack that ignores armor and shields. Tuntun has a 3 AP attack against every living enemy. The Companions section lists every skill with its limits and cooldowns.",
       ),
     ],
     [
@@ -55,9 +55,16 @@ export function buildEntries(t: Translate): [string, string][] {
       ),
     ],
     [
+      t("How do I choose a companion's skills?"),
+      t(
+        "Every companion has a basic attack that is always carried and a pool of skills. Two of the pool are free and the rest cost {price} gold each in the camp. Before a Run, pick two skills per companion: choose an owned skill and the one it replaces. Only the basic attack and the two equipped skills appear in the Run. Your choices are saved.",
+        { price: SKILL_PRICE },
+      ),
+    ],
+    [
       t("What are Relics?"),
       t(
-        "A Relic is a bonus that lasts one expedition. Before each of the three rooms you are offered three and must pick one. Some belong to one companion and only appear when that cat is in the party, and some take something in exchange.",
+        "A Relic is a bonus that lasts one expedition. Before each of the three rooms you are offered three and must pick one. Some belong to one companion or skill and only appear when that cat is in the party or that skill is equipped, and some take something in exchange.",
       ),
     ],
     [

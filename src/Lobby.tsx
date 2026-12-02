@@ -2,6 +2,7 @@ import { useRef } from "react";
 import { Bag } from "./Bag";
 import { CatCard } from "./CatCard";
 import { SaveFile } from "./SaveFile";
+import { SkillPool } from "./SkillPool";
 import { Sprite } from "./Sprite";
 import { useT } from "./i18n";
 import { CATS, lampBoost, type Progress } from "./game";
@@ -114,6 +115,11 @@ export function Lobby({
               />
             ))}
           </div>
+          <SkillPool
+            progress={progress}
+            onStore={onStore}
+            onNotice={onNotice}
+          />
           <Bag progress={progress} onStore={onStore} />
         </section>
         <aside className="camp-upgrades">

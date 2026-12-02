@@ -20,7 +20,12 @@ import { identityT } from "./i18n";
 import { itemBonusText } from "./uiText";
 
 const PARTY = ["miso", "pip", "clover"];
-const owned = { ...initialProgress(), inventory: [...ITEMS] };
+const owned = {
+  ...initialProgress(),
+  inventory: [...ITEMS],
+  // Mei carries her three skills, so a Trinket's effect on each one shows.
+  skills: { clover: ["heal", "renewal", "revive"] },
+};
 const wear = (cat: string, item: string) => equip(owned, cat, item);
 const cat = (r: Run, id: string) => r.party.find((u) => u.id === id)!;
 const skill = (r: Run, id: string, ability: string) =>

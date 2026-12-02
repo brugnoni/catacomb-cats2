@@ -4,7 +4,7 @@ How the code is built. Process rules are in `CLAUDE.md`.
 
 ## Engine
 
-`src/game.ts` is only a facade re-exporting the public API of `src/engine/`, a pure, immutable rules engine layered `model` (types) → `data` (cats, abilities, items) → `units` (builders) → `state` (turn order, marks, RNG, effects) → `abilities` (availability, power) → `damage` → `enemyAI` → `actions` (`createRun`, `act`, `endTurn`, `nextRoom`, `pickRelic`), plus `relics` and `save` (`parseProgress`, equipment, Skins).
+`src/game.ts` is only a facade re-exporting the public API of `src/engine/`, a pure, immutable rules engine layered `model` (types) → `data` (cats, abilities, items) → `units` (builders) → `state` (turn order, marks, RNG, effects) → `abilities` (availability, power) → `damage` → `enemyAI` → `actions` (`createRun`, `act`, `endTurn`, `nextRoom`, `pickRelic`), plus `relics`, `skills` (the skill pool: `buySkill`, `equipSkill`) and `save` (`parseProgress`, equipment, Skins).
 
 - Imports only go down that list. Add new public names to the facade. ESLint stops the UI from importing `engine/` and the engine from importing anything above it except `progression` and `expeditions`.
 - Public actions clone state and return a new `Run`; invalid actions return the _same_ object (tests rely on `toBe(r)`).
