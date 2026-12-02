@@ -88,7 +88,8 @@ Permanent progress gives no numbers (`docs/adr/0002-options-instead-of-numeric-p
 ## Rooms, rewards and saves
 
 - Room rewards: 40, 60 and 80 gold (`ROOM_REWARD`), multiplied by the Expedition (x1 in The Catacombs).
-- Gold and Trinkets are **carried loot**, banked the moment the boss falls. Trinkets found mid-Run cannot be equipped yet. Defeat, retreat or reload loses unbanked loot.
+- Gold and Trinkets are **carried loot**, banked in full the moment the boss falls. Trinkets found mid-Run cannot be equipped yet.
+- A defeat pays 25% (`DEFEAT_GOLD_PCT`) of the Room gold of the cleared Rooms, rounded down: 0, 10 or 25 in The Catacombs. Duplicate-drop gold and Trinkets are lost. Retreat and reload pay nothing. `runPayout()` is the single rule; a Run is claimed once (`claimedRuns`).
 - After rooms one and two, surviving cats recover 33% of maximum HP (at least 8, `ROOM_HEAL`; Warm broth adds 20 points), the party gains +1 damage for the Run, and fallen cats rise at 25% HP without the extra recovery.
 - Beating the boss heals and revives everyone and clears effects. A full-party defeat revives no one.
 - Permanent progress is in `localStorage` under `catacomb-cats2.progress.v1`. The active Run is never saved. It depends on origin, port and browser profile.

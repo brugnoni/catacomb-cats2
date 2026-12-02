@@ -3,7 +3,7 @@ import { RelicText } from "./RelicPick";
 import { useT } from "./i18n";
 import { ROOM_HEAL } from "./progression";
 import { roomReward } from "./expeditions";
-import type { Run } from "./game";
+import { runPayout, type Run } from "./game";
 
 /** Puts keyboard and screen reader users on a screen that just appeared. */
 export const focusOnShow = (element: HTMLElement | null) =>
@@ -96,6 +96,15 @@ export function BattleResult({
                   "Your banked treasures remain. Return home and choose a new team.",
                 )}
           </p>
+          {run.status === "defeat" && (
+            <p>
+              {practice
+                ? t("Practice rewards are not kept.")
+                : t("Gold paid for the rooms you cleared: {gold}.", {
+                    gold: runPayout(run),
+                  })}
+            </p>
+          )}
           {run.status === "victory" && <DropLine run={run} />}
           {run.status === "victory" && (
             <p>

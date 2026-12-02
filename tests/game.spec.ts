@@ -257,6 +257,42 @@ test("defeat resets the expedition while preserving the camp", async ({
   ).toBeVisible();
 });
 
+test("a defeat in the second room shows and banks its share of gold", async ({
+  page,
+}) => {
+  test.slow();
+  await page.goto("/");
+  await enterDungeon(page);
+  const next = page.getByRole("button", { name: "Continue to next room" });
+  for (let action = 0; action < 80 && !(await next.isVisible()); action++) {
+    await expect(page.getByTestId("end-turn")).toBeVisible();
+    await page
+      .locator(".enemies .combatant:not(.dead) .unit-target")
+      .first()
+      .click();
+    await playBestSkill(page);
+  }
+  await next.click();
+  const end = page.getByTestId("end-turn");
+  const lost = page.getByRole("heading", {
+    name: "Even brave cats need another try.",
+  });
+  for (let turn = 0; turn < 150; turn++) {
+    await expect(end.or(lost)).toBeVisible({ timeout: 15000 });
+    if (await lost.isVisible()) break;
+    await end.click();
+  }
+  await expect(
+    page.getByText("Gold paid for the rooms you cleared: 10."),
+  ).toBeVisible();
+  await expect(page.locator(".currency")).toContainText("40 gold");
+  await page
+    .getByRole("button", { name: "Return to lobby", exact: true })
+    .click();
+  await page.reload();
+  await expect(page.locator(".currency")).toContainText("40 gold");
+});
+
 test("reloading abandons the active dungeon and keeps only lobby progress", async ({
   page,
 }) => {

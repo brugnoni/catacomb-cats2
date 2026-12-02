@@ -118,7 +118,7 @@ function Game({ onLanguage }: { onLanguage: (lang: Lang) => void }) {
       );
     }
   };
-  // Rewards are banked the moment the boss falls, not when the player leaves.
+  // Rewards are banked the moment the Run ends, not when the player leaves.
   const updateRun = (next: Run) => {
     setRun(next);
     if (practice) return;
@@ -139,12 +139,14 @@ function Game({ onLanguage }: { onLanguage: (lang: Lang) => void }) {
       endTutorial("skipped");
       return;
     }
-    if (run?.status === "victory") {
-      setNotice(t("Expedition complete. Your treasures are safely home."));
-      // Stored again so a failed save at victory is retried and reported.
+    setNotice(
+      run?.status === "victory"
+        ? t("Expedition complete. Your treasures are safely home.")
+        : t("The expedition is over. Your banked treasures are safe."),
+    );
+    // Stored again so a failed save at the end of a Run is retried and reported.
+    if (run?.status === "victory" || run?.status === "defeat")
       storeProgress(progress);
-    } else
-      setNotice(t("The expedition is over. Your banked treasures are safe."));
     setRun(null);
   };
   return (

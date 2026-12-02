@@ -6,7 +6,7 @@ import {
   ROOM_HEAL,
 } from "./progression";
 import { TRINKET_DROP_CHANCE, TRINKET_DROP_GOLD } from "./game";
-import { EXPEDITION_REWARD, roomReward } from "./expeditions";
+import { DEFEAT_GOLD_PCT, EXPEDITION_REWARD, roomReward } from "./expeditions";
 
 /** The Field Guide's frequently asked questions, as [question, answer] pairs. */
 export function buildEntries(t: Translate): [string, string][] {
@@ -70,12 +70,13 @@ export function buildEntries(t: Translate): [string, string][] {
     [
       t("When do I receive loot, and what applies after a room?"),
       t(
-        "Room rewards are provisional, carried loot. Clearing a room DOES NOT add its gold or items to your permanent lobby inventory. Room 1 adds {g1} gold, room 2 adds {g2} gold, and the boss adds {g3} gold to the expedition's carried total. To keep the loot, defeat the final boss: the full {gt} gold and discovered items are banked the moment it falls. Defeat, retreat or reloading during a run loses carried loot; previously banked progress is preserved. Separately, clearing either of the first two rooms immediately restores {pct}% of maximum HP (at least {flat}) to each surviving cat, revives fallen cats at 25% maximum HP (rounded up, minimum 1 HP) and grants +1 damage to all cat attacks for the rest of the run, stacking to +2 after room 2. Defeating the final boss fully heals and revives the whole party.",
+        "Room rewards are provisional, carried loot. Clearing a room DOES NOT add its gold or items to your permanent lobby inventory. Room 1 adds {g1} gold, room 2 adds {g2} gold, and the boss adds {g3} gold to the expedition's carried total. To keep the loot, defeat the final boss: the full {gt} gold and discovered items are banked the moment it falls. A defeat pays only {share}% of the room gold of the rooms you cleared, rounded down, and no items. Retreat or reloading during a run pays nothing; previously banked progress is preserved. Separately, clearing either of the first two rooms immediately restores {pct}% of maximum HP (at least {flat}) to each surviving cat, revives fallen cats at 25% maximum HP (rounded up, minimum 1 HP) and grants +1 damage to all cat attacks for the rest of the run, stacking to +2 after room 2. Defeating the final boss fully heals and revives the whole party.",
         {
           g1: roomReward(0).gold,
           g2: roomReward(1).gold,
           g3: roomReward(2).gold,
           gt: EXPEDITION_REWARD.gold,
+          share: DEFEAT_GOLD_PCT,
           pct: ROOM_HEAL.percent,
           flat: ROOM_HEAL.flat,
         },

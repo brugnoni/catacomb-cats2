@@ -1,14 +1,33 @@
-import { EXPEDITIONS } from "../expeditions";
+import { DEFEAT_GOLD_PCT, EXPEDITIONS, roomReward } from "../expeditions";
 import { type Progress, type Run } from "./model";
 import { CATS, ITEMS, SKINS, initialProgress } from "./data";
 
+/**
+ * Gold a finished Run pays: all it carries on victory, a share of the cleared
+ * Rooms' gold (not of drops) on defeat, nothing while unfinished.
+ */
+export function runPayout(run: Run): number {
+  if (run.status === "victory") return run.gold;
+  if (run.status !== "defeat") return 0;
+  // On defeat, run.room is the Room that was lost, so those before it were cleared.
+  let cleared = 0;
+  for (let room = 0; room < run.room; room++)
+    cleared += roomReward(room, run.expedition).gold;
+  return Math.floor((cleared * DEFEAT_GOLD_PCT) / 100);
+}
+
 export function claimRewards(progress: Progress, run: Run): Progress {
-  if (run.status !== "victory" || progress.claimedRuns.includes(run.id))
-    return progress;
-  return {
+  const gold = runPayout(run);
+  const won = run.status === "victory";
+  if ((!won && !gold) || progress.claimedRuns.includes(run.id)) return progress;
+  const claimed = {
     ...progress,
     claimedRuns: [...progress.claimedRuns, run.id].slice(-100),
-    gold: progress.gold + run.gold,
+    gold: progress.gold + gold,
+  };
+  if (!won) return claimed;
+  return {
+    ...claimed,
     inventory: [...new Set([...progress.inventory, ...run.items])],
     expeditionWins: {
       ...progress.expeditionWins,

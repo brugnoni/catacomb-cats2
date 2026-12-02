@@ -11,7 +11,7 @@ If dependencies are already installed, you can also start the game with `npm run
 
 Installing dependencies and running the full quality gate still require the pinned pnpm version from package.json. Do not run npm install or create a second lockfile.
 
-Progress is stored only in this browser. Closing a dungeon loses that run. Banked gold and Trinkets remain after defeat. No cloud backup.
+Progress is stored only in this browser. Closing a dungeon loses that run. Banked gold and Trinkets remain after defeat, and a defeat also pays 25% of the Room gold of the cleared Rooms. No cloud backup.
 
 ## First expedition
 
@@ -23,7 +23,7 @@ Each round uses a global initiative queue and 6 shared party AP. Each 1 AP skill
 
 Mei’s 3 AP skills offer two choices: heal all living allies, or select a fallen ally and revive them at 60% maximum HP (rounded up). Only revival has a cooldown: after casting it, revival is unavailable for her next two own turns and returns on her third. Party healing and her regular single-target heal remain available subject to AP and per-turn use limits. Revived allies act from the next round. Tuntun's Cinder jab has no cooldown; Flame paw has a two-turn cooldown (ready again on his third own turn after use) and Sweeping embers a one-turn cooldown. Cooldowns reset between rooms.
 
-Clearing either of the first two rooms revives fallen cats at ceil(25% maximum HP), minimum 1. Boss victory fully heals and revives the entire party, clears combat effects and leaves the next expedition ready at full HP. A full-party defeat never revives anyone. In the first two rooms, cats that survived recover up to 8 HP and the team gains +1 run damage; revived cats do not also receive the 8 HP. Gold and discovered items remain carried Expedition Loot until the final boss is defeated, which banks them. Defeat, retreat or reloading loses unbanked loot; banked progress remains.
+Clearing either of the first two rooms revives fallen cats at ceil(25% maximum HP), minimum 1. Boss victory fully heals and revives the entire party, clears combat effects and leaves the next expedition ready at full HP. A full-party defeat never revives anyone. In the first two rooms, cats that survived recover up to 8 HP and the team gains +1 run damage; revived cats do not also receive the 8 HP. Gold and discovered items remain carried Expedition Loot until the final boss is defeated, which banks them in full. A defeat pays only 25% of the Room gold of the cleared Rooms (rounded down); retreat or reloading pays nothing; banked progress remains.
 
 Only The Catacombs is offered and every run meets its base enemies; nothing the player owns makes them stronger.
 
@@ -41,7 +41,7 @@ Scene backgrounds and a transparent 5×2 character atlas live in `public/art/`. 
 
 ## Rules and feedback
 
-The top navigation FAQ opens the Field Guide without discarding the current expedition. It explains skills, costs, limits, Inspired, enemy blessings/curses, room recovery, and carried rewards. Field Notes records actual numeric outcomes. Selected-enemy previews distinguish modified power, armor, Guard and actual HP damage. Attacks retain a living enemy target within the same cat turn; support actions, End turn, automatic turn changes, defeated targets and room results clear selection. Timed effects tick only at the affected unit’s turn starts. At zero AP the engine automatically skips cats, resolves enemy turns and refills AP for the new round. Status icons above each unit show game-styled tooltips on hover or keyboard focus. Full-health healing and redundant full-duration buffs are blocked. Room rewards remain carried until boss victory; they are displayed separately from banked progress.
+The top navigation FAQ opens the Field Guide without discarding the current expedition. It explains skills, costs, limits, Inspired, enemy blessings/curses, room recovery, and carried rewards. Field Notes records actual numeric outcomes. Selected-enemy previews distinguish modified power, armor, Guard and actual HP damage. Attacks retain a living enemy target within the same cat turn; support actions, End turn, automatic turn changes, defeated targets and room results clear selection. Timed effects tick only at the affected unit’s turn starts. At zero AP the engine automatically skips cats, resolves enemy turns and refills AP for the new round. Status icons above each unit show game-styled tooltips on hover or keyboard focus. Full-health healing and redundant full-duration buffs are blocked. Room rewards remain carried until the Run ends in boss victory or defeat; they are displayed separately from banked progress.
 
 The healer is displayed as Mei. Her internal `clover` ID remains stable to preserve existing saves.
 
