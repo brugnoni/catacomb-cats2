@@ -48,7 +48,7 @@ export const TUTORIAL_STEPS: TutorialStep[] = [
     phase: "lobby",
     spot: ".cat-card .trinket-worn, .bag",
     title: "Gold and trinkets",
-    body: "A trinket gives one cat a small bonus; pick it in the Bag. You earn gold by clearing rooms, but it is only banked when you beat the boss.",
+    body: "A trinket changes a rule for one cat; pick it in the Bag once you find one. You earn gold by clearing rooms, but it is only banked when you beat the boss.",
   },
   {
     id: "rooms",

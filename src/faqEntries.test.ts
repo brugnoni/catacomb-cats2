@@ -22,8 +22,6 @@ describe("Field Guide answers", () => {
     );
   });
   it("name everything that raises the critical chance", () => {
-    expect(answers).toContain(
-      "the Four-leaf clover Trinket and the Lucky whisker Relic",
-    );
+    expect(answers).toContain("only the Lucky whisker Relic raises it");
   });
 });

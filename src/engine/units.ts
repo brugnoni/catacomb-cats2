@@ -1,6 +1,6 @@
 import { GUARD_TURNS } from "../progression";
 import { EXPEDITIONS, expeditionById } from "../expeditions";
-import { isDamaging, type Progress, type Unit } from "./model";
+import { type Progress, type Unit } from "./model";
 import { CATS, ENEMY_TRAITS, ITEM_BONUS } from "./data";
 
 export function statusFields() {
@@ -15,10 +15,8 @@ export function statusFields() {
     reflect: 0,
     reflectTurns: 0,
     cooldowns: {},
-    critBonus: 0,
     lowHpAttack: 0,
     thorns: 0,
-    healed: 0,
     roomHeal: 0,
   };
 }
@@ -27,20 +25,10 @@ export function buildCat(progress: Progress, id: string): Unit {
   const c = CATS.find((c) => c.id === id);
   if (!c) throw new Error("Unknown companion.");
   const gear = ITEM_BONUS[progress.equipment[id] ?? ""];
-  const hp = c.hp + (gear?.hp ?? 0);
   const abilities = c.abilities.map((a) => {
-    let bonus = 0;
-    if (a.effect === "heal" || a.effect === "heal-all")
-      bonus = gear?.healing ?? 0;
-    else if (a.effect === "guard") bonus = gear?.guard ?? 0;
-    else if (a.effect === "fury") bonus = gear?.fury ?? 0;
-    else if (isDamaging(a)) bonus = gear?.attack ?? 0;
-    const tweak = gear?.skill?.id === a.id ? gear.skill : undefined;
     const shields = a.effect === "guard" || a.effect === "taunt";
     return {
       ...a,
-      power: a.power + bonus + (tweak?.power ?? 0),
-      ...(tweak?.falloff ? { falloff: tweak.falloff } : {}),
       ...(shields && gear?.guardTurns
         ? { duration: GUARD_TURNS + gear.guardTurns }
         : {}),
@@ -49,15 +37,13 @@ export function buildCat(progress: Progress, id: string): Unit {
   return {
     id,
     name: c.name,
-    hp,
-    maxHp: hp,
-    initiative: c.initiative + (gear?.initiative ?? 0),
+    hp: c.hp,
+    maxHp: c.hp,
+    initiative: c.initiative,
     abilities,
     ...statusFields(),
-    critBonus: gear?.crit ?? 0,
     lowHpAttack: gear?.lowHpAttack ?? 0,
     thorns: gear?.thorns ?? 0,
-    healed: gear?.healed ?? 0,
     roomHeal: gear?.roomHeal ?? 0,
     color: c.color,
   };

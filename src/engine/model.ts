@@ -83,10 +83,8 @@ export interface Unit {
   color: string;
   cooldowns: Record<string, number>;
   /** From the Trinket worn; 0 without one (see TrinketBonus). */
-  critBonus: number;
   lowHpAttack: number;
   thorns: number;
-  healed: number;
   roomHeal: number;
   /** Enemy only: what it declared for this round; gone once it has acted. */
   plan?: EnemyPlan;

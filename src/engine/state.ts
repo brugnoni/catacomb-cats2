@@ -51,9 +51,8 @@ export function critRandom(run: Run): number {
 }
 
 export function rollCrit(run: Run, actor: Unit): boolean {
-  // A Trinket only adds to a chance that exists: crits off stays off.
   const chance = run.party.some((u) => u.id === actor.id)
-    ? run.critChance && run.critChance + actor.critBonus
+    ? run.critChance
     : run.enemyCritChance;
   return chance > 0 && critRandom(run) * 100 < chance;
 }
@@ -243,9 +242,7 @@ export function healUnit(run: Run, actor: Unit, target: Unit, power: number) {
   const crit = rollCrit(run, actor);
   const amount = Math.max(
     0,
-    (crit ? Math.ceil(power * CRIT_MULTIPLIER) : power) +
-      target.healed -
-      target.curse,
+    (crit ? Math.ceil(power * CRIT_MULTIPLIER) : power) - target.curse,
   );
   const healed = Math.min(target.maxHp - target.hp, amount);
   target.hp += healed;

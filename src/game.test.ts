@@ -166,18 +166,20 @@ describe("basic expedition and lobby regression", () => {
     expect(parseProgress(JSON.stringify(bad)).skins).toEqual({ ember: 2 });
   });
   it("unequips same cat and preserves inventory through persistence", () => {
-    const p = equip(initialProgress(), "pip", "Iron bell");
+    const owned = { ...initialProgress(), inventory: ["Thorn ring"] };
+    const p = equip(owned, "pip", "Thorn ring");
     const q = equip(p, "pip", "");
     expect(q.equipment.pip).toBeUndefined();
-    expect(q.inventory).toContain("Iron bell");
-    expect(p.equipment.pip).toBe("Iron bell");
+    expect(q.inventory).toContain("Thorn ring");
+    expect(p.equipment.pip).toBe("Thorn ring");
     expect(parseProgress(JSON.stringify(q))).toEqual(q);
   });
   it("equipment stays unique and modifies bounded stats", () => {
-    let p = equip(initialProgress(), "pip", "Iron bell");
-    p = equip(p, "miso", "Iron bell");
+    const owned = { ...initialProgress(), inventory: ["Thorn ring"] };
+    let p = equip(owned, "pip", "Thorn ring");
+    p = equip(p, "miso", "Thorn ring");
     expect(p.equipment.pip).toBeUndefined();
-    expect(buildCat(p, "miso").maxHp).toBe(46);
+    expect(buildCat(p, "miso").thorns).toBe(1);
   });
 });
 describe("saved progress validation", () => {
@@ -1158,13 +1160,6 @@ describe("critical hits", () => {
     expect(base.critChance).toBe(10);
     expect(base.enemyCritChance).toBe(10);
   });
-  it("the Run's base chance ignores stat Trinkets", () => {
-    const rich: Progress = {
-      ...initialProgress(),
-      equipment: { pip: "Iron bell" },
-    };
-    expect(createRun(rich, party, 1, { crit: "on" }).critChance).toBe(10);
-  });
   it("a critical hit deals 50 percent more, rounded up, before armor", () => {
     let r = createRun(initialProgress(), party, 1, { crit: 100 });
     r = act(r, "strike", "e0");
@@ -1587,7 +1582,6 @@ describe("Trinket drops", () => {
       early += first!.items.length;
       expect(typeof last!.drop).toBe("string");
       expect(new Set(last!.items).size).toBe(last!.items.length);
-      expect(last!.items).not.toContain("Iron bell");
     }
     expect(early).toBeGreaterThan(70);
     expect(early).toBeLessThan(130);

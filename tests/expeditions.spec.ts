@@ -28,7 +28,7 @@ async function seedSave(page: Page, overrides: Record<string, unknown> = {}) {
         version: 2,
         gold: 30,
         equipment: {},
-        inventory: ["Iron bell"],
+        inventory: ["Snack bag"],
         claimedRuns: [],
         expeditionWins: {},
         ...overrides,

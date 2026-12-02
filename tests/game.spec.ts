@@ -40,7 +40,7 @@ async function seedSave(page: Page, overrides: Record<string, unknown> = {}) {
         version: 2,
         gold: 30,
         equipment: {},
-        inventory: ["Iron bell"],
+        inventory: ["Snack bag"],
         claimedRuns: [],
         expeditionWins: {},
         ...overrides,
@@ -222,8 +222,9 @@ test("a party completes all three rooms and persists earned rewards", async ({
 test("defeat resets the expedition while preserving the camp", async ({
   page,
 }) => {
+  await seedSave(page);
   await page.goto("/");
-  await giveToMiso(page, "Iron bell");
+  await giveToMiso(page, "Snack bag");
   await enterDungeon(page);
   const end = page.getByTestId("end-turn");
   const lost = page.getByRole("heading", {
@@ -247,9 +248,9 @@ test("defeat resets the expedition while preserving the camp", async ({
     .getByRole("button", { name: "Return to lobby", exact: true })
     .click();
   const worn = page.locator('[data-worn="miso"]');
-  await expect(worn).toContainText("Iron bell");
+  await expect(worn).toContainText("Snack bag");
   await page.reload();
-  await expect(worn).toContainText("Iron bell");
+  await expect(worn).toContainText("Snack bag");
   await enterDungeon(page);
   await expect(
     page.getByRole("heading", { name: "Whispering entrance" }),
@@ -259,12 +260,13 @@ test("defeat resets the expedition while preserving the camp", async ({
 test("reloading abandons the active dungeon and keeps only lobby progress", async ({
   page,
 }) => {
+  await seedSave(page);
   await page.goto("/");
-  await giveToMiso(page, "Iron bell");
+  await giveToMiso(page, "Snack bag");
   await enterDungeon(page);
   await page.reload();
   await expect(page.getByRole("heading", { name: "The Burrow" })).toBeVisible();
-  await expect(page.locator('[data-worn="miso"]')).toContainText("Iron bell");
+  await expect(page.locator('[data-worn="miso"]')).toContainText("Snack bag");
 });
 
 test("malformed saved data recovers to a playable lobby", async ({ page }) => {
@@ -281,20 +283,21 @@ test("malformed saved data recovers to a playable lobby", async ({ page }) => {
 test("equipping and unequipping the same cat persists an empty slot", async ({
   page,
 }) => {
+  await seedSave(page);
   await page.goto("/");
   const worn = page.locator('[data-worn="miso"]');
-  await giveToMiso(page, "Iron bell");
-  await expect(worn).toContainText("Iron bell");
-  await page.getByRole("button", { name: /^Iron bell/ }).press("Enter");
+  await giveToMiso(page, "Snack bag");
+  await expect(worn).toContainText("Snack bag");
+  await page.getByRole("button", { name: /^Snack bag/ }).press("Enter");
   await page.getByRole("button", { name: "Take off" }).press("Enter");
   await expect(worn).toContainText("Nothing equipped");
   await page.reload();
   await expect(worn).toContainText("Nothing equipped");
   await expect(
     page.getByRole("button", { name: "Undiscovered Trinket" }),
-  ).toHaveCount(19);
-  await giveToMiso(page, "Iron bell");
-  await expect(worn).toContainText("Iron bell");
+  ).toHaveCount(3);
+  await giveToMiso(page, "Snack bag");
+  await expect(worn).toContainText("Snack bag");
 });
 
 test("one AP skills stop after three uses and reset on the next actor turn", async ({
@@ -1924,22 +1927,23 @@ test("a won run picks a Relic before every room and banks its Trinkets", async (
     saveKey,
   );
   // The boss always drops one, and the won Run frees the loot seed.
-  expect(saved.inventory.length).toBeGreaterThan(1);
+  expect(saved.inventory.length).toBeGreaterThan(0);
   expect(saved.lootSeeds).toEqual({});
   await page.reload();
   await expect(
     page.getByRole("button", { name: "Undiscovered Trinket" }),
-  ).toHaveCount(20 - saved.inventory.length);
+  ).toHaveCount(4 - saved.inventory.length);
 });
 
 test("a Trinket given to another Companion leaves the first one", async ({
   page,
 }) => {
+  await seedSave(page);
   await page.goto("/");
-  await giveToMiso(page, "Iron bell");
-  await page.getByRole("button", { name: /^Iron bell/ }).click();
+  await giveToMiso(page, "Snack bag");
+  await page.getByRole("button", { name: /^Snack bag/ }).click();
   await page.getByRole("button", { name: "Give to Luna" }).click();
-  await expect(page.locator('[data-worn="luna"]')).toContainText("Iron bell");
+  await expect(page.locator('[data-worn="luna"]')).toContainText("Snack bag");
   await expect(page.locator('[data-worn="miso"]')).toContainText(
     "Nothing equipped",
   );

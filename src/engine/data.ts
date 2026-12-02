@@ -176,49 +176,21 @@ export const CATS: Cat[] = [
 
 /** What a Trinket adds to the cat wearing it; a missing field adds nothing. */
 export interface TrinketBonus {
-  hp?: number;
-  initiative?: number;
-  attack?: number;
-  healing?: number;
-  guard?: number;
-  fury?: number;
-  /** Percent critical chance. */
-  crit?: number;
   /** Attack while below half HP. */
   lowHpAttack?: number;
   /** Damage returned to an attacker. */
   thorns?: number;
-  /** Added to the healing skills give the wearer. */
-  healed?: number;
   /** HP restored at the start of each room. */
   roomHeal?: number;
   /** Extra turns on the shields the wearer casts. */
   guardTurns?: number;
-  /** Changes one skill of the wearer. */
-  skill?: { id: string; power?: number; falloff?: readonly number[] };
 }
 /** Every Trinket. Saves hold these names, so never rename or remove one. */
 export const ITEM_BONUS: Record<string, TrinketBonus> = {
-  "Iron bell": { hp: 6 },
-  "Silk ribbon": { initiative: 3 },
-  "Lucky fang": { attack: 1 },
-  "Copper locket": { hp: 3, initiative: 1 },
-  "Brass whistle": { hp: 2, initiative: 2 },
-  "Herb pouch": { healing: 2 },
-  "Knight's button": { guard: 2 },
-  "Moon pebble": { fury: 1 },
-  "Mint sprig": { hp: 3, healing: 1 },
-  "Pewter charm": { hp: 3, guard: 1 },
-  "Four-leaf clover": { crit: 5 },
   "Thorn ring": { thorns: 1 },
   "Pocket lantern": { guardTurns: 1 },
   "Snack bag": { roomHeal: 4 },
   "Brave bell": { lowHpAttack: 1 },
-  "Warm milk": { healed: 2 },
-  "Long thread": { skill: { id: "line", falloff: [1, 0.6, 0.45] } },
-  Hearthstone: { skill: { id: "revive", power: 15 } },
-  "Beacon stone": { skill: { id: "taunt", power: 3 } },
-  "Ember glove": { skill: { id: "slam", power: 4 } },
 };
 export const ITEMS = Object.keys(ITEM_BONUS);
 /** Percent chance that a cleared room before the boss drops a Trinket. */
@@ -240,7 +212,7 @@ export function initialProgress(): Progress {
     version: 2,
     gold: 30,
     equipment: {},
-    inventory: [ITEMS[0]!],
+    inventory: [],
     claimedRuns: [],
     expeditionWins: {},
     skins: {},

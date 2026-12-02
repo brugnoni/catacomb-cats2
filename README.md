@@ -15,9 +15,9 @@ Progress is stored only in this browser. Closing a dungeon loses that run. Banke
 
 ## First expedition
 
-Select three of five cats. Equipment has one slot per cat; assigning an owned item moves it from its previous owner. Choose Empty slot to remove it. Iron bell grants 6 HP, Silk ribbon grants 3 initiative, and Lucky fang grants 1 attack power.
+Select three of five cats. Equipment has one slot per cat; assigning an owned item moves it from its previous owner. Choose Empty slot to remove it. There are four Trinkets, each changing a rule: Thorn ring, Pocket lantern, Snack bag and Brave bell.
 
-Every cat has all its skills from the start. Nothing is trained or levelled: there are no stat ranks, Hearth blessing, mastery or XP, and a cat's numbers are its base values plus its Trinket.
+Every cat has all its skills from the start. Nothing is trained or levelled: there are no stat ranks, Hearth blessing, mastery or XP, and a cat's numbers are its base values.
 
 Each round uses a global initiative queue and 6 shared party AP. Each 1 AP skill is limited to three uses per cat turn; each 2 AP skill to two. Some skills impose tighter per-turn or per-room limits. End turn leaves AP for later cats. Guard and Inspired cannot be stacked. Full-duration effects reject duplicate player casts without spending AP or uses; once their duration drops they can be refreshed. A refresh sets both the duration and the new cast’s amount, minus any curse on the receiver. Inspired boosts damage, healing and Guard, but not AP, taunt or another blessing. Status values and remaining turns are visible in combat.
 

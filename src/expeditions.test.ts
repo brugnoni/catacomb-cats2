@@ -95,7 +95,7 @@ describe("base enemies", () => {
   const owned: Progress = {
     ...initialProgress(),
     gold: 100000,
-    equipment: { pip: "Iron bell" },
+    equipment: { pip: "Thorn ring" },
     expeditionWins: { catacombs: 30 },
   };
   const rooms = (progress: Progress) => {

@@ -23,8 +23,8 @@ export const TUTORIAL: Record<string, string> = {
   "This is your camp. You lead a company of five cats, and every expedition takes three of them underground. Choose who goes with Add to party or Remove from party. HP is a cat's health and INIT decides who acts first.":
     "Este es tu campamento. Lideras una compañía de cinco gatos y cada expedición lleva a tres de ellos bajo tierra. Elige quién va con Añadir al equipo o Quitar del equipo. Los PV son la salud del gato y la INIC decide quién actúa primero.",
   "Gold and trinkets": "Oro y amuletos",
-  "A trinket gives one cat a small bonus; pick it in the Bag. You earn gold by clearing rooms, but it is only banked when you beat the boss.":
-    "Un amuleto da a un gato un pequeño bono; elígelo en la Bolsa. Ganas oro al superar salas, pero solo se guarda al derrotar al jefe.",
+  "A trinket changes a rule for one cat; pick it in the Bag once you find one. You earn gold by clearing rooms, but it is only banked when you beat the boss.":
+    "Un amuleto cambia una regla de un gato; elígelo en la Bolsa cuando encuentres uno. Ganas oro al superar salas, pero solo se guarda al derrotar al jefe.",
   "Rooms and boss": "Salas y jefe",
   "An expedition has three chambers: two rooms and then the boss. Press Start practice battle to try combat; nothing in it is saved.":
     "Una expedición tiene tres cámaras: dos salas y luego el jefe. Pulsa Empezar batalla de práctica para probar el combate; nada de lo que pase se guarda.",

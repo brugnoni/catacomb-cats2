@@ -50,7 +50,7 @@ export function buildEntries(t: Translate): [string, string][] {
     [
       t("How do critical hits, misses and evasion work?"),
       t(
-        "Every hit and every heal, from cats and from enemies, has a {base}% chance to be critical and deal 50% more damage or healing (rounded up). Attack and healing bonuses do not change it; only the Four-leaf clover Trinket and the Lucky whisker Relic raise it for your cats. Every hit also has a {miss}% chance to miss, and fast units can evade: 1% for each point of initiative above 12, at most {max}% (for example Pursian with 20 initiative evades 8% of hits). A miss or an evasion deals no damage and its skill still costs AP; healing, shields and blessings never miss. Area attacks and Dagger line roll separately for each target. CRITICAL!, MISS! and EVADED! show over the target and are written in Field Notes.",
+        "Every hit and every heal, from cats and from enemies, has a {base}% chance to be critical and deal 50% more damage or healing (rounded up). Attack and healing bonuses do not change it; only the Lucky whisker Relic raises it for your cats. Every hit also has a {miss}% chance to miss, and fast units can evade: 1% for each point of initiative above 12, at most {max}% (for example Pursian with 20 initiative evades 8% of hits). A miss or an evasion deals no damage and its skill still costs AP; healing, shields and blessings never miss. Area attacks and Dagger line roll separately for each target. CRITICAL!, MISS! and EVADED! show over the target and are written in Field Notes.",
         { base: BASE_CRIT_CHANCE, miss: MISS_CHANCE, max: evadeChance(99) },
       ),
     ],
