@@ -39,7 +39,9 @@ export function enemyIntent(run: Run, enemy: Unit): EnemyIntent | undefined {
   return {
     ...plan,
     label: INTENT_LABELS[plan.kind],
-    targetId: run.party.find((u) => u.hp > 0 && u.id === plan.targetId)?.id,
+    targetId: plan.mirageId
+      ? undefined
+      : run.party.find((u) => u.hp > 0 && u.id === plan.targetId)?.id,
   };
 }
 
@@ -78,7 +80,8 @@ export function resolveEnemies(run: Run) {
       const firstLine = run.log.length;
       const plan = actor.plan ?? planEnemyAction(run, actor);
       const ally = run.enemies.find((u) => u.hp > 0 && u.id === plan.allyId);
-      const hostile = plan.kind === "attack" || plan.kind === "curse";
+      const hostile =
+        (plan.kind === "attack" && !plan.mirageId) || plan.kind === "curse";
       // A cat that fell before this turn is replaced now; an attack asks Taunt first.
       const victim = hostile
         ? (run.party.find((u) => u.hp > 0 && u.id === plan.targetId) ??
@@ -140,6 +143,12 @@ export function resolveEnemies(run: Run) {
         );
       } else if (plan.kind === "rally") {
         fury(run, actor, Math.max(0, 2 - actor.curse), 3);
+      } else if (plan.mirageId) {
+        const lured = run.enemies.find(
+          (u) => u.hp > 0 && u.id === plan.mirageId,
+        );
+        if (lured) hurt(run, actor, lured, actor.abilities[0]!);
+        else run.log.push(`${actor.name}'s attack finds no one.`);
       } else {
         hurt(run, actor, victim!, actor.abilities[0]!);
       }

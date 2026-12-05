@@ -29,6 +29,7 @@ import {
   advance,
   guard,
   fury,
+  ward,
 } from "./state";
 import {
   abilityUses,
@@ -176,10 +177,24 @@ export function applyAbility(
         run.log.push(`${actor.name} lifts the curse on ${t.name}.`);
       }
     }
-  } else if (ability.effect === "guard")
-    guard(run, target, power, ability.duration, true);
-  else if (ability.effect === "fury") fury(run, target, power);
-  else if (ability.effect === "taunt") {
+  } else if (ability.effect === "guard") {
+    // A group shield is a side shield: it keeps a stronger one.
+    const wall = ability.target === "all-allies";
+    for (const t of abilityReach(run, ability, target.id))
+      guard(run, t, power, ability.duration, !wall);
+  } else if (ability.effect === "counter") {
+    // Reflection already ends at the start of the caster's next turn.
+    actor.reflect = power;
+    actor.reflectTurns = 1;
+    run.log.push(
+      `${actor.name} braces: attackers take ${power} damage back until their next turn.`,
+    );
+  } else if (ability.effect === "fury") fury(run, target, power);
+  else if (ability.effect === "ward") ward(run, target);
+  else if (ability.effect === "smoke") {
+    target.smoke = true;
+    run.log.push(`${target.name} is hidden in smoke: the next attack misses.`);
+  } else if (ability.effect === "taunt") {
     run.tauntId = actor.id;
     // Only the attacks still pending move; curses and benefits keep their target.
     for (const { plan } of run.enemies)
@@ -190,10 +205,22 @@ export function applyAbility(
       `${actor.name} taunts: enemies attack this cat until its next turn.`,
     );
   } else if (ability.effect === "ap") {
-    run.maxAp += 2;
-    run.ap += 2;
+    run.ap += power;
     run.log.push(
-      `${actor.name} expands the reservoir: +2 current and maximum shared AP for this room (${run.ap}/${run.maxAp} AP after the 1 AP cost).`,
+      `${actor.name} opens the Moonwell: +${power} shared AP this round (${run.ap} AP left).`,
+    );
+  } else if (ability.effect === "mirage") {
+    // The next living enemy after the attacker takes the blow.
+    const living = run.enemies.filter((u) => u.hp > 0);
+    const next = living[(living.indexOf(target) + 1) % living.length]!;
+    target.plan!.mirageId = next.id;
+    run.log.push(
+      `${actor.name} conjures a Mirage: ${target.name}'s attack will land on ${next.name}.`,
+    );
+  } else if (ability.effect === "mark") {
+    target.marked = true;
+    run.log.push(
+      `${actor.name} marks ${target.name}: +${power} damage per hit until the round ends.`,
     );
   } else if (ability.effect === "burn") {
     // Burning again renews the two turns; it never stacks.
@@ -254,7 +281,9 @@ function relicAftermath(run: Run, actor: Unit, ability: Ability) {
       run,
       actor,
       stance,
-      actor.abilities.find((a) => a.id === "guard")?.duration,
+      // Miso always carries a shield skill (only Counter stance is not one).
+      actor.abilities.find((a) => a.effect === "guard" || a.effect === "taunt")
+        ?.duration,
     );
   if (has("Overheat", "ember", "slam")) {
     const lost = Math.min(5, actor.hp - 1);

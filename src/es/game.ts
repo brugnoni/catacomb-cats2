@@ -10,15 +10,20 @@ export const GAME: Record<string, string> = {
   "Valiant slash": "Tajo valiente",
   "Nine lives": "Nueve vidas",
   "Stand behind me": "Tras de mí",
+  "Shield wall": "Muro de escudos",
+  "Counter stance": "Postura de contraataque",
   "Moon bolt": "Rayo lunar",
   "Moon blessing": "Bendición lunar",
   Moonwell: "Pozo lunar",
+  Mirage: "Espejismo",
+  "Lunar mark": "Marca lunar",
   "Claw strike": "Zarpazo",
   "Dagger line": "Línea de dagas",
   "Needle strike": "Estocada de aguja",
   "Thorn swipe": "Zarpazo de espina",
   "Healing purr": "Ronroneo sanador",
   "Circle of renewal": "Círculo de renovación",
+  "Bramble ward": "Protección de zarzas",
   "Return to the hearth": "Regreso al hogar",
   "Cinder jab": "Jab de brasa",
   "Flame paw": "Garra de fuego",
@@ -31,6 +36,21 @@ export const GAME: Record<string, string> = {
     "{1} se quema: {2} de daño ({3}/{4} PV).",
   "{1} roars: every enemy deals {2} less damage until the round ends.":
     "{1} ruge: cada enemigo hace {2} de daño menos hasta que acabe la ronda.",
+  Finisher: "Remate",
+  "Smoke bomb": "Bomba de humo",
+  "Only on an enemy below 40% HP.":
+    "Solo contra un enemigo con menos del 40% de PV.",
+  "The next attack against 1 ally misses.":
+    "El próximo ataque contra 1 aliado falla.",
+  "Only an enemy below 40% HP": "Solo un enemigo con menos del 40% de PV",
+  "Already hidden in smoke": "Ya está oculto en el humo",
+  Smoke: "Humo",
+  "The next attack against this unit misses.":
+    "El próximo ataque contra esta unidad falla.",
+  "{1} is hidden in smoke: the next attack misses.":
+    "{1} se oculta en el humo: el próximo ataque falla.",
+  "{1}'s attack is lost in the smoke around {2}.":
+    "El ataque de {1} se pierde en el humo alrededor de {2}.",
   // Items
   "Relic chosen: {1}.": "Reliquia elegida: {1}.",
   "{1} overheats: -{2} HP ({3}/{4} HP).":
@@ -145,6 +165,12 @@ export const GAME: Record<string, string> = {
   "{1}'s Guard fades.": "La Guardia de {1} se desvanece.",
   "{1} is no longer cursed.": "{1} ya no sufre la maldición.",
   "{1} lifts the curse on {2}.": "{1} libera a {2} de la maldición.",
+  "{1} is warded: recovers {2} HP and returns {3} damage for {4} turns.":
+    "{1} queda protegido: recupera {2} PV y devuelve {3} de daño durante {4} turnos.",
+  "{1} recovers {2} HP from the Bramble ward ({3}/{4} HP).":
+    "{1} recupera {2} PV por la protección de zarzas ({3}/{4} PV).",
+  "The Bramble ward lifts the curse on {1}.":
+    "La protección de zarzas libera a {1} de la maldición.",
   "{1}'s taunt ends at the start of their turn.":
     "La provocación de {1} termina al inicio de su turno.",
   "{1} restores a {2} shield for {3} turns.":
@@ -171,10 +197,17 @@ export const GAME: Record<string, string> = {
   "{1} revives {2} at {3}% HP ({4}/{5}). They act next round.":
     "{1} revive a {2} con el {3}% de PV ({4}/{5}). Actúa en la próxima ronda.",
   "{1} has no one left to help.": "{1} ya no tiene a quién ayudar.",
+  "{1} braces: attackers take {2} damage back until their next turn.":
+    "{1} se prepara: quien lo ataque recibe {2} de daño hasta su próximo turno.",
   "{1} taunts: enemies attack this cat until its next turn.":
     "{1} provoca: los enemigos atacan a este gato hasta su próximo turno.",
-  "{1} expands the reservoir: +2 current and maximum shared AP for this room ({2}/{3} AP after the 1 AP cost).":
-    "{1} amplía la reserva: +2 PA compartidos actuales y máximos en esta sala ({2}/{3} PA tras el coste de 1 PA).",
+  "{1} opens the Moonwell: +{2} shared AP this round ({3} AP left).":
+    "{1} abre el pozo lunar: +{2} PA compartidos en esta ronda (quedan {3} PA).",
+  "{1} conjures a Mirage: {2}'s attack will land on {3}.":
+    "{1} conjura un espejismo: el ataque de {2} caerá sobre {3}.",
+  "{1} marks {2}: +{3} damage per hit until the round ends.":
+    "{1} marca a {2}: +{3} de daño por golpe hasta que termine la ronda.",
+  "{1}'s attack finds no one.": "El ataque de {1} no encuentra a nadie.",
   "Entering room {1}. Expedition Strength remains +{2} damage.":
     "Entrando en la sala {1}. La Fuerza de expedición se mantiene en +{2} de daño.",
   "{1} passes: no usable skills left this turn.":
@@ -194,6 +227,11 @@ export const GAME: Record<string, string> = {
   "Not your turn": "No es tu turno",
   "Not enough shared AP": "No hay suficientes PA compartidos",
   "Turn limit reached": "Límite de turno alcanzado",
+  "Mirage needs a second living enemy":
+    "El espejismo necesita un segundo enemigo vivo",
+  "Mirage needs a single announced attack":
+    "El espejismo necesita un ataque anunciado a un solo objetivo",
+  "Already marked this round": "Ya está marcado en esta ronda",
   "Already used this room": "Ya se usó en esta sala",
   "No living caster": "No hay lanzador vivo",
   "This skill targets the caster or whole group":

@@ -11,6 +11,7 @@ type EffectKind =
   | "reflect"
   | "burn"
   | "taunt"
+  | "smoke"
   | "cooldown";
 function EffectIcon({ kind }: { kind: EffectKind }) {
   const paths: Record<EffectKind, string> = {
@@ -22,6 +23,7 @@ function EffectIcon({ kind }: { kind: EffectKind }) {
       "M5 1H11V3H13V11H11V13H9V15H7V13H5V11H3V3H5Z M6 3V11H10V3Z M7 4H9V9H7Z",
     burn: "M7 1H9V4H11V7H13V12H11V15H5V12H3V8H5V5H7Z M7 9V13H9V9Z",
     taunt: "M3 1H5V2H13V8H5V15H3Z M6 3V6H11V3Z",
+    smoke: "M5 2H11V4H13V8H15V12H1V8H3V4H5Z M5 4V6H3V10H13V8H11V4Z",
     cooldown: "M3 1H13V4L10 8L13 12V15H3V12L6 8L3 4Z M5 3V4L8 7L11 4V3Z",
   };
   return (
@@ -153,6 +155,13 @@ export function UnitEffects({
         "Takes {n} damage at the start of each of its turns. Lasts {turns}.",
         { n: unit.burn, turns: plural(t, unit.burnTurns, "turn") },
       ),
+    });
+  if (unit.smoke)
+    effects.push({
+      kind: "smoke",
+      label: t("Smoke"),
+      value: "1",
+      description: t("The next attack against this unit misses."),
     });
   if (taunting)
     effects.push({

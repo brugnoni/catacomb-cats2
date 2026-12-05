@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { act, createRun, initialProgress, nextRoom, type Run } from "./game";
+import { act, createRun, initialProgress, type Run } from "./game";
 import { describeAbility } from "./abilityText";
 
 const PARTY = ["miso", "luna", "clover"];
@@ -75,15 +75,12 @@ describe("Blessings", () => {
     Object.assign(cat(r, "miso"), { guard: 9, guardTurns: 1 });
     expect(cat(cast(r, "miso", "taunt"), "miso").guard).toBe(9);
   });
-  it("Inspired raises Nine lives but not Stand behind me or Moonwell", () => {
+  it("Inspired raises Nine lives but not Stand behind me", () => {
     const r = run();
     cat(r, "miso").fury = 2;
     cat(r, "miso").furyTurns = 3;
     expect(cat(cast(r, "miso", "guard", "luna"), "luna").guard).toBe(10);
     expect(cat(cast(r, "miso", "taunt"), "miso").guard).toBe(5);
-    cat(r, "luna").fury = 2;
-    cat(r, "luna").furyTurns = 3;
-    expect(cast(r, "luna", "surge").maxAp).toBe(8);
   });
   it("Stand behind me draws pending attacks and gives its shield", () => {
     expect(text(run(), "miso", "taunt")).toContain("a 5 shield");
@@ -91,14 +88,5 @@ describe("Blessings", () => {
     expect(cat(after, "miso")).toMatchObject({ guard: 5, guardTurns: 3 });
     for (const { plan } of after.enemies)
       if (plan?.kind === "attack") expect(plan.targetId).toBe("miso");
-  });
-  it("Moonwell raises shared AP for this room only, once", () => {
-    expect(text(run(), "luna", "surge")).toContain("+2 AP");
-    const after = cast(run(), "luna", "surge");
-    // 1 AP spent, 2 gained.
-    expect([after.ap, after.maxAp]).toEqual([7, 8]);
-    expect(act(after, "surge", "luna")).toBe(after);
-    const next = nextRoom({ ...after, status: "reward" });
-    expect(next.maxAp).toBe(6);
   });
 });

@@ -135,6 +135,10 @@ test("a party completes all three rooms and persists earned rewards", async ({
 }) => {
   // Every action now pauses briefly, so a full expedition takes longer.
   test.slow();
+  await seedSave(page, {
+    boughtSkills: ["surge"],
+    skills: { luna: ["fury", "surge"] },
+  });
   await page.setViewportSize({ width: 1400, height: 400 });
   await page.goto("/");
   const miso = page
@@ -425,7 +429,11 @@ test("the camp sells no stats and every skill is ready from the start", async ({
   );
 });
 
-test("Moonwell's room limit preserves AP", async ({ page }) => {
+test("Moonwell adds AP to this round only, once a room", async ({ page }) => {
+  await seedSave(page, {
+    boughtSkills: ["surge"],
+    skills: { luna: ["fury", "surge"] },
+  });
   await page.goto("/");
   await enterDungeon(page);
   await advanceToCat(page, "Luna");
@@ -435,7 +443,7 @@ test("Moonwell's room limit preserves AP", async ({ page }) => {
   );
   await expect(moonwell).toBeEnabled();
   await moonwell.click();
-  await expect(page.locator(".round-counter")).toContainText("7 / 8 AP");
+  await expect(page.locator(".round-counter")).toContainText("7 / 7 AP");
   await expect(moonwell).toBeDisabled();
   await expect(moonwell).toContainText("0/1 uses left this room");
   await page
@@ -1063,14 +1071,16 @@ test("the field guide has two sections and shows skills as cards", async ({
   await expect(page.locator(".skill-cards")).toHaveCount(1);
   const skills = (cat: string) =>
     page.getByRole("list", { name: `${cat} skills`, exact: true });
-  await expect(skills("Miso").getByRole("listitem")).toHaveCount(3);
+  await expect(skills("Miso").getByRole("listitem")).toHaveCount(5);
+  await expect(skills("Miso")).toContainText("Shield wall");
+  await expect(skills("Miso")).toContainText("Counter stance");
   await expect(skills("Miso")).toContainText("Valiant slash");
   const basics = [await skills("Miso").locator("li span").first().innerText()];
   for (const [cat, count] of [
-    ["Mei", 4],
+    ["Mei", 5],
     ["Tuntun", 5],
-    ["Pursian", 3],
-    ["Luna", 3],
+    ["Pursian", 5],
+    ["Luna", 5],
   ] as const) {
     await catTab(cat).click();
     await expect(catTab(cat)).toHaveAttribute("aria-selected", "true");
@@ -1087,6 +1097,12 @@ test("the field guide has two sections and shows skills as cards", async ({
   await expect(skills("Tuntun")).toContainText("Cooldown: 1 turn");
   await catTab("Pursian").click();
   await expect(skills("Pursian")).toContainText("Claw strike");
+  await expect(skills("Pursian")).toContainText(
+    "Only on an enemy below 40% HP.",
+  );
+  await expect(skills("Pursian")).toContainText(
+    "The next attack against 1 ally misses.",
+  );
   // Every companion's basic attack has its own name.
   expect(new Set(basics).size).toBe(5);
   await faqTab.click();

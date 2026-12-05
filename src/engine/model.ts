@@ -10,6 +10,7 @@ export interface Ability {
     | "fury"
     | "heal"
     | "taunt"
+    | "counter"
     | "ap"
     | "heal-all"
     | "cleave"
@@ -17,7 +18,12 @@ export interface Ability {
     | "line"
     | "revive"
     | "burn"
-    | "roar";
+    | "roar"
+    | "mirage"
+    | "mark"
+    | "finish"
+    | "smoke"
+    | "ward";
   turnLimit?: number;
   roomLimit?: number;
   cooldownTurns?: number;
@@ -35,7 +41,8 @@ export const isDamaging = (ability: Ability): boolean =>
   !ability.effect ||
   ability.effect === "pierce" ||
   ability.effect === "cleave" ||
-  ability.effect === "line";
+  ability.effect === "line" ||
+  ability.effect === "finish";
 
 /** Damage shares of Dagger line: the target, the enemy behind it, and the next one. */
 export const LINE_FALLOFF = [1, 0.5, 0.35] as const;
@@ -92,12 +99,18 @@ export interface Unit {
   /** Damage taken at the start of each of its next turns, and how many remain. */
   burn: number;
   burnTurns: number;
+  /** Smoke bomb: the next attack against this unit misses. */
+  smoke?: true;
+  /** Recoveries still to come from Bramble ward. */
+  wardTurns: number;
   color: string;
   cooldowns: Record<string, number>;
   /** From the Trinket worn; 0 without one (see TrinketBonus). */
   lowHpAttack: number;
   thorns: number;
   roomHeal: number;
+  /** Enemy only: Lunar mark, +3 damage per hit until the round ends. */
+  marked?: boolean;
   /** Enemy only: what it declared for this round; gone once it has acted. */
   plan?: EnemyPlan;
 }
@@ -211,6 +224,10 @@ export interface EnemyPlan {
   allyId?: string;
   /** Taunt moved this attack onto its target. */
   redirected?: boolean;
+  /** Mirage sent this attack to that enemy instead of a cat. */
+  mirageId?: string;
+  /** A blow to the whole team, which Mirage cannot bend. */
+  wide?: boolean;
 }
 
 /** A plan as shown to the player; targetId is undefined once that cat has fallen. */

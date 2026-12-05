@@ -7,6 +7,10 @@ import {
 import { type Unit, type Run, type EnemyPlan } from "./model";
 import { ENEMY_TRAITS } from "./data";
 
+const WARD_HEAL = 4;
+const WARD_REFLECT = 3;
+const WARD_TURNS = 2;
+
 export const clone = <T>(value: T): T => structuredClone(value);
 
 export function units(run: Run): Unit[] {
@@ -131,7 +135,9 @@ export function clearEffects(unit: Unit) {
     unit.curseTurns =
     unit.reflect =
     unit.reflectTurns =
+    unit.wardTurns =
       0;
+  delete unit.smoke;
 }
 
 export function prepareRoom(unit: Unit) {
@@ -174,10 +180,36 @@ export function beginTurn(run: Run) {
     run.log.push(`${actor.name}'s Guard fades.`);
   }
   if (actor.reflectTurns > 0 && --actor.reflectTurns === 0) actor.reflect = 0;
+  if (actor.wardTurns > 0) wardRecovery(run, actor);
   if (run.tauntId === actor.id) {
     delete run.tauntId;
     run.log.push(`${actor.name}'s taunt ends at the start of their turn.`);
   }
+}
+
+/** Bramble ward: its recovery, lowered by a curse; healing lifts the curse. */
+function wardRecovery(run: Run, actor: Unit) {
+  actor.wardTurns--;
+  const amount = Math.max(0, WARD_HEAL - actor.curse);
+  const healed = Math.min(actor.maxHp - actor.hp, amount);
+  actor.hp += healed;
+  run.events.push({ type: "heal", targetId: actor.id, amount: healed });
+  run.log.push(
+    `${actor.name} recovers ${healed} HP from the Bramble ward (${actor.hp}/${actor.maxHp} HP).`,
+  );
+  if (actor.curse > 0) {
+    actor.curse = actor.curseTurns = 0;
+    run.log.push(`The Bramble ward lifts the curse on ${actor.name}.`);
+  }
+}
+
+/** Bramble ward: recovery on each of the next turns plus returned damage. Recasting renews, never stacks. */
+export function ward(run: Run, target: Unit) {
+  target.wardTurns = target.reflectTurns = WARD_TURNS;
+  target.reflect = WARD_REFLECT;
+  run.log.push(
+    `${target.name} is warded: recovers ${WARD_HEAL} HP and returns ${WARD_REFLECT} damage for ${WARD_TURNS} turns.`,
+  );
 }
 
 /** Inspired and curse change what a unit does, so they last through its turn. */
@@ -197,6 +229,7 @@ export function advance(run: Run) {
   run.turn++;
   if (run.turn >= run.order.length) {
     run.round++;
+    for (const e of run.enemies) delete e.marked;
     run.ap = run.maxAp;
     delete run.roar;
     setOrder(run);
