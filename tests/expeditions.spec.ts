@@ -37,9 +37,7 @@ async function seedSave(page: Page, overrides: Record<string, unknown> = {}) {
   );
 }
 
-test("only The Catacombs is offered, with no difficulty to read", async ({
-  page,
-}) => {
+test("only The Catacombs is offered", async ({ page }) => {
   await seedSave(page, {
     gold: 5000,
     claimedRuns: ["a", "b", "c"],

@@ -1,4 +1,4 @@
-import { BASE_CRIT_CHANCE } from "../progression";
+import { BASE_CRIT_CHANCE, DIFFICULTIES } from "../progression";
 import {
   EXPEDITIONS,
   expeditionById,
@@ -60,6 +60,9 @@ export function createRun(
   const chosen = expeditionById(options.expedition ?? EXPEDITIONS[0]!.id);
   if (!expeditionUnlocked(progress, chosen))
     throw new Error("That expedition is still locked.");
+  const difficulty = options.difficulty ?? "normal";
+  if (DIFFICULTIES.indexOf(difficulty) > progress.unlockedDifficulty)
+    throw new Error("That difficulty is still locked.");
   const crit = options.crit ?? "off";
   const chance =
     crit === "off" ? 0 : typeof crit === "number" ? crit : BASE_CRIT_CHANCE;
@@ -73,13 +76,16 @@ export function createRun(
     events: [],
     eventId: 0,
     party: party.map((id) => buildCat(progress, id)),
-    enemies: roomEnemies(0, chosen.id),
+    enemies: roomEnemies(0, chosen.id, false, difficulty),
     order: [],
     turn: 0,
     round: 1,
     ap: 6,
     maxAp: 6,
     room: 0,
+    difficulty,
+    paths: [],
+    rounds: [],
     expedition: chosen.id,
     status: "combat",
     log: ["The descent begins."],
@@ -114,7 +120,7 @@ export function choosePath(state: Run, dangerous: boolean): Run {
   return transition(state, (run) => {
     if (dangerous) {
       run.dangerous = true;
-      run.enemies = roomEnemies(run.room, run.expedition, true);
+      run.enemies = roomEnemies(run.room, run.expedition, true, run.difficulty);
     }
     run.log.push(
       dangerous ? "You take the dangerous path." : "You take the normal path.",
@@ -368,7 +374,7 @@ export function nextRoom(state: Run): Run {
   if (state.status !== "reward") return state;
   return transition(state, (run) => {
     run.room++;
-    run.enemies = roomEnemies(run.room, run.expedition);
+    run.enemies = roomEnemies(run.room, run.expedition, false, run.difficulty);
     run.round = 1;
     run.maxAp = 6;
     run.ap = 6;

@@ -41,6 +41,8 @@ import {
   claimRewards,
   holdLootSeed,
   releaseLootSeed,
+  DIFFICULTIES,
+  type Difficulty,
   type Run,
   type Progress,
 } from "./game";
@@ -73,6 +75,12 @@ function Game({ onLanguage }: { onLanguage: (lang: Lang) => void }) {
     }
   }, [party]);
   const [run, setRun] = useState<Run | null>(null);
+  const [difficulty, setDifficulty] = useState<Difficulty>("normal");
+  // A save with fewer unlocks than the choice (an import) falls back to Normal.
+  const level =
+    DIFFICULTIES.indexOf(difficulty) <= progress.unlockedDifficulty
+      ? difficulty
+      : "normal";
   // Battle remounts for every room; its scroll position is put back before paint.
   const keptScroll = useRef<number | null>(null);
   useLayoutEffect(() => {
@@ -214,6 +222,8 @@ function Game({ onLanguage }: { onLanguage: (lang: Lang) => void }) {
             progress={progress}
             party={party}
             entering={entering}
+            difficulty={level}
+            onDifficulty={setDifficulty}
             onChoose={choose}
             onStore={storeProgress}
             onNotice={setNotice}
@@ -229,6 +239,7 @@ function Game({ onLanguage }: { onLanguage: (lang: Lang) => void }) {
                   relics: runRelics(),
                   paths: runPaths(),
                   expedition,
+                  difficulty: level,
                   lootSeed: held.lootSeeds![expedition],
                 }),
               );

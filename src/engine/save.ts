@@ -1,4 +1,5 @@
 import { DEFEAT_GOLD_PCT, EXPEDITIONS, roomReward } from "../expeditions";
+import { DIFFICULTIES } from "../progression";
 import { type Progress, type Run } from "./model";
 import { CATS, ITEMS, SKINS, initialProgress } from "./data";
 import { readSkills } from "./skills";
@@ -13,7 +14,7 @@ export function runPayout(run: Run): number {
   // On defeat, run.room is the Room that was lost, so those before it were cleared.
   let cleared = 0;
   for (let room = 0; room < run.room; room++)
-    cleared += roomReward(room, run.expedition).gold;
+    cleared += roomReward(room, run.expedition, run.difficulty).gold;
   return Math.floor((cleared * DEFEAT_GOLD_PCT) / 100);
 }
 
@@ -29,6 +30,13 @@ export function claimRewards(progress: Progress, run: Run): Progress {
   if (!won) return claimed;
   return {
     ...claimed,
+    unlockedDifficulty: Math.max(
+      progress.unlockedDifficulty,
+      Math.min(
+        DIFFICULTIES.length - 1,
+        DIFFICULTIES.indexOf(run.difficulty) + 1,
+      ),
+    ),
     inventory: [...new Set([...progress.inventory, ...run.items])],
     expeditionWins: {
       ...progress.expeditionWins,
@@ -170,6 +178,12 @@ export function readProgress(raw: string | null): Progress | null {
         ),
       ),
       lampBoosts: Math.min(LAMP_BOOST_MAX, x.lampBoosts ?? 0),
+      unlockedDifficulty:
+        Number.isInteger(x.unlockedDifficulty) &&
+        x.unlockedDifficulty >= 0 &&
+        x.unlockedDifficulty < DIFFICULTIES.length
+          ? x.unlockedDifficulty
+          : 0,
       ...readLootSeeds(x.lootSeeds),
       ...readSkills(x),
       // Older saves have no Skins; bad entries are dropped instead of resetting the save.

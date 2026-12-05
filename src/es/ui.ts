@@ -64,6 +64,17 @@ export const UI: Record<string, string> = {
   "Pick a Trinket, then who wears it.":
     "Elige un amuleto y luego quién lo lleva.",
   "Whole party": "Todo el equipo",
+  Difficulty: "Dificultad",
+  Normal: "Normal",
+  Hard: "Difícil",
+  Nightmare: "Pesadilla",
+  "Gold x{n}": "Oro x{n}",
+  "Locked: win {name} first": "Bloqueada: gana antes en {name}",
+  "The base enemies.": "Los enemigos base.",
+  "Enemies combine, and support enemies act more often.":
+    "Los enemigos se combinan y los de apoyo actúan más a menudo.",
+  "Hard, plus one more enemy in Rooms 1 and 2, and the boss changes phase at {pct}% HP.":
+    "Difícil, más un enemigo extra en las salas 1 y 2, y el jefe cambia de fase al {pct}% de PV.",
   "Choose a path": "Elige un camino",
   "Both paths lead to the same room.": "Ambos caminos llevan a la misma sala.",
   "Normal path": "Camino normal",

@@ -39,4 +39,4 @@ Enemy targets use the seeded `Run.rng`, crits `Run.critRng` and Relic offers `Ru
 
 ## Balance
 
-Values live in `DIFFICULTY_TUNING`, `ROOM_REWARD`, `ROOM_HEAL` and the enemy stats in `src/engine/units.ts`. Measure changes with `src/sim.ts` (`BALANCE_REPORT=1 SIM_OUT=file pnpm exec vitest run src/sim.test.ts`; vitest hides console output, so it writes to the file) and keep `outputs/BALANCE_REPORT.md` current.
+Values live in `DIFFICULTY_GOLD`, `ROOM_REWARD`, `ROOM_HEAL`, `ENEMY_TRAITS` and the enemy teams in `src/expeditions.ts`. Measure changes with `src/sim.ts` (`BALANCE_REPORT=1 SIM_OUT=file pnpm exec vitest run src/sim.test.ts`; vitest hides console output, so it writes to the file) and keep `outputs/BALANCE_REPORT.md` current.

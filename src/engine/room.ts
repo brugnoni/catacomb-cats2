@@ -34,13 +34,19 @@ function rollDrop(run: Run, boss: boolean) {
  * Returns true when the room is over.
  */
 export function settleRoom(run: Run): boolean {
+  const left =
+    run.party.every((u) => u.hp <= 0) || run.enemies.every((u) => u.hp <= 0);
+  if (left) {
+    run.paths.push(Boolean(run.dangerous));
+    run.rounds.push(run.round);
+  }
   if (run.party.every((u) => u.hp <= 0)) {
     run.status = "defeat";
     run.log.push("Your expedition has fallen. Banked treasures remain.");
     return true;
   }
   if (run.enemies.every((u) => u.hp <= 0)) {
-    const reward = roomReward(run.room, run.expedition);
+    const reward = roomReward(run.room, run.expedition, run.difficulty);
     const boss = run.room === expeditionById(run.expedition).rooms.length - 1;
     run.gold += reward.gold;
     run.status = boss ? "victory" : "reward";

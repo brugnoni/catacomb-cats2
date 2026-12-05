@@ -1,3 +1,5 @@
+import { type Difficulty } from "../progression";
+
 export interface Ability {
   id: string;
   name: string;
@@ -76,6 +78,8 @@ export interface Progress {
   skills: Record<string, string[]>;
   /** Times the Burrow lantern easter egg has paid out. */
   lampBoosts: number;
+  /** Index in DIFFICULTIES of the hardest one the player may choose (0 is Normal). */
+  unlockedDifficulty: number;
   /** Per Expedition, what fixes its Relic offers and drops until a Run is won or lost. */
   lootSeeds?: Record<string, number>;
 }
@@ -163,6 +167,11 @@ export interface Run {
   ap: number;
   maxAp: number;
   room: number;
+  /** Chosen difficulty of this Run. */
+  difficulty: Difficulty;
+  /** For each Room finished: was it the dangerous path, and the rounds it took (the local Run record). */
+  paths: boolean[];
+  rounds: number[];
   /** Id of the Expedition this Run belongs to. */
   expedition: string;
   /** "path": a path must be chosen, then "relic": a Relic must be picked, before the room starts. */
@@ -217,6 +226,8 @@ export interface RunOptions {
   lootSeed?: number;
   /** "off" (default) disables critical hits; "on" uses the base chance; a number fixes the chance. */
   crit?: "off" | "on" | number;
+  /** Defaults to Normal; a locked one is refused. */
+  difficulty?: Difficulty;
   /** Expedition id; defaults to the first one. */
   expedition?: string;
 }

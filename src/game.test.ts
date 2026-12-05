@@ -233,6 +233,7 @@ describe("the camp sells no stats", () => {
       "lampBoosts",
       "skills",
       "skins",
+      "unlockedDifficulty",
       "version",
     ]);
     expect(initialProgress().version).toBe(2);

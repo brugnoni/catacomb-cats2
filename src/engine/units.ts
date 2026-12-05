@@ -1,4 +1,4 @@
-import { GUARD_TURNS } from "../progression";
+import { GUARD_TURNS, type Difficulty } from "../progression";
 import { EXPEDITIONS, expeditionById } from "../expeditions";
 import { type Progress, type Unit } from "./model";
 import { CATS, ENEMY_TRAITS, ITEM_BONUS } from "./data";
@@ -99,11 +99,22 @@ export function roomEnemies(
   room: number,
   expedition = EXPEDITIONS[0]!.id,
   dangerous = false,
+  difficulty: Difficulty = "normal",
 ): Unit[] {
-  const { rooms, dangerous: swaps } = expeditionById(expedition);
+  const {
+    rooms,
+    dangerous: swaps,
+    hard,
+    nightmare,
+  } = expeditionById(expedition);
   const specs = [...rooms[Math.min(room, rooms.length - 1)]!];
-  const swap = dangerous ? swaps?.[room] : undefined;
-  if (swap) specs[swap[0]] = swap[1];
+  for (const swap of [
+    difficulty !== "normal" ? hard?.[room] : undefined,
+    dangerous ? swaps?.[room] : undefined,
+  ])
+    if (swap) specs[swap[0]] = swap[1];
+  const extra = difficulty === "nightmare" ? nightmare?.[room] : undefined;
+  if (extra) specs.push(extra);
   const team = specs.map(([name, hp, initiative, power], i) =>
     enemy(`e${i}`, name, hp, initiative, power),
   );

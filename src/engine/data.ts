@@ -312,6 +312,7 @@ export function initialProgress(): Progress {
     boughtSkills: [],
     skills: {},
     lampBoosts: 0,
+    unlockedDifficulty: 0,
   };
 }
 
@@ -324,6 +325,10 @@ export interface EnemyTraits {
   openingGuard?: number;
   /** Curse power (1 when missing). */
   curse?: number;
+  /** Support enemies plan this cycle instead on Hard and Nightmare: they act more often. */
+  hardCycle?: Partial<Record<0 | 1 | 2, EnemyPlanKind>>;
+  /** The second phase starts at this share on Nightmare. */
+  nightmarePhaseAt?: number;
   /** Share of max HP at or below which the second phase starts. */
   phaseAt?: number;
   /** Power of the second-phase blow to every living cat (provisional; ticket 17 tunes it). */
@@ -335,17 +340,26 @@ export const RAISE_LIMIT = 1;
 export const RAISE_HP = 12;
 
 export const ENEMY_TRAITS: Record<string, EnemyTraits> = {
-  "Royal wisp": { cycle: { 1: "heal" } },
-  "Moss slime": { cycle: { 1: "inspire" } },
+  "Royal wisp": { cycle: { 1: "heal" }, hardCycle: { 0: "heal", 1: "heal" } },
+  "Moss slime": {
+    cycle: { 1: "inspire" },
+    hardCycle: { 0: "inspire", 1: "inspire" },
+  },
   "Spore imp": { cycle: { 0: "mirror", 1: "curse", 2: "ward" } },
   "The Hollow King": {
     cycle: { 1: "curse" },
     armor: 1,
     curse: 2,
     phaseAt: 0.5,
+    nightmarePhaseAt: 0.75,
     blow: 14,
   },
-  "Bone squire": { cycle: { 1: "rally" }, armor: 2, openingGuard: 6 },
+  "Bone squire": {
+    cycle: { 1: "rally" },
+    hardCycle: { 0: "rally", 1: "rally" },
+    armor: 2,
+    openingGuard: 6,
+  },
   "Bone sentry": { armor: 2, openingGuard: 6 },
   "Grave charger": { cycle: { 1: "charge", 2: "slam" } },
   "Bone caller": { armor: 2, cycle: { 0: "raise", 1: "raise", 2: "raise" } },

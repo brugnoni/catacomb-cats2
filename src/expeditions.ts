@@ -1,3 +1,5 @@
+import { DIFFICULTY_GOLD, type Difficulty } from "./progression";
+
 /** A foe in a room: name, HP, initiative and attack power. */
 export type EnemySpec = readonly [
   name: string,
@@ -18,6 +20,10 @@ export interface Expedition {
   rooms: readonly (readonly EnemySpec[])[];
   /** Rooms with a path choice: the dangerous path swaps one foe (slot) of that room's team. */
   dangerous?: Readonly<Record<number, readonly [slot: number, EnemySpec]>>;
+  /** Hard and Nightmare swap one foe (slot) of a room's team, on either path, before the dangerous swap. */
+  hard?: Readonly<Record<number, readonly [slot: number, EnemySpec]>>;
+  /** Nightmare adds this foe to the room's team. */
+  nightmare?: Readonly<Record<number, EnemySpec>>;
 }
 
 /**
@@ -30,6 +36,15 @@ export const EXPEDITIONS: readonly Expedition[] = [
     name: "The Catacombs",
     theme: "Rats, slimes and a hollow king.",
     rewardMultiplier: 1,
+    // Provisional (ticket 17 tunes them): Hard puts a Bone caller beside the charger.
+    hard: {
+      0: [0, ["Bone caller", 46, 8, 10]],
+      1: [0, ["Bone caller", 46, 8, 10]],
+    },
+    nightmare: {
+      0: ["Crypt rat", 36, 14, 9],
+      1: ["Moss slime", 44, 7, 9],
+    },
     dangerous: {
       0: [1, ["Grave charger", 48, 10, 8]],
       1: [2, ["Bone caller", 46, 8, 10]],
@@ -116,11 +131,14 @@ export const ROOM_REWARD = { gold: [40, 60, 80] } as const;
 /** Percent of the cleared Rooms' gold that a defeat pays. */
 export const DEFEAT_GOLD_PCT = 25;
 /** Room loot of an Expedition (the first one by default). */
-export const roomReward = (room: number, expedition = EXPEDITIONS[0]!.id) => {
+export const roomReward = (
+  room: number,
+  expedition = EXPEDITIONS[0]!.id,
+  difficulty: Difficulty = "normal",
+) => {
   const { rewardMultiplier } = expeditionById(expedition);
-  return {
-    gold: Math.round((ROOM_REWARD.gold[room] ?? 0) * rewardMultiplier),
-  };
+  const base = Math.round((ROOM_REWARD.gold[room] ?? 0) * rewardMultiplier);
+  return { gold: Math.floor(base * DIFFICULTY_GOLD[difficulty]) };
 };
 /** Gold for clearing all three rooms of an Expedition. */
 export const expeditionReward = (expedition: string) => ({

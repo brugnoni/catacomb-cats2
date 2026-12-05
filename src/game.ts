@@ -21,6 +21,7 @@ export {
   SKINS,
   SKILL_PRICE,
   RAISE_HP,
+  ENEMY_TRAITS,
   initialProgress,
 } from "./engine/data";
 export type { TrinketBonus } from "./engine/data";
@@ -32,6 +33,7 @@ export {
   equipSkill,
 } from "./engine/skills";
 export { currentUnit } from "./engine/state";
+export { DIFFICULTIES, DIFFICULTY_GOLD, type Difficulty } from "./progression";
 export {
   abilityLimit,
   abilityUses,

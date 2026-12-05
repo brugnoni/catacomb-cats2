@@ -12,7 +12,7 @@ A party of cats explores a dungeon turn by turn, and brings the loot back to cam
 
 There are five cats and the player picks three: Miso (Vanguard), Luna (Mystic), Pursian (Scout), Mei (Healer) and Tuntun (Brawler). **Internal ids do not follow the visible names** (Mei is `clover`, Pursian is `pip`, Tuntun is `ember`); never rename them, since equipment, Skins and saves depend on them.
 
-Flow: camp → three rooms (a path choice before Rooms 1 and 2) → victory or defeat → camp. In The Catacombs the first room has two enemies, the second three, and the last The Hollow King with two companions.
+Flow: camp (choose a difficulty) → three rooms (a path choice before Rooms 1 and 2) → victory or defeat → camp. In The Catacombs the first room has two enemies, the second three, and the last The Hollow King with two companions.
 
 ## Combat rules to preserve
 
@@ -103,21 +103,25 @@ Permanent progress gives no numbers (`docs/adr/0002-options-instead-of-numeric-p
 ## Rooms, rewards and saves
 
 - **Paths:** before Room 1 and Room 2 (not the boss) the Run stops on a path choice (`status: "path"`, `choosePath()`), before the Relic offer. The screen shows both teams and the dangerous reward. **Normal** is the usual team and no extra. **Dangerous** swaps one enemy for a harder one (`Expedition.dangerous`: Room 1 Moss slime becomes a Grave charger, Room 2 Spore imp becomes a Bone caller; fixed data, ticket 17 tunes them) and gives a reward drawn when the choice is shown (`Run.pathReward`, 50/50, own stream `Run.pathRng` seeded from the saved loot seed, so retreat and reload show the same paths and rewards): **+30 gold** (`PATH_GOLD`, added when the Room is cleared, so a defeat loses it; not multiplied by the Expedition) or a **full heal** (living cats go to full HP instead of the usual recovery; fallen ones still rise at 25%). `createRun` offers paths only with `options.paths` (the game turns them on; tests, the simulator and the tutorial leave them off).
-- Room rewards: 40, 60 and 80 gold (`ROOM_REWARD`), multiplied by the Expedition (x1 in The Catacombs).
+- Room rewards: 40, 60 and 80 gold (`ROOM_REWARD`), multiplied by the Expedition (x1 in The Catacombs) and then by the difficulty (`DIFFICULTY_GOLD`: x1, x1.25, x1.5), rounded down per Room (Hard 50/75/100, Nightmare 60/90/120). The path bonus and duplicate-drop gold are not multiplied.
 - Gold and Trinkets are **carried loot**, banked in full the moment the boss falls. Trinkets found mid-Run cannot be equipped yet.
-- A defeat pays 25% (`DEFEAT_GOLD_PCT`) of the Room gold of the cleared Rooms, rounded down: 0, 10 or 25 in The Catacombs. Duplicate-drop gold and Trinkets are lost. Retreat and reload pay nothing. `runPayout()` is the single rule; a Run is claimed once (`claimedRuns`).
+- A defeat pays 25% (`DEFEAT_GOLD_PCT`) of the multiplied Room gold of the cleared Rooms, rounded down: 0, 10 or 25 on Normal, 0, 12 or 31 on Hard, 0, 15 or 37 on Nightmare. Duplicate-drop gold and Trinkets are lost. Retreat and reload pay nothing. `runPayout()` is the single rule; a Run is claimed once (`claimedRuns`).
 - After rooms one and two, surviving cats recover 33% of maximum HP (at least 8, `ROOM_HEAL`; Warm broth adds 20 points), the party gains +1 damage for the Run, and fallen cats rise at 25% HP without the extra recovery.
 - Beating the boss heals and revives everyone and clears effects. A full-party defeat revives no one.
 - Permanent progress is in `localStorage` under `catacomb-cats2.progress.v1`. The active Run is never saved. It depends on origin, port and browser profile.
-- Save version 2, under the same storage key: gold, Trinkets and who wears them, claimed Runs, victories, Skins, lantern uses and loot seeds. Version 1 saves and files are not migrated; they count as unreadable.
+- Save version 2, under the same storage key: gold, Trinkets and who wears them, claimed Runs, victories, Skins, lantern uses loot seeds and the hardest difficulty unlocked (`unlockedDifficulty`, an index in `DIFFICULTIES`; missing or unusable reads as 0, Normal; older version 2 saves still read). Version 1 saves and files are not migrated; they count as unreadable.
 - An unreadable save is copied to `catacomb-cats2.progress.backup`. The camp can **export and import** progress as a file. Keep migrations and validation.
-- A local Run record (`catacomb-cats2.runs`, last 1000) travels in the export. It has no screen and nothing is sent anywhere.
+- A local Run record (`catacomb-cats2.runs`, last 1000) travels in the export. It has no screen and nothing is sent anywhere. Each record holds the party, the two equipped skills of each Companion (`skills`), `difficulty`, `paths` (dangerous or not, per Room played) and `rounds` per Room played, besides the Room where it ended and whether it was won; records from before lack the new fields and still read.
 - **Burrow lantern easter egg:** ten quick clicks give +1000 gold, at most five times. It is a testing shortcut.
 - Skins: two extra color variants per cat, cosmetic only.
 
 ## Difficulty and Expeditions
 
-- Only **The Catacombs** is offered, and every Run meets its base enemies, whatever the player owns. There is one difficulty; nothing scales with what was bought. The balance simulator is `src/sim.ts`.
+- Only **The Catacombs** is offered. The balance simulator is `src/sim.ts`.
+- **Difficulty** (`Run.difficulty`, chosen in the camp, `DifficultyPick`): Normal, Hard, Nightmare. Only Normal is open in a new save; winning a Run on a difficulty raises `unlockedDifficulty` to the next one (never lowers it, claimed once with the gold). `createRun` refuses a locked one. A choice above the save's unlock (after an import) falls back to Normal.
+  - **Hard** (`Expedition.hard`, `ENEMY_TRAITS.hardCycle`): Room 1 and Room 2 swap their first enemy for a Bone caller, on either path (the dangerous swap then applies on top: Hard Room 1 dangerous is Bone caller plus Grave charger; Room 2 dangerous holds two Bone callers). Support enemies plan their support more often: Royal wisp heals, Moss slime inspires and Bone squire rallies in rounds `% 3` of 0 and 1 instead of 1 only (the wisp's heal still stops after two per Room). Gold x1.25.
+  - **Nightmare**: Hard plus one extra enemy in Rooms 1 and 2 (`Expedition.nightmare`: a Crypt rat, then a Moss slime; Room 2 then has four enemies), and The Hollow King's second phase at 75% (`nightmarePhaseAt`). Gold x1.5.
+  - Teams, extra enemies and the Hard support cycles are provisional; ticket 17 tunes them with the simulator.
 - Moss Warrens and Bone Vault keep their data and unlock rule in `src/expeditions.ts`, but the camp has no way to choose them. Their balance is not maintained or tested.
 - `Progress.expeditionWins` still counts wins; the old `wins` field is read only to migrate.
 

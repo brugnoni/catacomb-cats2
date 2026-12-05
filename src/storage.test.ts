@@ -132,9 +132,15 @@ describe("run record", () => {
   const run = {
     id: "a",
     expedition: "catacombs",
-    party: [{ id: "miso" }, { id: "luna" }, { id: "pip" }],
+    party: ["miso", "luna", "pip"].map((id) => ({
+      id,
+      abilities: [{ id: "strike" }, { id: "x1" }, { id: "x2" }],
+    })),
     room: 2,
     status: "defeat",
+    difficulty: "hard" as const,
+    paths: [true, false, false],
+    rounds: [4, 5, 3],
   };
   const record = {
     id: "a",
@@ -142,6 +148,18 @@ describe("run record", () => {
     party: ["miso", "luna", "pip"],
     room: 2,
     won: false,
+    skills: { miso: ["x1", "x2"], luna: ["x1", "x2"], pip: ["x1", "x2"] },
+    difficulty: "hard",
+    paths: [true, false, false],
+    rounds: [4, 5, 3],
+  };
+  // What a record kept before the new fields looked like.
+  const old = {
+    id: "o",
+    expedition: "catacombs",
+    party: ["miso"],
+    room: 1,
+    won: true,
   };
   it("records each finished Run once, apart from the progress", () => {
     recordRun({ ...run, status: "playing" });
@@ -155,6 +173,20 @@ describe("run record", () => {
     expect(loadRunLog()).toEqual([]);
     memory.set(RUNS_KEY, JSON.stringify([record, { id: 5 }, null]));
     expect(loadRunLog()).toEqual([record]);
+  });
+  it("keeps records from before the new fields and drops malformed new ones", () => {
+    memory.set(
+      RUNS_KEY,
+      JSON.stringify([
+        old,
+        record,
+        { ...record, id: "b", difficulty: "easy" },
+        { ...record, id: "c", rounds: ["x"] },
+        { ...record, id: "d", paths: [1] },
+        { ...record, id: "e", skills: { miso: [3] } },
+      ]),
+    );
+    expect(loadRunLog()).toEqual([old, record]);
   });
   it("travels with the save file", () => {
     recordRun(run);

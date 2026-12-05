@@ -72,6 +72,7 @@ const placeholders = (text: string) =>
 /** Terms that are the same in both languages. */
 const SAME = new Set([
   "Muad'Dib",
+  "Normal",
   "FAQ",
   "Tutorial",
   "Miso",

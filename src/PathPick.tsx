@@ -14,7 +14,7 @@ export function PathPick({
 }) {
   const { t } = useT();
   const team = (dangerous: boolean) =>
-    roomEnemies(run.room, run.expedition, dangerous)
+    roomEnemies(run.room, run.expedition, dangerous, run.difficulty)
       .map((e) => t(e.name))
       .join(", ");
   const reward =

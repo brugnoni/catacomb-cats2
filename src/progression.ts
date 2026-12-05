@@ -11,3 +11,12 @@ export const evadeChance = (initiative: number) =>
 export const GUARD_TURNS = 3;
 /** Healing a surviving cat gets when a room is cleared: the larger of a flat amount and a share of max HP. */
 export const ROOM_HEAL = { flat: 8, percent: 33 };
+/** Difficulties in unlock order: winning one opens the next. */
+export const DIFFICULTIES = ["normal", "hard", "nightmare"] as const;
+export type Difficulty = (typeof DIFFICULTIES)[number];
+/** Multiplies the gold of every Room (never the path bonus); fractions round down. */
+export const DIFFICULTY_GOLD: Record<Difficulty, number> = {
+  normal: 1,
+  hard: 1.25,
+  nightmare: 1.5,
+};

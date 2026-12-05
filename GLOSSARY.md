@@ -24,6 +24,10 @@ _Avoid_: Trinket, perk, upgrade, buff
 The choice before Room 1 and Room 2 between a normal path (the usual enemies, no extra reward) and a dangerous path (a harder enemy and a drawn reward: +30 gold or a full heal). The reward is shown before choosing and never re-rolls.
 _Avoid_: Route, branch
 
+**Difficulty**:
+Normal, Hard or Nightmare, chosen in the camp before a Run; winning one opens the next. Higher ones change enemy teams and patterns, not only numbers, and multiply each Room's gold (x1, x1.25, x1.5), never the path bonus.
+_Avoid_: Difficulty level, tier, mode, Ascension, Threat
+
 **Basic attack**:
 The one fixed skill of a Companion (Claw strike, Valiant slash...), always carried into a Run.
 

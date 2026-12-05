@@ -5,7 +5,8 @@ import { SaveFile } from "./SaveFile";
 import { SkillPool } from "./SkillPool";
 import { Sprite } from "./Sprite";
 import { useT } from "./i18n";
-import { CATS, lampBoost, type Progress } from "./game";
+import { DifficultyPick } from "./DifficultyPick";
+import { CATS, lampBoost, type Difficulty, type Progress } from "./game";
 import { EXPEDITIONS } from "./expeditions";
 
 /** The camp: choose the party, equip and enter the dungeon. */
@@ -13,6 +14,8 @@ export function Lobby({
   progress,
   party,
   entering,
+  difficulty,
+  onDifficulty,
   onChoose,
   onStore,
   onNotice,
@@ -22,6 +25,8 @@ export function Lobby({
   party: string[];
   /** True while the battle art loads, so the entrance is locked. */
   entering: boolean;
+  difficulty: Difficulty;
+  onDifficulty: (difficulty: Difficulty) => void;
   onChoose: (catId: string) => void;
   onStore: (next: Progress) => void;
   onNotice: (message: string) => void;
@@ -68,6 +73,11 @@ export function Lobby({
           <span className="eyebrow">{t("EXPEDITION 0{n}", { n: 1 })}</span>
           <h2>{t(EXPEDITIONS[0]!.name)}</h2>
           <p>{t("3 chambers · 1 crown")}</p>
+          <DifficultyPick
+            progress={progress}
+            value={difficulty}
+            onPick={onDifficulty}
+          />
           <button
             className="primary"
             disabled={party.length !== 3 || entering}
