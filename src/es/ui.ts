@@ -193,6 +193,13 @@ export const UI: Record<string, string> = {
   "Revive a fallen ally at {pct}% max HP.":
     "Revive a un aliado caído con el {pct}% de PV máx.",
   "They act next round.": "Actúa en la próxima ronda.",
+  "Shield all living allies for {power}. Lasts {turns}.":
+    "Protege a todos los aliados vivos con {power} de escudo. Dura {turns}.",
+  "Never lowers a stronger shield.": "Nunca reduce un escudo más fuerte.",
+  "Attackers take {power} damage back until this cat’s next turn.":
+    "Quien lo ataque recibe {power} de daño hasta el próximo turno de este gato.",
+  "Only hits that deal damage are returned.":
+    "Solo se devuelven los golpes que causan daño.",
   "Shield 1 ally for {power}. Lasts {turns}.":
     "Protege a 1 aliado con {power} de escudo. Dura {turns}.",
   "Refreshing this ability restores full shield and duration (does not stack).":

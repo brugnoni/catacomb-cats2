@@ -10,6 +10,7 @@ export interface Ability {
     | "fury"
     | "heal"
     | "taunt"
+    | "counter"
     | "ap"
     | "heal-all"
     | "cleave"

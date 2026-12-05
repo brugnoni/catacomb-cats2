@@ -10,6 +10,8 @@ export const GAME: Record<string, string> = {
   "Valiant slash": "Tajo valiente",
   "Nine lives": "Nueve vidas",
   "Stand behind me": "Tras de mí",
+  "Shield wall": "Muro de escudos",
+  "Counter stance": "Postura de contraataque",
   "Moon bolt": "Rayo lunar",
   "Moon blessing": "Bendición lunar",
   Moonwell: "Pozo lunar",
@@ -163,6 +165,8 @@ export const GAME: Record<string, string> = {
   "{1} revives {2} at {3}% HP ({4}/{5}). They act next round.":
     "{1} revive a {2} con el {3}% de PV ({4}/{5}). Actúa en la próxima ronda.",
   "{1} has no one left to help.": "{1} ya no tiene a quién ayudar.",
+  "{1} braces: attackers take {2} damage back until their next turn.":
+    "{1} se prepara: quien lo ataque recibe {2} de daño hasta su próximo turno.",
   "{1} taunts: enemies attack this cat until its next turn.":
     "{1} provoca: los enemigos atacan a este gato hasta su próximo turno.",
   "{1} expands the reservoir: +2 current and maximum shared AP for this room ({2}/{3} AP after the 1 AP cost).":

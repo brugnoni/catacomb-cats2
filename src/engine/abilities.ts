@@ -62,6 +62,7 @@ export function abilityUnavailableReason(
 export function abilityPower(run: Run, actor: Unit, ability: Ability): number {
   if (
     ability.effect === "taunt" ||
+    ability.effect === "counter" ||
     ability.effect === "ap" ||
     ability.effect === "revive"
   )

@@ -1063,7 +1063,9 @@ test("the field guide has two sections and shows skills as cards", async ({
   await expect(page.locator(".skill-cards")).toHaveCount(1);
   const skills = (cat: string) =>
     page.getByRole("list", { name: `${cat} skills`, exact: true });
-  await expect(skills("Miso").getByRole("listitem")).toHaveCount(3);
+  await expect(skills("Miso").getByRole("listitem")).toHaveCount(5);
+  await expect(skills("Miso")).toContainText("Shield wall");
+  await expect(skills("Miso")).toContainText("Counter stance");
   await expect(skills("Miso")).toContainText("Valiant slash");
   const basics = [await skills("Miso").locator("li span").first().innerText()];
   for (const [cat, count] of [

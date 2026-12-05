@@ -27,6 +27,7 @@ function kindOf(ability: Ability): AbilityKind {
     case "fury":
       return "buff";
     case "taunt":
+    case "counter":
     case "ap":
       return "utility";
     default:
@@ -120,6 +121,14 @@ function textOf(
         note: t("They act next round."),
       };
     case "guard":
+      if (ability.target === "all-allies")
+        return {
+          text: t("Shield all living allies for {power}. Lasts {turns}.", {
+            power,
+            turns: plural(t, ability.duration ?? GUARD_TURNS, "turn"),
+          }),
+          note: t("Never lowers a stronger shield."),
+        };
       return {
         text: t("Shield 1 ally for {power}. Lasts {turns}.", {
           power,
@@ -146,6 +155,16 @@ function textOf(
           power,
           turns: plural(t, ability.duration ?? GUARD_TURNS, "turn"),
         }),
+      };
+    case "counter":
+      return {
+        text: t(
+          "Attackers take {power} damage back until this cat’s next turn.",
+          {
+            power,
+          },
+        ),
+        note: t("Only hits that deal damage are returned."),
       };
     case "ap":
       return {

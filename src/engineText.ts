@@ -104,6 +104,10 @@ export const RULES: [RegExp, string][] = [
     "{1} has a snack: +{2} HP ({3}/{4} HP).",
   ],
   [
+    /^(.+) braces: attackers take (d+) damage back until their next turn.$/,
+    "{1} braces: attackers take {2} damage back until their next turn.",
+  ],
+  [
     /^(.+) taunts: enemies attack this cat until its next turn\.$/,
     "{1} taunts: enemies attack this cat until its next turn.",
   ],
