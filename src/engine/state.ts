@@ -86,6 +86,14 @@ export function planEnemyAction(run: Run, actor: Unit): EnemyPlan {
   const wounded = allies
     .filter((u) => u.hp < u.maxHp)
     .sort((a, b) => b.maxHp - b.hp - (a.maxHp - a.hp))[0];
+  if (actor.phase2)
+    return actor.blowDue
+      ? { kind: "blow", wide: true }
+      : {
+          kind: "curse",
+          warns: true,
+          targetId: pickLiving(run, run.party)?.id,
+        };
   const kind = ENEMY_TRAITS[actor.name]?.cycle?.[(run.round % 3) as 0 | 1 | 2];
   if (kind === "heal" && wounded && (run.roomUses[actor.id + ":heal"] ?? 0) < 2)
     return { kind, allyId: wounded.id };
@@ -117,7 +125,15 @@ export function planEnemyAction(run: Run, actor: Unit): EnemyPlan {
 
 /** As a round starts, every enemy declares what it will do and to whom. */
 export function planRound(run: Run) {
-  for (const e of run.enemies) if (e.hp > 0) e.plan = planEnemyAction(run, e);
+  for (const e of run.enemies) {
+    if (e.hp <= 0) continue;
+    const phaseAt = ENEMY_TRAITS[e.name]?.phaseAt;
+    if (phaseAt && !e.phase2 && e.hp <= e.maxHp * phaseAt) {
+      e.phase2 = true;
+      run.log.push(`${e.name} begins its second phase!`);
+    }
+    e.plan = planEnemyAction(run, e);
+  }
 }
 
 export function setOrder(run: Run) {

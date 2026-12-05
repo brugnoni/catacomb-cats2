@@ -60,6 +60,12 @@ export function buildEntries(t: Translate): [string, string][] {
       ),
     ],
     [
+      t("What does The Hollow King do at half HP?"),
+      t(
+        "At half HP or below, The Hollow King begins a second phase, announced once in Field Notes. From then on it alternates a curse with a blow that hits every living cat (14 damage each, provisional). The curse round warns that the blow comes next round, so spend that round to heal or raise Guard. Armor and Guard reduce each hit of the blow as usual.",
+      ),
+    ],
+    [
       t("How do critical hits, misses and evasion work?"),
       t(
         "Every hit and every heal, from cats and from enemies, has a {base}% chance to be critical and deal 50% more damage or healing (rounded up). Attack and healing bonuses do not change it; only the Lucky whisker Relic raises it for your cats. Every hit also has a {miss}% chance to miss, and fast units can evade: 1% for each point of initiative above 12, at most {max}% (for example Pursian with 20 initiative evades 8% of hits). A miss or an evasion deals no damage and its skill still costs AP; healing, shields and blessings never miss. Area attacks and Dagger line roll separately for each target. CRITICAL!, MISS! and EVADED! show over the target and are written in Field Notes.",

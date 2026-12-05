@@ -1059,7 +1059,7 @@ test("the field guide has two sections and shows skills as cards", async ({
   await expect(faqTab).toHaveAttribute("aria-selected", "true");
   await expect(page.locator(".faq-entries details").first()).toBeVisible();
   // Only the most important questions are kept.
-  await expect(page.locator(".faq-entries details")).toHaveCount(12);
+  await expect(page.locator(".faq-entries details")).toHaveCount(13);
   await expect(page.locator(".guide-companions")).toHaveCount(0);
   await companionsTab.click();
   await expect(companionsTab).toHaveAttribute("aria-selected", "true");

@@ -115,6 +115,10 @@ export interface Unit {
   plan?: EnemyPlan;
   /** Cat a wound-up heavy blow is aimed at, until it lands. */
   mark?: string;
+  /** Enemy only: its second phase has begun. */
+  phase2?: boolean;
+  /** Enemy only: the next plan is the warned blow. */
+  blowDue?: boolean;
 }
 
 /** What just happened in the last action; the interface replays these. */
@@ -225,7 +229,8 @@ export type EnemyPlanKind =
   | "rally"
   | "charge"
   | "slam"
-  | "raise";
+  | "raise"
+  | "blow";
 
 export interface EnemyPlan {
   kind: EnemyPlanKind;
@@ -233,6 +238,8 @@ export interface EnemyPlan {
   targetId?: string;
   /** Friendly target of a support action. */
   allyId?: string;
+  /** A blow to the whole team follows next round. */
+  warns?: boolean;
   /** Taunt moved this attack onto its target. */
   redirected?: boolean;
   /** Mirage sent this attack to that enemy instead of a cat. */

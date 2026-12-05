@@ -34,6 +34,7 @@ export const INTENT_LABELS: Record<EnemyPlanKind, string> = {
   charge: "Wind up",
   slam: "Heavy blow",
   raise: "Raise a fallen ally",
+  blow: "Blow to the whole team",
 };
 
 /** A heavy blow hits for this many times the enemy's attack. */
@@ -159,12 +160,26 @@ export function resolveEnemies(run: Run) {
         run.log.push(
           `${actor.name} curses ${victim!.name}: -${power} to all skill output for 2 turns (active -${victim!.curse}).`,
         );
+        if (plan.warns) {
+          actor.blowDue = true;
+          run.log.push(
+            `${actor.name} gathers its strength: a blow to the whole team comes next round.`,
+          );
+        }
       } else if (plan.kind === "charge") {
         actor.mark = victim!.id;
         run.log.push(`${actor.name} winds up a heavy blow at ${victim!.name}.`);
       } else if (plan.kind === "slam") {
         delete actor.mark;
         hurt(run, actor, victim!, actor.abilities[0]!, SLAM_SCALE);
+      } else if (plan.kind === "blow") {
+        actor.blowDue = false;
+        const base = Math.max(
+          0,
+          (ENEMY_TRAITS[actor.name]?.blow ?? 0) - actor.curse,
+        );
+        for (const cat of run.party)
+          if (cat.hp > 0) hurt(run, actor, cat, actor.abilities[0]!, 1, base);
       } else if (plan.kind === "rally") {
         fury(run, actor, Math.max(0, 2 - actor.curse), 3);
       } else if (plan.mirageId) {

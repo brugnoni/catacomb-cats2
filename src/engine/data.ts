@@ -322,6 +322,10 @@ export interface EnemyTraits {
   openingGuard?: number;
   /** Curse power (1 when missing). */
   curse?: number;
+  /** Share of max HP at or below which the second phase starts. */
+  phaseAt?: number;
+  /** Power of the second-phase blow to every living cat (provisional; ticket 17 tunes it). */
+  blow?: number;
 }
 
 /** A Bone caller raises once per Room, at this many HP (ticket 17 tunes both). */
@@ -332,7 +336,13 @@ export const ENEMY_TRAITS: Record<string, EnemyTraits> = {
   "Royal wisp": { cycle: { 1: "heal" } },
   "Moss slime": { cycle: { 1: "inspire" } },
   "Spore imp": { cycle: { 0: "mirror", 1: "curse", 2: "ward" } },
-  "The Hollow King": { cycle: { 1: "curse" }, armor: 1, curse: 2 },
+  "The Hollow King": {
+    cycle: { 1: "curse" },
+    armor: 1,
+    curse: 2,
+    phaseAt: 0.5,
+    blow: 14,
+  },
   "Bone squire": { cycle: { 1: "rally" }, armor: 2, openingGuard: 6 },
   "Bone sentry": { armor: 2, openingGuard: 6 },
   "Grave charger": { cycle: { 1: "charge", 2: "slam" } },

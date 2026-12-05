@@ -409,6 +409,66 @@ describe("enemy role actions", () => {
   });
 });
 
+describe("The Hollow King second phase", () => {
+  /** The boss Room with everyone sturdy, so only the boss pattern is measured. */
+  function bossRoom(bossHp: number): Run {
+    const r = nextRoom(clear(nextRoom(clear(start()))));
+    for (const u of [...r.party, ...r.enemies])
+      if (u.maxHp !== 92) u.hp = u.maxHp = 999;
+    r.enemies.find((e) => e.name === "The Hollow King")!.hp = bossHp;
+    return r;
+  }
+  /** The boss plan as each round starts, plus every log line. */
+  function playRounds(start: Run, rounds: number) {
+    let r = start;
+    const boss = () => r.enemies.find((e) => e.name === "The Hollow King")!;
+    const plans: (string | undefined)[] = [];
+    const warns: (boolean | undefined)[] = [];
+    const wides: (boolean | undefined)[] = [];
+    const log: string[] = [];
+    let round = 0;
+    let seen = r.log;
+    for (let i = 0; i < 200 && plans.length < rounds; i++) {
+      if (r.round !== round) {
+        round = r.round;
+        plans.push(enemyIntent(r, boss())?.kind);
+        warns.push(enemyIntent(r, boss())?.warns);
+        wides.push(enemyIntent(r, boss())?.wide);
+      }
+      r = endTurn(r);
+      // The log keeps its last 60 lines: add only what is new since the last step.
+      let k = Math.min(seen.length, r.log.length);
+      while (k > 0 && seen.slice(-k).join() !== r.log.slice(0, k).join()) k--;
+      if (seen.length < 60) k = seen.length;
+      log.push(...r.log.slice(k));
+      seen = r.log;
+    }
+    return { plans, warns, wides, log };
+  }
+  it("keeps the first-phase pattern above the threshold", () => {
+    const { plans, log } = playRounds(bossRoom(80), 4);
+    expect(plans).not.toContain("blow");
+    expect(log.some((l) => l.includes("second phase"))).toBe(false);
+  });
+  it("announces the phase once, then alternates a curse with a warned blow", () => {
+    const { plans, warns, wides, log } = playRounds(bossRoom(40), 6);
+    expect(log.filter((l) => l.includes("second phase"))).toHaveLength(1);
+    // The room opened above the threshold, so round 1 is the old curse. From
+    // round 2 a curse warns of the blow one round ahead; the blow follows it.
+    expect(plans.slice(1, 5)).toEqual(["curse", "blow", "curse", "blow"]);
+    expect(warns.slice(1, 5)).toEqual([true, undefined, true, undefined]);
+    // The blow is wide, so Mirage cannot bend it.
+    expect(wides.slice(1, 5)).toEqual([undefined, true, undefined, true]);
+  });
+  it("the blow hits every living cat", () => {
+    const { log } = playRounds(bossRoom(40), 5);
+    const hits = log.filter((l) => l.startsWith("The Hollow King hits"));
+    expect(
+      new Set(hits.map((l) => l.split(" hits ")[1]!.split(":")[0])),
+    ).toEqual(new Set(["Miso", "Pursian", "Mei"]));
+  });
+});
+
 describe("revival, inspiration and safe targeting regressions", () => {
   it.each([1, 2])(
     "revives %i fallen cats at rounded-up25percent after a clear without extra8HP",

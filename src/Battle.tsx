@@ -267,6 +267,16 @@ export function Battle({
                       !noteIntent.mirageId &&
                       noteIntent.kind === "attack" &&
                       ` → ${t("a new random cat")}`}
+                    {noteIntent.warns && (
+                      <>
+                        {" "}
+                        <em>
+                          {t(
+                            "Warning: a blow to the whole team comes next round.",
+                          )}
+                        </em>
+                      </>
+                    )}
                   </p>
                 )}
               </div>
