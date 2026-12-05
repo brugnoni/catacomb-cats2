@@ -34,9 +34,9 @@ function rollDrop(run: Run, boss: boolean) {
  * Returns true when the room is over.
  */
 export function settleRoom(run: Run): boolean {
-  const left =
+  const roomOver =
     run.party.every((u) => u.hp <= 0) || run.enemies.every((u) => u.hp <= 0);
-  if (left) {
+  if (roomOver) {
     run.paths.push(Boolean(run.dangerous));
     run.rounds.push(run.round);
   }

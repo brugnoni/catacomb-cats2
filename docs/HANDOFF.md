@@ -122,6 +122,7 @@ Permanent progress gives no numbers (`docs/adr/0002-options-instead-of-numeric-p
   - **Hard** (`Expedition.hard`, `ENEMY_TRAITS.hardCycle`): Room 1 and Room 2 swap their first enemy for a Bone caller, on either path (the dangerous swap then applies on top: Hard Room 1 dangerous is Bone caller plus Grave charger; Room 2 dangerous holds two Bone callers). Support enemies plan their support more often: Royal wisp heals, Moss slime inspires and Bone squire rallies in rounds `% 3` of 0 and 1 instead of 1 only (the wisp's heal still stops after two per Room). Gold x1.25.
   - **Nightmare**: Hard plus one extra enemy in Rooms 1 and 2 (`Expedition.nightmare`: a Crypt rat, then a Moss slime; Room 2 then has four enemies), and The Hollow King's second phase at 75% (`nightmarePhaseAt`). Gold x1.5.
   - Hard's two Bone callers have 36 HP and power 20 (the boss and dangerous-path Bone caller has power 14), which is what separates Hard from Normal; the extra Nightmare enemies are the Room 1 rat and slime at their Normal numbers. Measured by ticket 17, see `outputs/BALANCE_REPORT.md`.
+  - A Bone caller never raises a boss (a foe with a second phase), and Stone den strengthens only Nine lives and Stand behind me, not Shield wall.
 - Moss Warrens and Bone Vault keep their data and unlock rule in `src/expeditions.ts`, but the camp has no way to choose them. Their balance is not maintained or tested.
 - `Progress.expeditionWins` still counts wins; the old `wins` field is read only to migrate.
 

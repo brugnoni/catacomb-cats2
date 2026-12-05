@@ -111,7 +111,10 @@ export function planEnemyAction(run: Run, actor: Unit): EnemyPlan {
     return { kind, allyId: wounded.id };
   if ((kind === "inspire" || kind === "ward") && ally)
     return { kind, allyId: ally.id };
-  const fallen = run.enemies.find((u) => u.hp <= 0 && u.id !== actor.id);
+  // A boss never rises again.
+  const fallen = run.enemies.find(
+    (u) => u.hp <= 0 && u.id !== actor.id && !ENEMY_TRAITS[u.name]?.phaseAt,
+  );
   if (
     kind === "raise" &&
     fallen &&

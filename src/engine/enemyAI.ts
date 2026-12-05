@@ -87,8 +87,9 @@ export function resolveEnemies(run: Run) {
       const firstEvent = run.events.length;
       const firstLine = run.log.length;
       const plan = actor.plan ?? planEnemyAction(run, actor);
+      const wantsFallen = plan.kind === "raise";
       const ally = run.enemies.find(
-        (u) => u.hp > 0 === (plan.kind !== "raise") && u.id === plan.allyId,
+        (u) => u.hp <= 0 === wantsFallen && u.id === plan.allyId,
       );
       const hostile =
         (plan.kind === "attack" && !plan.mirageId) ||

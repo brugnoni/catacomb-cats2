@@ -66,6 +66,14 @@ describe("Bone caller", () => {
     expect(r.enemies[1]!.hp).toBe(0);
   });
 
+  it("never raises a boss", () => {
+    const r = callerRoom();
+    r.enemies[1]!.name = "The Hollow King";
+    r.enemies[1]!.hp = 0;
+    const next = nextRound(r);
+    expect(enemyIntent(next, next.enemies[0]!)!.kind).toBe("attack");
+  });
+
   it("does not raise anyone when nobody has fallen", () => {
     const r = nextRound(callerRoom());
     expect(enemyIntent(r, r.enemies[0]!)!.kind).toBe("attack");

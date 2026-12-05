@@ -30,6 +30,13 @@ const wallRun = (relics: string[] = [], item = "") => {
 };
 const cat = (run: Run, id: string) => run.party.find((u) => u.id === id)!;
 
+describe("Stone den", () => {
+  it("leaves Shield wall alone", () => {
+    const miso = wallRun(["Stone den"]).party.find((u) => u.id === "miso")!;
+    expect(miso.abilities.find((a) => a.id === "wall")!.power).toBe(4);
+  });
+});
+
 describe("Miso: Shield wall and Counter stance", () => {
   it("are bought skills of Miso's pool", () => {
     const p = { ...initialProgress(), gold: 500 };

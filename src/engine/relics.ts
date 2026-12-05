@@ -52,7 +52,7 @@ export const RELICS: Record<string, Relic> = {
     apply: (run) =>
       each(run, (c) => {
         for (const a of c.abilities)
-          if (a.effect === "guard" || a.effect === "taunt") a.power += 3;
+          if (a.id === "guard" || a.id === "taunt") a.power += 3;
       }),
   },
   "Reckless torch": {
