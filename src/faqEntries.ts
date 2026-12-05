@@ -69,8 +69,11 @@ export function buildEntries(t: Translate): [string, string][] {
     [
       t("What does The Hollow King do at half HP?"),
       t(
-        "At half HP or below, The Hollow King begins a second phase, announced once in Field Notes. From then on it alternates a curse with a blow that hits every living cat (14 damage each, provisional). The curse round warns that the blow comes next round, so spend that round to heal or raise Guard. Armor and Guard reduce each hit of the blow as usual. On Nightmare this phase begins at {pct}% HP instead.",
-        { pct: NIGHTMARE_PHASE_PCT },
+        "At half HP or below, The Hollow King begins a second phase, announced once in Field Notes. From then on it alternates a curse with a blow that hits every living cat ({blow} damage each). The curse round warns that the blow comes next round, so spend that round to heal or raise Guard. Armor and Guard reduce each hit of the blow as usual. On Nightmare this phase begins at {pct}% HP instead.",
+        {
+          pct: NIGHTMARE_PHASE_PCT,
+          blow: ENEMY_TRAITS["The Hollow King"]!.blow!,
+        },
       ),
     ],
     [

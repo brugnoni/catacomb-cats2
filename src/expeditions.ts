@@ -36,18 +36,18 @@ export const EXPEDITIONS: readonly Expedition[] = [
     name: "The Catacombs",
     theme: "Rats, slimes and a hollow king.",
     rewardMultiplier: 1,
-    // Provisional (ticket 17 tunes them): Hard puts a Bone caller beside the charger.
+    // Hard swaps in a stronger Bone caller (power 20) than the boss one; it is what makes Hard harder than Normal.
     hard: {
-      0: [0, ["Bone caller", 46, 8, 10]],
-      1: [0, ["Bone caller", 46, 8, 10]],
+      0: [0, ["Bone caller", 36, 8, 20]],
+      1: [0, ["Bone caller", 36, 8, 20]],
     },
     nightmare: {
       0: ["Crypt rat", 36, 14, 9],
       1: ["Moss slime", 44, 7, 9],
     },
     dangerous: {
-      0: [1, ["Grave charger", 48, 10, 8]],
-      1: [2, ["Bone caller", 46, 8, 10]],
+      0: [1, ["Grave charger", 34, 10, 10]],
+      1: [2, ["Bone caller", 36, 8, 14]],
     },
     rooms: [
       [
@@ -55,14 +55,14 @@ export const EXPEDITIONS: readonly Expedition[] = [
         ["Moss slime", 44, 7, 9],
       ],
       [
-        ["Bone sentry", 49, 13, 10],
-        ["Grave charger", 48, 10, 8],
-        ["Spore imp", 41, 9, 9],
+        ["Bone sentry", 36, 13, 12],
+        ["Grave charger", 34, 10, 10],
+        ["Spore imp", 32, 9, 11],
       ],
       [
-        ["The Hollow King", 92, 11, 11],
-        ["Royal wisp", 37, 17, 9],
-        ["Bone caller", 46, 8, 10],
+        ["The Hollow King", 64, 11, 23],
+        ["Royal wisp", 32, 17, 13],
+        ["Bone caller", 36, 8, 14],
       ],
     ],
   },

@@ -40,10 +40,10 @@ Flow: camp (choose a difficulty) → three rooms (a path choice before Rooms 1 a
 - If the chosen cat falls first, another is drawn on the enemy's turn. If the chosen ally falls first, the benefit is lost.
 - **Taunt** (Stand behind me, which also gives Miso a 5 shield) moves the **pending attacks** to Miso, and attacks declared while it lasts aim at him; curses and benefits keep their target. It ends at Miso's next turn start. Support skills ignore Taunt.
 - `enemyIntent()` previews the declared plan. Threads are red toward an attacked cat, green toward a helped ally and violet for a curse, and the target's name is written above the enemy.
-- **Grave charger** (Room 2 of The Catacombs, in place of the Cave bat; 48 HP, initiative 10, power 8; ticket 17 tunes it): cycle `round % 3` is 1 Wind up (no damage; marks a random living cat, shown by the thread and the intent note), 2 Heavy blow (the marked cat takes 2x the enemy's attack, `SLAM_SCALE`), 0 normal attack. Taunt does not move the blow; if the marked cat has fallen, another is drawn. Killing the charger or shielding the marked cat answers it. It reuses the Bone sentry art.
-- **The Hollow King, second phase:** once its HP is at or below `phaseAt` of max (50%, a trait in `ENEMY_TRAITS` that difficulties can change), checked as each round is planned, it announces the phase once and alternates a curse with a blow to every living cat. The curse round carries `warns`, so the blow is warned one round ahead (the intent note and a log line); the next round declares the `blow` (14 damage per cat, provisional: the balance guard needs between 12 and 14 now that the curse round deals none; ticket 17 tunes it, armor and Guard apply, its own curse lowers it). The phase never ends; the first-phase cycle is not used again.
+- **Grave charger** (Room 2 of The Catacombs, in place of the Cave bat; 34 HP, initiative 10, power 10): cycle `round % 3` is 1 Wind up (no damage; marks a random living cat, shown by the thread and the intent note), 2 Heavy blow (the marked cat takes 2x the enemy's attack, `SLAM_SCALE`), 0 normal attack. Taunt does not move the blow; if the marked cat has fallen, another is drawn. Killing the charger or shielding the marked cat answers it. It reuses the Bone sentry art.
+- **The Hollow King, second phase:** once its HP is at or below `phaseAt` of max (50%, a trait in `ENEMY_TRAITS` that difficulties can change), checked as each round is planned, it announces the phase once and alternates a curse with a blow to every living cat. The curse round carries `warns`, so the blow is warned one round ahead (the intent note and a log line); the next round declares the `blow` (16 damage per cat, `ENEMY_TRAITS.blow`; armor and Guard apply, its own curse lowers it). The phase never ends; the first-phase cycle is not used again.
 - Enemy behavior is data in `ENEMY_TRAITS` (`src/engine/data.ts`): a cycle by `round % 3` (an attack when there is no one to act on), armor, opening shield and curse power. Roles include armored tanks, fast attackers, attack buffs, curses, protection, reflection (fixed return damage, never reflected again) and ally healing limited to twice per room.
-- **Bone caller** (boss room of The Catacombs, in place of the Bone squire; 46 HP, armor 2): each round it plans `raise` when an enemy is down, announced like any plan (green thread to the fallen enemy). It acts once per Room (`RAISE_LIMIT`) and the enemy returns with 12 HP (`RAISE_HP`, capped at its max) and no effects, joining the initiative order next round. A Room still ends the moment the last enemy is down. HP, limit and revive HP are proposals; ticket 17 tunes them.
+- **Bone caller** (boss room of The Catacombs, in place of the Bone squire; 36 HP, power 14, armor 2; the Hard swap is stronger, see Difficulty): each round it plans `raise` when an enemy is down, announced like any plan (green thread to the fallen enemy). It acts once per Room (`RAISE_LIMIT`) and the enemy returns with 12 HP (`RAISE_HP`, capped at its max) and no effects, joining the initiative order next round. A Room still ends the moment the last enemy is down. Limit and revive HP were kept by the balance pass (ticket 17).
 
 ### Luck
 
@@ -102,7 +102,7 @@ Permanent progress gives no numbers (`docs/adr/0002-options-instead-of-numeric-p
 
 ## Rooms, rewards and saves
 
-- **Paths:** before Room 1 and Room 2 (not the boss) the Run stops on a path choice (`status: "path"`, `choosePath()`), before the Relic offer. The screen shows both teams and the dangerous reward. **Normal** is the usual team and no extra. **Dangerous** swaps one enemy for a harder one (`Expedition.dangerous`: Room 1 Moss slime becomes a Grave charger, Room 2 Spore imp becomes a Bone caller; fixed data, ticket 17 tunes them) and gives a reward drawn when the choice is shown (`Run.pathReward`, 50/50, own stream `Run.pathRng` seeded from the saved loot seed, so retreat and reload show the same paths and rewards): **+30 gold** (`PATH_GOLD`, added when the Room is cleared, so a defeat loses it; not multiplied by the Expedition) or a **full heal** (living cats go to full HP instead of the usual recovery; fallen ones still rise at 25%). `createRun` offers paths only with `options.paths` (the game turns them on; tests, the simulator and the tutorial leave them off).
+- **Paths:** before Room 1 and Room 2 (not the boss) the Run stops on a path choice (`status: "path"`, `choosePath()`), before the Relic offer. The screen shows both teams and the dangerous reward. **Normal** is the usual team and no extra. **Dangerous** swaps one enemy for a harder one (`Expedition.dangerous`: Room 1 Moss slime becomes a Grave charger, Room 2 Spore imp becomes a Bone caller; fixed data) and gives a reward drawn when the choice is shown (`Run.pathReward`, 50/50, own stream `Run.pathRng` seeded from the saved loot seed, so retreat and reload show the same paths and rewards): **+30 gold** (`PATH_GOLD`, added when the Room is cleared, so a defeat loses it; not multiplied by the Expedition) or a **full heal** (living cats go to full HP instead of the usual recovery; fallen ones still rise at 25%). `createRun` offers paths only with `options.paths` (the game turns them on; tests, the simulator and the tutorial leave them off).
 - Room rewards: 40, 60 and 80 gold (`ROOM_REWARD`), multiplied by the Expedition (x1 in The Catacombs) and then by the difficulty (`DIFFICULTY_GOLD`: x1, x1.25, x1.5), rounded down per Room (Hard 50/75/100, Nightmare 60/90/120). The path bonus and duplicate-drop gold are not multiplied.
 - Gold and Trinkets are **carried loot**, banked in full the moment the boss falls. Trinkets found mid-Run cannot be equipped yet.
 - A defeat pays 25% (`DEFEAT_GOLD_PCT`) of the multiplied Room gold of the cleared Rooms, rounded down: 0, 10 or 25 on Normal, 0, 12 or 31 on Hard, 0, 15 or 37 on Nightmare. Duplicate-drop gold and Trinkets are lost. Retreat and reload pay nothing. `runPayout()` is the single rule; a Run is claimed once (`claimedRuns`).
@@ -121,7 +121,7 @@ Permanent progress gives no numbers (`docs/adr/0002-options-instead-of-numeric-p
 - **Difficulty** (`Run.difficulty`, chosen in the camp, `DifficultyPick`): Normal, Hard, Nightmare. Only Normal is open in a new save; winning a Run on a difficulty raises `unlockedDifficulty` to the next one (never lowers it, claimed once with the gold). `createRun` refuses a locked one. A choice above the save's unlock (after an import) falls back to Normal.
   - **Hard** (`Expedition.hard`, `ENEMY_TRAITS.hardCycle`): Room 1 and Room 2 swap their first enemy for a Bone caller, on either path (the dangerous swap then applies on top: Hard Room 1 dangerous is Bone caller plus Grave charger; Room 2 dangerous holds two Bone callers). Support enemies plan their support more often: Royal wisp heals, Moss slime inspires and Bone squire rallies in rounds `% 3` of 0 and 1 instead of 1 only (the wisp's heal still stops after two per Room). Gold x1.25.
   - **Nightmare**: Hard plus one extra enemy in Rooms 1 and 2 (`Expedition.nightmare`: a Crypt rat, then a Moss slime; Room 2 then has four enemies), and The Hollow King's second phase at 75% (`nightmarePhaseAt`). Gold x1.5.
-  - Teams, extra enemies and the Hard support cycles are provisional; ticket 17 tunes them with the simulator.
+  - Hard's two Bone callers have 36 HP and power 20 (the boss and dangerous-path Bone caller has power 14), which is what separates Hard from Normal; the extra Nightmare enemies are the Room 1 rat and slime at their Normal numbers. Measured by ticket 17, see `outputs/BALANCE_REPORT.md`.
 - Moss Warrens and Bone Vault keep their data and unlock rule in `src/expeditions.ts`, but the camp has no way to choose them. Their balance is not maintained or tested.
 - `Progress.expeditionWins` still counts wins; the old `wins` field is read only to migrate.
 
@@ -144,12 +144,19 @@ Permanent progress gives no numbers (`docs/adr/0002-options-instead-of-numeric-p
 
 ## Balance notes
 
-Historical measurements, not re-measured for this document, and older than the longer Inspired and curses.
+Re-measured by the balance pass (ticket 17; full numbers, bots and limits in `outputs/BALANCE_REPORT.md`). Targets on Normal: 3-5 rounds per Room and up to 6 for the boss, every trio can win, no Companion required.
 
-- The older figures in `outputs/BALANCE_REPORT.md` include enemy scaling that no longer exists. With base enemies a fully trained team wins almost every simulated Run.
-- Since every skill is available from the start the medium bot wins 99% of first Runs and room 1 costs almost no HP (`outputs/BALANCE_REPORT.md`). Not tuned yet: `src/balance.test.ts` has no room 1 bound until it is.
-- **How to measure:** luck off and a greedy bot exaggerate differences between parties. Compare parties with luck on, 12 or more seeds and a width-3 planner (`optimalPlan(run, 3)`). Bots almost always win; absolute difficulty needs human games.
-- **Not measured:** balance with Relics and the four Trinkets (the simulator picks no Relics).
+| Enemy (HP / initiative / power)                | Normal numbers              |
+| ---------------------------------------------- | --------------------------- |
+| Room 1: Crypt rat, Moss slime                  | 36/14/9, 44/7/9 (unchanged) |
+| Room 2: Bone sentry, Grave charger, Spore imp  | 36/13/12, 34/10/10, 32/9/11 |
+| Boss: The Hollow King, Royal wisp, Bone caller | 64/11/23, 32/17/13, 36/8/14 |
+| Hard swaps (Room 1 and 2, first enemy)         | Bone caller 36/8/20         |
+
+- Medium bot (a casual player; free skills, 30 seeds, all ten trios, luck off): Normal wins 85% (70-100% per trio) in 4.0 / 4.8 / 5.9 rounds; Hard 61%; Nightmare 41%. The optimal bot wins every trio on every difficulty with the starting skills (2 seeds).
+- **The old "Room 1 costs almost no HP" was a measurement artifact:** `hpAtClear` was read after the room recovery (33%), which hides any loss below a third. The simulator now reads HP before the recovery: Room 1 ends at about 80% and Room 2 at about 52% on Normal.
+- **How to measure:** luck off. Compare parties with 12 or more seeds. The simulator plays skills, paths and all three difficulties (`withLoadout`, `PlayOptions`). Bots almost always win; absolute difficulty needs human games.
+- **Not measured:** balance with Relics and the four Trinkets (the simulator picks no Relics), misses and evasion, and loadouts with bought skills played by the medium bot (it plays them badly; see the report).
 
 ## Visual state and limits
 
@@ -158,5 +165,5 @@ Backgrounds and atlases are generated raster pixel art, reviewed and integrated;
 ## Next work
 
 1. Playtest balance with humans, including the longer Inspired and curses, and tune absolute difficulty step by step. Mei still spends about half her turns idle with the competent bot.
-2. Recalibrate bots, enemies and the boss for Relics and Trinkets, and re-measure `outputs/BALANCE_REPORT.md`, which predates the current effect timing.
+2. Recalibrate bots, enemies and the boss for Relics and Trinkets, and teach the medium bot to play the bought skills.
 3. Own sprites and backgrounds for Moss Warrens and Bone Vault; more rooms per Expedition; optional unlock goals.

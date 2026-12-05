@@ -415,7 +415,7 @@ describe("The Hollow King second phase", () => {
   function bossRoom(bossHp: number): Run {
     const r = nextRoom(clear(nextRoom(clear(start()))));
     for (const u of [...r.party, ...r.enemies])
-      if (u.maxHp !== 92) u.hp = u.maxHp = 999;
+      if (u.name !== "The Hollow King") u.hp = u.maxHp = 999;
     r.enemies.find((e) => e.name === "The Hollow King")!.hp = bossHp;
     return r;
   }
@@ -447,12 +447,12 @@ describe("The Hollow King second phase", () => {
     return { plans, warns, wides, log };
   }
   it("keeps the first-phase pattern above the threshold", () => {
-    const { plans, log } = playRounds(bossRoom(80), 4);
+    const { plans, log } = playRounds(bossRoom(60), 4);
     expect(plans).not.toContain("blow");
     expect(log.some((l) => l.includes("second phase"))).toBe(false);
   });
   it("announces the phase once, then alternates a curse with a warned blow", () => {
-    const { plans, warns, wides, log } = playRounds(bossRoom(40), 6);
+    const { plans, warns, wides, log } = playRounds(bossRoom(20), 6);
     expect(log.filter((l) => l.includes("second phase"))).toHaveLength(1);
     // The room opened above the threshold, so round 1 is the old curse. From
     // round 2 a curse warns of the blow one round ahead; the blow follows it.
@@ -462,7 +462,7 @@ describe("The Hollow King second phase", () => {
     expect(wides.slice(1, 5)).toEqual([undefined, true, undefined, true]);
   });
   it("the blow hits every living cat", () => {
-    const { log } = playRounds(bossRoom(40), 5);
+    const { log } = playRounds(bossRoom(20), 5);
     const hits = log.filter((l) => l.startsWith("The Hollow King hits"));
     expect(
       new Set(hits.map((l) => l.split(" hits ")[1]!.split(":")[0])),

@@ -1,6 +1,13 @@
 import { describe, expect, it } from "vitest";
 import { initialProgress, type Progress } from "./game";
-import { playRun, playerAfter, summarize } from "./sim";
+import {
+  ALL_TEAMS,
+  playRun,
+  playerAfter,
+  summarize,
+  withLoadout,
+  type PlayOptions,
+} from "./sim";
 
 /** Win rate of the medium bot over several seeds; fully deterministic. */
 function winRate(progress: Progress, team: string[], seeds = 12) {
@@ -49,13 +56,55 @@ describe("balance targets (medium bot)", () => {
   });
   it("early rooms cost health, so they are not a formality", () => {
     const s = winRate(initialProgress(), TEAMS[0]!, 20);
-    // shortcut: with every skill available this team leaves room 1 at full HP;
-    // the balance ticket restores a room 1 bound.
-    expect(s.avgHpAtClear[1]).toBeLessThan(95);
+    expect(s.avgHpAtClear[0]).toBeLessThan(95);
   });
   it("a victory leaves the whole party healed and loot banked only after the boss", () => {
     const won = playRun(playerAfter(3, TEAMS[1]!), TEAMS[1]!, 1, "optimal");
     expect(won.won).toBe(true);
     expect(won.rounds).toHaveLength(3);
+  });
+});
+
+/** All ten trios on the starting loadout, medium bot, one difficulty and path. */
+function allTrios(options: PlayOptions, seeds = 8) {
+  return summarize(
+    ALL_TEAMS.flatMap((team) => {
+      const progress = withLoadout(initialProgress(), team, "free");
+      return Array.from({ length: seeds }, (_, i) =>
+        playRun(progress, team, i + 1, "medium", undefined, options),
+      );
+    }),
+  );
+}
+
+describe("ticket 17 targets (medium bot, all ten trios)", () => {
+  it("a Room lasts 3-5 rounds and the boss up to 6 on Normal", () => {
+    const [one, two, boss] = allTrios({ difficulty: "normal" }).roundsByRoom;
+    expect(one).toBeGreaterThanOrEqual(3);
+    expect(one).toBeLessThanOrEqual(5);
+    expect(two).toBeGreaterThanOrEqual(3);
+    expect(two).toBeLessThanOrEqual(5);
+    expect(boss).toBeGreaterThanOrEqual(3);
+    expect(boss).toBeLessThanOrEqual(6);
+  });
+  it("every trio can win on every difficulty with perfect play", () => {
+    for (const difficulty of ["normal", "hard", "nightmare"] as const)
+      for (const team of ALL_TEAMS) {
+        const progress = withLoadout(initialProgress(), team, "free");
+        const won = playRun(progress, team, 1, "optimal", undefined, {
+          difficulty,
+        });
+        expect(won.won, `${difficulty} ${team.join("+")}`).toBe(true);
+      }
+  }, 600_000);
+  it("each difficulty and the dangerous path are harder than the one before", () => {
+    const normal = allTrios({ difficulty: "normal" }).winRate;
+    const hard = allTrios({ difficulty: "hard" }).winRate;
+    const nightmare = allTrios({ difficulty: "nightmare" }).winRate;
+    expect(hard).toBeLessThan(normal - 0.05);
+    expect(nightmare).toBeLessThan(hard - 0.2);
+    expect(nightmare).toBeGreaterThan(0.1);
+    const dangerous = allTrios({ difficulty: "normal", path: "dangerous" });
+    expect(dangerous.winRate).toBeLessThan(normal);
   });
 });

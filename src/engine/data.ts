@@ -331,11 +331,11 @@ export interface EnemyTraits {
   nightmarePhaseAt?: number;
   /** Share of max HP at or below which the second phase starts. */
   phaseAt?: number;
-  /** Power of the second-phase blow to every living cat (provisional; ticket 17 tunes it). */
+  /** Power of the second-phase blow to every living cat. */
   blow?: number;
 }
 
-/** A Bone caller raises once per Room, at this many HP (ticket 17 tunes both). */
+/** A Bone caller raises once per Room, at this many HP. */
 export const RAISE_LIMIT = 1;
 export const RAISE_HP = 12;
 
@@ -352,7 +352,7 @@ export const ENEMY_TRAITS: Record<string, EnemyTraits> = {
     curse: 2,
     phaseAt: 0.5,
     nightmarePhaseAt: 0.75,
-    blow: 14,
+    blow: 16,
   },
   "Bone squire": {
     cycle: { 1: "rally" },

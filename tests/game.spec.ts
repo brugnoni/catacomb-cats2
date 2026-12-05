@@ -2037,6 +2037,11 @@ test("a won run picks a Relic before every room and banks its Trinkets", async (
   page,
 }) => {
   test.slow();
+  // Moonwell gives the bot the extra AP the stronger Catacombs need.
+  await seedSave(page, {
+    boughtSkills: ["surge"],
+    skills: { luna: ["fury", "surge"] },
+  });
   await page.addInitScript(() => {
     (
       window as unknown as { __CATACOMB_RELICS__: boolean }
