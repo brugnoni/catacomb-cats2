@@ -59,7 +59,7 @@ test("it can be opened again at any time from the Tutorial button", async ({
   await expect(page.getByRole("dialog")).toHaveCount(0);
   await openTutorial(page);
   await expect(coach(page)).toContainText("Welcome to the Burrow");
-  await expect(coach(page)).toContainText("Step 1 of 11");
+  await expect(coach(page)).toContainText("Step 1 of 13");
   await page.getByRole("button", { name: "Skip tutorial" }).click();
   await expect(coach(page)).toHaveCount(0);
   await openTutorial(page);
@@ -74,11 +74,17 @@ test("lobby steps highlight what they explain, then a practice battle starts", a
   await page.getByRole("button", { name: "Start tutorial" }).click();
   await expect(page.locator(".roster.tutorial-spot")).toBeVisible();
   await next(page).click();
-  await expect(coach(page)).toContainText("Gold and trinkets");
-  await expect(page.locator(".tutorial-spot").first()).toBeVisible();
+  await expect(coach(page)).toContainText("Skills and gold");
+  await expect(page.locator(".skill-pool.tutorial-spot")).toBeVisible();
   await next(page).click();
-  await expect(coach(page)).toContainText("Rooms and boss");
+  await expect(coach(page)).toContainText("Difficulty");
+  await expect(page.locator(".difficulty-pick.tutorial-spot")).toBeVisible();
+  await next(page).click();
+  await expect(coach(page)).toContainText("Rooms and paths");
+  await expect(coach(page)).toContainText("Dangerous");
   await expect(page.locator(".expedition-gate.tutorial-spot")).toBeVisible();
+  await next(page).click();
+  await expect(coach(page)).toContainText("Try combat first");
   await page.getByRole("button", { name: "Start practice battle" }).click();
   await expect(page.locator(".practice-badge")).toBeVisible();
   await expect(coach(page)).toContainText("Turn order");
@@ -104,7 +110,7 @@ test("the practice battle teaches by doing and never touches real progress", asy
   }, progressKey);
   await page.goto("/");
   await page.getByRole("button", { name: "Start tutorial" }).click();
-  for (let i = 0; i < 2; i++) await next(page).click();
+  for (let i = 0; i < 4; i++) await next(page).click();
   await page.getByRole("button", { name: "Start practice battle" }).click();
   await next(page).click();
   await expect(coach(page)).toContainText("Shared ability points");
@@ -168,7 +174,7 @@ test("retreating from the practice battle ends the tutorial without saving rewar
   await answered(page);
   await page.goto("/");
   await openTutorial(page);
-  for (let i = 0; i < 2; i++) await next(page).click();
+  for (let i = 0; i < 4; i++) await next(page).click();
   await page.getByRole("button", { name: "Start practice battle" }).click();
   await page.getByRole("button", { name: "Retreat to lobby" }).click();
   await expect(coach(page)).toHaveCount(0);
@@ -184,7 +190,22 @@ test("the tutorial is available in Spanish", async ({ page }) => {
   await openTutorial(page);
   const guide = page.getByRole("complementary", { name: "Tutorial" });
   await expect(guide).toContainText("Bienvenido a la Madriguera");
-  await expect(guide).toContainText("Paso 1 de 11");
+  await expect(guide).toContainText("Paso 1 de 13");
+  const siguiente = page.getByRole("button", {
+    name: "Siguiente",
+    exact: true,
+  });
+  await siguiente.click();
+  await expect(guide).toContainText("Habilidades y oro");
+  await siguiente.click();
+  await expect(guide).toContainText("Dificultad");
+  await siguiente.click();
+  await expect(guide).toContainText("Salas y caminos");
+  await siguiente.click();
+  await page
+    .getByRole("button", { name: "Empezar batalla de práctica" })
+    .click();
+  await expect(guide).toContainText("Orden de turnos");
   await page.getByRole("button", { name: "Saltar tutorial" }).click();
   await expect(guide).toHaveCount(0);
 });

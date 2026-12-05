@@ -63,6 +63,8 @@ export const UI: Record<string, string> = {
   "Take off": "Quitar",
   "Pick a Trinket, then who wears it.":
     "Elige un amuleto y luego quién lo lleva.",
+  "No Trinkets yet. Beating the boss always drops one.":
+    "Aún no tienes amuletos. Derrotar al jefe siempre suelta uno.",
   "Whole party": "Todo el equipo",
   Difficulty: "Dificultad",
   Normal: "Normal",

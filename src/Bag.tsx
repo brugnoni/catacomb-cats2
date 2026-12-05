@@ -94,7 +94,11 @@ export function Bag({
           </button>
         </div>
       ) : (
-        <p className="muted">{t("Pick a Trinket, then who wears it.")}</p>
+        <p className="muted">
+          {owned.length
+            ? t("Pick a Trinket, then who wears it.")
+            : t("No Trinkets yet. Beating the boss always drops one.")}
+        </p>
       )}
     </section>
   );

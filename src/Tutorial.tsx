@@ -16,7 +16,7 @@ export function TutorialOffer({
         <h2>{t("New here?")}</h2>
         <p>
           {t(
-            "Learn the basics in a few minutes: your cats, trinkets, gold and a short practice battle.",
+            "Learn the basics in a few minutes: your cats, skills, gold, paths and a short practice battle.",
           )}
         </p>
         <div className="language-options">
