@@ -16,6 +16,7 @@ import { CATS } from "./data";
 import { buildCat, roomEnemies } from "./units";
 import {
   clone,
+  pathRandom,
   units,
   healUnit,
   planRound,
@@ -93,13 +94,37 @@ export function createRun(
     offer: [],
     useRelics: options.relics ?? false,
     relicRng: ((options.lootSeed ?? seed) ^ 0x2545f491) >>> 0,
+    usePaths: options.paths ?? false,
+    pathRng: ((options.lootSeed ?? seed) ^ 0x6a09e667) >>> 0,
   };
   offerOrEnter(run);
   return run;
 }
 
-/** Holds the room until a Relic is picked, when there is one to offer. */
+/** Holds the room until a path is chosen, then until a Relic is picked, when there is one to offer. */
 function offerOrEnter(run: Run) {
+  if (run.usePaths && expeditionById(run.expedition).dangerous?.[run.room]) {
+    run.pathReward = pathRandom(run) < 0.5 ? "gold" : "heal";
+    run.status = "path";
+  } else offerRelicOrEnter(run);
+}
+
+export function choosePath(state: Run, dangerous: boolean): Run {
+  if (state.status !== "path") return state;
+  return transition(state, (run) => {
+    if (dangerous) {
+      run.dangerous = true;
+      run.enemies = roomEnemies(run.room, run.expedition, true);
+    }
+    run.log.push(
+      dangerous ? "You take the dangerous path." : "You take the normal path.",
+    );
+    run.status = "combat";
+    offerRelicOrEnter(run);
+  });
+}
+
+function offerRelicOrEnter(run: Run) {
   const last = expeditionById(run.expedition).rooms.length - 1;
   if (run.useRelics) run.offer = rollOffer(run, run.room === last);
   if (run.offer.length) run.status = "relic";
@@ -352,6 +377,8 @@ export function nextRoom(state: Run): Run {
     run.roomUses = {};
     delete run.tauntId;
     delete run.roar;
+    delete run.dangerous;
+    delete run.pathReward;
     run.log.push(
       `Entering room ${run.room + 1}. Expedition Strength remains +${run.bonus} damage.`,
     );

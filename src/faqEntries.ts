@@ -6,6 +6,7 @@ import {
   ROOM_HEAL,
 } from "./progression";
 import {
+  PATH_GOLD,
   RAISE_HP,
   SKILL_PRICE,
   TRINKET_DROP_CHANCE,
@@ -83,6 +84,13 @@ export function buildEntries(t: Translate): [string, string][] {
       t("What are Relics?"),
       t(
         "A Relic is a bonus that lasts one expedition. Before each of the three rooms you are offered three and must pick one. Some belong to one companion or skill and only appear when that cat is in the party or that skill is equipped, and some take something in exchange.",
+      ),
+    ],
+    [
+      t("What are the normal and dangerous paths?"),
+      t(
+        "Before the first and the second room you choose a path, and each one shows its enemies and reward before you pick. The normal path has the usual enemies and no extra reward. The dangerous path swaps one enemy for a harder one (a Grave charger in the first room, a Bone caller in the second) and promises a reward that was drawn for you: {gold} extra gold when the room is cleared, or a full heal for your living cats (fallen cats still rise at 25% HP). The bonus gold is lost if you are defeated. The last room is always the boss. Retreating or reloading never changes the paths or rewards you are shown.",
+        { gold: PATH_GOLD },
       ),
     ],
     [

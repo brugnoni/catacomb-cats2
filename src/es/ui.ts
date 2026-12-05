@@ -64,6 +64,15 @@ export const UI: Record<string, string> = {
   "Pick a Trinket, then who wears it.":
     "Elige un amuleto y luego quién lo lleva.",
   "Whole party": "Todo el equipo",
+  "Choose a path": "Elige un camino",
+  "Both paths lead to the same room.": "Ambos caminos llevan a la misma sala.",
+  "Normal path": "Camino normal",
+  "Dangerous path": "Camino peligroso",
+  "Enemies: {names}": "Enemigos: {names}",
+  "No extra reward": "Sin recompensa extra",
+  "Reward: +{gold} gold": "Recompensa: +{gold} de oro",
+  "Reward: full heal for the living cats":
+    "Recompensa: curación total para los gatos vivos",
   "Choose a Relic": "Elige una reliquia",
   "It lasts until this expedition ends.":
     "Dura hasta que termine esta expedición.",

@@ -98,11 +98,14 @@ export function enemy(
 export function roomEnemies(
   room: number,
   expedition = EXPEDITIONS[0]!.id,
+  dangerous = false,
 ): Unit[] {
-  const { rooms } = expeditionById(expedition);
-  const team = rooms[Math.min(room, rooms.length - 1)]!.map(
-    ([name, hp, initiative, power], i) =>
-      enemy(`e${i}`, name, hp, initiative, power),
+  const { rooms, dangerous: swaps } = expeditionById(expedition);
+  const specs = [...rooms[Math.min(room, rooms.length - 1)]!];
+  const swap = dangerous ? swaps?.[room] : undefined;
+  if (swap) specs[swap[0]] = swap[1];
+  const team = specs.map(([name, hp, initiative, power], i) =>
+    enemy(`e${i}`, name, hp, initiative, power),
   );
   for (const u of team) {
     const { armor, openingGuard } = ENEMY_TRAITS[u.name] ?? {};

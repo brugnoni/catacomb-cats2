@@ -16,6 +16,8 @@ export interface Expedition {
   unlock?: { from: string; wins: number };
   /** Enemy teams, one per room; the last room holds the boss. */
   rooms: readonly (readonly EnemySpec[])[];
+  /** Rooms with a path choice: the dangerous path swaps one foe (slot) of that room's team. */
+  dangerous?: Readonly<Record<number, readonly [slot: number, EnemySpec]>>;
 }
 
 /**
@@ -28,6 +30,10 @@ export const EXPEDITIONS: readonly Expedition[] = [
     name: "The Catacombs",
     theme: "Rats, slimes and a hollow king.",
     rewardMultiplier: 1,
+    dangerous: {
+      0: [1, ["Grave charger", 48, 10, 8]],
+      1: [2, ["Bone caller", 46, 8, 10]],
+    },
     rooms: [
       [
         ["Crypt rat", 36, 14, 9],

@@ -1059,7 +1059,7 @@ test("the field guide has two sections and shows skills as cards", async ({
   await expect(faqTab).toHaveAttribute("aria-selected", "true");
   await expect(page.locator(".faq-entries details").first()).toBeVisible();
   // Only the most important questions are kept.
-  await expect(page.locator(".faq-entries details")).toHaveCount(13);
+  await expect(page.locator(".faq-entries details")).toHaveCount(14);
   await expect(page.locator(".guide-companions")).toHaveCount(0);
   await companionsTab.click();
   await expect(companionsTab).toHaveAttribute("aria-selected", "true");
@@ -1943,9 +1943,50 @@ test("progress exports to a file and imports back, rejecting a bad file", async 
 // Relic offers have their own test; the rest start straight in the room.
 test.beforeEach(async ({ page }) => {
   await page.addInitScript(() => {
-    const w = window as unknown as { __CATACOMB_RELICS__?: boolean };
+    const w = window as unknown as {
+      __CATACOMB_RELICS__?: boolean;
+      __CATACOMB_PATHS__?: boolean;
+    };
     w.__CATACOMB_RELICS__ ??= false;
+    w.__CATACOMB_PATHS__ ??= false;
   });
+});
+
+test("paths show enemies and reward, keep them on retreat and reload, and change the room", async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    const w = window as unknown as {
+      __CATACOMB_PATHS__: boolean;
+      __CATACOMB_SEED__?: number;
+    };
+    w.__CATACOMB_PATHS__ = true;
+    // A fresh random combat seed on every entry, as in the real game.
+    delete w.__CATACOMB_SEED__;
+  });
+  await page.goto("/");
+  const enter = page.getByRole("button", { name: "Enter the dungeon" });
+  const cards = page.locator(".path-cards button");
+  await enter.click();
+  await expect(
+    page.getByRole("heading", { name: "Choose a path" }),
+  ).toBeFocused();
+  await expect(cards).toHaveCount(2);
+  await expect(cards.first()).toContainText("Crypt rat, Moss slime");
+  await expect(cards.last()).toContainText("Crypt rat, Grave charger");
+  const offer = await cards.allTextContents();
+  expect(offer[1]).toMatch(/\+30 gold|full heal/);
+  for (let i = 0; i < 2; i++) {
+    await page.getByRole("button", { name: "Retreat to lobby" }).click();
+    await enter.click();
+    await expect(cards).toHaveText(offer);
+  }
+  await page.reload();
+  await enter.click();
+  await expect(cards).toHaveText(offer);
+  await cards.last().press("Enter");
+  await expect(page.locator(".enemies .combatant")).toHaveCount(2);
+  await expect(page.locator(".enemies")).toContainText("Grave charger");
 });
 
 test("a run opens by picking one of three Relics", async ({ page }) => {

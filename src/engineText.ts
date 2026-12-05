@@ -13,6 +13,12 @@ export const RULES: [RegExp, string][] = [
     "Room rewards: +{1} gold. Spoils are banked when the boss is defeated.",
   ],
   [/^Relic chosen: (.+)\.$/, "Relic chosen: {1}."],
+  [/^You take the normal path\.$/, "You take the normal path."],
+  [/^You take the dangerous path\.$/, "You take the dangerous path."],
+  [
+    /^Dangerous path bonus: \+(\d+) gold\.$/,
+    "Dangerous path bonus: +{1} gold.",
+  ],
   [
     /^(.+) overheats: -(\d+) HP \((\d+)\/(\d+) HP\)\.$/,
     "{1} overheats: -{2} HP ({3}/{4} HP).",

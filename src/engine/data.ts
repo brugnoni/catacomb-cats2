@@ -288,6 +288,8 @@ export const ITEMS = Object.keys(ITEM_BONUS);
 export const TRINKET_DROP_CHANCE = 50;
 /** Gold a drop gives once every Trinket is owned. */
 export const TRINKET_DROP_GOLD = 20;
+/** Gold a dangerous path adds when its Room is cleared (lost on defeat, never multiplied). */
+export const PATH_GOLD = 30;
 
 /** Names of the two extra Skins of each Companion; Skin 0 is the original. */
 export const SKINS: Record<string, [string, string]> = {

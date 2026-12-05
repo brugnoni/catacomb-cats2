@@ -17,6 +17,7 @@ export {
   ITEM_BONUS,
   TRINKET_DROP_CHANCE,
   TRINKET_DROP_GOLD,
+  PATH_GOLD,
   SKINS,
   SKILL_PRICE,
   RAISE_HP,
@@ -43,7 +44,15 @@ export {
 } from "./engine/abilities";
 export { damagePreview } from "./engine/damage";
 export { INTENT_LABELS, enemyIntent } from "./engine/enemyAI";
-export { createRun, act, endTurn, nextRoom, pickRelic } from "./engine/actions";
+export {
+  createRun,
+  act,
+  endTurn,
+  nextRoom,
+  pickRelic,
+  choosePath,
+} from "./engine/actions";
+export { roomEnemies } from "./engine/units";
 export { RELICS, type Relic } from "./engine/relics";
 export {
   claimRewards,

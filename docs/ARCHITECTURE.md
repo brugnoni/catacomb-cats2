@@ -4,7 +4,7 @@ How the code is built. Process rules are in `CLAUDE.md`.
 
 ## Engine
 
-`src/game.ts` is only a facade re-exporting the public API of `src/engine/`, a pure, immutable rules engine layered `model` (types) → `data` (cats, abilities, items) → `units` (builders) → `state` (turn order, marks, RNG, effects) → `abilities` (availability, power) → `damage` → `enemyAI` → `actions` (`createRun`, `act`, `endTurn`, `nextRoom`, `pickRelic`), plus `relics`, `skills` (the skill pool: `buySkill`, `equipSkill`) and `save` (`parseProgress`, equipment, Skins).
+`src/game.ts` is only a facade re-exporting the public API of `src/engine/`, a pure, immutable rules engine layered `model` (types) → `data` (cats, abilities, items) → `units` (builders) → `state` (turn order, marks, RNG, effects) → `abilities` (availability, power) → `damage` → `enemyAI` → `actions` (`createRun`, `act`, `endTurn`, `nextRoom`, `choosePath`, `pickRelic`), plus `relics`, `skills` (the skill pool: `buySkill`, `equipSkill`) and `save` (`parseProgress`, equipment, Skins).
 
 - Imports only go down that list. Add new public names to the facade. ESLint stops the UI from importing `engine/` and the engine from importing anything above it except `progression` and `expeditions`.
 - Public actions clone state and return a new `Run`; invalid actions return the _same_ object (tests rely on `toBe(r)`).
@@ -13,7 +13,7 @@ How the code is built. Process rules are in `CLAUDE.md`.
 
 ## Determinism
 
-Enemy targets use the seeded `Run.rng`, crits `Run.critRng` and Relic offers `Run.relicRng`, so they never disturb each other. `createRun(progress, party, seed = 1, options)` defaults to seed 1 with crits, misses, evasion and Relics off; the real game passes a random seed and turns them on.
+Enemy targets use the seeded `Run.rng`, crits `Run.critRng` and Relic offers `Run.relicRng` and path rewards `Run.pathRng`, so they never disturb each other. `createRun(progress, party, seed = 1, options)` defaults to seed 1 with crits, misses, evasion, Relics and paths off; the real game passes a random seed and turns them on.
 
 ## UI
 

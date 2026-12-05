@@ -158,6 +158,9 @@ export const GAME: Record<string, string> = {
   "The descent begins.": "El descenso comienza.",
   "Room rewards: +{1} gold. Spoils are banked when the boss is defeated.":
     "Recompensas de sala: +{1} de oro. El botín se guarda al derrotar al jefe.",
+  "You take the normal path.": "Tomas el camino normal.",
+  "You take the dangerous path.": "Tomas el camino peligroso.",
+  "Dangerous path bonus: +{1} gold.": "Bono del camino peligroso: +{1} de oro.",
   "Trinket found: {1}.": "Amuleto encontrado: {1}.",
   "No new Trinket to find: +{1} gold.":
     "No quedan amuletos nuevos: +{1} de oro.",

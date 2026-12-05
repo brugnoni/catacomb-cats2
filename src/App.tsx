@@ -6,6 +6,7 @@ import { LanguageScreen } from "./LanguageScreen";
 import { Lobby } from "./Lobby";
 import { SkinsContext } from "./Sprite";
 import { Battle } from "./Battle";
+import { PathPick } from "./PathPick";
 import { RelicPick } from "./RelicPick";
 import { useTutorial } from "./useTutorial";
 import {
@@ -15,6 +16,7 @@ import {
   loadProgress,
   recordRun,
   runCrit,
+  runPaths,
   runRelics,
   runSeed,
 } from "./storage";
@@ -35,6 +37,7 @@ import {
   createRun,
   nextRoom,
   pickRelic,
+  choosePath,
   claimRewards,
   holdLootSeed,
   releaseLootSeed,
@@ -224,11 +227,19 @@ function Game({ onLanguage }: { onLanguage: (lang: Lang) => void }) {
                 createRun(held, party, runSeed(), {
                   crit: runCrit(),
                   relics: runRelics(),
+                  paths: runPaths(),
                   expedition,
                   lootSeed: held.lootSeeds![expedition],
                 }),
               );
             }}
+          />
+        )}
+        {run?.status === "path" && !showFaq && (
+          <PathPick
+            run={run}
+            onPick={(dangerous) => updateRun(choosePath(run, dangerous))}
+            onLeave={leave}
           />
         )}
         {run?.status === "relic" && !showFaq && (
@@ -238,7 +249,7 @@ function Game({ onLanguage }: { onLanguage: (lang: Lang) => void }) {
             onLeave={leave}
           />
         )}
-        {run && run.status !== "relic" && (
+        {run && run.status !== "relic" && run.status !== "path" && (
           // Kept mounted behind the field guide so the selection and previews survive.
           <div style={{ display: showFaq ? "none" : "contents" }}>
             <Battle

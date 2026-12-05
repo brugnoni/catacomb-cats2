@@ -20,6 +20,10 @@ _Avoid_: Inventory screen, backpack
 A temporary bonus the player picks, one out of three on offer, at the start of a Run and after each Room before the boss. It lasts only for that Run, and some Relics trade a drawback for their bonus.
 _Avoid_: Trinket, perk, upgrade, buff
 
+**Path**:
+The choice before Room 1 and Room 2 between a normal path (the usual enemies, no extra reward) and a dangerous path (a harder enemy and a drawn reward: +30 gold or a full heal). The reward is shown before choosing and never re-rolls.
+_Avoid_: Route, branch
+
 **Basic attack**:
 The one fixed skill of a Companion (Claw strike, Valiant slash...), always carried into a Run.
 

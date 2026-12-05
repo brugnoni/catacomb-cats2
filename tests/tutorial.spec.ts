@@ -202,7 +202,11 @@ test("the button is unavailable during a real expedition", async ({ page }) => {
 // Relic offers have their own test; the rest start straight in the room.
 test.beforeEach(async ({ page }) => {
   await page.addInitScript(() => {
-    const w = window as unknown as { __CATACOMB_RELICS__?: boolean };
+    const w = window as unknown as {
+      __CATACOMB_RELICS__?: boolean;
+      __CATACOMB_PATHS__?: boolean;
+    };
     w.__CATACOMB_RELICS__ ??= false;
+    w.__CATACOMB_PATHS__ ??= false;
   });
 });

@@ -215,6 +215,9 @@
   gap: 14px;
   margin: 20px 0;
 }
+.relic-cards.path-cards {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
 .relic-cards button,
 .held-relics li {
   display: flex;

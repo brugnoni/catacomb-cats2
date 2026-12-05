@@ -12,7 +12,7 @@ A party of cats explores a dungeon turn by turn, and brings the loot back to cam
 
 There are five cats and the player picks three: Miso (Vanguard), Luna (Mystic), Pursian (Scout), Mei (Healer) and Tuntun (Brawler). **Internal ids do not follow the visible names** (Mei is `clover`, Pursian is `pip`, Tuntun is `ember`); never rename them, since equipment, Skins and saves depend on them.
 
-Flow: camp → three rooms → victory or defeat → camp. In The Catacombs the first room has two enemies, the second three, and the last The Hollow King with two companions.
+Flow: camp → three rooms (a path choice before Rooms 1 and 2) → victory or defeat → camp. In The Catacombs the first room has two enemies, the second three, and the last The Hollow King with two companions.
 
 ## Combat rules to preserve
 
@@ -102,6 +102,7 @@ Permanent progress gives no numbers (`docs/adr/0002-options-instead-of-numeric-p
 
 ## Rooms, rewards and saves
 
+- **Paths:** before Room 1 and Room 2 (not the boss) the Run stops on a path choice (`status: "path"`, `choosePath()`), before the Relic offer. The screen shows both teams and the dangerous reward. **Normal** is the usual team and no extra. **Dangerous** swaps one enemy for a harder one (`Expedition.dangerous`: Room 1 Moss slime becomes a Grave charger, Room 2 Spore imp becomes a Bone caller; fixed data, ticket 17 tunes them) and gives a reward drawn when the choice is shown (`Run.pathReward`, 50/50, own stream `Run.pathRng` seeded from the saved loot seed, so retreat and reload show the same paths and rewards): **+30 gold** (`PATH_GOLD`, added when the Room is cleared, so a defeat loses it; not multiplied by the Expedition) or a **full heal** (living cats go to full HP instead of the usual recovery; fallen ones still rise at 25%). `createRun` offers paths only with `options.paths` (the game turns them on; tests, the simulator and the tutorial leave them off).
 - Room rewards: 40, 60 and 80 gold (`ROOM_REWARD`), multiplied by the Expedition (x1 in The Catacombs).
 - Gold and Trinkets are **carried loot**, banked in full the moment the boss falls. Trinkets found mid-Run cannot be equipped yet.
 - A defeat pays 25% (`DEFEAT_GOLD_PCT`) of the Room gold of the cleared Rooms, rounded down: 0, 10 or 25 in The Catacombs. Duplicate-drop gold and Trinkets are lost. Retreat and reload pay nothing. `runPayout()` is the single rule; a Run is claimed once (`claimedRuns`).

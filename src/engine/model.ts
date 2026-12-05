@@ -165,8 +165,8 @@ export interface Run {
   room: number;
   /** Id of the Expedition this Run belongs to. */
   expedition: string;
-  /** "relic": a Relic must be picked before the room starts. */
-  status: "relic" | "combat" | "reward" | "victory" | "defeat";
+  /** "path": a path must be chosen, then "relic": a Relic must be picked, before the room starts. */
+  status: "path" | "relic" | "combat" | "reward" | "victory" | "defeat";
   /** Relics held in this Run, and the ones on offer. */
   relics: string[];
   offer: string[];
@@ -174,6 +174,14 @@ export interface Run {
   useRelics: boolean;
   /** Separate generator for Relic offers. */
   relicRng: number;
+  /** Paths are offered before Room 1 and Room 2 in this Run. */
+  usePaths: boolean;
+  /** Separate generator for path rewards. */
+  pathRng: number;
+  /** The reward the dangerous path of the pending or current Room gives. */
+  pathReward?: "gold" | "heal";
+  /** The current Room is on the dangerous path. */
+  dangerous?: true;
   log: string[];
   gold: number;
   /** Trinkets found in this Run, banked with the loot. */
@@ -203,6 +211,8 @@ export interface Run {
 export interface RunOptions {
   /** Offers a Relic before every room; off by default. */
   relics?: boolean;
+  /** Offers a normal or dangerous path before Room 1 and Room 2; off by default. */
+  paths?: boolean;
   /** Seeds Relic offers and drops apart from the combat seed. */
   lootSeed?: number;
   /** "off" (default) disables critical hits; "on" uses the base chance; a number fixes the chance. */
