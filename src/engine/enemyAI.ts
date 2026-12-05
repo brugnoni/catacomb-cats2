@@ -44,7 +44,9 @@ export function enemyIntent(run: Run, enemy: Unit): EnemyIntent | undefined {
   return {
     ...plan,
     label: INTENT_LABELS[plan.kind],
-    targetId: run.party.find((u) => u.hp > 0 && u.id === plan.targetId)?.id,
+    targetId: plan.mirageId
+      ? undefined
+      : run.party.find((u) => u.hp > 0 && u.id === plan.targetId)?.id,
   };
 }
 
@@ -83,7 +85,9 @@ export function resolveEnemies(run: Run) {
       const firstLine = run.log.length;
       const plan = actor.plan ?? planEnemyAction(run, actor);
       const ally = run.enemies.find((u) => u.hp > 0 && u.id === plan.allyId);
-      const hostile = ["attack", "curse", "charge", "slam"].includes(plan.kind);
+      const hostile =
+        (plan.kind === "attack" && !plan.mirageId) ||
+        ["curse", "charge", "slam"].includes(plan.kind);
       // A cat that fell before this turn is replaced now; an attack asks Taunt first.
       const victim = hostile
         ? (run.party.find((u) => u.hp > 0 && u.id === plan.targetId) ??
@@ -92,7 +96,23 @@ export function resolveEnemies(run: Run) {
             : undefined) ??
           pickLiving(run, run.party))
         : undefined;
-      if (plan.allyId && !ally) {
+      if (actor.burnTurns > 0) {
+        const lost = Math.min(actor.hp, actor.burn);
+        actor.hp -= lost;
+        actor.burnTurns--;
+        run.events.push({
+          type: "hit",
+          targetId: actor.id,
+          damage: lost,
+          absorbed: 0,
+        });
+        run.log.push(
+          `${actor.name} burns: ${lost} damage (${actor.hp}/${actor.maxHp} HP).`,
+        );
+      }
+      if (actor.hp <= 0) {
+        // It fell to the burn before it could act.
+      } else if (plan.allyId && !ally) {
         // A benefit is lost with its ally.
         run.log.push(`${actor.name} has no one left to help.`);
       } else if (plan.kind === "heal") {
@@ -135,6 +155,12 @@ export function resolveEnemies(run: Run) {
         hurt(run, actor, victim!, actor.abilities[0]!, SLAM_SCALE);
       } else if (plan.kind === "rally") {
         fury(run, actor, Math.max(0, 2 - actor.curse), 3);
+      } else if (plan.mirageId) {
+        const lured = run.enemies.find(
+          (u) => u.hp > 0 && u.id === plan.mirageId,
+        );
+        if (lured) hurt(run, actor, lured, actor.abilities[0]!);
+        else run.log.push(`${actor.name}'s attack finds no one.`);
       } else {
         hurt(run, actor, victim!, actor.abilities[0]!);
       }

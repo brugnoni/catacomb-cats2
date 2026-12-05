@@ -10,12 +10,20 @@ export interface Ability {
     | "fury"
     | "heal"
     | "taunt"
+    | "counter"
     | "ap"
     | "heal-all"
     | "cleave"
     | "pierce"
     | "line"
-    | "revive";
+    | "revive"
+    | "burn"
+    | "roar"
+    | "mirage"
+    | "mark"
+    | "finish"
+    | "smoke"
+    | "ward";
   turnLimit?: number;
   roomLimit?: number;
   cooldownTurns?: number;
@@ -33,7 +41,8 @@ export const isDamaging = (ability: Ability): boolean =>
   !ability.effect ||
   ability.effect === "pierce" ||
   ability.effect === "cleave" ||
-  ability.effect === "line";
+  ability.effect === "line" ||
+  ability.effect === "finish";
 
 /** Damage shares of Dagger line: the target, the enemy behind it, and the next one. */
 export const LINE_FALLOFF = [1, 0.5, 0.35] as const;
@@ -87,12 +96,21 @@ export interface Unit {
   armor: number;
   reflect: number;
   reflectTurns: number;
+  /** Damage taken at the start of each of its next turns, and how many remain. */
+  burn: number;
+  burnTurns: number;
+  /** Smoke bomb: the next attack against this unit misses. */
+  smoke?: true;
+  /** Recoveries still to come from Bramble ward. */
+  wardTurns: number;
   color: string;
   cooldowns: Record<string, number>;
   /** From the Trinket worn; 0 without one (see TrinketBonus). */
   lowHpAttack: number;
   thorns: number;
   roomHeal: number;
+  /** Enemy only: Lunar mark, +3 damage per hit until the round ends. */
+  marked?: boolean;
   /** Enemy only: what it declared for this round; gone once it has acted. */
   plan?: EnemyPlan;
   /** Cat a wound-up heavy blow is aimed at, until it lands. */
@@ -166,6 +184,8 @@ export interface Run {
   uses: Record<string, number>;
   roomUses: Record<string, number>;
   tauntId?: string;
+  /** Damage every enemy deals less until the round ends (War roar). */
+  roar?: number;
   /** Percent chance that a cat's hit or heal is critical. */
   critChance: number;
   /** Percent chance that an enemy's hit or heal is critical. */
@@ -214,6 +234,10 @@ export interface EnemyPlan {
   allyId?: string;
   /** Taunt moved this attack onto its target. */
   redirected?: boolean;
+  /** Mirage sent this attack to that enemy instead of a cat. */
+  mirageId?: string;
+  /** A blow to the whole team, which Mirage cannot bend. */
+  wide?: boolean;
 }
 
 /** A plan as shown to the player; targetId is undefined once that cat has fallen. */

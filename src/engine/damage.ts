@@ -3,6 +3,9 @@ import { type Ability, type Unit, type Run, type DamagePreview } from "./model";
 import { rollCrit, rollAvoid } from "./state";
 import { abilityPower } from "./abilities";
 
+/** Extra damage per hit on an enemy under Lunar mark. */
+export const LUNAR_MARK = 3;
+
 /**
  * What a hit would do. `scale` shrinks the hit (Dagger line) and `crit` makes it
  * critical. Piercing hits ignore armor and Guard shields entirely.
@@ -16,7 +19,9 @@ export function damagePreview(
   crit = false,
   base = abilityPower(run, actor, ability),
 ): DamagePreview {
-  const scaled = scale === 1 ? base : Math.round(base * scale);
+  const scaled =
+    (scale === 1 ? base : Math.round(base * scale)) +
+    (target.marked ? LUNAR_MARK : 0);
   const power = crit ? Math.ceil(scaled * CRIT_MULTIPLIER) : scaled;
   const pierce = ability.effect === "pierce";
   const armor = pierce ? 0 : Math.min(target.armor, power);
@@ -40,6 +45,14 @@ export function hurt(
   scale = 1,
   base?: number,
 ) {
+  if (target.smoke) {
+    delete target.smoke;
+    run.events.push({ type: "avoid", targetId: target.id, kind: "miss" });
+    run.log.push(
+      `${actor.name}'s attack is lost in the smoke around ${target.name}.`,
+    );
+    return;
+  }
   const avoided = rollAvoid(run, target);
   if (avoided) {
     run.events.push({ type: "avoid", targetId: target.id, kind: avoided });

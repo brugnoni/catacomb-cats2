@@ -22,7 +22,7 @@ describe("skill pool", () => {
   it("takes only the basic attack and the free skills into a new Run", () => {
     const p = initialProgress();
     expect(skillsOf(p, "miso")).toEqual(["strike", "guard", "taunt"]);
-    expect(skillsOf(p, "luna")).toEqual(["strike", "fury", "surge"]);
+    expect(skillsOf(p, "luna")).toEqual(["strike", "fury", "mirage"]);
     expect(skillsOf(p, "pip")).toEqual(["strike", "line", "pierce"]);
     expect(skillsOf(p, "clover")).toEqual(["strike", "heal", "revive"]);
     expect(skillsOf(p, "ember")).toEqual(["strike", "slam", "cleave"]);

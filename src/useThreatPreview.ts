@@ -64,17 +64,20 @@ export function useThreatPreview(
       if ((showAll && !phasing) || related) {
         const cat = run.party.find((unit) => unit.id === intent.targetId);
         const ally = run.enemies.find((unit) => unit.id === intent.allyId);
-        const tag = cat
-          ? {
-              text: t(cat.name),
-              friendly: false,
-            }
-          : ally
+        const lured = run.enemies.find((unit) => unit.id === intent.mirageId);
+        const tag = lured
+          ? { text: t(lured.name), friendly: false }
+          : cat
             ? {
-                text: t(ally.name),
-                friendly: true,
+                text: t(cat.name),
+                friendly: false,
               }
-            : undefined;
+            : ally
+              ? {
+                  text: t(ally.name),
+                  friendly: true,
+                }
+              : undefined;
         arrowEntries.push({ enemyId: enemy.id, intent, tag });
       }
     }

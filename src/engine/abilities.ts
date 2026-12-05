@@ -62,8 +62,14 @@ export function abilityUnavailableReason(
 export function abilityPower(run: Run, actor: Unit, ability: Ability): number {
   if (
     ability.effect === "taunt" ||
+    ability.effect === "counter" ||
     ability.effect === "ap" ||
-    ability.effect === "revive"
+    ability.effect === "revive" ||
+    ability.effect === "roar" ||
+    ability.effect === "mirage" ||
+    ability.effect === "mark" ||
+    ability.effect === "smoke" ||
+    ability.effect === "ward"
   )
     return ability.power;
   const damaging = isDamaging(ability);
@@ -73,7 +79,8 @@ export function abilityPower(run: Run, actor: Unit, ability: Ability): number {
     inspired +
     (damaging && actor.hp * 2 < actor.maxHp ? actor.lowHpAttack : 0) +
     (damaging && run.party.some((u) => u.id === actor.id) ? run.bonus : 0);
-  return Math.max(0, ability.power + bonus - actor.curse);
+  const roared = run.party.some((u) => u.id === actor.id) ? 0 : (run.roar ?? 0);
+  return Math.max(0, ability.power + bonus - actor.curse - roared);
 }
 
 export function abilityTargetUnavailableReason(
@@ -117,6 +124,19 @@ export function abilityTargetUnavailableReason(
       target.guard
   )
     return "Guard is already at full duration";
+  if (ability.effect === "mirage") {
+    if (run.enemies.filter((u) => u.hp > 0).length < 2)
+      return "Mirage needs a second living enemy";
+    const { plan } = target;
+    if (plan?.kind !== "attack" || plan.wide || plan.mirageId)
+      return "Mirage needs a single announced attack";
+  }
+  if (ability.effect === "mark" && target.marked)
+    return "Already marked this round";
+  if (ability.effect === "finish" && target.hp * 100 >= target.maxHp * 40)
+    return "Only an enemy below 40% HP";
+  if (ability.effect === "smoke" && target.smoke)
+    return "Already hidden in smoke";
   if (ability.effect === "fury" && target.furyTurns >= 3)
     return "Inspired is already at full duration";
   return undefined;

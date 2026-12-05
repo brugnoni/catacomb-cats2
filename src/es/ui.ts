@@ -187,12 +187,23 @@ export const UI: Record<string, string> = {
     "Inflige {power} de daño a todos los enemigos.",
   "Heal 1 ally for {power} HP.": "Cura a 1 aliado {power} PV.",
   "Also lifts a curse.": "También quita una maldición.",
+  "Heal 1 ally for {power} HP at the start of each of its next 2 turns.":
+    "Cura a 1 aliado {power} PV al inicio de cada uno de sus 2 próximos turnos.",
+  "Also returns 3 damage to attackers while it lasts.":
+    "También devuelve 3 de daño a quien lo ataque mientras dure.",
   "Also lifts curses.": "También quita las maldiciones.",
   "Heal all living allies for {power} HP each.":
     "Cura a todos los aliados vivos {power} PV a cada uno.",
   "Revive a fallen ally at {pct}% max HP.":
     "Revive a un aliado caído con el {pct}% de PV máx.",
   "They act next round.": "Actúa en la próxima ronda.",
+  "Shield all living allies for {power}. Lasts {turns}.":
+    "Protege a todos los aliados vivos con {power} de escudo. Dura {turns}.",
+  "Never lowers a stronger shield.": "Nunca reduce un escudo más fuerte.",
+  "Attackers take {power} damage back until this cat’s next turn.":
+    "Quien lo ataque recibe {power} de daño hasta el próximo turno de este gato.",
+  "Only hits that deal damage are returned.":
+    "Solo se devuelven los golpes que causan daño.",
   "Shield 1 ally for {power}. Lasts {turns}.":
     "Protege a 1 aliado con {power} de escudo. Dura {turns}.",
   "Refreshing this ability restores full shield and duration (does not stack).":
@@ -203,8 +214,20 @@ export const UI: Record<string, string> = {
     "Renovar esta habilidad restaura la duración (no se acumula).",
   "Enemies attack this cat until its next turn.":
     "Los enemigos atacan a este gato hasta su próximo turno.",
-  "Gain +{power} AP now and each round in this room.":
-    "Gana +{power} PA ahora y en cada ronda de esta sala.",
+  "Burn 1 enemy: {power} damage at the start of each of its next 2 turns.":
+    "Quema a 1 enemigo: {power} de daño al inicio de cada uno de sus próximos 2 turnos.",
+  "Burning again renews it (does not stack).":
+    "Quemar de nuevo la renueva (no se acumula).",
+  "Every enemy deals {power} less damage until the round ends.":
+    "Cada enemigo hace {power} de daño menos hasta que acabe la ronda.",
+  "Gain +{power} AP in the current round only.":
+    "Gana +{power} PA solo en la ronda actual.",
+  "An announced attack of 1 enemy lands on another enemy.":
+    "El ataque anunciado de 1 enemigo cae sobre otro enemigo.",
+  "Not against a blow to the whole team.":
+    "No sirve contra un golpe a todo el equipo.",
+  "1 enemy takes +{power} damage per hit until the round ends.":
+    "1 enemigo recibe +{power} de daño por golpe hasta que termine la ronda.",
   "Deal {power} damage to 1 enemy.": "Inflige {power} de daño a 1 enemigo.",
   "Ready in {turns}": "Listo en {turns}",
   "Cooldown: {turns}": "Enfriamiento: {turns}",
@@ -214,6 +237,9 @@ export const UI: Record<string, string> = {
   Guard: "Guardia",
   Inspired: "Inspirado",
   Reflect: "Reflejo",
+  Burn: "Quemadura",
+  "Takes {n} damage at the start of each of its turns. Lasts {turns}.":
+    "Recibe {n} de daño al inicio de cada uno de sus turnos. Dura {turns}.",
   Taunt: "Provocación",
   active: "activo",
   "Active effects on {name}": "Efectos activos en {name}",

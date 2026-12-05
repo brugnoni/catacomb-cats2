@@ -342,21 +342,6 @@ describe("signature mechanics", () => {
     expect(currentUnit(r)?.id).toBe("miso");
     expect(r.tauntId).toBeUndefined();
   });
-  it("Moonwell pays1 gives2 AP plus persistent roomcapacity and cannot repeat or scale", () => {
-    let r = turnOf("luna");
-    const a = r.party[0]!.abilities[2]!;
-    expect(abilityTargetUnavailableReason(r, a, "luna")).toBeUndefined();
-    r = act(r, "surge", "luna");
-    expect(r.ap).toBe(7);
-    expect(r.maxAp).toBe(8);
-    expect(abilityUnavailableReason(r, a)).toBeTruthy();
-    expect(act(r, "surge", "luna")).toBe(r);
-    for (let i = 0; i < 20 && r.round === 1; i++) r = endTurn(r);
-    expect(r.ap).toBe(8);
-    r = nextRoom(clear(r));
-    expect(r.maxAp).toBe(6);
-    expect(r.roomUses).toEqual({});
-  });
   it("area heal restores all living allies without reviving fallen cats once perturn", () => {
     let r = turnOf("clover");
     r.party[0]!.hp -= 10;
@@ -479,7 +464,7 @@ describe("revival, inspiration and safe targeting regressions", () => {
     expect(wiped.status).toBe("defeat");
     expect(wiped.party.every((c) => c.hp === 0)).toBe(true);
   });
-  it("Inspired improves actual healing and shields and cannot boost itself or Moonwell", () => {
+  it("Inspired improves actual healing and shields and cannot boost itself", () => {
     let r = turnOf("clover");
     r.party[0]!.fury = 2;
     r.party[0]!.furyTurns = 3;
@@ -504,13 +489,6 @@ describe("revival, inspiration and safe targeting regressions", () => {
         mage,
         luna,
         luna.abilities.find((a) => a.id === "fury")!,
-      ),
-    ).toBe(2);
-    expect(
-      abilityPower(
-        mage,
-        luna,
-        luna.abilities.find((a) => a.id === "surge")!,
       ),
     ).toBe(2);
   });

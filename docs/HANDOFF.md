@@ -27,6 +27,7 @@ Flow: camp → three rooms → victory or defeat → camp. In The Catacombs the 
 - Single-target healing is refused on a full-HP cat; group healing when every living ally is full.
 - **Curse** lowers the damage, healing and shields the cursed cat gives **and** the healing, shields and Inspired it receives (minimum 0). It lasts two of that cat's turns; a new one refreshes the duration and the stronger penalty stays, never added.
 - **Mei lifts curses:** Healing purr and Circle of renewal clear the curse on whom they heal, and can be cast on a cursed ally at full HP.
+- **Bramble ward** (`wardTurns`, plus `reflect` 3 for 2 turns): counts only the warded ally's own turns, like Guard. Each recovery is 4 HP minus any curse, never above maximum HP, and lifts the curse like other healing; Inspired does not change it. A recast renews and never stacks. Reflection ends when the second recovery happens.
 - **Lifesteal:** Flame paw, Sweeping embers and Dagger line heal the caster for 30% of the damage that reaches HP, per target, rounded up, never from armor or shields nor above maximum HP. Critical hits do not raise the percentage.
 - **Piercing (Needle strike)** ignores armor and Guard and spends no shield.
 - **Dagger line** (1 AP, power 5, once per turn, cooldown 1): hits the target for 100%, the next living enemy to its right for 50% and the one after for 35% (`LINE_FALLOFF`). Armor and shields reduce each hit. It never hits enemies in front of the target.
@@ -52,27 +53,38 @@ Flow: camp → three rooms → victory or defeat → camp. In The Catacombs the 
 
 Each Companion has a fixed **basic attack** (always carried) and a **skill pool**. The player equips two skills of the pool; the rest are unlocked with 120 gold (`SKILL_PRICE`). Only the basic attack and the two equipped skills appear in a Run. Equipping puts an owned skill in place of an equipped one, so a Companion always has exactly two. Buying does not equip. Purchases and choices are saved (`boughtSkills`, `skills`); a missing or unusable entry falls back to the free pair. A Relic about a skill is offered only while some party Companion has it equipped (`Relic.skills`). Pools are not full yet; the rest arrive in later tickets.
 
-| Cat     | Theme            | Basic attack  | Free                               | Bought (120 gold) |
-| ------- | ---------------- | ------------- | ---------------------------------- | ----------------- |
-| Miso    | Knight           | Valiant slash | Nine lives, Stand behind me        |                   |
-| Luna    | Moon             | Moon bolt     | Moon blessing, Moonwell            |                   |
-| Pursian | Rogue            | Claw strike   | Dagger line, Needle strike         |                   |
-| Mei     | Herbs and hearth | Thorn swipe   | Healing purr, Return to the hearth | Circle of renewal |
-| Tuntun  | Fire             | Cinder jab    | Flame paw, Sweeping embers         |                   |
+| Cat     | Theme            | Basic attack  | Free                               | Bought (120 gold)               |
+| ------- | ---------------- | ------------- | ---------------------------------- | ------------------------------- |
+| Miso    | Knight           | Valiant slash | Nine lives, Stand behind me        | Shield wall, Counter stance     |
+| Luna    | Moon             | Moon bolt     | Moon blessing, Mirage              | Moonwell, Lunar mark            |
+| Pursian | Rogue            | Claw strike   | Dagger line, Needle strike         | Finisher, Smoke bomb            |
+| Mei     | Herbs and hearth | Thorn swipe   | Healing purr, Return to the hearth | Circle of renewal, Bramble ward |
+| Tuntun  | Fire             | Cinder jab    | Flame paw, Sweeping embers         | Scorch, War roar                |
 
-| Skill                | Limits                                                                   |
-| -------------------- | ------------------------------------------------------------------------ |
-| Stand behind me      | Taunt, 2 AP, once per turn.                                              |
-| Moonwell             | 1 AP, +2 current AP and +2 maximum per round for that room, once a room. |
-| Circle of renewal    | Heals all living allies, 3 AP, once per turn, no cooldown.               |
-| Return to the hearth | Revives a fallen ally at 60% HP, rounded up, 3 AP.                       |
-| Needle strike        | 2 AP, ignores armor and shields, once per turn.                          |
-| Sweeping embers      | 3 AP, power 8, all living enemies, once per turn, cooldown 1.            |
+| Skill                | Limits                                                                                                                                                                                                                                                |
+| -------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Stand behind me      | Taunt, 2 AP, once per turn.                                                                                                                                                                                                                           |
+| Shield wall          | 2 AP, once per turn: a 4 shield on every living ally; never lowers a stronger shield (like a taunt shield).                                                                                                                                           |
+| Counter stance       | 1 AP, once per turn: until Miso's next turn, each attack that damages him returns 4 damage to the attacker (the existing reflection: applied directly, never reflected again; a fully absorbed hit returns nothing).                                  |
+| Moonwell             | 1 AP, +2 AP in the current round only (the next round starts at 6 again), once a room.                                                                                                                                                                |
+| Mirage               | 2 AP, once per turn: an announced single attack of one enemy lands on the next living enemy (`plan.mirageId`); refused with one living enemy, a plan that is not an attack, or a whole-team blow (`plan.wide`). `enemyIntent()` shows the new target. |
+| Lunar mark           | 1 AP, once per turn: one enemy takes +3 damage per hit (`LUNAR_MARK`, in previews too) until the round ends.                                                                                                                                          |
+| Circle of renewal    | Heals all living allies, 3 AP, once per turn, no cooldown.                                                                                                                                                                                            |
+| Bramble ward         | 2 AP, once per turn: the ally recovers 4 HP at the start of each of its next 2 turns and returns 3 damage to attackers until the second one starts.                                                                                                   |
+| Return to the hearth | Revives a fallen ally at 60% HP, rounded up, 3 AP.                                                                                                                                                                                                    |
+| Needle strike        | 2 AP, ignores armor and shields, once per turn.                                                                                                                                                                                                       |
+| Finisher             | 2 AP, 18 damage, only on an enemy below 40% HP (refused otherwise, nothing spent), once per turn.                                                                                                                                                     |
+| Smoke bomb           | 2 AP, once per turn, cooldown 2: the next attack against a chosen ally misses (`Unit.smoke`, shown as a Smoke badge, consumed by one attack, cleared when a room starts). Refused on an ally already hidden.                                          |
+| Scorch               | 2 AP, once per turn: 6 damage at the start of each of the target's next 2 turns.                                                                                                                                                                      |
+| War roar             | 2 AP, once per turn, cooldown 1: every enemy deals 3 less damage until the round ends.                                                                                                                                                                |
+| Sweeping embers      | 3 AP, power 8, all living enemies, once per turn, cooldown 1.                                                                                                                                                                                         |
 
 - **Only Mei's revive has a two-turn cooldown**, not shared with her heals. Used on turn N, it is blocked on N+1 and N+2. The revived cat acts from the next round.
 - **Tuntun:** Cinder jab has no cooldown. Flame paw (power 24, 3 AP) has cooldown 1 and must deal more damage per AP than repeating Cinder jab (tested).
+- **Scorch** burns directly from HP (armor and Guard do not stop it), at the start of the enemy's turn before it acts, so a burn can kill it and the Room ends as usual. Burning again renews the 2 turns, never stacks. **War roar** applies to enemy damage only (floor 0), also in the intent preview; it ends when the round counter advances or a new Room starts.
 - Cooldowns count the owner's turn starts and reset between rooms.
 - Nine lives costs 1 AP.
+- **Shield stance** reads its duration from whichever of Miso's equipped skills is a shield (Nine lives, Stand behind me or Shield wall), so it and the Pocket lantern still work without Nine lives.
 
 Base HP: Miso 40, Luna 30, Pursian 40, Mei 36, Tuntun 42. Tuntun's initiative is 12.
 
