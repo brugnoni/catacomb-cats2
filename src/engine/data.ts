@@ -198,6 +198,15 @@ export const CATS: Cat[] = [
         turnLimit: 1,
         cooldownTurns: 2,
       },
+      {
+        id: "bramble",
+        name: "Bramble ward",
+        cost: 2,
+        power: 4,
+        target: "ally",
+        effect: "ward",
+        turnLimit: 1,
+      },
     ],
   },
   {

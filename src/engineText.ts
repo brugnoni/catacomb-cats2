@@ -50,6 +50,18 @@ export const RULES: [RegExp, string][] = [
   [/^(.+)'s Guard fades\.$/, "{1}'s Guard fades."],
   [/^(.+) is no longer cursed\.$/, "{1} is no longer cursed."],
   [/^(.+) lifts the curse on (.+)\.$/, "{1} lifts the curse on {2}."],
+  [
+    /^(.+) is warded: recovers (\d+) HP and returns (\d+) damage for (\d+) turns\.$/,
+    "{1} is warded: recovers {2} HP and returns {3} damage for {4} turns.",
+  ],
+  [
+    /^(.+) recovers (\d+) HP from the Bramble ward \((\d+)\/(\d+) HP\)\.$/,
+    "{1} recovers {2} HP from the Bramble ward ({3}/{4} HP).",
+  ],
+  [
+    /^The Bramble ward lifts the curse on (.+)\.$/,
+    "The Bramble ward lifts the curse on {1}.",
+  ],
   [/^(.+) has no one left to help\.$/, "{1} has no one left to help."],
   [
     /^(.+)'s taunt ends at the start of their turn\.$/,

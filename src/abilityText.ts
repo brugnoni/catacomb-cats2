@@ -21,6 +21,7 @@ function kindOf(ability: Ability): AbilityKind {
     case "heal":
     case "heal-all":
     case "revive":
+    case "ward":
       return "heal";
     case "guard":
       return "shield";
@@ -129,6 +130,14 @@ function textOf(
           pct: ability.power,
         }),
         note: t("They act next round."),
+      };
+    case "ward":
+      return {
+        text: t(
+          "Heal 1 ally for {power} HP at the start of each of its next 2 turns.",
+          { power },
+        ),
+        note: t("Also returns 3 damage to attackers while it lasts."),
       };
     case "guard":
       if (ability.target === "all-allies")

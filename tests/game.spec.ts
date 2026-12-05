@@ -1077,7 +1077,7 @@ test("the field guide has two sections and shows skills as cards", async ({
   await expect(skills("Miso")).toContainText("Valiant slash");
   const basics = [await skills("Miso").locator("li span").first().innerText()];
   for (const [cat, count] of [
-    ["Mei", 4],
+    ["Mei", 5],
     ["Tuntun", 3],
     ["Pursian", 5],
     ["Luna", 5],

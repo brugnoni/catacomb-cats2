@@ -20,7 +20,8 @@ export interface Ability {
     | "mirage"
     | "mark"
     | "finish"
-    | "smoke";
+    | "smoke"
+    | "ward";
   turnLimit?: number;
   roomLimit?: number;
   cooldownTurns?: number;
@@ -95,6 +96,8 @@ export interface Unit {
   reflectTurns: number;
   /** Smoke bomb: the next attack against this unit misses. */
   smoke?: true;
+  /** Recoveries still to come from Bramble ward. */
+  wardTurns: number;
   color: string;
   cooldowns: Record<string, number>;
   /** From the Trinket worn; 0 without one (see TrinketBonus). */

@@ -15,6 +15,7 @@ export function statusFields() {
     armor: 0,
     reflect: 0,
     reflectTurns: 0,
+    wardTurns: 0,
     cooldowns: {},
     lowHpAttack: 0,
     thorns: 0,

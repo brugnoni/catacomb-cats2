@@ -23,6 +23,7 @@ export const GAME: Record<string, string> = {
   "Thorn swipe": "Zarpazo de espina",
   "Healing purr": "Ronroneo sanador",
   "Circle of renewal": "Círculo de renovación",
+  "Bramble ward": "Protección de zarzas",
   "Return to the hearth": "Regreso al hogar",
   "Cinder jab": "Jab de brasa",
   "Flame paw": "Garra de fuego",
@@ -156,6 +157,12 @@ export const GAME: Record<string, string> = {
   "{1}'s Guard fades.": "La Guardia de {1} se desvanece.",
   "{1} is no longer cursed.": "{1} ya no sufre la maldición.",
   "{1} lifts the curse on {2}.": "{1} libera a {2} de la maldición.",
+  "{1} is warded: recovers {2} HP and returns {3} damage for {4} turns.":
+    "{1} queda protegido: recupera {2} PV y devuelve {3} de daño durante {4} turnos.",
+  "{1} recovers {2} HP from the Bramble ward ({3}/{4} HP).":
+    "{1} recupera {2} PV por la protección de zarzas ({3}/{4} PV).",
+  "The Bramble ward lifts the curse on {1}.":
+    "La protección de zarzas libera a {1} de la maldición.",
   "{1}'s taunt ends at the start of their turn.":
     "La provocación de {1} termina al inicio de su turno.",
   "{1} restores a {2} shield for {3} turns.":

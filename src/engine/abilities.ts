@@ -67,7 +67,8 @@ export function abilityPower(run: Run, actor: Unit, ability: Ability): number {
     ability.effect === "revive" ||
     ability.effect === "mirage" ||
     ability.effect === "mark" ||
-    ability.effect === "smoke"
+    ability.effect === "smoke" ||
+    ability.effect === "ward"
   )
     return ability.power;
   const damaging = isDamaging(ability);

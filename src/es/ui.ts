@@ -187,6 +187,10 @@ export const UI: Record<string, string> = {
     "Inflige {power} de daño a todos los enemigos.",
   "Heal 1 ally for {power} HP.": "Cura a 1 aliado {power} PV.",
   "Also lifts a curse.": "También quita una maldición.",
+  "Heal 1 ally for {power} HP at the start of each of its next 2 turns.":
+    "Cura a 1 aliado {power} PV al inicio de cada uno de sus 2 próximos turnos.",
+  "Also returns 3 damage to attackers while it lasts.":
+    "También devuelve 3 de daño a quien lo ataque mientras dure.",
   "Also lifts curses.": "También quita las maldiciones.",
   "Heal all living allies for {power} HP each.":
     "Cura a todos los aliados vivos {power} PV a cada uno.",

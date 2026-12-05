@@ -29,6 +29,7 @@ import {
   advance,
   guard,
   fury,
+  ward,
 } from "./state";
 import {
   abilityUses,
@@ -189,6 +190,7 @@ export function applyAbility(
       `${actor.name} braces: attackers take ${power} damage back until their next turn.`,
     );
   } else if (ability.effect === "fury") fury(run, target, power);
+  else if (ability.effect === "ward") ward(run, target);
   else if (ability.effect === "smoke") {
     target.smoke = true;
     run.log.push(`${target.name} is hidden in smoke: the next attack misses.`);

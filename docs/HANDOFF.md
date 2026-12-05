@@ -27,6 +27,7 @@ Flow: camp → three rooms → victory or defeat → camp. In The Catacombs the 
 - Single-target healing is refused on a full-HP cat; group healing when every living ally is full.
 - **Curse** lowers the damage, healing and shields the cursed cat gives **and** the healing, shields and Inspired it receives (minimum 0). It lasts two of that cat's turns; a new one refreshes the duration and the stronger penalty stays, never added.
 - **Mei lifts curses:** Healing purr and Circle of renewal clear the curse on whom they heal, and can be cast on a cursed ally at full HP.
+- **Bramble ward** (`wardTurns`, plus `reflect` 3 for 2 turns): counts only the warded ally's own turns, like Guard. Each recovery is 4 HP minus any curse, never above maximum HP, and lifts the curse like other healing; Inspired does not change it. A recast renews and never stacks. Reflection ends when the second recovery happens.
 - **Lifesteal:** Flame paw, Sweeping embers and Dagger line heal the caster for 30% of the damage that reaches HP, per target, rounded up, never from armor or shields nor above maximum HP. Critical hits do not raise the percentage.
 - **Piercing (Needle strike)** ignores armor and Guard and spends no shield.
 - **Dagger line** (1 AP, power 5, once per turn, cooldown 1): hits the target for 100%, the next living enemy to its right for 50% and the one after for 35% (`LINE_FALLOFF`). Armor and shields reduce each hit. It never hits enemies in front of the target.
@@ -51,13 +52,13 @@ Flow: camp → three rooms → victory or defeat → camp. In The Catacombs the 
 
 Each Companion has a fixed **basic attack** (always carried) and a **skill pool**. The player equips two skills of the pool; the rest are unlocked with 120 gold (`SKILL_PRICE`). Only the basic attack and the two equipped skills appear in a Run. Equipping puts an owned skill in place of an equipped one, so a Companion always has exactly two. Buying does not equip. Purchases and choices are saved (`boughtSkills`, `skills`); a missing or unusable entry falls back to the free pair. A Relic about a skill is offered only while some party Companion has it equipped (`Relic.skills`). Pools are not full yet; the rest arrive in later tickets.
 
-| Cat     | Theme            | Basic attack  | Free                               | Bought (120 gold)           |
-| ------- | ---------------- | ------------- | ---------------------------------- | --------------------------- |
-| Miso    | Knight           | Valiant slash | Nine lives, Stand behind me        | Shield wall, Counter stance |
-| Luna    | Moon             | Moon bolt     | Moon blessing, Mirage              | Moonwell, Lunar mark        |
-| Pursian | Rogue            | Claw strike   | Dagger line, Needle strike         | Finisher, Smoke bomb        |
-| Mei     | Herbs and hearth | Thorn swipe   | Healing purr, Return to the hearth | Circle of renewal           |
-| Tuntun  | Fire             | Cinder jab    | Flame paw, Sweeping embers         |                             |
+| Cat     | Theme            | Basic attack  | Free                               | Bought (120 gold)               |
+| ------- | ---------------- | ------------- | ---------------------------------- | ------------------------------- |
+| Miso    | Knight           | Valiant slash | Nine lives, Stand behind me        | Shield wall, Counter stance     |
+| Luna    | Moon             | Moon bolt     | Moon blessing, Mirage              | Moonwell, Lunar mark            |
+| Pursian | Rogue            | Claw strike   | Dagger line, Needle strike         | Finisher, Smoke bomb            |
+| Mei     | Herbs and hearth | Thorn swipe   | Healing purr, Return to the hearth | Circle of renewal, Bramble ward |
+| Tuntun  | Fire             | Cinder jab    | Flame paw, Sweeping embers         |                                 |
 
 | Skill                | Limits                                                                                                                                                                                                                                                |
 | -------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -68,6 +69,7 @@ Each Companion has a fixed **basic attack** (always carried) and a **skill pool*
 | Mirage               | 2 AP, once per turn: an announced single attack of one enemy lands on the next living enemy (`plan.mirageId`); refused with one living enemy, a plan that is not an attack, or a whole-team blow (`plan.wide`). `enemyIntent()` shows the new target. |
 | Lunar mark           | 1 AP, once per turn: one enemy takes +3 damage per hit (`LUNAR_MARK`, in previews too) until the round ends.                                                                                                                                          |
 | Circle of renewal    | Heals all living allies, 3 AP, once per turn, no cooldown.                                                                                                                                                                                            |
+| Bramble ward         | 2 AP, once per turn: the ally recovers 4 HP at the start of each of its next 2 turns and returns 3 damage to attackers until the second one starts.                                                                                                   |
 | Return to the hearth | Revives a fallen ally at 60% HP, rounded up, 3 AP.                                                                                                                                                                                                    |
 | Needle strike        | 2 AP, ignores armor and shields, once per turn.                                                                                                                                                                                                       |
 | Finisher             | 2 AP, 18 damage, only on an enemy below 40% HP (refused otherwise, nothing spent), once per turn.                                                                                                                                                     |
