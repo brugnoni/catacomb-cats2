@@ -68,7 +68,7 @@ export const CATS: Cat[] = [
     color: "#a99bea",
     hp: 30,
     initiative: 15,
-    free: ["fury", "surge"],
+    free: ["fury", "mirage"],
     abilities: [
       { ...strike, name: "Moon bolt", power: 5 },
       {
@@ -81,6 +81,15 @@ export const CATS: Cat[] = [
         turnLimit: 1,
       },
       {
+        id: "mirage",
+        name: "Mirage",
+        cost: 2,
+        power: 0,
+        target: "enemy",
+        effect: "mirage",
+        turnLimit: 1,
+      },
+      {
         id: "surge",
         name: "Moonwell",
         cost: 1,
@@ -88,6 +97,15 @@ export const CATS: Cat[] = [
         target: "self",
         effect: "ap",
         roomLimit: 1,
+        turnLimit: 1,
+      },
+      {
+        id: "mark",
+        name: "Lunar mark",
+        cost: 1,
+        power: 3,
+        target: "enemy",
+        effect: "mark",
         turnLimit: 1,
       },
     ],

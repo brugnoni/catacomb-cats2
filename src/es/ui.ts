@@ -210,8 +210,14 @@ export const UI: Record<string, string> = {
     "Renovar esta habilidad restaura la duración (no se acumula).",
   "Enemies attack this cat until its next turn.":
     "Los enemigos atacan a este gato hasta su próximo turno.",
-  "Gain +{power} AP now and each round in this room.":
-    "Gana +{power} PA ahora y en cada ronda de esta sala.",
+  "Gain +{power} AP in the current round only.":
+    "Gana +{power} PA solo en la ronda actual.",
+  "An announced attack of 1 enemy lands on another enemy.":
+    "El ataque anunciado de 1 enemigo cae sobre otro enemigo.",
+  "Not against a blow to the whole team.":
+    "No sirve contra un golpe a todo el equipo.",
+  "1 enemy takes +{power} damage per hit until the round ends.":
+    "1 enemigo recibe +{power} de daño por golpe hasta que termine la ronda.",
   "Deal {power} damage to 1 enemy.": "Inflige {power} de daño a 1 enemigo.",
   "Ready in {turns}": "Listo en {turns}",
   "Cooldown: {turns}": "Enfriamiento: {turns}",

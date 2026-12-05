@@ -16,7 +16,9 @@ export interface Ability {
     | "cleave"
     | "pierce"
     | "line"
-    | "revive";
+    | "revive"
+    | "mirage"
+    | "mark";
   turnLimit?: number;
   roomLimit?: number;
   cooldownTurns?: number;
@@ -94,6 +96,8 @@ export interface Unit {
   lowHpAttack: number;
   thorns: number;
   roomHeal: number;
+  /** Enemy only: Lunar mark, +3 damage per hit until the round ends. */
+  marked?: boolean;
   /** Enemy only: what it declared for this round; gone once it has acted. */
   plan?: EnemyPlan;
 }
@@ -205,6 +209,10 @@ export interface EnemyPlan {
   allyId?: string;
   /** Taunt moved this attack onto its target. */
   redirected?: boolean;
+  /** Mirage sent this attack to that enemy instead of a cat. */
+  mirageId?: string;
+  /** A blow to the whole team, which Mirage cannot bend. */
+  wide?: boolean;
 }
 
 /** A plan as shown to the player; targetId is undefined once that cat has fallen. */

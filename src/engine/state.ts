@@ -197,6 +197,7 @@ export function advance(run: Run) {
   run.turn++;
   if (run.turn >= run.order.length) {
     run.round++;
+    for (const e of run.enemies) delete e.marked;
     run.ap = run.maxAp;
     setOrder(run);
     planRound(run);

@@ -112,9 +112,18 @@ export const RULES: [RegExp, string][] = [
     "{1} taunts: enemies attack this cat until its next turn.",
   ],
   [
-    /^(.+) expands the reservoir: \+2 current and maximum shared AP for this room \((\d+)\/(\d+) AP after the 1 AP cost\)\.$/,
-    "{1} expands the reservoir: +2 current and maximum shared AP for this room ({2}/{3} AP after the 1 AP cost).",
+    /^(.+) opens the Moonwell: \+(\d+) shared AP this round \((\d+) AP left\)\.$/,
+    "{1} opens the Moonwell: +{2} shared AP this round ({3} AP left).",
   ],
+  [
+    /^(.+) conjures a Mirage: (.+)'s attack will land on (.+)\.$/,
+    "{1} conjures a Mirage: {2}'s attack will land on {3}.",
+  ],
+  [
+    /^(.+) marks (.+): \+(\d+) damage per hit until the round ends\.$/,
+    "{1} marks {2}: +{3} damage per hit until the round ends.",
+  ],
+  [/^(.+)'s attack finds no one\.$/, "{1}'s attack finds no one."],
   [
     /^Entering room (\d+)\. Expedition Strength remains \+(\d+) damage\.$/,
     "Entering room {1}. Expedition Strength remains +{2} damage.",
@@ -147,6 +156,15 @@ export const RULES: [RegExp, string][] = [
   [/^Not your turn$/, "Not your turn"],
   [/^Not enough shared AP$/, "Not enough shared AP"],
   [/^Turn limit reached$/, "Turn limit reached"],
+  [
+    /^Mirage needs a second living enemy$/,
+    "Mirage needs a second living enemy",
+  ],
+  [
+    /^Mirage needs a single announced attack$/,
+    "Mirage needs a single announced attack",
+  ],
+  [/^Already marked this round$/, "Already marked this round"],
   [/^Already used this room$/, "Already used this room"],
   [/^No living caster$/, "No living caster"],
   [
