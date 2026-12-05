@@ -393,11 +393,10 @@ describe("enemy role actions", () => {
     expect(r.log.some((l) => l.includes("Inspired +2"))).toBe(true);
     expect(r.log.some((l) => l.includes("11 attack power"))).toBe(true);
   });
-  it("tank foes have initial armor/guard and agile bats have higher initiative", () => {
+  it("tank foes have initial armor/guard", () => {
     const r = nextRoom(clear(start()));
     expect(r.enemies[0]!.armor).toBe(2);
     expect(r.enemies[0]!.guard).toBe(6);
-    expect(r.enemies[1]!.initiative).toBeGreaterThan(r.party[0]!.initiative);
   });
   it("caster curses on first round, shields on second and reflects on third", () => {
     let r = nextRoom(clear(start()));

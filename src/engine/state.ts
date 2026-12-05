@@ -88,9 +88,16 @@ export function planEnemyAction(run: Run, actor: Unit): EnemyPlan {
   if ((kind === "inspire" || kind === "ward") && ally)
     return { kind, allyId: ally.id };
   if (kind === "mirror" || kind === "rally") return { kind };
-  // Taunt draws attacks, never curses.
-  if (kind === "curse")
+  // Taunt draws attacks, never curses or a wound-up blow.
+  if (kind === "curse" || kind === "charge")
     return { kind, targetId: pickLiving(run, run.party)?.id };
+  if (kind === "slam" && actor.mark)
+    return {
+      kind,
+      targetId:
+        run.party.find((u) => u.hp > 0 && u.id === actor.mark)?.id ??
+        pickLiving(run, run.party)?.id,
+    };
   const taunter = run.party.find((u) => u.hp > 0 && u.id === run.tauntId);
   return taunter
     ? { kind: "attack", targetId: taunter.id, redirected: true }

@@ -42,6 +42,12 @@ export function buildEntries(t: Translate): [string, string][] {
       ),
     ],
     [
+      t("How does the Grave charger's heavy blow work?"),
+      t(
+        "The Grave charger winds up for a round, with a thread and a note naming the cat it has marked, and deals no damage then. The next round it brings down a heavy blow on that cat for double its attack. Taunt does not move the blow. Defeat the Grave charger before it acts, or shield the marked cat, to answer it. If the marked cat has fallen, the blow picks another cat. After the blow it attacks normally for a round, then winds up again.",
+      ),
+    ],
+    [
       t("How do curses work?"),
       t(
         "Some enemies reduce a cat's damage, healing or protection output by 1 or 2 for two turns of that cat. Output cannot go below zero. A cursed cat also receives that much less healing, shielding and Inspired. Reapplying a curse refreshes its duration without adding together penalties. Healing purr and Circle of renewal also lift a curse from whoever they heal, even at full HP. Unit labels and Field Notes report the amount and duration.",

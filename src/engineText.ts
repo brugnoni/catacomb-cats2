@@ -92,6 +92,10 @@ export const RULES: [RegExp, string][] = [
     "{1} raises Mirror spores: reflect {2} damage for 2 turns (does not stack).",
   ],
   [
+    /^(.+) winds up a heavy blow at (.+)\.$/,
+    "{1} winds up a heavy blow at {2}.",
+  ],
+  [
     /^(.+) curses (.+): -(\d+) to all skill output for 2 turns \(active -(\d+)\)\.$/,
     "{1} curses {2}: -{3} to all skill output for 2 turns (active -{4}).",
   ],

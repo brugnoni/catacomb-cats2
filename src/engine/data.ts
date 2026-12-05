@@ -248,4 +248,5 @@ export const ENEMY_TRAITS: Record<string, EnemyTraits> = {
   "The Hollow King": { cycle: { 1: "curse" }, armor: 1, curse: 2 },
   "Bone squire": { cycle: { 1: "rally" }, armor: 2, openingGuard: 6 },
   "Bone sentry": { armor: 2, openingGuard: 6 },
+  "Grave charger": { cycle: { 1: "charge", 2: "slam" } },
 };

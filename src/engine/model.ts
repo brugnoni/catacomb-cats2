@@ -95,6 +95,8 @@ export interface Unit {
   roomHeal: number;
   /** Enemy only: what it declared for this round; gone once it has acted. */
   plan?: EnemyPlan;
+  /** Cat a wound-up heavy blow is aimed at, until it lands. */
+  mark?: string;
 }
 
 /** What just happened in the last action; the interface replays these. */
@@ -194,7 +196,15 @@ export interface DamagePreview {
 }
 
 export type EnemyPlanKind =
-  "attack" | "curse" | "heal" | "inspire" | "ward" | "mirror" | "rally";
+  | "attack"
+  | "curse"
+  | "heal"
+  | "inspire"
+  | "ward"
+  | "mirror"
+  | "rally"
+  | "charge"
+  | "slam";
 
 export interface EnemyPlan {
   kind: EnemyPlanKind;

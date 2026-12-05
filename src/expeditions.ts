@@ -35,7 +35,7 @@ export const EXPEDITIONS: readonly Expedition[] = [
       ],
       [
         ["Bone sentry", 49, 13, 10],
-        ["Cave bat", 36, 22, 9],
+        ["Grave charger", 48, 10, 8],
         ["Spore imp", 41, 9, 9],
       ],
       [

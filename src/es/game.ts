@@ -90,6 +90,7 @@ export const GAME: Record<string, string> = {
   "The Hollow King": "El Rey Hueco",
   "Royal wisp": "Voluta real",
   "Bone squire": "Escudero de huesos",
+  "Grave charger": "Cargador de tumbas",
   // Enemy plans
   Attack: "Ataque",
   Curse: "Maldición",
@@ -98,6 +99,8 @@ export const GAME: Record<string, string> = {
   "Shield an ally": "Proteger a un aliado",
   "Raise Mirror spores": "Alzar esporas espejo",
   Rally: "Arengar",
+  "Wind up": "Prepararse",
+  "Heavy blow": "Golpe pesado",
   // Rooms
   "Whispering entrance": "Entrada susurrante",
   "The forgotten hall": "El salón olvidado",
@@ -156,6 +159,8 @@ export const GAME: Record<string, string> = {
   "{1} heals {2}: +{3} HP ({4}/{5}).": "{1} cura a {2}: +{3} PV ({4}/{5}).",
   "{1} raises Mirror spores: reflect {2} damage for 2 turns (does not stack).":
     "{1} alza esporas espejo: refleja {2} de daño durante 2 turnos (no se acumula).",
+  "{1} winds up a heavy blow at {2}.":
+    "{1} se prepara para un golpe pesado contra {2}.",
   "{1} curses {2}: -{3} to all skill output for 2 turns (active -{4}).":
     "{1} maldice a {2}: -{3} a todo el efecto de sus habilidades durante 2 turnos (activo -{4}).",
   "{1} has a snack: +{2} HP ({3}/{4} HP).":

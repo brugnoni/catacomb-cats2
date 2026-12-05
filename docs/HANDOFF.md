@@ -39,6 +39,7 @@ Flow: camp → three rooms → victory or defeat → camp. In The Catacombs the 
 - If the chosen cat falls first, another is drawn on the enemy's turn. If the chosen ally falls first, the benefit is lost.
 - **Taunt** (Stand behind me, which also gives Miso a 5 shield) moves the **pending attacks** to Miso, and attacks declared while it lasts aim at him; curses and benefits keep their target. It ends at Miso's next turn start. Support skills ignore Taunt.
 - `enemyIntent()` previews the declared plan. Threads are red toward an attacked cat, green toward a helped ally and violet for a curse, and the target's name is written above the enemy.
+- **Grave charger** (Room 2 of The Catacombs, in place of the Cave bat; 48 HP, initiative 10, power 8; ticket 17 tunes it): cycle `round % 3` is 1 Wind up (no damage; marks a random living cat, shown by the thread and the intent note), 2 Heavy blow (the marked cat takes 2x the enemy's attack, `SLAM_SCALE`), 0 normal attack. Taunt does not move the blow; if the marked cat has fallen, another is drawn. Killing the charger or shielding the marked cat answers it. It reuses the Bone sentry art.
 - Enemy behavior is data in `ENEMY_TRAITS` (`src/engine/data.ts`): a cycle by `round % 3` (an attack when there is no one to act on), armor, opening shield and curse power. Roles include armored tanks, fast attackers, attack buffs, curses, protection, reflection (fixed return damage, never reflected again) and ally healing limited to twice per room.
 
 ### Luck

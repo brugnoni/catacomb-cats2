@@ -30,7 +30,12 @@ export const INTENT_LABELS: Record<EnemyPlanKind, string> = {
   ward: "Shield an ally",
   mirror: "Raise Mirror spores",
   rally: "Rally",
+  charge: "Wind up",
+  slam: "Heavy blow",
 };
+
+/** A heavy blow hits for this many times the enemy's attack. */
+const SLAM_SCALE = 2;
 
 /** What this enemy declared for the round, until it acts. */
 export function enemyIntent(run: Run, enemy: Unit): EnemyIntent | undefined {
@@ -78,7 +83,7 @@ export function resolveEnemies(run: Run) {
       const firstLine = run.log.length;
       const plan = actor.plan ?? planEnemyAction(run, actor);
       const ally = run.enemies.find((u) => u.hp > 0 && u.id === plan.allyId);
-      const hostile = plan.kind === "attack" || plan.kind === "curse";
+      const hostile = ["attack", "curse", "charge", "slam"].includes(plan.kind);
       // A cat that fell before this turn is replaced now; an attack asks Taunt first.
       const victim = hostile
         ? (run.party.find((u) => u.hp > 0 && u.id === plan.targetId) ??
@@ -122,6 +127,12 @@ export function resolveEnemies(run: Run) {
         run.log.push(
           `${actor.name} curses ${victim!.name}: -${power} to all skill output for 2 turns (active -${victim!.curse}).`,
         );
+      } else if (plan.kind === "charge") {
+        actor.mark = victim!.id;
+        run.log.push(`${actor.name} winds up a heavy blow at ${victim!.name}.`);
+      } else if (plan.kind === "slam") {
+        delete actor.mark;
+        hurt(run, actor, victim!, actor.abilities[0]!, SLAM_SCALE);
       } else if (plan.kind === "rally") {
         fury(run, actor, Math.max(0, 2 - actor.curse), 3);
       } else {
