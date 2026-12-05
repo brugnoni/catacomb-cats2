@@ -5,7 +5,7 @@ import {
   evadeChance,
 } from "../progression";
 import { type Unit, type Run, type EnemyPlan } from "./model";
-import { ENEMY_TRAITS } from "./data";
+import { ENEMY_TRAITS, RAISE_LIMIT } from "./data";
 
 const WARD_HEAL = 4;
 const WARD_REFLECT = 3;
@@ -91,6 +91,13 @@ export function planEnemyAction(run: Run, actor: Unit): EnemyPlan {
     return { kind, allyId: wounded.id };
   if ((kind === "inspire" || kind === "ward") && ally)
     return { kind, allyId: ally.id };
+  const fallen = run.enemies.find((u) => u.hp <= 0 && u.id !== actor.id);
+  if (
+    kind === "raise" &&
+    fallen &&
+    (run.roomUses[actor.id + ":raise"] ?? 0) < RAISE_LIMIT
+  )
+    return { kind, allyId: fallen.id };
   if (kind === "mirror" || kind === "rally") return { kind };
   // Taunt draws attacks, never curses or a wound-up blow.
   if (kind === "curse" || kind === "charge")

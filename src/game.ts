@@ -19,6 +19,7 @@ export {
   TRINKET_DROP_GOLD,
   SKINS,
   SKILL_PRICE,
+  RAISE_HP,
   initialProgress,
 } from "./engine/data";
 export type { TrinketBonus } from "./engine/data";

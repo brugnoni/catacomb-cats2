@@ -41,7 +41,7 @@ export const EXPEDITIONS: readonly Expedition[] = [
       [
         ["The Hollow King", 92, 11, 11],
         ["Royal wisp", 37, 17, 9],
-        ["Bone squire", 46, 8, 10],
+        ["Bone caller", 46, 8, 10],
       ],
     ],
   },

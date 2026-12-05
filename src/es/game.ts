@@ -119,6 +119,7 @@ export const GAME: Record<string, string> = {
   "Royal wisp": "Voluta real",
   "Bone squire": "Escudero de huesos",
   "Grave charger": "Cargador de tumbas",
+  "Bone caller": "Invocador de huesos",
   // Enemy plans
   Attack: "Ataque",
   Curse: "Maldición",
@@ -129,6 +130,7 @@ export const GAME: Record<string, string> = {
   Rally: "Arengar",
   "Wind up": "Prepararse",
   "Heavy blow": "Golpe pesado",
+  "Raise a fallen ally": "Alzar a un aliado caído",
   // Rooms
   "Whispering entrance": "Entrada susurrante",
   "The forgotten hall": "El salón olvidado",
@@ -201,6 +203,7 @@ export const GAME: Record<string, string> = {
     "{1} come un bocado: +{2} PV ({3}/{4} PV).",
   "{1} revives {2} at {3}% HP ({4}/{5}). They act next round.":
     "{1} revive a {2} con el {3}% de PV ({4}/{5}). Actúa en la próxima ronda.",
+  "{1} raises {2} ({3}/{4}).": "{1} alza a {2} ({3}/{4}).",
   "{1} has no one left to help.": "{1} ya no tiene a quién ayudar.",
   "{1} braces: attackers take {2} damage back until their next turn.":
     "{1} se prepara: quien lo ataque recibe {2} de daño hasta su próximo turno.",

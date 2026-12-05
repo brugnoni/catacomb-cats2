@@ -224,7 +224,8 @@ export type EnemyPlanKind =
   | "mirror"
   | "rally"
   | "charge"
-  | "slam";
+  | "slam"
+  | "raise";
 
 export interface EnemyPlan {
   kind: EnemyPlanKind;

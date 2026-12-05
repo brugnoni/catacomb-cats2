@@ -62,6 +62,7 @@ export const RULES: [RegExp, string][] = [
     /^The Bramble ward lifts the curse on (.+)\.$/,
     "The Bramble ward lifts the curse on {1}.",
   ],
+  [/^(.+) raises (.+) \((\d+)\/(\d+)\)\.$/, "{1} raises {2} ({3}/{4})."],
   [/^(.+) has no one left to help\.$/, "{1} has no one left to help."],
   [
     /^(.+)'s taunt ends at the start of their turn\.$/,

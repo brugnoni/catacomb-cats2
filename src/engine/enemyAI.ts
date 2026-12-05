@@ -1,4 +1,4 @@
-import { ENEMY_TRAITS } from "./data";
+import { ENEMY_TRAITS, RAISE_HP } from "./data";
 import {
   type Unit,
   type Run,
@@ -14,6 +14,7 @@ import {
   advance,
   guard,
   fury,
+  clearEffects,
 } from "./state";
 import {
   abilityUnavailableReason,
@@ -32,6 +33,7 @@ export const INTENT_LABELS: Record<EnemyPlanKind, string> = {
   rally: "Rally",
   charge: "Wind up",
   slam: "Heavy blow",
+  raise: "Raise a fallen ally",
 };
 
 /** A heavy blow hits for this many times the enemy's attack. */
@@ -84,7 +86,9 @@ export function resolveEnemies(run: Run) {
       const firstEvent = run.events.length;
       const firstLine = run.log.length;
       const plan = actor.plan ?? planEnemyAction(run, actor);
-      const ally = run.enemies.find((u) => u.hp > 0 && u.id === plan.allyId);
+      const ally = run.enemies.find(
+        (u) => u.hp > 0 === (plan.kind !== "raise") && u.id === plan.allyId,
+      );
       const hostile =
         (plan.kind === "attack" && !plan.mirageId) ||
         ["curse", "charge", "slam"].includes(plan.kind);
@@ -126,6 +130,14 @@ export function resolveEnemies(run: Run) {
         );
         run.log.push(
           `${actor.name} heals ${ally!.name}: +${healed} HP (${ally!.hp}/${ally!.maxHp}).`,
+        );
+      } else if (plan.kind === "raise") {
+        run.roomUses[actor.id + ":raise"] =
+          (run.roomUses[actor.id + ":raise"] ?? 0) + 1;
+        ally!.hp = Math.min(ally!.maxHp, RAISE_HP);
+        clearEffects(ally!);
+        run.log.push(
+          `${actor.name} raises ${ally!.name} (${ally!.hp}/${ally!.maxHp}).`,
         );
       } else if (plan.kind === "inspire") {
         fury(run, ally!, Math.max(0, 2 - actor.curse), 2);

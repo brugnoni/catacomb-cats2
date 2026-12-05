@@ -16,6 +16,7 @@ const indices: Record<string, number> = {
   "Royal wisp": 8,
   "Bone squire": 7,
   "Grave charger": 7,
+  "Bone caller": 7,
 };
 export function Sprite({
   id,

@@ -324,6 +324,10 @@ export interface EnemyTraits {
   curse?: number;
 }
 
+/** A Bone caller raises once per Room, at this many HP (ticket 17 tunes both). */
+export const RAISE_LIMIT = 1;
+export const RAISE_HP = 12;
+
 export const ENEMY_TRAITS: Record<string, EnemyTraits> = {
   "Royal wisp": { cycle: { 1: "heal" } },
   "Moss slime": { cycle: { 1: "inspire" } },
@@ -332,4 +336,5 @@ export const ENEMY_TRAITS: Record<string, EnemyTraits> = {
   "Bone squire": { cycle: { 1: "rally" }, armor: 2, openingGuard: 6 },
   "Bone sentry": { armor: 2, openingGuard: 6 },
   "Grave charger": { cycle: { 1: "charge", 2: "slam" } },
+  "Bone caller": { armor: 2, cycle: { 0: "raise", 1: "raise", 2: "raise" } },
 };

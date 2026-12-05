@@ -5,7 +5,12 @@ import {
   evadeChance,
   ROOM_HEAL,
 } from "./progression";
-import { SKILL_PRICE, TRINKET_DROP_CHANCE, TRINKET_DROP_GOLD } from "./game";
+import {
+  RAISE_HP,
+  SKILL_PRICE,
+  TRINKET_DROP_CHANCE,
+  TRINKET_DROP_GOLD,
+} from "./game";
 import { DEFEAT_GOLD_PCT, EXPEDITION_REWARD, roomReward } from "./expeditions";
 
 /** The Field Guide's frequently asked questions, as [question, answer] pairs. */
@@ -38,7 +43,8 @@ export function buildEntries(t: Translate): [string, string][] {
     [
       t("How do enemies choose who to attack?"),
       t(
-        "When each round starts, every enemy declares what it will do and to whom: attacks and curses pick a living cat, support picks an ally. An enemy that has acted shows no target until the next round. If the chosen cat falls first, the enemy picks another on its turn; if the chosen ally falls, the help is lost. Taunt moves the attacks still pending to Miso, never curses, and targets already chosen stay when it ends. Hover or focus an enemy to see its thread and a note with its action, or a cat to see who is after it; the Threats button shows them all.",
+        "When each round starts, every enemy declares what it will do and to whom: attacks and curses pick a living cat, support picks an ally. An enemy that has acted shows no target until the next round. If the chosen cat falls first, the enemy picks another on its turn; if the chosen ally falls, the help is lost. Taunt moves the attacks still pending to Miso, never curses, and targets already chosen stay when it ends. Hover or focus an enemy to see its thread and a note with its action, or a cat to see who is after it; the Threats button shows them all. A Bone caller announces a round ahead that it will raise a fallen enemy; the thread points at that enemy. It does so once per room and the enemy returns with {hp} HP, so defeat the caller first or finish the raised enemy again.",
+        { hp: RAISE_HP },
       ),
     ],
     [
