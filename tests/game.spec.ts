@@ -1079,7 +1079,7 @@ test("the field guide has two sections and shows skills as cards", async ({
   for (const [cat, count] of [
     ["Mei", 4],
     ["Tuntun", 3],
-    ["Pursian", 3],
+    ["Pursian", 5],
     ["Luna", 5],
   ] as const) {
     await catTab(cat).click();
@@ -1097,6 +1097,12 @@ test("the field guide has two sections and shows skills as cards", async ({
   await expect(skills("Tuntun")).toContainText("Cooldown: 1 turn");
   await catTab("Pursian").click();
   await expect(skills("Pursian")).toContainText("Claw strike");
+  await expect(skills("Pursian")).toContainText(
+    "Only on an enemy below 40% HP.",
+  );
+  await expect(skills("Pursian")).toContainText(
+    "The next attack against 1 ally misses.",
+  );
   // Every companion's basic attack has its own name.
   expect(new Set(basics).size).toBe(5);
   await faqTab.click();

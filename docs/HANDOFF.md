@@ -55,7 +55,7 @@ Each Companion has a fixed **basic attack** (always carried) and a **skill pool*
 | ------- | ---------------- | ------------- | ---------------------------------- | --------------------------- |
 | Miso    | Knight           | Valiant slash | Nine lives, Stand behind me        | Shield wall, Counter stance |
 | Luna    | Moon             | Moon bolt     | Moon blessing, Mirage              | Moonwell, Lunar mark        |
-| Pursian | Rogue            | Claw strike   | Dagger line, Needle strike         |                             |
+| Pursian | Rogue            | Claw strike   | Dagger line, Needle strike         | Finisher, Smoke bomb        |
 | Mei     | Herbs and hearth | Thorn swipe   | Healing purr, Return to the hearth | Circle of renewal           |
 | Tuntun  | Fire             | Cinder jab    | Flame paw, Sweeping embers         |                             |
 
@@ -70,6 +70,8 @@ Each Companion has a fixed **basic attack** (always carried) and a **skill pool*
 | Circle of renewal    | Heals all living allies, 3 AP, once per turn, no cooldown.                                                                                                                                                                                            |
 | Return to the hearth | Revives a fallen ally at 60% HP, rounded up, 3 AP.                                                                                                                                                                                                    |
 | Needle strike        | 2 AP, ignores armor and shields, once per turn.                                                                                                                                                                                                       |
+| Finisher             | 2 AP, 18 damage, only on an enemy below 40% HP (refused otherwise, nothing spent), once per turn.                                                                                                                                                     |
+| Smoke bomb           | 2 AP, once per turn, cooldown 2: the next attack against a chosen ally misses (`Unit.smoke`, shown as a Smoke badge, consumed by one attack, cleared when a room starts). Refused on an ally already hidden.                                          |
 | Sweeping embers      | 3 AP, power 8, all living enemies, once per turn, cooldown 1.                                                                                                                                                                                         |
 
 - **Only Mei's revive has a two-turn cooldown**, not shared with her heals. Used on turn N, it is blocked on N+1 and N+2. The revived cat acts from the next round.

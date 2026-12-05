@@ -45,6 +45,14 @@ export function hurt(
   scale = 1,
   base?: number,
 ) {
+  if (target.smoke) {
+    delete target.smoke;
+    run.events.push({ type: "avoid", targetId: target.id, kind: "miss" });
+    run.log.push(
+      `${actor.name}'s attack is lost in the smoke around ${target.name}.`,
+    );
+    return;
+  }
   const avoided = rollAvoid(run, target);
   if (avoided) {
     run.events.push({ type: "avoid", targetId: target.id, kind: avoided });

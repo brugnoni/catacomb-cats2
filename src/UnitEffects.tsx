@@ -4,7 +4,14 @@ import { cooldownText } from "./abilityText";
 import { cooldownRemaining } from "./game";
 import { plural, useT } from "./i18n";
 type EffectKind =
-  "armor" | "guard" | "inspired" | "curse" | "reflect" | "taunt" | "cooldown";
+  | "armor"
+  | "guard"
+  | "inspired"
+  | "curse"
+  | "reflect"
+  | "taunt"
+  | "smoke"
+  | "cooldown";
 function EffectIcon({ kind }: { kind: EffectKind }) {
   const paths: Record<EffectKind, string> = {
     armor: "M4 1H7V4H9V1H12V3H14V7H12V14H4V7H2V3H4Z M6 7V12H10V7Z",
@@ -14,6 +21,7 @@ function EffectIcon({ kind }: { kind: EffectKind }) {
     reflect:
       "M5 1H11V3H13V11H11V13H9V15H7V13H5V11H3V3H5Z M6 3V11H10V3Z M7 4H9V9H7Z",
     taunt: "M3 1H5V2H13V8H5V15H3Z M6 3V6H11V3Z",
+    smoke: "M5 2H11V4H13V8H15V12H1V8H3V4H5Z M5 4V6H3V10H13V8H11V4Z",
     cooldown: "M3 1H13V4L10 8L13 12V15H3V12L6 8L3 4Z M5 3V4L8 7L11 4V3Z",
   };
   return (
@@ -135,6 +143,13 @@ export function UnitEffects({
         "Sends {n} damage back to whoever hurts this unit. Lasts {turns}.",
         { n: unit.reflect, turns: plural(t, unit.reflectTurns, "turn") },
       ),
+    });
+  if (unit.smoke)
+    effects.push({
+      kind: "smoke",
+      label: t("Smoke"),
+      value: "1",
+      description: t("The next attack against this unit misses."),
     });
   if (taunting)
     effects.push({

@@ -18,7 +18,9 @@ export interface Ability {
     | "line"
     | "revive"
     | "mirage"
-    | "mark";
+    | "mark"
+    | "finish"
+    | "smoke";
   turnLimit?: number;
   roomLimit?: number;
   cooldownTurns?: number;
@@ -36,7 +38,8 @@ export const isDamaging = (ability: Ability): boolean =>
   !ability.effect ||
   ability.effect === "pierce" ||
   ability.effect === "cleave" ||
-  ability.effect === "line";
+  ability.effect === "line" ||
+  ability.effect === "finish";
 
 /** Damage shares of Dagger line: the target, the enemy behind it, and the next one. */
 export const LINE_FALLOFF = [1, 0.5, 0.35] as const;
@@ -90,6 +93,8 @@ export interface Unit {
   armor: number;
   reflect: number;
   reflectTurns: number;
+  /** Smoke bomb: the next attack against this unit misses. */
+  smoke?: true;
   color: string;
   cooldowns: Record<string, number>;
   /** From the Trinket worn; 0 without one (see TrinketBonus). */

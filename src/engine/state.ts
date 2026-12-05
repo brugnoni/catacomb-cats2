@@ -132,6 +132,7 @@ export function clearEffects(unit: Unit) {
     unit.reflect =
     unit.reflectTurns =
       0;
+  delete unit.smoke;
 }
 
 export function prepareRoom(unit: Unit) {

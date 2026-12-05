@@ -66,7 +66,8 @@ export function abilityPower(run: Run, actor: Unit, ability: Ability): number {
     ability.effect === "ap" ||
     ability.effect === "revive" ||
     ability.effect === "mirage" ||
-    ability.effect === "mark"
+    ability.effect === "mark" ||
+    ability.effect === "smoke"
   )
     return ability.power;
   const damaging = isDamaging(ability);
@@ -129,6 +130,10 @@ export function abilityTargetUnavailableReason(
   }
   if (ability.effect === "mark" && target.marked)
     return "Already marked this round";
+  if (ability.effect === "finish" && target.hp * 100 >= target.maxHp * 40)
+    return "Only an enemy below 40% HP";
+  if (ability.effect === "smoke" && target.smoke)
+    return "Already hidden in smoke";
   if (ability.effect === "fury" && target.furyTurns >= 3)
     return "Inspired is already at full duration";
   return undefined;

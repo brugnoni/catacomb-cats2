@@ -31,6 +31,7 @@ function kindOf(ability: Ability): AbilityKind {
     case "ap":
     case "mirage":
     case "mark":
+    case "smoke":
       return "utility";
     default:
       return "damage";
@@ -105,6 +106,13 @@ function textOf(
     }
     case "cleave":
       return { text: t("Deal {power} damage to all enemies.", { power }) };
+    case "finish":
+      return {
+        text: t("Deal {power} damage to 1 enemy.", { power }),
+        note: t("Only on an enemy below 40% HP."),
+      };
+    case "smoke":
+      return { text: t("The next attack against 1 ally misses.") };
     case "heal":
       return {
         text: t("Heal 1 ally for {power} HP.", { power }),

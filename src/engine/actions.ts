@@ -189,7 +189,10 @@ export function applyAbility(
       `${actor.name} braces: attackers take ${power} damage back until their next turn.`,
     );
   } else if (ability.effect === "fury") fury(run, target, power);
-  else if (ability.effect === "taunt") {
+  else if (ability.effect === "smoke") {
+    target.smoke = true;
+    run.log.push(`${target.name} is hidden in smoke: the next attack misses.`);
+  } else if (ability.effect === "taunt") {
     run.tauntId = actor.id;
     // Only the attacks still pending move; curses and benefits keep their target.
     for (const { plan } of run.enemies)

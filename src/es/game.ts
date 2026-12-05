@@ -27,6 +27,21 @@ export const GAME: Record<string, string> = {
   "Cinder jab": "Jab de brasa",
   "Flame paw": "Garra de fuego",
   "Sweeping embers": "Brasas arrasadoras",
+  Finisher: "Remate",
+  "Smoke bomb": "Bomba de humo",
+  "Only on an enemy below 40% HP.":
+    "Solo contra un enemigo con menos del 40% de PV.",
+  "The next attack against 1 ally misses.":
+    "El próximo ataque contra 1 aliado falla.",
+  "Only an enemy below 40% HP": "Solo un enemigo con menos del 40% de PV",
+  "Already hidden in smoke": "Ya está oculto en el humo",
+  Smoke: "Humo",
+  "The next attack against this unit misses.":
+    "El próximo ataque contra esta unidad falla.",
+  "{1} is hidden in smoke: the next attack misses.":
+    "{1} se oculta en el humo: el próximo ataque falla.",
+  "{1}'s attack is lost in the smoke around {2}.":
+    "El ataque de {1} se pierde en el humo alrededor de {2}.",
   // Items
   "Relic chosen: {1}.": "Reliquia elegida: {1}.",
   "{1} overheats: -{2} HP ({3}/{4} HP).":
