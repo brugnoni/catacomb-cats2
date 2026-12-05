@@ -190,10 +190,22 @@ export function applyAbility(
       `${actor.name} taunts: enemies attack this cat until its next turn.`,
     );
   } else if (ability.effect === "ap") {
-    run.maxAp += 2;
-    run.ap += 2;
+    run.ap += power;
     run.log.push(
-      `${actor.name} expands the reservoir: +2 current and maximum shared AP for this room (${run.ap}/${run.maxAp} AP after the 1 AP cost).`,
+      `${actor.name} opens the Moonwell: +${power} shared AP this round (${run.ap} AP left).`,
+    );
+  } else if (ability.effect === "mirage") {
+    // The next living enemy after the attacker takes the blow.
+    const living = run.enemies.filter((u) => u.hp > 0);
+    const next = living[(living.indexOf(target) + 1) % living.length]!;
+    target.plan!.mirageId = next.id;
+    run.log.push(
+      `${actor.name} conjures a Mirage: ${target.name}'s attack will land on ${next.name}.`,
+    );
+  } else if (ability.effect === "mark") {
+    target.marked = true;
+    run.log.push(
+      `${actor.name} marks ${target.name}: +${power} damage per hit until the round ends.`,
     );
   } else if (ability.effect === "cleave") {
     for (const t of abilityReach(run, ability, target.id)) {

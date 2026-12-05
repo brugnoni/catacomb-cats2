@@ -63,7 +63,9 @@ export function abilityPower(run: Run, actor: Unit, ability: Ability): number {
   if (
     ability.effect === "taunt" ||
     ability.effect === "ap" ||
-    ability.effect === "revive"
+    ability.effect === "revive" ||
+    ability.effect === "mirage" ||
+    ability.effect === "mark"
   )
     return ability.power;
   const damaging = isDamaging(ability);
@@ -117,6 +119,15 @@ export function abilityTargetUnavailableReason(
       target.guard
   )
     return "Guard is already at full duration";
+  if (ability.effect === "mirage") {
+    if (run.enemies.filter((u) => u.hp > 0).length < 2)
+      return "Mirage needs a second living enemy";
+    const { plan } = target;
+    if (plan?.kind !== "attack" || plan.wide || plan.mirageId)
+      return "Mirage needs a single announced attack";
+  }
+  if (ability.effect === "mark" && target.marked)
+    return "Already marked this round";
   if (ability.effect === "fury" && target.furyTurns >= 3)
     return "Inspired is already at full duration";
   return undefined;

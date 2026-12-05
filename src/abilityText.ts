@@ -28,6 +28,8 @@ function kindOf(ability: Ability): AbilityKind {
       return "buff";
     case "taunt":
     case "ap":
+    case "mirage":
+    case "mark":
       return "utility";
     default:
       return "damage";
@@ -149,8 +151,19 @@ function textOf(
       };
     case "ap":
       return {
-        text: t("Gain +{power} AP now and each round in this room.", { power }),
+        text: t("Gain +{power} AP in the current round only.", { power }),
         note: t("Once per room."),
+      };
+    case "mirage":
+      return {
+        text: t("An announced attack of 1 enemy lands on another enemy."),
+        note: t("Not against a blow to the whole team."),
+      };
+    case "mark":
+      return {
+        text: t("1 enemy takes +{power} damage per hit until the round ends.", {
+          power,
+        }),
       };
     default:
       return { text: t("Deal {power} damage to 1 enemy.", { power }) };

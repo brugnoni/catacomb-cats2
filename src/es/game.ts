@@ -13,6 +13,8 @@ export const GAME: Record<string, string> = {
   "Moon bolt": "Rayo lunar",
   "Moon blessing": "Bendición lunar",
   Moonwell: "Pozo lunar",
+  Mirage: "Espejismo",
+  "Lunar mark": "Marca lunar",
   "Claw strike": "Zarpazo",
   "Dagger line": "Línea de dagas",
   "Needle strike": "Estocada de aguja",
@@ -165,8 +167,13 @@ export const GAME: Record<string, string> = {
   "{1} has no one left to help.": "{1} ya no tiene a quién ayudar.",
   "{1} taunts: enemies attack this cat until its next turn.":
     "{1} provoca: los enemigos atacan a este gato hasta su próximo turno.",
-  "{1} expands the reservoir: +2 current and maximum shared AP for this room ({2}/{3} AP after the 1 AP cost).":
-    "{1} amplía la reserva: +2 PA compartidos actuales y máximos en esta sala ({2}/{3} PA tras el coste de 1 PA).",
+  "{1} opens the Moonwell: +{2} shared AP this round ({3} AP left).":
+    "{1} abre el pozo lunar: +{2} PA compartidos en esta ronda (quedan {3} PA).",
+  "{1} conjures a Mirage: {2}'s attack will land on {3}.":
+    "{1} conjura un espejismo: el ataque de {2} caerá sobre {3}.",
+  "{1} marks {2}: +{3} damage per hit until the round ends.":
+    "{1} marca a {2}: +{3} de daño por golpe hasta que termine la ronda.",
+  "{1}'s attack finds no one.": "El ataque de {1} no encuentra a nadie.",
   "Entering room {1}. Expedition Strength remains +{2} damage.":
     "Entrando en la sala {1}. La Fuerza de expedición se mantiene en +{2} de daño.",
   "{1} passes: no usable skills left this turn.":
@@ -186,6 +193,11 @@ export const GAME: Record<string, string> = {
   "Not your turn": "No es tu turno",
   "Not enough shared AP": "No hay suficientes PA compartidos",
   "Turn limit reached": "Límite de turno alcanzado",
+  "Mirage needs a second living enemy":
+    "El espejismo necesita un segundo enemigo vivo",
+  "Mirage needs a single announced attack":
+    "El espejismo necesita un ataque anunciado a un solo objetivo",
+  "Already marked this round": "Ya está marcado en esta ronda",
   "Already used this room": "Ya se usó en esta sala",
   "No living caster": "No hay lanzador vivo",
   "This skill targets the caster or whole group":

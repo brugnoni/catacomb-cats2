@@ -135,6 +135,10 @@ test("a party completes all three rooms and persists earned rewards", async ({
 }) => {
   // Every action now pauses briefly, so a full expedition takes longer.
   test.slow();
+  await seedSave(page, {
+    boughtSkills: ["surge"],
+    skills: { luna: ["fury", "surge"] },
+  });
   await page.setViewportSize({ width: 1400, height: 400 });
   await page.goto("/");
   const miso = page
@@ -425,7 +429,11 @@ test("the camp sells no stats and every skill is ready from the start", async ({
   );
 });
 
-test("Moonwell's room limit preserves AP", async ({ page }) => {
+test("Moonwell adds AP to this round only, once a room", async ({ page }) => {
+  await seedSave(page, {
+    boughtSkills: ["surge"],
+    skills: { luna: ["fury", "surge"] },
+  });
   await page.goto("/");
   await enterDungeon(page);
   await advanceToCat(page, "Luna");
@@ -435,7 +443,7 @@ test("Moonwell's room limit preserves AP", async ({ page }) => {
   );
   await expect(moonwell).toBeEnabled();
   await moonwell.click();
-  await expect(page.locator(".round-counter")).toContainText("7 / 8 AP");
+  await expect(page.locator(".round-counter")).toContainText("7 / 7 AP");
   await expect(moonwell).toBeDisabled();
   await expect(moonwell).toContainText("0/1 uses left this room");
   await page
@@ -1070,7 +1078,7 @@ test("the field guide has two sections and shows skills as cards", async ({
     ["Mei", 4],
     ["Tuntun", 3],
     ["Pursian", 3],
-    ["Luna", 3],
+    ["Luna", 5],
   ] as const) {
     await catTab(cat).click();
     await expect(catTab(cat)).toHaveAttribute("aria-selected", "true");
