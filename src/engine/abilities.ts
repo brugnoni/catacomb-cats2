@@ -63,7 +63,8 @@ export function abilityPower(run: Run, actor: Unit, ability: Ability): number {
   if (
     ability.effect === "taunt" ||
     ability.effect === "ap" ||
-    ability.effect === "revive"
+    ability.effect === "revive" ||
+    ability.effect === "roar"
   )
     return ability.power;
   const damaging = isDamaging(ability);
@@ -73,7 +74,8 @@ export function abilityPower(run: Run, actor: Unit, ability: Ability): number {
     inspired +
     (damaging && actor.hp * 2 < actor.maxHp ? actor.lowHpAttack : 0) +
     (damaging && run.party.some((u) => u.id === actor.id) ? run.bonus : 0);
-  return Math.max(0, ability.power + bonus - actor.curse);
+  const roared = run.party.some((u) => u.id === actor.id) ? 0 : (run.roar ?? 0);
+  return Math.max(0, ability.power + bonus - actor.curse - roared);
 }
 
 export function abilityTargetUnavailableReason(

@@ -1068,7 +1068,7 @@ test("the field guide has two sections and shows skills as cards", async ({
   const basics = [await skills("Miso").locator("li span").first().innerText()];
   for (const [cat, count] of [
     ["Mei", 4],
-    ["Tuntun", 3],
+    ["Tuntun", 5],
     ["Pursian", 3],
     ["Luna", 3],
   ] as const) {

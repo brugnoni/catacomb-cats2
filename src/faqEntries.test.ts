@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildCat, initialProgress } from "./game";
+import { buildCat, CATS, initialProgress } from "./game";
 import { buildEntries } from "./faqEntries";
 import { identityT } from "./i18n";
 
@@ -16,9 +16,12 @@ describe("Field Guide answers", () => {
       cooldown("clover", "revive"),
       cooldown("ember", "slam"),
       cooldown("ember", "cleave"),
-    ]).toEqual([2, 1, 1]);
+      CATS.find((c) => c.id === "ember")!.abilities.find(
+        (a) => a.id === "roar",
+      )!.cooldownTurns,
+    ]).toEqual([2, 1, 1, 1]);
     expect(answers).toContain(
-      "Mei's revival has two turns; Tuntun's Flame paw and Sweeping embers have one.",
+      "Mei's revival has two turns; Tuntun's Flame paw, Sweeping embers and War roar have one.",
     );
   });
   it("name everything that raises the critical chance", () => {

@@ -87,7 +87,23 @@ export function resolveEnemies(run: Run) {
             : undefined) ??
           pickLiving(run, run.party))
         : undefined;
-      if (plan.allyId && !ally) {
+      if (actor.burnTurns > 0) {
+        const lost = Math.min(actor.hp, actor.burn);
+        actor.hp -= lost;
+        actor.burnTurns--;
+        run.events.push({
+          type: "hit",
+          targetId: actor.id,
+          damage: lost,
+          absorbed: 0,
+        });
+        run.log.push(
+          `${actor.name} burns: ${lost} damage (${actor.hp}/${actor.maxHp} HP).`,
+        );
+      }
+      if (actor.hp <= 0) {
+        // It fell to the burn before it could act.
+      } else if (plan.allyId && !ally) {
         // A benefit is lost with its ally.
         run.log.push(`${actor.name} has no one left to help.`);
       } else if (plan.kind === "heal") {

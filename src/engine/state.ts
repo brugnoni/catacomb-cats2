@@ -198,6 +198,7 @@ export function advance(run: Run) {
   if (run.turn >= run.order.length) {
     run.round++;
     run.ap = run.maxAp;
+    delete run.roar;
     setOrder(run);
     planRound(run);
   }

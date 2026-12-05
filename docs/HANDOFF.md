@@ -57,19 +57,22 @@ Each Companion has a fixed **basic attack** (always carried) and a **skill pool*
 | Luna    | Moon             | Moon bolt     | Moon blessing, Moonwell            |                   |
 | Pursian | Rogue            | Claw strike   | Dagger line, Needle strike         |                   |
 | Mei     | Herbs and hearth | Thorn swipe   | Healing purr, Return to the hearth | Circle of renewal |
-| Tuntun  | Fire             | Cinder jab    | Flame paw, Sweeping embers         |                   |
+| Tuntun  | Fire             | Cinder jab    | Flame paw, Sweeping embers         | Scorch, War roar  |
 
-| Skill                | Limits                                                                   |
-| -------------------- | ------------------------------------------------------------------------ |
-| Stand behind me      | Taunt, 2 AP, once per turn.                                              |
-| Moonwell             | 1 AP, +2 current AP and +2 maximum per round for that room, once a room. |
-| Circle of renewal    | Heals all living allies, 3 AP, once per turn, no cooldown.               |
-| Return to the hearth | Revives a fallen ally at 60% HP, rounded up, 3 AP.                       |
-| Needle strike        | 2 AP, ignores armor and shields, once per turn.                          |
-| Sweeping embers      | 3 AP, power 8, all living enemies, once per turn, cooldown 1.            |
+| Skill                | Limits                                                                                 |
+| -------------------- | -------------------------------------------------------------------------------------- |
+| Stand behind me      | Taunt, 2 AP, once per turn.                                                            |
+| Moonwell             | 1 AP, +2 current AP and +2 maximum per round for that room, once a room.               |
+| Circle of renewal    | Heals all living allies, 3 AP, once per turn, no cooldown.                             |
+| Return to the hearth | Revives a fallen ally at 60% HP, rounded up, 3 AP.                                     |
+| Needle strike        | 2 AP, ignores armor and shields, once per turn.                                        |
+| Sweeping embers      | 3 AP, power 8, all living enemies, once per turn, cooldown 1.                          |
+| Scorch               | 2 AP, once per turn: 6 damage at the start of each of the target's next 2 turns.       |
+| War roar             | 2 AP, once per turn, cooldown 1: every enemy deals 3 less damage until the round ends. |
 
 - **Only Mei's revive has a two-turn cooldown**, not shared with her heals. Used on turn N, it is blocked on N+1 and N+2. The revived cat acts from the next round.
 - **Tuntun:** Cinder jab has no cooldown. Flame paw (power 24, 3 AP) has cooldown 1 and must deal more damage per AP than repeating Cinder jab (tested).
+- **Scorch** burns directly from HP (armor and Guard do not stop it), at the start of the enemy's turn before it acts, so a burn can kill it and the Room ends as usual. Burning again renews the 2 turns, never stacks. **War roar** applies to enemy damage only (floor 0), also in the intent preview; it ends when the round counter advances or a new Room starts.
 - Cooldowns count the owner's turn starts and reset between rooms.
 - Nine lives costs 1 AP.
 

@@ -195,6 +195,18 @@ export function applyAbility(
     run.log.push(
       `${actor.name} expands the reservoir: +2 current and maximum shared AP for this room (${run.ap}/${run.maxAp} AP after the 1 AP cost).`,
     );
+  } else if (ability.effect === "burn") {
+    // Burning again renews the two turns; it never stacks.
+    target.burn = power;
+    target.burnTurns = 2;
+    run.log.push(
+      `${actor.name} sets ${target.name} ablaze: ${power} damage at the start of each of its next 2 turns.`,
+    );
+  } else if (ability.effect === "roar") {
+    run.roar = power;
+    run.log.push(
+      `${actor.name} roars: every enemy deals ${power} less damage until the round ends.`,
+    );
   } else if (ability.effect === "cleave") {
     for (const t of abilityReach(run, ability, target.id)) {
       if (actor.hp <= 0) break;
@@ -310,6 +322,7 @@ export function nextRoom(state: Run): Run {
     run.uses = {};
     run.roomUses = {};
     delete run.tauntId;
+    delete run.roar;
     run.log.push(
       `Entering room ${run.room + 1}. Expedition Strength remains +${run.bonus} damage.`,
     );

@@ -20,13 +20,13 @@ export function buildEntries(t: Translate): [string, string][] {
     [
       t("What do the special skills do?"),
       t(
-        "Miso's taunt costs 2 AP, once per turn: enemy damaging attacks still pending in the round, and those chosen when a round starts while it is active, target Miso; he gains a shield and the effect lasts until the start of his next turn. Curses and support spells are not redirected. Luna's AP skill costs 1 AP, once per room: it grants 2 current AP and raises the team's round AP maximum by 2 until that room ends. Mei's Circle of renewal (bought at camp) costs 3 AP and heals all living allies; her Return to the hearth costs 3 AP and revives one fallen ally at 60% of maximum HP (rounded up); click a fallen cat before reviving. Pursian has a 2 AP attack that ignores armor and shields. Tuntun has a 3 AP attack against every living enemy. The Companions section lists every skill with its limits and cooldowns.",
+        "Miso's taunt costs 2 AP, once per turn: enemy damaging attacks still pending in the round, and those chosen when a round starts while it is active, target Miso; he gains a shield and the effect lasts until the start of his next turn. Curses and support spells are not redirected. Luna's AP skill costs 1 AP, once per room: it grants 2 current AP and raises the team's round AP maximum by 2 until that room ends. Mei's Circle of renewal (bought at camp) costs 3 AP and heals all living allies; her Return to the hearth costs 3 AP and revives one fallen ally at 60% of maximum HP (rounded up); click a fallen cat before reviving. Pursian has a 2 AP attack that ignores armor and shields. Tuntun has a 3 AP attack against every living enemy. His bought Scorch (2 AP) burns an enemy for 6 at the start of each of its next 2 turns, and War roar (2 AP) makes every enemy deal 3 less damage until the round ends. The Companions section lists every skill with its limits and cooldowns.",
       ),
     ],
     [
       t("How do cooldowns work?"),
       t(
-        "Some skills rest after use. A two-turn cooldown means: use it on turn N, it is unavailable on N+1 and N+2, and ready on N+3. Mei's revival has two turns; Tuntun's Flame paw and Sweeping embers have one. Each attack has its own cooldown, so another ready skill can still be used. Cooldowns count only that cat's own turn starts, never other characters' End turn clicks, and reset when entering a new room. Invalid casts do not start cooldowns or spend AP.",
+        "Some skills rest after use. A two-turn cooldown means: use it on turn N, it is unavailable on N+1 and N+2, and ready on N+3. Mei's revival has two turns; Tuntun's Flame paw, Sweeping embers and War roar have one. Each attack has its own cooldown, so another ready skill can still be used. Cooldowns count only that cat's own turn starts, never other characters' End turn clicks, and reset when entering a new room. Invalid casts do not start cooldowns or spend AP.",
       ),
     ],
     [

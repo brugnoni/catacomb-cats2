@@ -28,6 +28,7 @@ function kindOf(ability: Ability): AbilityKind {
       return "buff";
     case "taunt":
     case "ap":
+    case "roar":
       return "utility";
     default:
       return "damage";
@@ -49,7 +50,8 @@ function kindLabel(kind: AbilityKind, t: Translate): string {
 }
 function targetOf(ability: Ability, t: Translate): string {
   if (ability.effect === "heal-all") return t("All allies");
-  if (ability.effect === "cleave") return t("All enemies");
+  if (ability.effect === "cleave" || ability.effect === "roar")
+    return t("All enemies");
   if (ability.effect === "line") return t("Line of enemies");
   switch (ability.target) {
     case "enemy":
@@ -102,6 +104,20 @@ function textOf(
     }
     case "cleave":
       return { text: t("Deal {power} damage to all enemies.", { power }) };
+    case "burn":
+      return {
+        text: t(
+          "Burn 1 enemy: {power} damage at the start of each of its next 2 turns.",
+          { power },
+        ),
+        note: t("Burning again renews it (does not stack)."),
+      };
+    case "roar":
+      return {
+        text: t("Every enemy deals {power} less damage until the round ends.", {
+          power,
+        }),
+      };
     case "heal":
       return {
         text: t("Heal 1 ally for {power} HP.", { power }),

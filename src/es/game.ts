@@ -23,6 +23,14 @@ export const GAME: Record<string, string> = {
   "Cinder jab": "Jab de brasa",
   "Flame paw": "Garra de fuego",
   "Sweeping embers": "Brasas arrasadoras",
+  Scorch: "Chamusco",
+  "War roar": "Rugido de guerra",
+  "{1} sets {2} ablaze: {3} damage at the start of each of its next 2 turns.":
+    "{1} prende fuego a {2}: {3} de daño al inicio de cada uno de sus próximos 2 turnos.",
+  "{1} burns: {2} damage ({3}/{4} HP).":
+    "{1} se quema: {2} de daño ({3}/{4} PV).",
+  "{1} roars: every enemy deals {2} less damage until the round ends.":
+    "{1} ruge: cada enemigo hace {2} de daño menos hasta que acabe la ronda.",
   // Items
   "Relic chosen: {1}.": "Reliquia elegida: {1}.",
   "{1} overheats: -{2} HP ({3}/{4} HP).":

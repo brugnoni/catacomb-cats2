@@ -15,7 +15,9 @@ export interface Ability {
     | "cleave"
     | "pierce"
     | "line"
-    | "revive";
+    | "revive"
+    | "burn"
+    | "roar";
   turnLimit?: number;
   roomLimit?: number;
   cooldownTurns?: number;
@@ -87,6 +89,9 @@ export interface Unit {
   armor: number;
   reflect: number;
   reflectTurns: number;
+  /** Damage taken at the start of each of its next turns, and how many remain. */
+  burn: number;
+  burnTurns: number;
   color: string;
   cooldowns: Record<string, number>;
   /** From the Trinket worn; 0 without one (see TrinketBonus). */
@@ -164,6 +169,8 @@ export interface Run {
   uses: Record<string, number>;
   roomUses: Record<string, number>;
   tauntId?: string;
+  /** Damage every enemy deals less until the round ends (War roar). */
+  roar?: number;
   /** Percent chance that a cat's hit or heal is critical. */
   critChance: number;
   /** Percent chance that an enemy's hit or heal is critical. */

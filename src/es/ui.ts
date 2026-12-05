@@ -205,6 +205,12 @@ export const UI: Record<string, string> = {
     "Los enemigos atacan a este gato hasta su próximo turno.",
   "Gain +{power} AP now and each round in this room.":
     "Gana +{power} PA ahora y en cada ronda de esta sala.",
+  "Burn 1 enemy: {power} damage at the start of each of its next 2 turns.":
+    "Quema a 1 enemigo: {power} de daño al inicio de cada uno de sus próximos 2 turnos.",
+  "Burning again renews it (does not stack).":
+    "Quemar de nuevo la renueva (no se acumula).",
+  "Every enemy deals {power} less damage until the round ends.":
+    "Cada enemigo hace {power} de daño menos hasta que acabe la ronda.",
   "Deal {power} damage to 1 enemy.": "Inflige {power} de daño a 1 enemigo.",
   "Ready in {turns}": "Listo en {turns}",
   "Cooldown: {turns}": "Enfriamiento: {turns}",
@@ -214,6 +220,9 @@ export const UI: Record<string, string> = {
   Guard: "Guardia",
   Inspired: "Inspirado",
   Reflect: "Reflejo",
+  Burn: "Quemadura",
+  "Takes {n} damage at the start of each of its turns. Lasts {turns}.":
+    "Recibe {n} de daño al inicio de cada uno de sus turnos. Dura {turns}.",
   Taunt: "Provocación",
   active: "activo",
   "Active effects on {name}": "Efectos activos en {name}",

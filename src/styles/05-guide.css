@@ -240,6 +240,9 @@
 .effect-taunt {
   color: #e1a36c;
 }
+.effect-burn {
+  color: #e98e60;
+}
 .effect-tooltip {
   display: none;
   position: absolute;
