@@ -25,26 +25,21 @@ async function seedSave(page: Page, overrides: Record<string, unknown> = {}) {
     {
       key: saveKey,
       value: {
-        version: 1,
+        version: 2,
         gold: 30,
-        xp: 0,
-        generalLevel: 0,
-        catLevels: {},
         equipment: {},
-        inventory: ["Iron bell"],
+        inventory: ["Snack bag"],
         claimedRuns: [],
+        expeditionWins: {},
         ...overrides,
       },
     },
   );
 }
 
-test("only The Catacombs is offered, with no difficulty to read", async ({
-  page,
-}) => {
+test("only The Catacombs is offered", async ({ page }) => {
   await seedSave(page, {
     gold: 5000,
-    xp: 5000,
     claimedRuns: ["a", "b", "c"],
     expeditionWins: { catacombs: 3 },
   });
@@ -72,7 +67,11 @@ test("only The Catacombs is offered, with no difficulty to read", async ({
 // Relic offers have their own test; the rest start straight in the room.
 test.beforeEach(async ({ page }) => {
   await page.addInitScript(() => {
-    const w = window as unknown as { __CATACOMB_RELICS__?: boolean };
+    const w = window as unknown as {
+      __CATACOMB_RELICS__?: boolean;
+      __CATACOMB_PATHS__?: boolean;
+    };
     w.__CATACOMB_RELICS__ ??= false;
+    w.__CATACOMB_PATHS__ ??= false;
   });
 });

@@ -11,7 +11,7 @@ import {
 
 // Order: pip, e0 (Crypt rat), miso, clover, e1 (Moss slime).
 function atMiso(seed = 1) {
-  const progress = { ...initialProgress(), catLevels: { miso: 3 } };
+  const progress = initialProgress();
   let run = createRun(progress, ["miso", "pip", "clover"], seed);
   for (const unit of [...run.party, ...run.enemies]) unit.hp = unit.maxHp = 500;
   while (currentUnit(run)!.id !== "miso") run = endTurn(run);

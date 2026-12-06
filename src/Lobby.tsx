@@ -2,29 +2,20 @@ import { useRef } from "react";
 import { Bag } from "./Bag";
 import { CatCard } from "./CatCard";
 import { SaveFile } from "./SaveFile";
+import { SkillPool } from "./SkillPool";
 import { Sprite } from "./Sprite";
 import { useT } from "./i18n";
-import {
-  CATS,
-  buyUpgrade,
-  lampBoost,
-  upgradeCost,
-  type Progress,
-} from "./game";
-import {
-  MAX_MASTERY_LEVEL,
-  MAX_TRAINING_RANK,
-  XP_PER_MASTERY,
-  masteryLevel,
-} from "./progression";
+import { DifficultyPick } from "./DifficultyPick";
+import { CATS, lampBoost, type Difficulty, type Progress } from "./game";
 import { EXPEDITIONS } from "./expeditions";
-import { nextHearthText } from "./uiText";
 
-/** The camp: choose the party, train, equip, bless the Hearth and enter the dungeon. */
+/** The camp: choose the party, equip and enter the dungeon. */
 export function Lobby({
   progress,
   party,
   entering,
+  difficulty,
+  onDifficulty,
   onChoose,
   onStore,
   onNotice,
@@ -34,6 +25,8 @@ export function Lobby({
   party: string[];
   /** True while the battle art loads, so the entrance is locked. */
   entering: boolean;
+  difficulty: Difficulty;
+  onDifficulty: (difficulty: Difficulty) => void;
   onChoose: (catId: string) => void;
   onStore: (next: Progress) => void;
   onNotice: (message: string) => void;
@@ -52,10 +45,8 @@ export function Lobby({
     const next = lampBoost(progress);
     if (next === progress) return;
     onStore(next);
-    onNotice(t("The lantern flares up. +1000 gold and +1000 XP."));
+    onNotice(t("The lantern flares up. +1000 gold."));
   };
-  const mastery = masteryLevel(progress.xp);
-  const masteryDone = mastery >= MAX_MASTERY_LEVEL;
   return (
     <>
       <section
@@ -82,6 +73,11 @@ export function Lobby({
           <span className="eyebrow">{t("EXPEDITION 0{n}", { n: 1 })}</span>
           <h2>{t(EXPEDITIONS[0]!.name)}</h2>
           <p>{t("3 chambers · 1 crown")}</p>
+          <DifficultyPick
+            progress={progress}
+            value={difficulty}
+            onPick={onDifficulty}
+          />
           <button
             className="primary"
             disabled={party.length !== 3 || entering}
@@ -117,34 +113,6 @@ export function Lobby({
               <span> {t("/ 3 READY")}</span>
             </span>
           </div>
-          <div className="xp-summary">
-            <strong>
-              {t("Company mastery · Rank {n}", {
-                n: mastery,
-              })}
-            </strong>
-            <span>
-              {masteryDone
-                ? t("Mastery cap reached")
-                : t("{xp} / {max} XP to next level", {
-                    xp: progress.xp % XP_PER_MASTERY,
-                    max: XP_PER_MASTERY,
-                  })}
-            </span>
-            <progress
-              className="xp-progress"
-              aria-label={t("Experience toward next level")}
-              max={150}
-              value={
-                masteryDone ? XP_PER_MASTERY : progress.xp % XP_PER_MASTERY
-              }
-            />
-            <p>
-              {t(
-                "Every 150 banked XP grants +2 max HP to all cats. Every third mastery level adds +1 power to attacks, healing, Guard and blessings. Mastery stops at level 10.",
-              )}
-            </p>
-          </div>
           <div className="roster">
             {CATS.map((cat) => (
               <CatCard
@@ -154,10 +122,14 @@ export function Lobby({
                 party={party}
                 onChoose={onChoose}
                 onStore={onStore}
-                onNotice={onNotice}
               />
             ))}
           </div>
+          <SkillPool
+            progress={progress}
+            onStore={onStore}
+            onNotice={onNotice}
+          />
           <Bag progress={progress} onStore={onStore} />
         </section>
         <aside className="camp-upgrades">
@@ -166,29 +138,8 @@ export function Lobby({
           <div className="hearth-symbol" aria-hidden="true">
             ♜
           </div>
-          <p className="blessing-rank">
-            {t("Hearth blessing · Rank {n}", {
-              n: progress.generalLevel,
-            })}
-          </p>
-          <p className="hearth-next">
-            {nextHearthText(progress.generalLevel, t)}
-          </p>
-          <button
-            onClick={() => onStore(buyUpgrade(progress))}
-            disabled={
-              progress.generalLevel >= MAX_TRAINING_RANK ||
-              progress.gold < upgradeCost(progress)
-            }
-          >
-            {progress.generalLevel >= MAX_TRAINING_RANK
-              ? t("Blessing complete")
-              : t("Improve blessing · {cost} gold", {
-                  cost: upgradeCost(progress),
-                })}
-          </button>
           <div className="camp-rule">
-            {t("Upgrades stay.")}
+            {t("Banked gold stays.")}
             <br />
             {t("Dungeon spoils must make it home.")}
           </div>

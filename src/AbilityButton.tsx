@@ -91,8 +91,8 @@ export function AbilityButton({
                   left: preview.remainingHp,
                 })
               : t("Deals 0 damage")}
-            {preview.armor + preview.blocked + preview.iceBlocked > 0 &&
-              ` (${t("{n} blocked", { n: preview.armor + preview.blocked + preview.iceBlocked })})`}
+            {preview.armor + preview.blocked > 0 &&
+              ` (${t("{n} blocked", { n: preview.armor + preview.blocked })})`}
           </span>
         )}
         {reason && (target || cooldown > 0) && (

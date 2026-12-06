@@ -1,12 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { cooldownText, describeAbility } from "./abilityText";
-import { CATS, REVIVE_ABILITY, SIGNATURE_ABILITIES } from "./game";
+import { CATS } from "./game";
 
-const all = [
-  ...CATS.flatMap((cat) => cat.abilities),
-  ...Object.values(SIGNATURE_ABILITIES),
-  REVIVE_ABILITY,
-];
+const all = CATS.flatMap((cat) => cat.abilities);
 
 describe("ability descriptions", () => {
   it("gives every ability a kind, a target and one short sentence", () => {

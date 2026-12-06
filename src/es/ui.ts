@@ -27,8 +27,7 @@ export const UI: Record<string, string> = {
   "Entering the dungeon…": "Entrando en la mazmorra…",
   "Enter the dungeon →": "Entrar en la mazmorra →",
   "Your party is ready.": "Tu equipo está listo.",
-  "The lantern flares up. +1000 gold and +1000 XP.":
-    "La lámpara se aviva. +1000 de oro y +1000 de XP.",
+  "The lantern flares up. +1000 gold.": "La lámpara se aviva. +1000 de oro.",
   "Choose 1 more companion.": "Elige 1 compañero más.",
   "Choose {n} more companions.": "Elige {n} compañeros más.",
   "SAFE HAVEN · NO ENEMIES DETECTED":
@@ -36,20 +35,9 @@ export const UI: Record<string, string> = {
   "Prepare your expedition": "Prepara tu expedición",
   "The company": "La compañía",
   "/ 3 READY": "/ 3 LISTOS",
-  "Company mastery · Rank {n}": "Maestría de la compañía · Rango {n}",
-  "Mastery cap reached": "Tope de maestría alcanzado",
-  "{xp} / {max} XP to next level": "{xp} / {max} XP para el siguiente nivel",
-  "Experience toward next level": "Experiencia hacia el siguiente nivel",
-  "Every 150 banked XP grants +2 max HP to all cats. Every third mastery level adds +1 power to attacks, healing, Guard and blessings. Mastery stops at level 10.":
-    "Cada 150 XP guardados dan +2 PV máx. a todos los gatos. Cada tercer nivel de maestría suma +1 de poder a los ataques, la curación, la Guardia y las bendiciones. La maestría se detiene en el nivel 10.",
-  RANK: "RANGO",
   HP: "PV",
   INIT: "INIC",
   AP: "PA",
-  "{name} skill unlock": "Desbloqueo de habilidad de {name}",
-  "New skill unlocked: {name}": "Habilidad nueva desbloqueada: {name}",
-  "Rank 3 unlocks {name} · now {rank}/3":
-    "El rango 3 desbloquea {name} · ahora {rank}/3",
   "Add to party": "Añadir al equipo",
   "Remove from party": "Quitar del equipo",
   TRINKET: "AMULETO",
@@ -58,41 +46,13 @@ export const UI: Record<string, string> = {
   SKIN: "ASPECTO",
   "Skin for {name}": "Aspecto de {name}",
   "Original look": "Aspecto original",
-  "(+{n} HP)": "(+{n} PV)",
-  "(+{n} INIT)": "(+{n} INIC)",
-  "(+{n} ATK)": "(+{n} ATQ)",
-  "{name} trained. {next} Ready for the next expedition.":
-    "{name} entrenó. {next} Listo para la próxima expedición.",
-  "Train {name} · {cost} gold": "Entrenar a {name} · {cost} de oro",
-  "Next rank {n} · {title}: {desc}": "Siguiente rango {n} · {title}: {desc}",
-  "Rank {n}, {title}: {desc}": "Rango {n}, {title}: {desc}",
-  "Rank {n}": "Rango {n}",
-  "Maximum training rank reached.": "Rango máximo de entrenamiento alcanzado.",
-  "Maximum Hearth rank reached.": "Rango máximo del Hogar alcanzado.",
-  "No training available.": "No hay entrenamiento disponible.",
   "At the hearth": "Junto al hogar",
   "Leave a light on.": "Deja una luz encendida.",
-  "Hearth blessing · Rank {n}": "Bendición del Hogar · Rango {n}",
-  "Improve blessing · {cost} gold": "Mejorar bendición · {cost} de oro",
-  "Blessing complete": "Bendición completa",
   "Your turn!": "¡Tu turno!",
-  "+{n} HEAL": "+{n} CURA",
-  "+{n} GUARD": "+{n} GUARDIA",
-  "+{n} Inspired": "+{n} Inspiración",
-  "+{n} HP": "+{n} PV",
-  "+{n} INIT": "+{n} INI",
-  "+{n} ATK": "+{n} ATQ",
-  "+{n}% CRIT": "+{n}% CRÍT",
   "Returns {n} damage to attackers": "Devuelve {n} de daño al atacante",
   "Their shields last {n} more turn": "Sus escudos duran {n} turno más",
   "Heals {n} HP at each room start": "Cura {n} PV al empezar cada sala",
   "+{n} ATK below half HP": "+{n} ATQ con menos de la mitad de PV",
-  "+{n} HP from healing skills": "+{n} PV de las habilidades de curación",
-  "Dagger line: {a}% and {b}% behind the target":
-    "Línea de dagas: {a}% y {b}% detrás del objetivo",
-  "Return to the hearth revives at {n}%": "Volver al hogar revive al {n}%",
-  "+{n} shield on Stand behind me": "+{n} de escudo en Tras de mí",
-  "+{n} Flame paw power": "+{n} de potencia en Garra de fuego",
   "No effect on {name}": "Sin efecto en {name}",
   "Bag · {n}/{max} Trinkets": "Bolsa · {n}/{max} amuletos",
   "Undiscovered Trinket": "Amuleto sin descubrir",
@@ -103,7 +63,29 @@ export const UI: Record<string, string> = {
   "Take off": "Quitar",
   "Pick a Trinket, then who wears it.":
     "Elige un amuleto y luego quién lo lleva.",
+  "No Trinkets yet. Beating the boss always drops one.":
+    "Aún no tienes amuletos. Derrotar al jefe siempre suelta uno.",
   "Whole party": "Todo el equipo",
+  Difficulty: "Dificultad",
+  Normal: "Normal",
+  Hard: "Difícil",
+  Nightmare: "Pesadilla",
+  "Gold x{n}": "Oro x{n}",
+  "Locked: win {name} first": "Bloqueada: gana antes en {name}",
+  "The base enemies.": "Los enemigos base.",
+  "Enemies combine, and support enemies act more often.":
+    "Los enemigos se combinan y los de apoyo actúan más a menudo.",
+  "Hard, plus one more enemy in Rooms 1 and 2, and the boss changes phase at {pct}% HP.":
+    "Difícil, más un enemigo extra en las salas 1 y 2, y el jefe cambia de fase al {pct}% de PV.",
+  "Choose a path": "Elige un camino",
+  "Both paths lead to the same room.": "Ambos caminos llevan a la misma sala.",
+  "Normal path": "Camino normal",
+  "Dangerous path": "Camino peligroso",
+  "Enemies: {names}": "Enemigos: {names}",
+  "No extra reward": "Sin recompensa extra",
+  "Reward: +{gold} gold": "Recompensa: +{gold} de oro",
+  "Reward: full heal for the living cats":
+    "Recompensa: curación total para los gatos vivos",
   "Choose a Relic": "Elige una reliquia",
   "It lasts until this expedition ends.":
     "Dura hasta que termine esta expedición.",
@@ -117,16 +99,16 @@ export const UI: Record<string, string> = {
   "Replace your current progress with this file?":
     "¿Reemplazar tu progreso actual por este archivo?",
   "Progress imported.": "Progreso importado.",
-  "Upgrades stay.": "Las mejoras se quedan.",
+  "Banked gold stays.": "El oro guardado se queda.",
   "Dungeon spoils must make it home.":
     "El botín de la mazmorra debe llegar a casa.",
   // Notices
   "Your browser could not save progress. Keep this tab open to continue.":
     "Tu navegador no pudo guardar el progreso. Mantén esta pestaña abierta para continuar.",
-  "Expedition complete. Your treasures and experience are safely home.":
-    "Expedición completada. Tus tesoros y tu experiencia están a salvo en casa.",
-  "The expedition is over. Your permanent upgrades are safe.":
-    "La expedición ha terminado. Tus mejoras permanentes están a salvo.",
+  "Expedition complete. Your treasures are safely home.":
+    "Expedición completada. Tus tesoros están a salvo en casa.",
+  "The expedition is over. Your banked treasures are safe.":
+    "La expedición ha terminado. Tus tesoros guardados están a salvo.",
   // Battle
   "THE HOLLOW BELOW / CHAMBER 0{n}": "EL HUECO SUBTERRÁNEO / CÁMARA 0{n}",
   "Expedition Strength +{n} (+{n} damage to all cats)":
@@ -168,10 +150,9 @@ export const UI: Record<string, string> = {
   "{name} ready!": "¡{name} lista!",
   "CHAMBER CLEARED": "CÁMARA SUPERADA",
   "The way opens.": "El camino se abre.",
-  "Room reward: +{gold} gold, +{xp} XP.":
-    "Recompensa de sala: +{gold} de oro, +{xp} XP.",
-  "Added to expedition loot. Gold, XP and items are banked when the boss is defeated.":
-    "Añadido al botín de la expedición. El oro, el XP y los objetos se guardan al derrotar al jefe.",
+  "Room reward: +{gold} gold.": "Recompensa de sala: +{gold} de oro.",
+  "Added to expedition loot. Gold and items are banked when the boss is defeated.":
+    "Añadido al botín de la expedición. El oro y los objetos se guardan al derrotar al jefe.",
   "Applied now: surviving cats recovered {pct}% of their max HP (at least {flat}). Fallen cats returned at 25% max HP, rounded up, without extra recovery. Expedition Strength increased by +1 to +{n} damage.":
     "Aplicado ahora: los gatos supervivientes recuperaron el {pct}% de sus PV máx. (al menos {flat}). Los gatos caídos volvieron con el 25% de PV máx., redondeado hacia arriba, sin recuperación extra. La Fuerza de expedición subió +1, hasta +{n} de daño.",
   "Continue to next room →": "Continuar a la siguiente sala →",
@@ -180,12 +161,14 @@ export const UI: Record<string, string> = {
   "The burrow has its heroes.": "La Madriguera tiene a sus héroes.",
   "Even brave cats need another try.":
     "Hasta los gatos valientes necesitan otro intento.",
-  "Bring home {gold} gold, {xp} XP and your discoveries.":
-    "Lleva a casa {gold} de oro, {xp} XP y tus hallazgos.",
-  "Your permanent upgrades remain. Return home and choose a new team.":
-    "Tus mejoras permanentes se conservan. Vuelve a casa y elige un equipo nuevo.",
+  "Bring home {gold} gold and your discoveries.":
+    "Lleva a casa {gold} de oro y tus hallazgos.",
+  "Your banked treasures remain. Return home and choose a new team.":
+    "Tus tesoros guardados se conservan. Vuelve a casa y elige un equipo nuevo.",
   "All companions are fully healed and combat effects are cleared. Your next expedition starts at full HP.":
     "Todos los compañeros están completamente curados y los efectos de combate se han limpiado. Tu próxima expedición empieza con la vida completa.",
+  "Gold paid for the rooms you cleared: {gold}.":
+    "Oro pagado por las salas superadas: {gold}.",
   "Return to lobby": "Volver a la Madriguera",
   "FIELD NOTES": "NOTAS DE CAMPO",
   "The descent": "El descenso",
@@ -217,8 +200,7 @@ export const UI: Record<string, string> = {
     "También le da un escudo de {power}. Dura {turns}.",
   "Heals the caster for {pct}% of the damage dealt.":
     "Cura a quien lanza el {pct}% del daño causado.",
-  "Ignores armor, shields and Ice Ward.":
-    "Ignora la armadura, los escudos y la Barrera de hielo.",
+  "Ignores armor and shields.": "Ignora la armadura y los escudos.",
   "Line of enemies": "Fila de enemigos",
   "Hit 1 enemy for {power}, the one behind it for {second} and the next for {third}.":
     "Golpea a 1 enemigo con {power}, al de atrás con {second} y al siguiente con {third}.",
@@ -227,12 +209,23 @@ export const UI: Record<string, string> = {
     "Inflige {power} de daño a todos los enemigos.",
   "Heal 1 ally for {power} HP.": "Cura a 1 aliado {power} PV.",
   "Also lifts a curse.": "También quita una maldición.",
+  "Heal 1 ally for {power} HP at the start of each of its next 2 turns.":
+    "Cura a 1 aliado {power} PV al inicio de cada uno de sus 2 próximos turnos.",
+  "Also returns 3 damage to attackers while it lasts.":
+    "También devuelve 3 de daño a quien lo ataque mientras dure.",
   "Also lifts curses.": "También quita las maldiciones.",
   "Heal all living allies for {power} HP each.":
     "Cura a todos los aliados vivos {power} PV a cada uno.",
   "Revive a fallen ally at {pct}% max HP.":
     "Revive a un aliado caído con el {pct}% de PV máx.",
   "They act next round.": "Actúa en la próxima ronda.",
+  "Shield all living allies for {power}. Lasts {turns}.":
+    "Protege a todos los aliados vivos con {power} de escudo. Dura {turns}.",
+  "Never lowers a stronger shield.": "Nunca reduce un escudo más fuerte.",
+  "Attackers take {power} damage back until this cat’s next turn.":
+    "Quien lo ataque recibe {power} de daño hasta el próximo turno de este gato.",
+  "Only hits that deal damage are returned.":
+    "Solo se devuelven los golpes que causan daño.",
   "Shield 1 ally for {power}. Lasts {turns}.":
     "Protege a 1 aliado con {power} de escudo. Dura {turns}.",
   "Refreshing this ability restores full shield and duration (does not stack).":
@@ -243,8 +236,20 @@ export const UI: Record<string, string> = {
     "Renovar esta habilidad restaura la duración (no se acumula).",
   "Enemies attack this cat until its next turn.":
     "Los enemigos atacan a este gato hasta su próximo turno.",
-  "Gain +{power} AP now and each round in this room.":
-    "Gana +{power} PA ahora y en cada ronda de esta sala.",
+  "Burn 1 enemy: {power} damage at the start of each of its next 2 turns.":
+    "Quema a 1 enemigo: {power} de daño al inicio de cada uno de sus próximos 2 turnos.",
+  "Burning again renews it (does not stack).":
+    "Quemar de nuevo la renueva (no se acumula).",
+  "Every enemy deals {power} less damage until the round ends.":
+    "Cada enemigo hace {power} de daño menos hasta que acabe la ronda.",
+  "Gain +{power} AP in the current round only.":
+    "Gana +{power} PA solo en la ronda actual.",
+  "An announced attack of 1 enemy lands on another enemy.":
+    "El ataque anunciado de 1 enemigo cae sobre otro enemigo.",
+  "Not against a blow to the whole team.":
+    "No sirve contra un golpe a todo el equipo.",
+  "1 enemy takes +{power} damage per hit until the round ends.":
+    "1 enemigo recibe +{power} de daño por golpe hasta que termine la ronda.",
   "Deal {power} damage to 1 enemy.": "Inflige {power} de daño a 1 enemigo.",
   "Ready in {turns}": "Listo en {turns}",
   "Cooldown: {turns}": "Enfriamiento: {turns}",
@@ -253,9 +258,10 @@ export const UI: Record<string, string> = {
   Armor: "Armadura",
   Guard: "Guardia",
   Inspired: "Inspirado",
-  "Ice Ward": "Barrera de hielo",
   Reflect: "Reflejo",
-  "Healing response": "Respuesta curativa",
+  Burn: "Quemadura",
+  "Takes {n} damage at the start of each of its turns. Lasts {turns}.":
+    "Recibe {n} de daño al inicio de cada uno de sus turnos. Dura {turns}.",
   Taunt: "Provocación",
   active: "activo",
   "Active effects on {name}": "Efectos activos en {name}",
@@ -269,11 +275,6 @@ export const UI: Record<string, string> = {
     "Su daño, curación y escudos, y la curación y los escudos que recibe, son {n} menores. Dura {turns}.",
   "Sends {n} damage back to whoever hurts this unit. Lasts {turns}.":
     "Devuelve {n} de daño a quien hiera a esta unidad. Dura {turns}.",
-  "Reduces the next {hits} by {n}.": "Reduce en {n} los próximos {hits}.",
-  "Recovers {n} HP when {name} is hurt and survives. {uses} left this room.":
-    "Recupera {n} PV cuando {name} recibe daño y sobrevive. Quedan {uses} en esta sala.",
-  "The first damaging skill this room gets +{n} damage.":
-    "La primera habilidad de daño de esta sala gana +{n} de daño.",
   "Enemy attacks target {name} until {name}'s next turn.":
     "Los ataques enemigos apuntan a {name} hasta el próximo turno de {name}.",
   // Field guide
@@ -288,13 +289,21 @@ export const UI: Record<string, string> = {
   "Frequently asked questions": "Preguntas frecuentes",
   Companions: "Compañeros",
   "Choose a companion": "Elige un compañero",
-  "Training ranks": "Rangos de entrenamiento",
-  "{name} training ranks": "Rangos de entrenamiento de {name}",
-  "{cost} gold · permanent training":
-    "{cost} de oro · entrenamiento permanente",
   Skills: "Habilidades",
   "{name} skills": "Habilidades de {name}",
-  "Unlocks at rank 3": "Se desbloquea en el rango 3",
+  "{name} always carries the basic attack and 2 skills of the pool.":
+    "{name} siempre lleva el ataque básico y 2 habilidades del grupo.",
+  "Basic attack: always carried": "Ataque básico: siempre equipado",
+  Equipped: "Equipada",
+  Owned: "Desbloqueada",
+  Free: "Gratis",
+  "Locked · {n} gold": "Bloqueada · {n} de oro",
+  "Buy for {n} gold": "Comprar por {n} de oro",
+  "Buy {skill} for {n} gold": "Comprar {skill} por {n} de oro",
+  "{n} more gold needed": "Faltan {n} de oro",
+  "{skill} unlocked.": "{skill} desbloqueada.",
+  "In place of {old}": "En lugar de {old}",
+  "Equip {skill} in place of {old}": "Equipar {skill} en lugar de {old}",
   "{uses} per room": "{uses} por sala",
   "Up to {uses} per turn": "Hasta {uses} por turno",
   "Limited by shared AP": "Limitado por los PA compartidos",

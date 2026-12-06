@@ -21,13 +21,19 @@ function kindOf(ability: Ability): AbilityKind {
     case "heal":
     case "heal-all":
     case "revive":
+    case "ward":
       return "heal";
     case "guard":
       return "shield";
     case "fury":
       return "buff";
     case "taunt":
+    case "counter":
     case "ap":
+    case "roar":
+    case "mirage":
+    case "mark":
+    case "smoke":
       return "utility";
     default:
       return "damage";
@@ -49,7 +55,8 @@ function kindLabel(kind: AbilityKind, t: Translate): string {
 }
 function targetOf(ability: Ability, t: Translate): string {
   if (ability.effect === "heal-all") return t("All allies");
-  if (ability.effect === "cleave") return t("All enemies");
+  if (ability.effect === "cleave" || ability.effect === "roar")
+    return t("All enemies");
   if (ability.effect === "line") return t("Line of enemies");
   switch (ability.target) {
     case "enemy":
@@ -75,7 +82,7 @@ function textOf(
     case "pierce":
       return {
         text: t("Deal {power} damage to 1 enemy.", { power }),
-        note: t("Ignores armor, shields and Ice Ward."),
+        note: t("Ignores armor and shields."),
       };
     case "line": {
       const share = ability.falloff ?? LINE_FALLOFF;
@@ -102,6 +109,27 @@ function textOf(
     }
     case "cleave":
       return { text: t("Deal {power} damage to all enemies.", { power }) };
+    case "burn":
+      return {
+        text: t(
+          "Burn 1 enemy: {power} damage at the start of each of its next 2 turns.",
+          { power },
+        ),
+        note: t("Burning again renews it (does not stack)."),
+      };
+    case "roar":
+      return {
+        text: t("Every enemy deals {power} less damage until the round ends.", {
+          power,
+        }),
+      };
+    case "finish":
+      return {
+        text: t("Deal {power} damage to 1 enemy.", { power }),
+        note: t("Only on an enemy below 40% HP."),
+      };
+    case "smoke":
+      return { text: t("The next attack against 1 ally misses.") };
     case "heal":
       return {
         text: t("Heal 1 ally for {power} HP.", { power }),
@@ -119,7 +147,23 @@ function textOf(
         }),
         note: t("They act next round."),
       };
+    case "ward":
+      return {
+        text: t(
+          "Heal 1 ally for {power} HP at the start of each of its next 2 turns.",
+          { power },
+        ),
+        note: t("Also returns 3 damage to attackers while it lasts."),
+      };
     case "guard":
+      if (ability.target === "all-allies")
+        return {
+          text: t("Shield all living allies for {power}. Lasts {turns}.", {
+            power,
+            turns: plural(t, ability.duration ?? GUARD_TURNS, "turn"),
+          }),
+          note: t("Never lowers a stronger shield."),
+        };
       return {
         text: t("Shield 1 ally for {power}. Lasts {turns}.", {
           power,
@@ -147,10 +191,31 @@ function textOf(
           turns: plural(t, ability.duration ?? GUARD_TURNS, "turn"),
         }),
       };
+    case "counter":
+      return {
+        text: t(
+          "Attackers take {power} damage back until this cat’s next turn.",
+          {
+            power,
+          },
+        ),
+        note: t("Only hits that deal damage are returned."),
+      };
     case "ap":
       return {
-        text: t("Gain +{power} AP now and each round in this room.", { power }),
+        text: t("Gain +{power} AP in the current round only.", { power }),
         note: t("Once per room."),
+      };
+    case "mirage":
+      return {
+        text: t("An announced attack of 1 enemy lands on another enemy."),
+        note: t("Not against a blow to the whole team."),
+      };
+    case "mark":
+      return {
+        text: t("1 enemy takes +{power} damage per hit until the round ends.", {
+          power,
+        }),
       };
     default:
       return { text: t("Deal {power} damage to 1 enemy.", { power }) };

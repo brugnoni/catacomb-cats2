@@ -38,7 +38,7 @@ export function saveLang(lang: Lang) {
   }
 }
 /** Words that have a singular and plural form in the dictionary: "{n} turn" / "{n} turns". */
-export const PLURAL_WORDS = ["turn", "use", "hit"] as const;
+export const PLURAL_WORDS = ["turn", "use"] as const;
 export function plural(t: Translate, n: number, word: string): string {
   return t(`{n} ${word}${n === 1 ? "" : "s"}`, { n });
 }

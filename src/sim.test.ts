@@ -8,6 +8,9 @@ import {
   playRun,
   playerAfter,
   summarize,
+  withLoadout,
+  type Loadout,
+  type PlayOptions,
 } from "./sim";
 import { createRun, initialProgress } from "./game";
 
@@ -43,8 +46,7 @@ describe("simulator", () => {
   it("builds a plausible save after some wins", () => {
     const p = playerAfter(3, ["miso", "luna", "clover"]);
     expect(p.expeditionWins).toEqual({ catacombs: 3 });
-    expect(Object.values(p.catLevels).some((r) => r > 0)).toBe(true);
-    expect(p.gold).toBeGreaterThanOrEqual(0);
+    expect(Object.keys(p.equipment)).toHaveLength(3);
   });
 });
 
@@ -82,3 +84,50 @@ describe.skipIf(!report)("balance report (BALANCE_REPORT=1)", () => {
       expect(true).toBe(true);
     });
 });
+
+/** SIM_CONFIGS="normal:normal:free,hard:dangerous:bought": difficulty:path:loadout (path "none" skips paths). */
+describe.skipIf(!report || !process.env.SIM_CONFIGS)(
+  "balance by configuration",
+  () => {
+    const seeds = Number(process.env.SIM_SEEDS ?? 10);
+    it("win rate and rounds per room", { timeout: 3_600_000 }, () => {
+      for (const config of process.env.SIM_CONFIGS!.split(",")) {
+        const [difficulty, path, loadout] = config.split(":");
+        const options: PlayOptions = {
+          difficulty: difficulty as PlayOptions["difficulty"],
+          path: path === "none" ? undefined : (path as PlayOptions["path"]),
+        };
+        const all = [];
+        const perTeam: Record<string, number> = {};
+        for (const team of ALL_TEAMS) {
+          const progress = withLoadout(
+            playerAfter(0, team),
+            team,
+            loadout as Loadout,
+          );
+          const results = Array.from({ length: seeds }, (_, i) =>
+            playRun(
+              progress,
+              team,
+              i + 1,
+              (process.env.SIM_BOT ?? "medium") as "medium",
+              undefined,
+              options,
+            ),
+          );
+          perTeam[team.join("+")] = pct(summarize(results).winRate);
+          all.push(...results);
+        }
+        const s = summarize(all);
+        out(config, {
+          winRate: pct(s.winRate),
+          roundsByRoom: s.roundsByRoom.map((x) => Math.round(x * 10) / 10),
+          hpAtClear: s.avgHpAtClear.map((x) => Math.round(x)),
+          lostInRoom: s.lostInRoom,
+          perTeam,
+        });
+      }
+      expect(true).toBe(true);
+    });
+  },
+);

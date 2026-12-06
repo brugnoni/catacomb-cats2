@@ -1,6 +1,6 @@
 # Catacomb Cats
 
-A browser roguelite where a party of cats fights through a fixed expedition and spends the loot on permanent upgrades at the camp.
+A browser roguelite where a party of cats fights through a fixed expedition and brings the loot back to the camp.
 
 ## Language
 
@@ -9,7 +9,7 @@ A playable cat of the camp; three of them make the party of a Run. The five are 
 _Avoid_: Cat (in visible text), hero, character
 
 **Trinket**:
-A single piece of permanent gear a Companion can wear, dropped at random by the Rooms of an Expedition; it adds one small bonus, each Companion wears one, and each one can be worn by only one Companion at a time. You never own the same Trinket twice.
+A single piece of permanent gear a Companion can wear, dropped at random by the Rooms of an Expedition; it changes one rule for its wearer, each Companion wears one, and each one can be worn by only one Companion at a time. You never own the same Trinket twice.
 _Avoid_: Item, equipment
 
 **Bag**:
@@ -20,16 +20,27 @@ _Avoid_: Inventory screen, backpack
 A temporary bonus the player picks, one out of three on offer, at the start of a Run and after each Room before the boss. It lasts only for that Run, and some Relics trade a drawback for their bonus.
 _Avoid_: Trinket, perk, upgrade, buff
 
+**Path**:
+The choice before Room 1 and Room 2 between a normal path (the usual enemies, no extra reward) and a dangerous path (a harder enemy and a drawn reward: +30 gold or a full heal). The reward is shown before choosing and never re-rolls.
+_Avoid_: Route, branch
+
+**Difficulty**:
+Normal, Hard or Nightmare, chosen in the camp before a Run; winning one opens the next. Higher ones change enemy teams and patterns, not only numbers, and multiply each Room's gold (x1, x1.25, x1.5), never the path bonus.
+_Avoid_: Difficulty level, tier, mode, Ascension, Threat
+
+**Basic attack**:
+The one fixed skill of a Companion (Claw strike, Valiant slash...), always carried into a Run.
+
+**Skill pool**:
+The skills of a Companion besides its basic attack. Two are free; the others are bought with gold in the camp. The player equips two of them, and only those appear in a Run.
+_Avoid_: Loadout, spellbook
+
 **Blessing**:
 A Companion skill that gives the team a bonus, such as Moon blessing, Nine lives, Stand behind me or Moonwell. Healing and reviving skills are not Blessings.
 _Avoid_: Buff, spell
 
-**Hearth blessing**:
-The permanent upgrade for the whole team, bought at the camp before entering an Expedition.
-_Avoid_: Global blessing, Blessing (alone, for this)
-
 **Field Guide**:
-The rules screen opened from FAQ, with a short list of frequently asked questions and one sheet per Companion showing its skills and training ranks.
+The rules screen opened from FAQ, with a short list of frequently asked questions and one sheet per Companion showing its skills.
 _Avoid_: Help, manual, wiki
 
 **Expedition**:

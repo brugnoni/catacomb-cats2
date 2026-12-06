@@ -1,7 +1,12 @@
 import { ROOM_HEAL } from "../progression";
 import { expeditionById, roomReward } from "../expeditions";
 import { type Run } from "./model";
-import { ITEMS, TRINKET_DROP_CHANCE, TRINKET_DROP_GOLD } from "./data";
+import {
+  ITEMS,
+  PATH_GOLD,
+  TRINKET_DROP_CHANCE,
+  TRINKET_DROP_GOLD,
+} from "./data";
 import { clearEffects, dropRandom } from "./state";
 
 /** The boss always drops a Trinket and other rooms sometimes; gold once all are owned. */
@@ -29,20 +34,30 @@ function rollDrop(run: Run, boss: boolean) {
  * Returns true when the room is over.
  */
 export function settleRoom(run: Run): boolean {
+  const roomOver =
+    run.party.every((u) => u.hp <= 0) || run.enemies.every((u) => u.hp <= 0);
+  if (roomOver) {
+    run.paths.push(Boolean(run.dangerous));
+    run.rounds.push(run.round);
+  }
   if (run.party.every((u) => u.hp <= 0)) {
     run.status = "defeat";
-    run.log.push("Your expedition has fallen. Permanent upgrades remain.");
+    run.log.push("Your expedition has fallen. Banked treasures remain.");
     return true;
   }
   if (run.enemies.every((u) => u.hp <= 0)) {
-    const reward = roomReward(run.room, run.expedition);
+    const reward = roomReward(run.room, run.expedition, run.difficulty);
     const boss = run.room === expeditionById(run.expedition).rooms.length - 1;
     run.gold += reward.gold;
-    run.xp += reward.xp;
     run.status = boss ? "victory" : "reward";
     run.log.push(
-      `Room rewards: +${reward.gold} gold, +${reward.xp} XP. Spoils are banked when the boss is defeated.`,
+      `Room rewards: +${reward.gold} gold. Spoils are banked when the boss is defeated.`,
     );
+    const fullHeal = run.dangerous && run.pathReward === "heal";
+    if (run.dangerous && run.pathReward === "gold") {
+      run.gold += PATH_GOLD;
+      run.log.push(`Dangerous path bonus: +${PATH_GOLD} gold.`);
+    }
     rollDrop(run, boss);
     if (!boss) {
       run.bonus++;
@@ -55,7 +70,6 @@ export function settleRoom(run: Run): boolean {
         c.hp = c.maxHp;
         clearEffects(c);
         c.cooldowns = {};
-        c.iceCharges = c.reactiveHealCharges = c.openingAttack = 0;
         run.log.push(
           `${c.name} fully recovers after expedition victory (${c.hp}/${c.maxHp} HP).`,
         );
@@ -68,15 +82,17 @@ export function settleRoom(run: Run): boolean {
         );
       } else if (!boss) {
         const healed = Math.min(
-          Math.max(
-            ROOM_HEAL.flat,
-            Math.ceil(
-              (c.maxHp *
-                (ROOM_HEAL.percent +
-                  (run.relics.includes("Warm broth") ? 20 : 0))) /
-                100,
-            ),
-          ),
+          fullHeal
+            ? c.maxHp
+            : Math.max(
+                ROOM_HEAL.flat,
+                Math.ceil(
+                  (c.maxHp *
+                    (ROOM_HEAL.percent +
+                      (run.relics.includes("Warm broth") ? 20 : 0))) /
+                    100,
+                ),
+              ),
           c.maxHp - c.hp,
         );
         c.hp += healed;

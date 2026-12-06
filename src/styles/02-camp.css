@@ -329,3 +329,33 @@ hr {
   flex-wrap: wrap;
   gap: 6px;
 }
+.difficulty-pick {
+  margin: 10px 0 0;
+  padding: 8px 10px;
+  border: 2px solid #3a4049;
+}
+.difficulty-pick legend {
+  padding: 0 6px;
+  color: #d5c7a5;
+}
+.difficulty-pick label {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  column-gap: 8px;
+  align-items: center;
+  padding: 3px 0;
+  cursor: pointer;
+}
+.difficulty-pick label.locked {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+.difficulty-pick small {
+  grid-column: 2;
+  font-size: 15px;
+  color: #b9ad94;
+}
+.difficulty-pick p {
+  margin: 6px 0 0;
+  font-size: 15px;
+}

@@ -9,10 +9,16 @@ import type { Translate } from "./i18n";
 export const RULES: [RegExp, string][] = [
   [/^The descent begins\.$/, "The descent begins."],
   [
-    /^Room rewards: \+(\d+) gold, \+(\d+) XP\. Spoils are banked when the boss is defeated\.$/,
-    "Room rewards: +{1} gold, +{2} XP. Spoils are banked when the boss is defeated.",
+    /^Room rewards: \+(\d+) gold\. Spoils are banked when the boss is defeated\.$/,
+    "Room rewards: +{1} gold. Spoils are banked when the boss is defeated.",
   ],
   [/^Relic chosen: (.+)\.$/, "Relic chosen: {1}."],
+  [/^You take the normal path\.$/, "You take the normal path."],
+  [/^You take the dangerous path\.$/, "You take the dangerous path."],
+  [
+    /^Dangerous path bonus: \+(\d+) gold\.$/,
+    "Dangerous path bonus: +{1} gold.",
+  ],
   [
     /^(.+) overheats: -(\d+) HP \((\d+)\/(\d+) HP\)\.$/,
     "{1} overheats: -{2} HP ({3}/{4} HP).",
@@ -44,12 +50,25 @@ export const RULES: [RegExp, string][] = [
     "Room cleared. Choose your next descent.",
   ],
   [
-    /^Your expedition has fallen\. Permanent upgrades remain\.$/,
-    "Your expedition has fallen. Permanent upgrades remain.",
+    /^Your expedition has fallen\. Banked treasures remain\.$/,
+    "Your expedition has fallen. Banked treasures remain.",
   ],
   [/^(.+)'s Guard fades\.$/, "{1}'s Guard fades."],
   [/^(.+) is no longer cursed\.$/, "{1} is no longer cursed."],
   [/^(.+) lifts the curse on (.+)\.$/, "{1} lifts the curse on {2}."],
+  [
+    /^(.+) is warded: recovers (\d+) HP and returns (\d+) damage for (\d+) turns\.$/,
+    "{1} is warded: recovers {2} HP and returns {3} damage for {4} turns.",
+  ],
+  [
+    /^(.+) recovers (\d+) HP from the Bramble ward \((\d+)\/(\d+) HP\)\.$/,
+    "{1} recovers {2} HP from the Bramble ward ({3}/{4} HP).",
+  ],
+  [
+    /^The Bramble ward lifts the curse on (.+)\.$/,
+    "The Bramble ward lifts the curse on {1}.",
+  ],
+  [/^(.+) raises (.+) \((\d+)\/(\d+)\)\.$/, "{1} raises {2} ({3}/{4})."],
   [/^(.+) has no one left to help\.$/, "{1} has no one left to help."],
   [
     /^(.+)'s taunt ends at the start of their turn\.$/,
@@ -72,12 +91,8 @@ export const RULES: [RegExp, string][] = [
     "{1} gains Inspired +{2} for {3} turns.",
   ],
   [
-    /^(.+) hits (.+): (\d+) damage \((\d+) attack power, (\d+) armor, (\d+) Guard blocked, (\d+) Ice Ward blocked; (\d+)\/(\d+) HP\)\.$/,
-    "{1} hits {2}: {3} damage ({4} attack power, {5} armor, {6} Guard blocked, {7} Ice Ward blocked; {8}/{9} HP).",
-  ],
-  [
-    /^(.+) triggers Soothing Spirit: \+(\d+) HP \((\d+) charges left; (\d+)\/(\d+) HP\)\.$/,
-    "{1} triggers Soothing Spirit: +{2} HP ({3} charges left; {4}/{5} HP).",
+    /^(.+) hits (.+): (\d+) damage \((\d+) attack power, (\d+) armor, (\d+) Guard blocked; (\d+)\/(\d+) HP\)\.$/,
+    "{1} hits {2}: {3} damage ({4} attack power, {5} armor, {6} Guard blocked; {7}/{8} HP).",
   ],
   [
     /^(.+) reflects (\d+) damage to (.+) \((\d+)\/(\d+) HP\)\.$/,
@@ -95,6 +110,15 @@ export const RULES: [RegExp, string][] = [
     /^(.+) raises Mirror spores: reflect (\d+) damage for 2 turns \(does not stack\)\.$/,
     "{1} raises Mirror spores: reflect {2} damage for 2 turns (does not stack).",
   ],
+  [/^(.+) begins its second phase!$/, "{1} begins its second phase!"],
+  [
+    /^(.+) gathers its strength: a blow to the whole team comes next round.$/,
+    "{1} gathers its strength: a blow to the whole team comes next round.",
+  ],
+  [
+    /^(.+) winds up a heavy blow at (.+)\.$/,
+    "{1} winds up a heavy blow at {2}.",
+  ],
   [
     /^(.+) curses (.+): -(\d+) to all skill output for 2 turns \(active -(\d+)\)\.$/,
     "{1} curses {2}: -{3} to all skill output for 2 turns (active -{4}).",
@@ -108,13 +132,26 @@ export const RULES: [RegExp, string][] = [
     "{1} has a snack: +{2} HP ({3}/{4} HP).",
   ],
   [
+    /^(.+) braces: attackers take (d+) damage back until their next turn.$/,
+    "{1} braces: attackers take {2} damage back until their next turn.",
+  ],
+  [
     /^(.+) taunts: enemies attack this cat until its next turn\.$/,
     "{1} taunts: enemies attack this cat until its next turn.",
   ],
   [
-    /^(.+) expands the reservoir: \+2 current and maximum shared AP for this room \((\d+)\/(\d+) AP after the 1 AP cost\)\.$/,
-    "{1} expands the reservoir: +2 current and maximum shared AP for this room ({2}/{3} AP after the 1 AP cost).",
+    /^(.+) opens the Moonwell: \+(\d+) shared AP this round \((\d+) AP left\)\.$/,
+    "{1} opens the Moonwell: +{2} shared AP this round ({3} AP left).",
   ],
+  [
+    /^(.+) conjures a Mirage: (.+)'s attack will land on (.+)\.$/,
+    "{1} conjures a Mirage: {2}'s attack will land on {3}.",
+  ],
+  [
+    /^(.+) marks (.+): \+(\d+) damage per hit until the round ends\.$/,
+    "{1} marks {2}: +{3} damage per hit until the round ends.",
+  ],
+  [/^(.+)'s attack finds no one\.$/, "{1}'s attack finds no one."],
   [
     /^Entering room (\d+)\. Expedition Strength remains \+(\d+) damage\.$/,
     "Entering room {1}. Expedition Strength remains +{2} damage.",
@@ -132,10 +169,6 @@ export const RULES: [RegExp, string][] = [
     "{1} has no usable skills left and passes.",
   ],
   [
-    /^Second Wind! (.+) rises at (\d+)% HP \((\d+)\/(\d+)\)\. It works once per expedition\.$/,
-    "Second Wind! {1} rises at {2}% HP ({3}/{4}). It works once per expedition.",
-  ],
-  [
     /^(.+) scores a critical hit on (.+)!$/,
     "{1} scores a critical hit on {2}!",
   ],
@@ -151,6 +184,15 @@ export const RULES: [RegExp, string][] = [
   [/^Not your turn$/, "Not your turn"],
   [/^Not enough shared AP$/, "Not enough shared AP"],
   [/^Turn limit reached$/, "Turn limit reached"],
+  [
+    /^Mirage needs a second living enemy$/,
+    "Mirage needs a second living enemy",
+  ],
+  [
+    /^Mirage needs a single announced attack$/,
+    "Mirage needs a single announced attack",
+  ],
+  [/^Already marked this round$/, "Already marked this round"],
   [/^Already used this room$/, "Already used this room"],
   [/^No living caster$/, "No living caster"],
   [

@@ -79,7 +79,10 @@ test("camp, Relic offer and battle have named controls and readable text", async
 }) => {
   expect(await problems(page)).toEqual([]);
   await page.getByRole("button", { name: "Enter the dungeon →" }).click();
-  await page.locator(".relic-pick").waitFor();
+  await page.locator(".path-cards").waitFor();
+  expect(await problems(page)).toEqual([]);
+  await page.locator(".path-cards button").first().click();
+  await page.locator(".relic-cards button").first().waitFor();
   expect(await problems(page)).toEqual([]);
   await page.locator(".relic-cards button").first().click();
   await ready(page);
@@ -92,6 +95,10 @@ test("a run can be started and fought with the keyboard, and is announced", asyn
   await page
     .getByRole("button", { name: "Enter the dungeon →" })
     .press("Enter");
+  await expect(
+    page.getByRole("heading", { name: "Choose a path" }),
+  ).toBeFocused();
+  await page.locator(".path-cards button").last().press("Enter");
   await expect(
     page.getByRole("heading", { name: "Choose a Relic" }),
   ).toBeFocused();

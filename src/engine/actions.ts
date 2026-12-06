@@ -1,11 +1,10 @@
-import { hearthBonuses, BASE_CRIT_CHANCE } from "../progression";
+import { BASE_CRIT_CHANCE, DIFFICULTIES } from "../progression";
 import {
   EXPEDITIONS,
   expeditionById,
   expeditionUnlocked,
 } from "../expeditions";
 import {
-  isDamaging,
   LINE_FALLOFF,
   type Ability,
   type Progress,
@@ -17,6 +16,7 @@ import { CATS } from "./data";
 import { buildCat, roomEnemies } from "./units";
 import {
   clone,
+  pathRandom,
   units,
   healUnit,
   planRound,
@@ -30,6 +30,7 @@ import {
   advance,
   guard,
   fury,
+  ward,
 } from "./state";
 import {
   abilityUses,
@@ -59,55 +60,77 @@ export function createRun(
   const chosen = expeditionById(options.expedition ?? EXPEDITIONS[0]!.id);
   if (!expeditionUnlocked(progress, chosen))
     throw new Error("That expedition is still locked.");
-  const hearth = hearthBonuses(progress.generalLevel);
+  const difficulty = options.difficulty ?? "normal";
+  if (DIFFICULTIES.indexOf(difficulty) > progress.unlockedDifficulty)
+    throw new Error("That difficulty is still locked.");
   const crit = options.crit ?? "off";
+  const chance =
+    crit === "off" ? 0 : typeof crit === "number" ? crit : BASE_CRIT_CHANCE;
   const run: Run = {
     id: `${seed}-${Date.now().toString(36)}`,
     rng: seed >>> 0,
     critRng: (seed ^ 0x9e3779b9) >>> 0,
     luck: crit === "on",
-    critChance:
-      crit === "off"
-        ? 0
-        : typeof crit === "number"
-          ? crit
-          : BASE_CRIT_CHANCE + hearth.crit,
-    enemyCritChance:
-      crit === "off" ? 0 : typeof crit === "number" ? crit : BASE_CRIT_CHANCE,
+    critChance: chance,
+    enemyCritChance: chance,
     events: [],
     eventId: 0,
     party: party.map((id) => buildCat(progress, id)),
-    enemies: roomEnemies(0, chosen.id),
+    enemies: roomEnemies(0, chosen.id, false, difficulty),
     order: [],
     turn: 0,
     round: 1,
-    ap: 6 + hearth.openingAp,
+    ap: 6,
     maxAp: 6,
     room: 0,
+    difficulty,
+    paths: [],
+    rounds: [],
     expedition: chosen.id,
     status: "combat",
     log: ["The descent begins."],
     gold: 0,
-    xp: 0,
     items: [],
     owned: [...progress.inventory],
     dropRng: ((options.lootSeed ?? seed) ^ 0x5bd1e995) >>> 0,
     bonus: 0,
     uses: {},
     roomUses: {},
-    secondWind: hearth.secondWind,
-    hearthAp: hearth.openingAp,
     relics: [],
     offer: [],
     useRelics: options.relics ?? false,
     relicRng: ((options.lootSeed ?? seed) ^ 0x2545f491) >>> 0,
+    usePaths: options.paths ?? false,
+    pathRng: ((options.lootSeed ?? seed) ^ 0x6a09e667) >>> 0,
   };
   offerOrEnter(run);
   return run;
 }
 
-/** Holds the room until a Relic is picked, when there is one to offer. */
+/** Holds the room until a path is chosen, then until a Relic is picked, when there is one to offer. */
 function offerOrEnter(run: Run) {
+  if (run.usePaths && expeditionById(run.expedition).dangerous?.[run.room]) {
+    run.pathReward = pathRandom(run) < 0.5 ? "gold" : "heal";
+    run.status = "path";
+  } else offerRelicOrEnter(run);
+}
+
+export function choosePath(state: Run, dangerous: boolean): Run {
+  if (state.status !== "path") return state;
+  return transition(state, (run) => {
+    if (dangerous) {
+      run.dangerous = true;
+      run.enemies = roomEnemies(run.room, run.expedition, true, run.difficulty);
+    }
+    run.log.push(
+      dangerous ? "You take the dangerous path." : "You take the normal path.",
+    );
+    run.status = "combat";
+    offerRelicOrEnter(run);
+  });
+}
+
+function offerRelicOrEnter(run: Run) {
   const last = expeditionById(run.expedition).rooms.length - 1;
   if (run.useRelics) run.offer = rollOffer(run, run.room === last);
   if (run.offer.length) run.status = "relic";
@@ -185,10 +208,24 @@ export function applyAbility(
         run.log.push(`${actor.name} lifts the curse on ${t.name}.`);
       }
     }
-  } else if (ability.effect === "guard")
-    guard(run, target, power, ability.duration, true);
-  else if (ability.effect === "fury") fury(run, target, power);
-  else if (ability.effect === "taunt") {
+  } else if (ability.effect === "guard") {
+    // A group shield is a side shield: it keeps a stronger one.
+    const wall = ability.target === "all-allies";
+    for (const t of abilityReach(run, ability, target.id))
+      guard(run, t, power, ability.duration, !wall);
+  } else if (ability.effect === "counter") {
+    // Reflection already ends at the start of the caster's next turn.
+    actor.reflect = power;
+    actor.reflectTurns = 1;
+    run.log.push(
+      `${actor.name} braces: attackers take ${power} damage back until their next turn.`,
+    );
+  } else if (ability.effect === "fury") fury(run, target, power);
+  else if (ability.effect === "ward") ward(run, target);
+  else if (ability.effect === "smoke") {
+    target.smoke = true;
+    run.log.push(`${target.name} is hidden in smoke: the next attack misses.`);
+  } else if (ability.effect === "taunt") {
     run.tauntId = actor.id;
     // Only the attacks still pending move; curses and benefits keep their target.
     for (const { plan } of run.enemies)
@@ -199,10 +236,34 @@ export function applyAbility(
       `${actor.name} taunts: enemies attack this cat until its next turn.`,
     );
   } else if (ability.effect === "ap") {
-    run.maxAp += 2;
-    run.ap += 2;
+    run.ap += power;
     run.log.push(
-      `${actor.name} expands the reservoir: +2 current and maximum shared AP for this room (${run.ap}/${run.maxAp} AP after the 1 AP cost).`,
+      `${actor.name} opens the Moonwell: +${power} shared AP this round (${run.ap} AP left).`,
+    );
+  } else if (ability.effect === "mirage") {
+    // The next living enemy after the attacker takes the blow.
+    const living = run.enemies.filter((u) => u.hp > 0);
+    const next = living[(living.indexOf(target) + 1) % living.length]!;
+    target.plan!.mirageId = next.id;
+    run.log.push(
+      `${actor.name} conjures a Mirage: ${target.name}'s attack will land on ${next.name}.`,
+    );
+  } else if (ability.effect === "mark") {
+    target.marked = true;
+    run.log.push(
+      `${actor.name} marks ${target.name}: +${power} damage per hit until the round ends.`,
+    );
+  } else if (ability.effect === "burn") {
+    // Burning again renews the two turns; it never stacks.
+    target.burn = power;
+    target.burnTurns = 2;
+    run.log.push(
+      `${actor.name} sets ${target.name} ablaze: ${power} damage at the start of each of its next 2 turns.`,
+    );
+  } else if (ability.effect === "roar") {
+    run.roar = power;
+    run.log.push(
+      `${actor.name} roars: every enemy deals ${power} less damage until the round ends.`,
     );
   } else if (ability.effect === "cleave") {
     for (const t of abilityReach(run, ability, target.id)) {
@@ -251,7 +312,9 @@ function relicAftermath(run: Run, actor: Unit, ability: Ability) {
       run,
       actor,
       stance,
-      actor.abilities.find((a) => a.id === "guard")?.duration,
+      // Miso always carries a shield skill (only Counter stance is not one).
+      actor.abilities.find((a) => a.effect === "guard" || a.effect === "taunt")
+        ?.duration,
     );
   if (has("Overheat", "ember", "slam")) {
     const lost = Math.min(5, actor.hp - 1);
@@ -289,7 +352,6 @@ export function act(state: Run, abilityId: string, targetId: string): Run {
       a.cooldowns[ability.cooldownGroup ?? ability.id] =
         ability.cooldownTurns + 1;
     applyAbility(run, a, ability, t);
-    if (isDamaging(ability)) a.openingAttack = 0;
     // The turn ends by itself when nothing usable is left (Kindling casts at 0 AP).
     if (!settleRoom(run) && !canAct(run, currentUnit(run)!)) {
       if (run.ap > 0)
@@ -312,14 +374,17 @@ export function nextRoom(state: Run): Run {
   if (state.status !== "reward") return state;
   return transition(state, (run) => {
     run.room++;
-    run.enemies = roomEnemies(run.room, run.expedition);
+    run.enemies = roomEnemies(run.room, run.expedition, false, run.difficulty);
     run.round = 1;
     run.maxAp = 6;
-    run.ap = 6 + run.hearthAp;
+    run.ap = 6;
     run.status = "combat";
     run.uses = {};
     run.roomUses = {};
     delete run.tauntId;
+    delete run.roar;
+    delete run.dangerous;
+    delete run.pathReward;
     run.log.push(
       `Entering room ${run.room + 1}. Expedition Strength remains +${run.bonus} damage.`,
     );

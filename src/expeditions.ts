@@ -1,3 +1,5 @@
+import { DIFFICULTY_GOLD, type Difficulty } from "./progression";
+
 /** A foe in a room: name, HP, initiative and attack power. */
 export type EnemySpec = readonly [
   name: string,
@@ -10,12 +12,18 @@ export interface Expedition {
   id: string;
   name: string;
   theme: string;
-  /** Multiplies the gold and XP of every room. */
+  /** Multiplies the gold of every room. */
   rewardMultiplier: number;
   /** Victories in another Expedition needed to open this one. */
   unlock?: { from: string; wins: number };
   /** Enemy teams, one per room; the last room holds the boss. */
   rooms: readonly (readonly EnemySpec[])[];
+  /** Rooms with a path choice: the dangerous path swaps one foe (slot) of that room's team. */
+  dangerous?: Readonly<Record<number, readonly [slot: number, EnemySpec]>>;
+  /** Hard and Nightmare swap one foe (slot) of a room's team, on either path, before the dangerous swap. */
+  hard?: Readonly<Record<number, readonly [slot: number, EnemySpec]>>;
+  /** Nightmare adds this foe to the room's team. */
+  nightmare?: Readonly<Record<number, EnemySpec>>;
 }
 
 /**
@@ -28,20 +36,33 @@ export const EXPEDITIONS: readonly Expedition[] = [
     name: "The Catacombs",
     theme: "Rats, slimes and a hollow king.",
     rewardMultiplier: 1,
+    // Hard swaps in a stronger Bone caller (power 20) than the boss one; it is what makes Hard harder than Normal.
+    hard: {
+      0: [0, ["Bone caller", 36, 8, 20]],
+      1: [0, ["Bone caller", 36, 8, 20]],
+    },
+    nightmare: {
+      0: ["Crypt rat", 36, 14, 9],
+      1: ["Moss slime", 44, 7, 9],
+    },
+    dangerous: {
+      0: [1, ["Grave charger", 34, 10, 10]],
+      1: [2, ["Bone caller", 36, 8, 14]],
+    },
     rooms: [
       [
         ["Crypt rat", 36, 14, 9],
         ["Moss slime", 44, 7, 9],
       ],
       [
-        ["Bone sentry", 49, 13, 10],
-        ["Cave bat", 36, 22, 9],
-        ["Spore imp", 41, 9, 9],
+        ["Bone sentry", 36, 13, 12],
+        ["Grave charger", 34, 10, 10],
+        ["Spore imp", 32, 9, 11],
       ],
       [
-        ["The Hollow King", 92, 11, 11],
-        ["Royal wisp", 37, 17, 9],
-        ["Bone squire", 46, 8, 10],
+        ["The Hollow King", 64, 11, 23],
+        ["Royal wisp", 32, 17, 13],
+        ["Bone caller", 36, 8, 14],
       ],
     ],
   },
@@ -106,23 +127,25 @@ export function expeditionById(id: string): Expedition {
 export const expeditionUnlocked = (progress: Wins, e: Expedition) =>
   !e.unlock || (progress.expeditionWins[e.unlock.from] ?? 0) >= e.unlock.wins;
 /** Loot for clearing a room (0-2). Banked when the boss falls. */
-export const ROOM_REWARD = { gold: [40, 60, 80], xp: [30, 45, 60] } as const;
+export const ROOM_REWARD = { gold: [40, 60, 80] } as const;
+/** Percent of the cleared Rooms' gold that a defeat pays. */
+export const DEFEAT_GOLD_PCT = 25;
 /** Room loot of an Expedition (the first one by default). */
-export const roomReward = (room: number, expedition = EXPEDITIONS[0]!.id) => {
+export const roomReward = (
+  room: number,
+  expedition = EXPEDITIONS[0]!.id,
+  difficulty: Difficulty = "normal",
+) => {
   const { rewardMultiplier } = expeditionById(expedition);
-  return {
-    gold: Math.round((ROOM_REWARD.gold[room] ?? 0) * rewardMultiplier),
-    xp: Math.round((ROOM_REWARD.xp[room] ?? 0) * rewardMultiplier),
-  };
+  const base = Math.round((ROOM_REWARD.gold[room] ?? 0) * rewardMultiplier);
+  return { gold: Math.floor(base * DIFFICULTY_GOLD[difficulty]) };
 };
-/** Gold and XP for clearing all three rooms of an Expedition. */
-export const expeditionReward = (expedition: string) =>
-  [0, 1, 2].reduce(
-    (sum, room) => {
-      const loot = roomReward(room, expedition);
-      return { gold: sum.gold + loot.gold, xp: sum.xp + loot.xp };
-    },
-    { gold: 0, xp: 0 },
-  );
+/** Gold for clearing all three rooms of an Expedition. */
+export const expeditionReward = (expedition: string) => ({
+  gold: [0, 1, 2].reduce(
+    (sum, room) => sum + roomReward(room, expedition).gold,
+    0,
+  ),
+});
 /** Base loot of the first Expedition. */
 export const EXPEDITION_REWARD = expeditionReward(EXPEDITIONS[0]!.id);

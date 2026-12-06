@@ -4,16 +4,16 @@ How the code is built. Process rules are in `CLAUDE.md`.
 
 ## Engine
 
-`src/game.ts` is only a facade re-exporting the public API of `src/engine/`, a pure, immutable rules engine layered `model` (types) → `data` (cats, abilities, items) → `units` (builders) → `state` (turn order, marks, RNG, effects) → `abilities` (availability, power) → `damage` → `enemyAI` → `actions` (`createRun`, `act`, `endTurn`, `nextRoom`, `pickRelic`), plus `relics` and `save` (`parseProgress`, upgrades).
+`src/game.ts` is only a facade re-exporting the public API of `src/engine/`, a pure, immutable rules engine layered `model` (types) → `data` (cats, abilities, items) → `units` (builders) → `state` (turn order, marks, RNG, effects) → `abilities` (availability, power) → `damage` → `enemyAI` → `actions` (`createRun`, `act`, `endTurn`, `nextRoom`, `choosePath`, `pickRelic`), plus `relics`, `skills` (the skill pool: `buySkill`, `equipSkill`) and `save` (`parseProgress`, equipment, Skins).
 
 - Imports only go down that list. Add new public names to the facade. ESLint stops the UI from importing `engine/` and the engine from importing anything above it except `progression` and `expeditions`.
 - Public actions clone state and return a new `Run`; invalid actions return the _same_ object (tests rely on `toBe(r)`).
-- `src/progression.ts` holds shared balance data (training tracks, Hearth, mastery, crit constants). Engine, UI and FAQ read from it. `src/expeditions.ts` defines Expeditions (only the first is offered), rooms, unlocks and rewards.
+- `src/progression.ts` holds shared balance data (crit, miss, Guard and room heal constants). Engine, UI and FAQ read from it. `src/expeditions.ts` defines Expeditions (only the first is offered), rooms, unlocks and rewards.
 - Enemy turns: `planRound` stores what every living enemy declares when a round starts (`Unit.plan`, built by `planEnemyAction` in `engine/state.ts`); `resolveEnemies` executes it and `enemyIntent` previews it. Taunt moves pending attacks only.
 
 ## Determinism
 
-Enemy targets use the seeded `Run.rng`, crits `Run.critRng` and Relic offers `Run.relicRng`, so they never disturb each other. `createRun(progress, party, seed = 1, options)` defaults to seed 1 with crits, misses, evasion and Relics off; the real game passes a random seed and turns them on.
+Enemy targets use the seeded `Run.rng`, crits `Run.critRng` and Relic offers `Run.relicRng` and path rewards `Run.pathRng`, so they never disturb each other. `createRun(progress, party, seed = 1, options)` defaults to seed 1 with crits, misses, evasion, Relics and paths off; the real game passes a random seed and turns them on.
 
 ## UI
 
@@ -39,4 +39,4 @@ Enemy targets use the seeded `Run.rng`, crits `Run.critRng` and Relic offers `Ru
 
 ## Balance
 
-Values live in `DIFFICULTY_TUNING`, `ROOM_REWARD`, `ROOM_HEAL` and the enemy stats in `src/engine/units.ts`. Measure changes with `src/sim.ts` (`BALANCE_REPORT=1 SIM_OUT=file pnpm exec vitest run src/sim.test.ts`; vitest hides console output, so it writes to the file) and keep `outputs/BALANCE_REPORT.md` current.
+Values live in `DIFFICULTY_GOLD`, `ROOM_REWARD`, `ROOM_HEAL`, `ENEMY_TRAITS` and the enemy teams in `src/expeditions.ts`. Measure changes with `src/sim.ts` (`BALANCE_REPORT=1 SIM_OUT=file pnpm exec vitest run src/sim.test.ts`; vitest hides console output, so it writes to the file) and keep `outputs/BALANCE_REPORT.md` current.

@@ -5,7 +5,11 @@ import {
   evadeChance,
 } from "../progression";
 import { type Unit, type Run, type EnemyPlan } from "./model";
-import { ENEMY_TRAITS } from "./data";
+import { ENEMY_TRAITS, RAISE_LIMIT } from "./data";
+
+const WARD_HEAL = 4;
+const WARD_REFLECT = 3;
+const WARD_TURNS = 2;
 
 export const clone = <T>(value: T): T => structuredClone(value);
 
@@ -36,6 +40,13 @@ export function relicRandom(run: Run): number {
   return value;
 }
 
+/** A separate stream for path rewards. */
+export function pathRandom(run: Run): number {
+  const [next, value] = mulberry32(run.pathRng);
+  run.pathRng = next;
+  return value;
+}
+
 /** A separate stream for Trinket drops. */
 export function dropRandom(run: Run): number {
   const [next, value] = mulberry32(run.dropRng);
@@ -51,9 +62,8 @@ export function critRandom(run: Run): number {
 }
 
 export function rollCrit(run: Run, actor: Unit): boolean {
-  // A Trinket only adds to a chance that exists: crits off stays off.
   const chance = run.party.some((u) => u.id === actor.id)
-    ? run.critChance && run.critChance + actor.critBonus
+    ? run.critChance
     : run.enemyCritChance;
   return chance > 0 && critRandom(run) * 100 < chance;
 }
@@ -83,15 +93,45 @@ export function planEnemyAction(run: Run, actor: Unit): EnemyPlan {
   const wounded = allies
     .filter((u) => u.hp < u.maxHp)
     .sort((a, b) => b.maxHp - b.hp - (a.maxHp - a.hp))[0];
-  const kind = ENEMY_TRAITS[actor.name]?.cycle?.[(run.round % 3) as 0 | 1 | 2];
+  if (actor.phase2)
+    return actor.blowDue
+      ? { kind: "blow", wide: true }
+      : {
+          kind: "curse",
+          warns: true,
+          targetId: pickLiving(run, run.party)?.id,
+        };
+  const traits = ENEMY_TRAITS[actor.name];
+  const cycle =
+    run.difficulty !== "normal" && traits?.hardCycle
+      ? traits.hardCycle
+      : traits?.cycle;
+  const kind = cycle?.[(run.round % 3) as 0 | 1 | 2];
   if (kind === "heal" && wounded && (run.roomUses[actor.id + ":heal"] ?? 0) < 2)
     return { kind, allyId: wounded.id };
   if ((kind === "inspire" || kind === "ward") && ally)
     return { kind, allyId: ally.id };
+  // A boss never rises again.
+  const fallen = run.enemies.find(
+    (u) => u.hp <= 0 && u.id !== actor.id && !ENEMY_TRAITS[u.name]?.phaseAt,
+  );
+  if (
+    kind === "raise" &&
+    fallen &&
+    (run.roomUses[actor.id + ":raise"] ?? 0) < RAISE_LIMIT
+  )
+    return { kind, allyId: fallen.id };
   if (kind === "mirror" || kind === "rally") return { kind };
-  // Taunt draws attacks, never curses.
-  if (kind === "curse")
+  // Taunt draws attacks, never curses or a wound-up blow.
+  if (kind === "curse" || kind === "charge")
     return { kind, targetId: pickLiving(run, run.party)?.id };
+  if (kind === "slam" && actor.mark)
+    return {
+      kind,
+      targetId:
+        run.party.find((u) => u.hp > 0 && u.id === actor.mark)?.id ??
+        pickLiving(run, run.party)?.id,
+    };
   const taunter = run.party.find((u) => u.hp > 0 && u.id === run.tauntId);
   return taunter
     ? { kind: "attack", targetId: taunter.id, redirected: true }
@@ -100,7 +140,19 @@ export function planEnemyAction(run: Run, actor: Unit): EnemyPlan {
 
 /** As a round starts, every enemy declares what it will do and to whom. */
 export function planRound(run: Run) {
-  for (const e of run.enemies) if (e.hp > 0) e.plan = planEnemyAction(run, e);
+  for (const e of run.enemies) {
+    if (e.hp <= 0) continue;
+    const traits = ENEMY_TRAITS[e.name];
+    const phaseAt =
+      run.difficulty === "nightmare"
+        ? (traits?.nightmarePhaseAt ?? traits?.phaseAt)
+        : traits?.phaseAt;
+    if (phaseAt && !e.phase2 && e.hp <= e.maxHp * phaseAt) {
+      e.phase2 = true;
+      run.log.push(`${e.name} begins its second phase!`);
+    }
+    e.plan = planEnemyAction(run, e);
+  }
 }
 
 export function setOrder(run: Run) {
@@ -123,6 +175,10 @@ export function currentUnit(run: Run) {
   return units(run).find((u) => u.id === run.order[run.turn]);
 }
 
+/** Damage the Bramble ward returns; kept apart from Counter stance's reflection. */
+export const wardReflect = (unit: Unit) =>
+  unit.wardTurns > 0 ? WARD_REFLECT : 0;
+
 export function clearEffects(unit: Unit) {
   unit.guard =
     unit.guardTurns =
@@ -132,20 +188,18 @@ export function clearEffects(unit: Unit) {
     unit.curseTurns =
     unit.reflect =
     unit.reflectTurns =
+    unit.wardTurns =
+    unit.burn =
+    unit.burnTurns =
       0;
+  delete unit.smoke;
+  delete unit.marked;
+  delete unit.mark;
 }
 
 export function prepareRoom(unit: Unit) {
   clearEffects(unit);
   unit.cooldowns = {};
-  const p = unit.passives;
-  unit.guard = p.openingGuard;
-  unit.guardTurns = p.openingGuard > 0 ? 2 : 0;
-  unit.iceArmor = p.iceArmor;
-  unit.iceCharges = p.iceCharges;
-  unit.reactiveHeal = p.reactiveHeal;
-  unit.reactiveHealCharges = p.reactiveHealCharges;
-  unit.openingAttack = p.openingAttack;
 }
 
 /** Snack bag: heals as the room opens. */
@@ -183,10 +237,35 @@ export function beginTurn(run: Run) {
     run.log.push(`${actor.name}'s Guard fades.`);
   }
   if (actor.reflectTurns > 0 && --actor.reflectTurns === 0) actor.reflect = 0;
+  if (actor.wardTurns > 0) wardRecovery(run, actor);
   if (run.tauntId === actor.id) {
     delete run.tauntId;
     run.log.push(`${actor.name}'s taunt ends at the start of their turn.`);
   }
+}
+
+/** Bramble ward: its recovery, lowered by a curse; healing lifts the curse. */
+function wardRecovery(run: Run, actor: Unit) {
+  actor.wardTurns--;
+  const amount = Math.max(0, WARD_HEAL - actor.curse);
+  const healed = Math.min(actor.maxHp - actor.hp, amount);
+  actor.hp += healed;
+  run.events.push({ type: "heal", targetId: actor.id, amount: healed });
+  run.log.push(
+    `${actor.name} recovers ${healed} HP from the Bramble ward (${actor.hp}/${actor.maxHp} HP).`,
+  );
+  if (actor.curse > 0) {
+    actor.curse = actor.curseTurns = 0;
+    run.log.push(`The Bramble ward lifts the curse on ${actor.name}.`);
+  }
+}
+
+/** Bramble ward: recovery on each of the next turns plus returned damage. Recasting renews, never stacks. */
+export function ward(run: Run, target: Unit) {
+  target.wardTurns = WARD_TURNS;
+  run.log.push(
+    `${target.name} is warded: recovers ${WARD_HEAL} HP and returns ${WARD_REFLECT} damage for ${WARD_TURNS} turns.`,
+  );
 }
 
 /** Inspired and curse change what a unit does, so they last through its turn. */
@@ -206,7 +285,9 @@ export function advance(run: Run) {
   run.turn++;
   if (run.turn >= run.order.length) {
     run.round++;
+    for (const e of run.enemies) delete e.marked;
     run.ap = run.maxAp;
+    delete run.roar;
     setOrder(run);
     planRound(run);
   }
@@ -251,9 +332,7 @@ export function healUnit(run: Run, actor: Unit, target: Unit, power: number) {
   const crit = rollCrit(run, actor);
   const amount = Math.max(
     0,
-    (crit ? Math.ceil(power * CRIT_MULTIPLIER) : power) +
-      target.healed -
-      target.curse,
+    (crit ? Math.ceil(power * CRIT_MULTIPLIER) : power) - target.curse,
   );
   const healed = Math.min(target.maxHp - target.hp, amount);
   target.hp += healed;

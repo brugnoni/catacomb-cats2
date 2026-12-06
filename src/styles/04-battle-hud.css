@@ -37,10 +37,6 @@
   justify-content: space-between;
   gap: 4px;
 }
-.cat-level {
-  font-size: 15px;
-  color: #8f9caa;
-}
 .equipment-label {
   display: flex;
   flex-direction: column;
@@ -57,9 +53,6 @@
 }
 .hearth-symbol {
   display: none;
-}
-.blessing-rank {
-  margin-top: 15px;
 }
 .round-counter {
   display: flex;

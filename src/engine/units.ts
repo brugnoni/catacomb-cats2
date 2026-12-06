@@ -1,20 +1,8 @@
-import {
-  trainingBonuses,
-  masteryBonuses,
-  masteryLevel,
-  hearthBonuses,
-  trainingPassives,
-  GUARD_TURNS,
-} from "../progression";
+import { GUARD_TURNS, type Difficulty } from "../progression";
 import { EXPEDITIONS, expeditionById } from "../expeditions";
-import { isDamaging, type Progress, type Unit } from "./model";
-import {
-  CATS,
-  ENEMY_TRAITS,
-  ITEM_BONUS,
-  SIGNATURE_ABILITIES,
-  REVIVE_ABILITY,
-} from "./data";
+import { type Progress, type Unit } from "./model";
+import { CATS, ENEMY_TRAITS, ITEM_BONUS } from "./data";
+import { equippedSkills } from "./skills";
 
 export function statusFields() {
   return {
@@ -27,61 +15,29 @@ export function statusFields() {
     armor: 0,
     reflect: 0,
     reflectTurns: 0,
+    burn: 0,
+    burnTurns: 0,
+    wardTurns: 0,
     cooldowns: {},
-    iceArmor: 0,
-    iceCharges: 0,
-    reactiveHeal: 0,
-    reactiveHealCharges: 0,
-    openingAttack: 0,
-    critBonus: 0,
     lowHpAttack: 0,
     thorns: 0,
-    healed: 0,
     roomHeal: 0,
-    passives: {
-      openingGuard: 0,
-      iceArmor: 0,
-      iceCharges: 0,
-      reactiveHeal: 0,
-      reactiveHealCharges: 0,
-      openingAttack: 0,
-    },
   };
 }
 
 export function buildCat(progress: Progress, id: string): Unit {
   const c = CATS.find((c) => c.id === id);
   if (!c) throw new Error("Unknown companion.");
-  const rank = progress.catLevels[id] ?? 0;
-  const growth = trainingBonuses(id, rank);
-  const mastery = masteryBonuses(masteryLevel(progress.xp));
-  const hearth = hearthBonuses(progress.generalLevel);
   const gear = ITEM_BONUS[progress.equipment[id] ?? ""];
-  const hp = c.hp + growth.hp + mastery.hp + hearth.hp + (gear?.hp ?? 0);
-  const abilities = [
-    ...c.abilities,
-    ...(rank >= 3
-      ? [SIGNATURE_ABILITIES[id]!, ...(id === "clover" ? [REVIVE_ABILITY] : [])]
-      : []),
-  ].map((a) => {
-    let bonus = 0;
-    if (a.effect === "heal" || a.effect === "heal-all")
-      bonus =
-        growth.healing + mastery.power + hearth.support + (gear?.healing ?? 0);
-    else if (a.effect === "guard")
-      bonus =
-        growth.guard + mastery.power + hearth.support + (gear?.guard ?? 0);
-    else if (a.effect === "fury")
-      bonus = growth.fury + mastery.power + hearth.support + (gear?.fury ?? 0);
-    else if (isDamaging(a))
-      bonus =
-        growth.attack + mastery.power + hearth.attack + (gear?.attack ?? 0);
-    const tweak = gear?.skill?.id === a.id ? gear.skill : undefined;
+  const equipped = equippedSkills(progress, c);
+  // Only the basic attack and the equipped skills go underground.
+  const carried = c.abilities.filter(
+    (a, i) => i === 0 || equipped.includes(a.id),
+  );
+  const abilities = carried.map((a) => {
     const shields = a.effect === "guard" || a.effect === "taunt";
     return {
       ...a,
-      power: a.power + bonus + (tweak?.power ?? 0),
-      ...(tweak?.falloff ? { falloff: tweak.falloff } : {}),
       ...(shields && gear?.guardTurns
         ? { duration: GUARD_TURNS + gear.guardTurns }
         : {}),
@@ -90,20 +46,13 @@ export function buildCat(progress: Progress, id: string): Unit {
   return {
     id,
     name: c.name,
-    hp,
-    maxHp: hp,
-    initiative:
-      c.initiative +
-      growth.initiative +
-      hearth.initiative +
-      (gear?.initiative ?? 0),
+    hp: c.hp,
+    maxHp: c.hp,
+    initiative: c.initiative,
     abilities,
     ...statusFields(),
-    passives: trainingPassives(id, rank),
-    critBonus: gear?.crit ?? 0,
     lowHpAttack: gear?.lowHpAttack ?? 0,
     thorns: gear?.thorns ?? 0,
-    healed: gear?.healed ?? 0,
     roomHeal: gear?.roomHeal ?? 0,
     color: c.color,
   };
@@ -149,11 +98,25 @@ export function enemy(
 export function roomEnemies(
   room: number,
   expedition = EXPEDITIONS[0]!.id,
+  dangerous = false,
+  difficulty: Difficulty = "normal",
 ): Unit[] {
-  const { rooms } = expeditionById(expedition);
-  const team = rooms[Math.min(room, rooms.length - 1)]!.map(
-    ([name, hp, initiative, power], i) =>
-      enemy(`e${i}`, name, hp, initiative, power),
+  const {
+    rooms,
+    dangerous: swaps,
+    hard,
+    nightmare,
+  } = expeditionById(expedition);
+  const specs = [...rooms[Math.min(room, rooms.length - 1)]!];
+  for (const swap of [
+    difficulty !== "normal" ? hard?.[room] : undefined,
+    dangerous ? swaps?.[room] : undefined,
+  ])
+    if (swap) specs[swap[0]] = swap[1];
+  const extra = difficulty === "nightmare" ? nightmare?.[room] : undefined;
+  if (extra) specs.push(extra);
+  const team = specs.map(([name, hp, initiative, power], i) =>
+    enemy(`e${i}`, name, hp, initiative, power),
   );
   for (const u of team) {
     const { armor, openingGuard } = ENEMY_TRAITS[u.name] ?? {};

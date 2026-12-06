@@ -1,40 +1,31 @@
 import { Sprite } from "./Sprite";
 import { useT } from "./i18n";
-import { MAX_TRAINING_RANK } from "./progression";
 import {
-  SIGNATURE_ABILITIES,
   buildCat,
-  buyUpgrade,
   setSkin,
   SKINS,
-  upgradeCost,
   trinketIdle,
   type Cat,
   type Progress,
 } from "./game";
-import { nextTrainingText } from "./uiText";
 
-/** One companion in the camp: party toggle, trinket and training. */
+/** One companion in the camp: party toggle, trinket and Skin. */
 export function CatCard({
   cat,
   progress,
   party,
   onChoose,
   onStore,
-  onNotice,
 }: {
   cat: Cat;
   progress: Progress;
   party: string[];
   onChoose: (catId: string) => void;
   onStore: (next: Progress) => void;
-  onNotice: (message: string) => void;
 }) {
   const { t } = useT();
-  const rank = progress.catLevels[cat.id] ?? 0;
   const unit = buildCat(progress, cat.id);
   const worn = progress.equipment[cat.id];
-  const nextTraining = nextTrainingText(cat.id, rank, t);
   return (
     <article
       className={`cat-card ${party.includes(cat.id) ? "selected" : "reserve"}`}
@@ -49,9 +40,6 @@ export function CatCard({
       <div className="cat-info">
         <div className="cat-name-line">
           <h3>{cat.name}</h3>
-          <span className="cat-level">
-            {t("RANK")} {rank}
-          </span>
         </div>
         <div className="role">{t(cat.role)}</div>
         <div className="stats">
@@ -61,21 +49,6 @@ export function CatCard({
           <span>
             {unit.initiative} <small>{t("INIT")}</small>
           </span>
-        </div>
-        <div
-          className="milestone-progress"
-          aria-label={t("{name} skill unlock", {
-            name: cat.name,
-          })}
-        >
-          {rank >= 3
-            ? t("New skill unlocked: {name}", {
-                name: t(unit.abilities[2]?.name ?? ""),
-              })
-            : t("Rank 3 unlocks {name} · now {rank}/3", {
-                name: t(SIGNATURE_ABILITIES[cat.id]!.name),
-                rank,
-              })}
         </div>
         <div className="card-actions">
           <button
@@ -123,31 +96,6 @@ export function CatCard({
               ))}
             </select>
           </label>
-          <p className="training-description" id={`training-${cat.id}`}>
-            {nextTraining}
-          </p>
-          <button
-            aria-describedby={`training-${cat.id}`}
-            className="train-button quiet"
-            onClick={() => {
-              onNotice(
-                t("{name} trained. {next} Ready for the next expedition.", {
-                  name: cat.name,
-                  next: nextTraining,
-                }),
-              );
-              onStore(buyUpgrade(progress, cat.id));
-            }}
-            disabled={
-              rank >= MAX_TRAINING_RANK ||
-              progress.gold < upgradeCost(progress, cat.id)
-            }
-          >
-            {t("Train {name} · {cost} gold", {
-              name: cat.name,
-              cost: upgradeCost(progress, cat.id),
-            })}
-          </button>
         </div>
       </div>
     </article>

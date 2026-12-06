@@ -6,6 +6,7 @@ import { LanguageScreen } from "./LanguageScreen";
 import { Lobby } from "./Lobby";
 import { SkinsContext } from "./Sprite";
 import { Battle } from "./Battle";
+import { PathPick } from "./PathPick";
 import { RelicPick } from "./RelicPick";
 import { useTutorial } from "./useTutorial";
 import {
@@ -15,6 +16,7 @@ import {
   loadProgress,
   recordRun,
   runCrit,
+  runPaths,
   runRelics,
   runSeed,
 } from "./storage";
@@ -35,9 +37,12 @@ import {
   createRun,
   nextRoom,
   pickRelic,
+  choosePath,
   claimRewards,
   holdLootSeed,
   releaseLootSeed,
+  DIFFICULTIES,
+  type Difficulty,
   type Run,
   type Progress,
 } from "./game";
@@ -70,6 +75,12 @@ function Game({ onLanguage }: { onLanguage: (lang: Lang) => void }) {
     }
   }, [party]);
   const [run, setRun] = useState<Run | null>(null);
+  const [difficulty, setDifficulty] = useState<Difficulty>("normal");
+  // A save with fewer unlocks than the choice (an import) falls back to Normal.
+  const level =
+    DIFFICULTIES.indexOf(difficulty) <= progress.unlockedDifficulty
+      ? difficulty
+      : "normal";
   // Battle remounts for every room; its scroll position is put back before paint.
   const keptScroll = useRef<number | null>(null);
   useLayoutEffect(() => {
@@ -118,7 +129,7 @@ function Game({ onLanguage }: { onLanguage: (lang: Lang) => void }) {
       );
     }
   };
-  // Rewards are banked the moment the boss falls, not when the player leaves.
+  // Rewards are banked the moment the Run ends, not when the player leaves.
   const updateRun = (next: Run) => {
     setRun(next);
     if (practice) return;
@@ -139,16 +150,14 @@ function Game({ onLanguage }: { onLanguage: (lang: Lang) => void }) {
       endTutorial("skipped");
       return;
     }
-    if (run?.status === "victory") {
-      setNotice(
-        t(
-          "Expedition complete. Your treasures and experience are safely home.",
-        ),
-      );
-      // Stored again so a failed save at victory is retried and reported.
+    setNotice(
+      run?.status === "victory"
+        ? t("Expedition complete. Your treasures are safely home.")
+        : t("The expedition is over. Your banked treasures are safe."),
+    );
+    // Stored again so a failed save at the end of a Run is retried and reported.
+    if (run?.status === "victory" || run?.status === "defeat")
       storeProgress(progress);
-    } else
-      setNotice(t("The expedition is over. Your permanent upgrades are safe."));
     setRun(null);
   };
   return (
@@ -170,7 +179,6 @@ function Game({ onLanguage }: { onLanguage: (lang: Lang) => void }) {
             <span className="currency">
               {progress.gold} {t("gold")}
             </span>
-            <span>{progress.xp} XP</span>
             <label className="lang-switch">
               <span>{t("Language")}</span>
               <select
@@ -214,6 +222,8 @@ function Game({ onLanguage }: { onLanguage: (lang: Lang) => void }) {
             progress={progress}
             party={party}
             entering={entering}
+            difficulty={level}
+            onDifficulty={setDifficulty}
             onChoose={choose}
             onStore={storeProgress}
             onNotice={setNotice}
@@ -227,11 +237,20 @@ function Game({ onLanguage }: { onLanguage: (lang: Lang) => void }) {
                 createRun(held, party, runSeed(), {
                   crit: runCrit(),
                   relics: runRelics(),
+                  paths: runPaths(),
                   expedition,
+                  difficulty: level,
                   lootSeed: held.lootSeeds![expedition],
                 }),
               );
             }}
+          />
+        )}
+        {run?.status === "path" && !showFaq && (
+          <PathPick
+            run={run}
+            onPick={(dangerous) => updateRun(choosePath(run, dangerous))}
+            onLeave={leave}
           />
         )}
         {run?.status === "relic" && !showFaq && (
@@ -241,7 +260,7 @@ function Game({ onLanguage }: { onLanguage: (lang: Lang) => void }) {
             onLeave={leave}
           />
         )}
-        {run && run.status !== "relic" && (
+        {run && run.status !== "relic" && run.status !== "path" && (
           // Kept mounted behind the field guide so the selection and previews survive.
           <div style={{ display: showFaq ? "none" : "contents" }}>
             <Battle

@@ -1,6 +1,6 @@
 # Catacomb Cats: accepted decisions and behavior
 
-Checked against the code on 2026-11-29. If a note here disagrees with the code, the code wins; fix the note. Working rules are in `CLAUDE.md`, the code layout in `docs/ARCHITECTURE.md`, vocabulary in `GLOSSARY.md`.
+Checked against the code on 2026-12-01. If a note here disagrees with the code, the code wins; fix the note. Working rules are in `CLAUDE.md`, the code layout in `docs/ARCHITECTURE.md`, vocabulary in `GLOSSARY.md`.
 
 ## The repository
 
@@ -8,11 +8,11 @@ Checked against the code on 2026-11-29. If a note here disagrees with the code, 
 
 ## The game
 
-A party of cats explores a dungeon turn by turn, brings back loot and spends it at camp. The tone mixes a cosy shelter (**The Burrow**) with dark catacombs. Desktop browser game, English and Spanish. The generic dashboard look and cats drawn with CSS were explicitly rejected.
+A party of cats explores a dungeon turn by turn, and brings the loot back to camp. The tone mixes a cosy shelter (**The Burrow**) with dark catacombs. Desktop browser game, English and Spanish. The generic dashboard look and cats drawn with CSS were explicitly rejected.
 
-There are five cats and the player picks three: Miso (Vanguard), Luna (Mystic), Pursian (Scout), Mei (Healer) and Tuntun (Brawler). **Internal ids do not follow the visible names** (Mei is `clover`, Pursian is `pip`, Tuntun is `ember`); never rename them, since training, equipment and saves depend on them.
+There are five cats and the player picks three: Miso (Vanguard), Luna (Mystic), Pursian (Scout), Mei (Healer) and Tuntun (Brawler). **Internal ids do not follow the visible names** (Mei is `clover`, Pursian is `pip`, Tuntun is `ember`); never rename them, since equipment, Skins and saves depend on them.
 
-Flow: camp → three rooms → victory or defeat → camp. In The Catacombs the first room has two enemies, the second three, and the last The Hollow King with two companions.
+Flow: camp (choose a difficulty) → three rooms (a path choice before Rooms 1 and 2) → victory or defeat → camp. In The Catacombs the first room has two enemies, the second three, and the last The Hollow King with two companions.
 
 ## Combat rules to preserve
 
@@ -27,10 +27,11 @@ Flow: camp → three rooms → victory or defeat → camp. In The Catacombs the 
 - Single-target healing is refused on a full-HP cat; group healing when every living ally is full.
 - **Curse** lowers the damage, healing and shields the cursed cat gives **and** the healing, shields and Inspired it receives (minimum 0). It lasts two of that cat's turns; a new one refreshes the duration and the stronger penalty stays, never added.
 - **Mei lifts curses:** Healing purr and Circle of renewal clear the curse on whom they heal, and can be cast on a cursed ally at full HP.
+- **Bramble ward** (`wardTurns`, plus `reflect` 3 for 2 turns): counts only the warded ally's own turns, like Guard. Each recovery is 4 HP minus any curse, never above maximum HP, and lifts the curse like other healing; Inspired does not change it. A recast renews and never stacks. Reflection ends when the second recovery happens.
 - **Lifesteal:** Flame paw, Sweeping embers and Dagger line heal the caster for 30% of the damage that reaches HP, per target, rounded up, never from armor or shields nor above maximum HP. Critical hits do not raise the percentage.
-- **Piercing (Needle strike)** ignores armor, Guard and Ice Ward and spends no charges or shield.
+- **Piercing (Needle strike)** ignores armor and Guard and spends no shield.
 - **Dagger line** (1 AP, power 5, once per turn, cooldown 1): hits the target for 100%, the next living enemy to its right for 50% and the one after for 35% (`LINE_FALLOFF`). Armor and shields reduce each hit. It never hits enemies in front of the target.
-- Damage order, shared by resolution and preview (`damagePreview()`): modified power → armor → Ice Ward → Guard → HP lost, including reactive healing.
+- Damage order, shared by resolution and preview (`damagePreview()`): modified power → armor → Guard → HP lost.
 - An attack keeps its living enemy target during the same cat turn.
 
 ### Enemy plans, Taunt and intent
@@ -39,74 +40,92 @@ Flow: camp → three rooms → victory or defeat → camp. In The Catacombs the 
 - If the chosen cat falls first, another is drawn on the enemy's turn. If the chosen ally falls first, the benefit is lost.
 - **Taunt** (Stand behind me, which also gives Miso a 5 shield) moves the **pending attacks** to Miso, and attacks declared while it lasts aim at him; curses and benefits keep their target. It ends at Miso's next turn start. Support skills ignore Taunt.
 - `enemyIntent()` previews the declared plan. Threads are red toward an attacked cat, green toward a helped ally and violet for a curse, and the target's name is written above the enemy.
+- **Grave charger** (Room 2 of The Catacombs, in place of the Cave bat; 34 HP, initiative 10, power 10): cycle `round % 3` is 1 Wind up (no damage; marks a random living cat, shown by the thread and the intent note), 2 Heavy blow (the marked cat takes 2x the enemy's attack, `SLAM_SCALE`), 0 normal attack. Taunt does not move the blow; if the marked cat has fallen, another is drawn. Killing the charger or shielding the marked cat answers it. It reuses the Bone sentry art.
+- **The Hollow King, second phase:** once its HP is at or below `phaseAt` of max (50%, a trait in `ENEMY_TRAITS` that difficulties can change), checked as each round is planned, it announces the phase once and alternates a curse with a blow to every living cat. The curse round carries `warns`, so the blow is warned one round ahead (the intent note and a log line); the next round declares the `blow` (16 damage per cat, `ENEMY_TRAITS.blow`; armor and Guard apply, its own curse lowers it). The phase never ends; the first-phase cycle is not used again.
 - Enemy behavior is data in `ENEMY_TRAITS` (`src/engine/data.ts`): a cycle by `round % 3` (an attack when there is no one to act on), armor, opening shield and curse power. Roles include armored tanks, fast attackers, attack buffs, curses, protection, reflection (fixed return damage, never reflected again) and ally healing limited to twice per room.
+- **Bone caller** (boss room of The Catacombs, in place of the Bone squire; 36 HP, power 14, armor 2; the Hard swap is stronger, see Difficulty): each round it plans `raise` when an enemy is down, announced like any plan (green thread to the fallen enemy). It acts once per Room (`RAISE_LIMIT`) and the enemy returns with 12 HP (`RAISE_HP`, capped at its max) and no effects, joining the initiative order next round. A Room still ends the moment the last enemy is down. Limit and revive HP were kept by the balance pass (ticket 17).
 
 ### Luck
 
-- Every hit and heal (cats and enemies) has a 10% critical chance (`BASE_CRIT_CHANCE`), ×1.5, rounded up, before armor. Hearth ranks 6 and 8 add +5% each for cats; some Relics and Trinkets add more. Each target of an area attack rolls separately.
+- Every hit and heal (cats and enemies) has a 10% critical chance (`BASE_CRIT_CHANCE`), ×1.5, rounded up, before armor. Some Relics and Trinkets add to it for cats. Each target of an area attack rolls separately.
 - In the real game each hit also has a 5% miss chance (`MISS_CHANCE`), and the target evades 1% per initiative point above 12, at most 12%. Healing, shields and blessings never miss.
 - Luck uses `Run.critRng`, so it never disturbs marks. The engine, tests and simulator run with luck off or fixed, so **measured balance does not include misses or evasion**.
 
 ## Skills
 
-| Cat     | Theme            | Skills                                                             |
-| ------- | ---------------- | ------------------------------------------------------------------ |
-| Miso    | Knight           | Valiant slash, Nine lives, Stand behind me                         |
-| Luna    | Moon             | Moon bolt, Moon blessing, Moonwell                                 |
-| Pursian | Rogue            | Claw strike, Dagger line, Needle strike                            |
-| Mei     | Herbs and hearth | Thorn swipe, Healing purr, Circle of renewal, Return to the hearth |
-| Tuntun  | Fire             | Cinder jab, Flame paw, Sweeping embers                             |
+Each Companion has a fixed **basic attack** (always carried) and a **skill pool**. The player equips two skills of the pool; the rest are unlocked with 120 gold (`SKILL_PRICE`). Only the basic attack and the two equipped skills appear in a Run. Equipping puts an owned skill in place of an equipped one, so a Companion always has exactly two. Buying does not equip. Purchases and choices are saved (`boughtSkills`, `skills`); a missing or unusable entry falls back to the free pair. A Relic about a skill is offered only while some party Companion has it equipped (`Relic.skills`). Pools are not full yet; the rest arrive in later tickets.
 
-Rank 3 unlocks:
+| Cat     | Theme            | Basic attack  | Free                               | Bought (120 gold)               |
+| ------- | ---------------- | ------------- | ---------------------------------- | ------------------------------- |
+| Miso    | Knight           | Valiant slash | Nine lives, Stand behind me        | Shield wall, Counter stance     |
+| Luna    | Moon             | Moon bolt     | Moon blessing, Mirage              | Moonwell, Lunar mark            |
+| Pursian | Rogue            | Claw strike   | Dagger line, Needle strike         | Finisher, Smoke bomb            |
+| Mei     | Herbs and hearth | Thorn swipe   | Healing purr, Return to the hearth | Circle of renewal, Bramble ward |
+| Tuntun  | Fire             | Cinder jab    | Flame paw, Sweeping embers         | Scorch, War roar                |
 
-| Cat     | Unlock and limits                                                                                                                                           |
-| ------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Miso    | Stand behind me: Taunt, 2 AP, once per turn.                                                                                                                |
-| Luna    | Moonwell: 1 AP, +2 current AP and +2 maximum per round for that room, once per room.                                                                        |
-| Mei     | Circle of renewal: heals all living allies, 3 AP, once per turn, no cooldown. Also Return to the hearth: revives a fallen ally at 60% HP, rounded up, 3 AP. |
-| Pursian | Needle strike: 2 AP, ignores armor and shields, once per turn.                                                                                              |
-| Tuntun  | Sweeping embers: 3 AP, power 8, all living enemies, once per turn, cooldown 1.                                                                              |
+| Skill                | Limits                                                                                                                                                                                                                                                |
+| -------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Stand behind me      | Taunt, 2 AP, once per turn.                                                                                                                                                                                                                           |
+| Shield wall          | 2 AP, once per turn: a 4 shield on every living ally; never lowers a stronger shield (like a taunt shield).                                                                                                                                           |
+| Counter stance       | 1 AP, once per turn: until Miso's next turn, each attack that damages him returns 4 damage to the attacker (the existing reflection: applied directly, never reflected again; a fully absorbed hit returns nothing).                                  |
+| Moonwell             | 1 AP, +2 AP in the current round only (the next round starts at 6 again), once a room.                                                                                                                                                                |
+| Mirage               | 2 AP, once per turn: an announced single attack of one enemy lands on the next living enemy (`plan.mirageId`); refused with one living enemy, a plan that is not an attack, or a whole-team blow (`plan.wide`). `enemyIntent()` shows the new target. |
+| Lunar mark           | 1 AP, once per turn: one enemy takes +3 damage per hit (`LUNAR_MARK`, in previews too) until the round ends.                                                                                                                                          |
+| Circle of renewal    | Heals all living allies, 3 AP, once per turn, no cooldown.                                                                                                                                                                                            |
+| Bramble ward         | 2 AP, once per turn: the ally recovers 4 HP at the start of each of its next 2 turns and returns 3 damage to attackers until the second one starts.                                                                                                   |
+| Return to the hearth | Revives a fallen ally at 60% HP, rounded up, 3 AP.                                                                                                                                                                                                    |
+| Needle strike        | 2 AP, ignores armor and shields, once per turn.                                                                                                                                                                                                       |
+| Finisher             | 2 AP, 18 damage, only on an enemy below 40% HP (refused otherwise, nothing spent), once per turn.                                                                                                                                                     |
+| Smoke bomb           | 2 AP, once per turn, cooldown 2: the next attack against a chosen ally misses (`Unit.smoke`, shown as a Smoke badge, consumed by one attack, cleared when a room starts). Refused on an ally already hidden.                                          |
+| Scorch               | 2 AP, once per turn: 6 damage at the start of each of the target's next 2 turns.                                                                                                                                                                      |
+| War roar             | 2 AP, once per turn, cooldown 1: every enemy deals 3 less damage until the round ends.                                                                                                                                                                |
+| Sweeping embers      | 3 AP, power 8, all living enemies, once per turn, cooldown 1.                                                                                                                                                                                         |
 
 - **Only Mei's revive has a two-turn cooldown**, not shared with her heals. Used on turn N, it is blocked on N+1 and N+2. The revived cat acts from the next round.
 - **Tuntun:** Cinder jab has no cooldown. Flame paw (power 24, 3 AP) has cooldown 1 and must deal more damage per AP than repeating Cinder jab (tested).
+- **Scorch** burns directly from HP (armor and Guard do not stop it), at the start of the enemy's turn before it acts, so a burn can kill it and the Room ends as usual. Burning again renews the 2 turns, never stacks. **War roar** applies to enemy damage only (floor 0), also in the intent preview; it ends when the round counter advances or a new Room starts.
 - Cooldowns count the owner's turn starts and reset between rooms.
 - Nine lives costs 1 AP.
+- **Shield stance** reads its duration from whichever of Miso's equipped skills is a shield (Nine lives, Stand behind me or Shield wall), so it and the Pocket lantern still work without Nine lives.
 
 Base HP: Miso 40, Luna 30, Pursian 40, Mei 36, Tuntun 42. Tuntun's initiative is 12.
 
 ## Progression
 
-`src/progression.ts` is the single source for the engine, FAQ and camp texts.
-
-- **Training:** eight ranks per cat costing 20, 30, 50, 70, 90, 110, 130 and 150 gold. Rank 3 unlocks the signature skill, rank 5 a passive and rank 8 improves it. The camp shows only the next rank ("Next rank N · …"); the FAQ shows all eight.
-- **Passives:** Miso and Tuntun start each room with a shield (4 → 6 and 3 → 5). Luna's Ice Ward reduces the next 3 incoming attacks by 2 (4 charges at rank 8). Mei's Soothing Spirit recovers 2 HP when an attack hurts her, 3 times per room (5 at rank 8). Pursian's first damaging skill of each room gets +2 power (+3 at rank 8).
-- **Mastery:** every 150 banked XP is one level for all cats: +2 HP, and every third level +1 power of attacks, healing, Guard and blessings. Maximum 10. It does not change AP, taunt, revive percentage or passive values.
-- **Hearth blessing:** eight ranks costing 20 + 20 × current rank. R1 +2 HP and +1 initiative; R2 +1 attack; R3 Second Wind (once per Run the first fallen cat rises at 40% HP); R4 +3 HP and +1 initiative; R5 +1 healing, Guard and Inspired; R6 +1 attack and +5% critical; R7 Second Wind at 60% and +3 HP; R8 +1 AP in the first round of each room and +5% critical.
+Permanent progress gives no numbers (`docs/adr/0002-options-instead-of-numeric-progression.md`): training ranks and passives, the Hearth blessing (with Second Wind and the extra AP), mastery and XP were removed. A cat's numbers are its base values; a Trinket changes a rule, never a stat. Gold is earned, kept and spent on skills of the pool.
 
 ## Trinkets and Relics
 
-- **Trinkets:** 20, permanent, one per cat, equipped from the Bag. A cleared room before the boss drops one 50% of the time, the boss always; never a duplicate; once all are owned the drop is 20 gold. Never rename one: an unknown name invalidates the save. The Bag shows who wears each one, which cat it suits best and when it does nothing for its wearer. Rules that need care: Brave bell works strictly below half HP; Thorn ring only if the hit removes HP; Warm milk adds to skill healing, not lifesteal or room recovery.
+- **Trinkets:** four, all rule-changing: Thorn ring, Pocket lantern, Snack bag, Brave bell. Permanent, one per cat, equipped from the Bag; a new save starts with none. A cleared room before the boss drops one 50% of the time, the boss always; never a duplicate; once all four are owned the drop is 20 gold. How Trinkets are obtained is to be redesigned after the MVP. Never rename one: an unknown name invalidates the save (the 16 stat and skill Trinkets were removed, so a save holding one is unreadable). The Bag shows who wears each one, which cat it suits best and when it does nothing for its wearer. Rules that need care: Brave bell works strictly below half HP; Thorn ring only if the hit removes HP.
 - **Relics** (`src/engine/relics.ts`): 14, five with a drawback. Before each room up to three are offered and one must be picked. They last for that Run. Companion Relics appear only with that cat in the party; Warm broth is never offered before the boss. Own generator (`Run.relicRng`).
 - Offers and drops use a loot seed saved per Expedition until a Run there is won or lost, so retreating or reloading cannot re-roll them.
 
 ## Rooms, rewards and saves
 
-- Room rewards: 40/30, 60/45 and 80/60 gold/XP (`ROOM_REWARD`), multiplied by the Expedition (x1 in The Catacombs).
-- Gold, XP and Trinkets are **carried loot**, banked the moment the boss falls. Trinkets found mid-Run cannot be equipped yet. Defeat, retreat or reload loses unbanked loot.
+- **Paths:** before Room 1 and Room 2 (not the boss) the Run stops on a path choice (`status: "path"`, `choosePath()`), before the Relic offer. The screen shows both teams and the dangerous reward. **Normal** is the usual team and no extra. **Dangerous** swaps one enemy for a harder one (`Expedition.dangerous`: Room 1 Moss slime becomes a Grave charger, Room 2 Spore imp becomes a Bone caller; fixed data) and gives a reward drawn when the choice is shown (`Run.pathReward`, 50/50, own stream `Run.pathRng` seeded from the saved loot seed, so retreat and reload show the same paths and rewards): **+30 gold** (`PATH_GOLD`, added when the Room is cleared, so a defeat loses it; not multiplied by the Expedition) or a **full heal** (living cats go to full HP instead of the usual recovery; fallen ones still rise at 25%). `createRun` offers paths only with `options.paths` (the game turns them on; tests, the simulator and the tutorial leave them off).
+- Room rewards: 40, 60 and 80 gold (`ROOM_REWARD`), multiplied by the Expedition (x1 in The Catacombs) and then by the difficulty (`DIFFICULTY_GOLD`: x1, x1.25, x1.5), rounded down per Room (Hard 50/75/100, Nightmare 60/90/120). The path bonus and duplicate-drop gold are not multiplied.
+- Gold and Trinkets are **carried loot**, banked in full the moment the boss falls. Trinkets found mid-Run cannot be equipped yet.
+- A defeat pays 25% (`DEFEAT_GOLD_PCT`) of the multiplied Room gold of the cleared Rooms, rounded down: 0, 10 or 25 on Normal, 0, 12 or 31 on Hard, 0, 15 or 37 on Nightmare. Duplicate-drop gold and Trinkets are lost. Retreat and reload pay nothing. `runPayout()` is the single rule; a Run is claimed once (`claimedRuns`).
 - After rooms one and two, surviving cats recover 33% of maximum HP (at least 8, `ROOM_HEAL`; Warm broth adds 20 points), the party gains +1 damage for the Run, and fallen cats rise at 25% HP without the extra recovery.
 - Beating the boss heals and revives everyone and clears effects. A full-party defeat revives no one.
 - Permanent progress is in `localStorage` under `catacomb-cats2.progress.v1`. The active Run is never saved. It depends on origin, port and browser profile.
+- Save version 2, under the same storage key: gold, Trinkets and who wears them, claimed Runs, victories, Skins, lantern uses loot seeds and the hardest difficulty unlocked (`unlockedDifficulty`, an index in `DIFFICULTIES`; missing or unusable reads as 0, Normal; older version 2 saves still read). Version 1 saves and files are not migrated; they count as unreadable.
 - An unreadable save is copied to `catacomb-cats2.progress.backup`. The camp can **export and import** progress as a file. Keep migrations and validation.
-- A local Run record (`catacomb-cats2.runs`, last 1000) travels in the export. It has no screen and nothing is sent anywhere.
-- **Burrow lantern easter egg:** ten quick clicks give +1000 gold and +1000 XP, at most five times. It is a testing shortcut.
+- A local Run record (`catacomb-cats2.runs`, last 1000) travels in the export. It has no screen and nothing is sent anywhere. Each record holds the party, the two equipped skills of each Companion (`skills`), `difficulty`, `paths` (dangerous or not, per Room played) and `rounds` per Room played, besides the Room where it ended and whether it was won; records from before lack the new fields and still read.
+- **Burrow lantern easter egg:** ten quick clicks give +1000 gold, at most five times. It is a testing shortcut.
 - Skins: two extra color variants per cat, cosmetic only.
 
 ## Difficulty and Expeditions
 
-- Only **The Catacombs** is offered, and every Run meets its base enemies, whatever the player owns. There is one difficulty; nothing scales with what was bought. The balance simulator is `src/sim.ts`.
+- Only **The Catacombs** is offered. The balance simulator is `src/sim.ts`.
+- **Difficulty** (`Run.difficulty`, chosen in the camp, `DifficultyPick`): Normal, Hard, Nightmare. Only Normal is open in a new save; winning a Run on a difficulty raises `unlockedDifficulty` to the next one (never lowers it, claimed once with the gold). `createRun` refuses a locked one. A choice above the save's unlock (after an import) falls back to Normal.
+  - **Hard** (`Expedition.hard`, `ENEMY_TRAITS.hardCycle`): Room 1 and Room 2 swap their first enemy for a Bone caller, on either path (the dangerous swap then applies on top: Hard Room 1 dangerous is Bone caller plus Grave charger; Room 2 dangerous holds two Bone callers). Support enemies plan their support more often: Royal wisp heals, Moss slime inspires and Bone squire rallies in rounds `% 3` of 0 and 1 instead of 1 only (the wisp's heal still stops after two per Room). Gold x1.25.
+  - **Nightmare**: Hard plus one extra enemy in Rooms 1 and 2 (`Expedition.nightmare`: a Crypt rat, then a Moss slime; Room 2 then has four enemies), and The Hollow King's second phase at 75% (`nightmarePhaseAt`). Gold x1.5.
+  - Hard's two Bone callers have 36 HP and power 20 (the boss and dangerous-path Bone caller has power 14), which is what separates Hard from Normal; the extra Nightmare enemies are the Room 1 rat and slime at their Normal numbers. Measured by ticket 17, see `outputs/BALANCE_REPORT.md`.
+  - A Bone caller never raises a boss (a foe with a second phase), and Stone den strengthens only Nine lives and Stand behind me, not Shield wall.
+  - Bramble ward's returned damage no longer shares a field with Counter stance: both apply together (4 + 3). A raised foe comes back without burn, Lunar mark or wound-up blow.
 - Moss Warrens and Bone Vault keep their data and unlock rule in `src/expeditions.ts`, but the camp has no way to choose them. Their balance is not maintained or tested.
 - `Progress.expeditionWins` still counts wins; the old `wins` field is read only to migrate.
-- Training and the Hearth go to rank 8 and mastery to level 10, with no other limit.
 
 ## Battle interface
 
@@ -122,17 +141,24 @@ Base HP: Miso 40, Luna 30, Pursian 40, Mei 36, Tuntun 42. Tuntun's initiative is
 
 ## Tutorial and languages
 
-- **Tutorial:** 12 steps, 4 in camp and 8 in a practice battle (first room, enemies at 60% HP and power 3, never saved). Steps with a `gate` advance when the player does the action. Offered on first visit after the language choice; the top-bar button replays it except during a real Run.
-- **Languages:** the first visit asks for English or Spanish (`catacomb-cats2.lang`, separate from progress); the top-bar menu changes it any time. Spanish terms: PV (HP), PA (AP), Guardia, Barrera de hielo, Hogar (Hearth), Madriguera (Burrow). How translation works: `docs/ARCHITECTURE.md`.
+- **Tutorial:** 11 steps, 3 in camp and 8 in a practice battle (first room, enemies at 60% HP and power 3, never saved). Steps with a `gate` advance when the player does the action. Offered on first visit after the language choice; the top-bar button replays it except during a real Run.
+- **Languages:** the first visit asks for English or Spanish (`catacomb-cats2.lang`, separate from progress); the top-bar menu changes it any time. Spanish terms: PV (HP), PA (AP), Guardia, Barrera de hielo, Madriguera (Burrow). How translation works: `docs/ARCHITECTURE.md`.
 
 ## Balance notes
 
-Historical measurements, not re-measured for this document, and older than the longer Inspired and curses.
+Re-measured by the balance pass (ticket 17; full numbers, bots and limits in `outputs/BALANCE_REPORT.md`). Targets on Normal: 3-5 rounds per Room and up to 6 for the boss, every trio can win, no Companion required.
 
-- The older figures in `outputs/BALANCE_REPORT.md` include enemy scaling that no longer exists. With base enemies a fully trained team wins almost every simulated Run.
-- Rounds per room at level 1: about 3.3 / 5.2 / 6.9.
-- **How to measure:** luck off and a greedy bot exaggerate differences between parties. Compare parties with luck on, 12 or more seeds and a width-3 planner (`optimalPlan(run, 3)`). Bots almost always win; absolute difficulty needs human games.
-- **Not measured:** balance with Relics and the new Trinkets (the simulator picks no Relics). Long thread, Warm milk and Four-leaf clover looked weak.
+| Enemy (HP / initiative / power)                | Normal numbers              |
+| ---------------------------------------------- | --------------------------- |
+| Room 1: Crypt rat, Moss slime                  | 36/14/9, 44/7/9 (unchanged) |
+| Room 2: Bone sentry, Grave charger, Spore imp  | 36/13/12, 34/10/10, 32/9/11 |
+| Boss: The Hollow King, Royal wisp, Bone caller | 64/11/23, 32/17/13, 36/8/14 |
+| Hard swaps (Room 1 and 2, first enemy)         | Bone caller 36/8/20         |
+
+- Medium bot (a casual player; free skills, 30 seeds, all ten trios, luck off): Normal wins 85% (70-100% per trio) in 4.0 / 4.8 / 5.9 rounds; Hard 61%; Nightmare 41%. The optimal bot wins every trio on every difficulty with the starting skills (2 seeds).
+- **The old "Room 1 costs almost no HP" was a measurement artifact:** `hpAtClear` was read after the room recovery (33%), which hides any loss below a third. The simulator now reads HP before the recovery: Room 1 ends at about 80% and Room 2 at about 52% on Normal.
+- **How to measure:** luck off. Compare parties with 12 or more seeds. The simulator plays skills, paths and all three difficulties (`withLoadout`, `PlayOptions`). Bots almost always win; absolute difficulty needs human games.
+- **Not measured:** balance with Relics and the four Trinkets (the simulator picks no Relics), misses and evasion, and loadouts with bought skills played by the medium bot (it plays them badly; see the report).
 
 ## Visual state and limits
 
@@ -141,5 +167,5 @@ Backgrounds and atlases are generated raster pixel art, reviewed and integrated;
 ## Next work
 
 1. Playtest balance with humans, including the longer Inspired and curses, and tune absolute difficulty step by step. Mei still spends about half her turns idle with the competent bot.
-2. Recalibrate bots, enemies and the boss for Relics and Trinkets, and re-measure `outputs/BALANCE_REPORT.md`, which predates the current effect timing.
+2. Recalibrate bots, enemies and the boss for Relics and Trinkets, and teach the medium bot to play the bought skills.
 3. Own sprites and backgrounds for Moss Warrens and Bone Vault; more rooms per Expedition; optional unlock goals.

@@ -1,4 +1,4 @@
-import { trainingPassives } from "../progression";
+import { type Difficulty } from "../progression";
 
 export interface Ability {
   id: string;
@@ -12,12 +12,20 @@ export interface Ability {
     | "fury"
     | "heal"
     | "taunt"
+    | "counter"
     | "ap"
     | "heal-all"
     | "cleave"
     | "pierce"
     | "line"
-    | "revive";
+    | "revive"
+    | "burn"
+    | "roar"
+    | "mirage"
+    | "mark"
+    | "finish"
+    | "smoke"
+    | "ward";
   turnLimit?: number;
   roomLimit?: number;
   cooldownTurns?: number;
@@ -35,7 +43,8 @@ export const isDamaging = (ability: Ability): boolean =>
   !ability.effect ||
   ability.effect === "pierce" ||
   ability.effect === "cleave" ||
-  ability.effect === "line";
+  ability.effect === "line" ||
+  ability.effect === "finish";
 
 /** Damage shares of Dagger line: the target, the enemy behind it, and the next one. */
 export const LINE_FALLOFF = [1, 0.5, 0.35] as const;
@@ -47,25 +56,30 @@ export interface Cat {
   color: string;
   hp: number;
   initiative: number;
+  /** The basic attack first, then the skill pool. */
   abilities: Ability[];
+  /** The two skills of the pool owned from the start. */
+  free: readonly string[];
 }
 
 export interface Progress {
-  version: 1;
+  version: 2;
   gold: number;
-  xp: number;
-  generalLevel: number;
-  catLevels: Record<string, number>;
   equipment: Record<string, string>;
   inventory: string[];
   claimedRuns: string[];
   /** Victories per Expedition id; unlocks read this. */
   expeditionWins: Record<string, number>;
-  spentGold: number;
   /** Chosen Skin per Companion id: 1 or 2; a missing id wears the original. */
   skins: Record<string, number>;
+  /** Locked skills bought with gold. */
+  boughtSkills: string[];
+  /** Equipped pair per Companion id; a missing id has the free pair. */
+  skills: Record<string, string[]>;
   /** Times the Burrow lantern easter egg has paid out. */
   lampBoosts: number;
+  /** Index in DIFFICULTIES of the hardest one the player may choose (0 is Normal). */
+  unlockedDifficulty: number;
   /** Per Expedition, what fixes its Relic offers and drops until a Run is won or lost. */
   lootSeeds?: Record<string, number>;
 }
@@ -86,22 +100,29 @@ export interface Unit {
   armor: number;
   reflect: number;
   reflectTurns: number;
+  /** Damage taken at the start of each of its next turns, and how many remain. */
+  burn: number;
+  burnTurns: number;
+  /** Smoke bomb: the next attack against this unit misses. */
+  smoke?: true;
+  /** Recoveries still to come from Bramble ward. */
+  wardTurns: number;
   color: string;
   cooldowns: Record<string, number>;
-  iceArmor: number;
-  iceCharges: number;
-  reactiveHeal: number;
-  reactiveHealCharges: number;
-  openingAttack: number;
   /** From the Trinket worn; 0 without one (see TrinketBonus). */
-  critBonus: number;
   lowHpAttack: number;
   thorns: number;
-  healed: number;
   roomHeal: number;
-  passives: ReturnType<typeof trainingPassives>;
+  /** Enemy only: Lunar mark, +3 damage per hit until the round ends. */
+  marked?: boolean;
   /** Enemy only: what it declared for this round; gone once it has acted. */
   plan?: EnemyPlan;
+  /** Cat a wound-up heavy blow is aimed at, until it lands. */
+  mark?: string;
+  /** Enemy only: its second phase has begun. */
+  phase2?: boolean;
+  /** Enemy only: the next plan is the warned blow. */
+  blowDue?: boolean;
 }
 
 /** What just happened in the last action; the interface replays these. */
@@ -146,10 +167,15 @@ export interface Run {
   ap: number;
   maxAp: number;
   room: number;
+  /** Chosen difficulty of this Run. */
+  difficulty: Difficulty;
+  /** For each Room finished: was it the dangerous path, and the rounds it took (the local Run record). */
+  paths: boolean[];
+  rounds: number[];
   /** Id of the Expedition this Run belongs to. */
   expedition: string;
-  /** "relic": a Relic must be picked before the room starts. */
-  status: "relic" | "combat" | "reward" | "victory" | "defeat";
+  /** "path": a path must be chosen, then "relic": a Relic must be picked, before the room starts. */
+  status: "path" | "relic" | "combat" | "reward" | "victory" | "defeat";
   /** Relics held in this Run, and the ones on offer. */
   relics: string[];
   offer: string[];
@@ -157,9 +183,16 @@ export interface Run {
   useRelics: boolean;
   /** Separate generator for Relic offers. */
   relicRng: number;
+  /** Paths are offered before Room 1 and Room 2 in this Run. */
+  usePaths: boolean;
+  /** Separate generator for path rewards. */
+  pathRng: number;
+  /** The reward the dangerous path of the pending or current Room gives. */
+  pathReward?: "gold" | "heal";
+  /** The current Room is on the dangerous path. */
+  dangerous?: true;
   log: string[];
   gold: number;
-  xp: number;
   /** Trinkets found in this Run, banked with the loot. */
   items: string[];
   /** What the last cleared room dropped: a Trinket name, or gold. */
@@ -172,10 +205,8 @@ export interface Run {
   uses: Record<string, number>;
   roomUses: Record<string, number>;
   tauntId?: string;
-  /** Hearth Second Wind: percent of max HP restored to the first cat to fall; 0 = unused or locked. */
-  secondWind: number;
-  /** Hearth: extra shared AP in the first round of every room. */
-  hearthAp: number;
+  /** Damage every enemy deals less until the round ends (War roar). */
+  roar?: number;
   /** Percent chance that a cat's hit or heal is critical. */
   critChance: number;
   /** Percent chance that an enemy's hit or heal is critical. */
@@ -189,10 +220,14 @@ export interface Run {
 export interface RunOptions {
   /** Offers a Relic before every room; off by default. */
   relics?: boolean;
+  /** Offers a normal or dangerous path before Room 1 and Room 2; off by default. */
+  paths?: boolean;
   /** Seeds Relic offers and drops apart from the combat seed. */
   lootSeed?: number;
-  /** "off" (default) disables critical hits; "on" uses the base chance plus Hearth; a number fixes the chance. */
+  /** "off" (default) disables critical hits; "on" uses the base chance; a number fixes the chance. */
   crit?: "off" | "on" | number;
+  /** Defaults to Normal; a locked one is refused. */
+  difficulty?: Difficulty;
   /** Expedition id; defaults to the first one. */
   expedition?: string;
 }
@@ -201,14 +236,22 @@ export interface DamagePreview {
   power: number;
   armor: number;
   blocked: number;
-  iceBlocked: number;
-  reactiveHealing: number;
   damage: number;
   remainingHp: number;
 }
 
 export type EnemyPlanKind =
-  "attack" | "curse" | "heal" | "inspire" | "ward" | "mirror" | "rally";
+  | "attack"
+  | "curse"
+  | "heal"
+  | "inspire"
+  | "ward"
+  | "mirror"
+  | "rally"
+  | "charge"
+  | "slam"
+  | "raise"
+  | "blow";
 
 export interface EnemyPlan {
   kind: EnemyPlanKind;
@@ -216,8 +259,14 @@ export interface EnemyPlan {
   targetId?: string;
   /** Friendly target of a support action. */
   allyId?: string;
+  /** A blow to the whole team follows next round. */
+  warns?: boolean;
   /** Taunt moved this attack onto its target. */
   redirected?: boolean;
+  /** Mirage sent this attack to that enemy instead of a cat. */
+  mirageId?: string;
+  /** A blow to the whole team, which Mirage cannot bend. */
+  wide?: boolean;
 }
 
 /** A plan as shown to the player; targetId is undefined once that cat has fallen. */

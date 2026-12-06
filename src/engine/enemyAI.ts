@@ -1,4 +1,4 @@
-import { ENEMY_TRAITS } from "./data";
+import { ENEMY_TRAITS, RAISE_HP } from "./data";
 import {
   type Unit,
   type Run,
@@ -14,6 +14,7 @@ import {
   advance,
   guard,
   fury,
+  clearEffects,
 } from "./state";
 import {
   abilityUnavailableReason,
@@ -30,7 +31,14 @@ export const INTENT_LABELS: Record<EnemyPlanKind, string> = {
   ward: "Shield an ally",
   mirror: "Raise Mirror spores",
   rally: "Rally",
+  charge: "Wind up",
+  slam: "Heavy blow",
+  raise: "Raise a fallen ally",
+  blow: "Blow to the whole team",
 };
+
+/** A heavy blow hits for this many times the enemy's attack. */
+const SLAM_SCALE = 2;
 
 /** What this enemy declared for the round, until it acts. */
 export function enemyIntent(run: Run, enemy: Unit): EnemyIntent | undefined {
@@ -39,7 +47,9 @@ export function enemyIntent(run: Run, enemy: Unit): EnemyIntent | undefined {
   return {
     ...plan,
     label: INTENT_LABELS[plan.kind],
-    targetId: run.party.find((u) => u.hp > 0 && u.id === plan.targetId)?.id,
+    targetId: plan.mirageId
+      ? undefined
+      : run.party.find((u) => u.hp > 0 && u.id === plan.targetId)?.id,
   };
 }
 
@@ -77,8 +87,13 @@ export function resolveEnemies(run: Run) {
       const firstEvent = run.events.length;
       const firstLine = run.log.length;
       const plan = actor.plan ?? planEnemyAction(run, actor);
-      const ally = run.enemies.find((u) => u.hp > 0 && u.id === plan.allyId);
-      const hostile = plan.kind === "attack" || plan.kind === "curse";
+      const wantsFallen = plan.kind === "raise";
+      const ally = run.enemies.find(
+        (u) => u.hp <= 0 === wantsFallen && u.id === plan.allyId,
+      );
+      const hostile =
+        (plan.kind === "attack" && !plan.mirageId) ||
+        ["curse", "charge", "slam"].includes(plan.kind);
       // A cat that fell before this turn is replaced now; an attack asks Taunt first.
       const victim = hostile
         ? (run.party.find((u) => u.hp > 0 && u.id === plan.targetId) ??
@@ -87,7 +102,23 @@ export function resolveEnemies(run: Run) {
             : undefined) ??
           pickLiving(run, run.party))
         : undefined;
-      if (plan.allyId && !ally) {
+      if (actor.burnTurns > 0) {
+        const lost = Math.min(actor.hp, actor.burn);
+        actor.hp -= lost;
+        actor.burnTurns--;
+        run.events.push({
+          type: "hit",
+          targetId: actor.id,
+          damage: lost,
+          absorbed: 0,
+        });
+        run.log.push(
+          `${actor.name} burns: ${lost} damage (${actor.hp}/${actor.maxHp} HP).`,
+        );
+      }
+      if (actor.hp <= 0) {
+        // It fell to the burn before it could act.
+      } else if (plan.allyId && !ally) {
         // A benefit is lost with its ally.
         run.log.push(`${actor.name} has no one left to help.`);
       } else if (plan.kind === "heal") {
@@ -101,6 +132,14 @@ export function resolveEnemies(run: Run) {
         );
         run.log.push(
           `${actor.name} heals ${ally!.name}: +${healed} HP (${ally!.hp}/${ally!.maxHp}).`,
+        );
+      } else if (plan.kind === "raise") {
+        run.roomUses[actor.id + ":raise"] =
+          (run.roomUses[actor.id + ":raise"] ?? 0) + 1;
+        ally!.hp = Math.min(ally!.maxHp, RAISE_HP);
+        clearEffects(ally!);
+        run.log.push(
+          `${actor.name} raises ${ally!.name} (${ally!.hp}/${ally!.maxHp}).`,
         );
       } else if (plan.kind === "inspire") {
         fury(run, ally!, Math.max(0, 2 - actor.curse), 2);
@@ -122,8 +161,34 @@ export function resolveEnemies(run: Run) {
         run.log.push(
           `${actor.name} curses ${victim!.name}: -${power} to all skill output for 2 turns (active -${victim!.curse}).`,
         );
+        if (plan.warns) {
+          actor.blowDue = true;
+          run.log.push(
+            `${actor.name} gathers its strength: a blow to the whole team comes next round.`,
+          );
+        }
+      } else if (plan.kind === "charge") {
+        actor.mark = victim!.id;
+        run.log.push(`${actor.name} winds up a heavy blow at ${victim!.name}.`);
+      } else if (plan.kind === "slam") {
+        delete actor.mark;
+        hurt(run, actor, victim!, actor.abilities[0]!, SLAM_SCALE);
+      } else if (plan.kind === "blow") {
+        actor.blowDue = false;
+        const base = Math.max(
+          0,
+          (ENEMY_TRAITS[actor.name]?.blow ?? 0) - actor.curse,
+        );
+        for (const cat of run.party)
+          if (cat.hp > 0) hurt(run, actor, cat, actor.abilities[0]!, 1, base);
       } else if (plan.kind === "rally") {
         fury(run, actor, Math.max(0, 2 - actor.curse), 3);
+      } else if (plan.mirageId) {
+        const lured = run.enemies.find(
+          (u) => u.hp > 0 && u.id === plan.mirageId,
+        );
+        if (lured) hurt(run, actor, lured, actor.abilities[0]!);
+        else run.log.push(`${actor.name}'s attack finds no one.`);
       } else {
         hurt(run, actor, victim!, actor.abilities[0]!);
       }

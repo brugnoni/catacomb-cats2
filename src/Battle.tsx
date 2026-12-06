@@ -258,12 +258,25 @@ export function Battle({
                     <strong>{t(noteIntent.label)}</strong>
                     {noteIntent.targetId &&
                       ` → ${run.party.find((u) => u.id === noteIntent.targetId)?.name}${noteIntent.redirected ? ` (${t("Taunt")})` : ""}`}
+                    {noteIntent.mirageId &&
+                      ` → ${t(run.enemies.find((u) => u.id === noteIntent.mirageId)?.name ?? "")} (${t("Mirage")})`}
                     {noteIntent.allyId &&
                       ` → ${t(run.enemies.find((u) => u.id === noteIntent.allyId)?.name ?? "")}`}
                     {!noteIntent.targetId &&
                       !noteIntent.allyId &&
+                      !noteIntent.mirageId &&
                       noteIntent.kind === "attack" &&
                       ` → ${t("a new random cat")}`}
+                    {noteIntent.warns && (
+                      <>
+                        {" "}
+                        <em>
+                          {t(
+                            "Warning: a blow to the whole team comes next round.",
+                          )}
+                        </em>
+                      </>
+                    )}
                   </p>
                 )}
               </div>

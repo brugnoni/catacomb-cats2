@@ -21,6 +21,7 @@ export const CATS: Cat[] = [
     color: "#f4ae68",
     hp: 40,
     initiative: 12,
+    free: ["guard", "taunt"],
     abilities: [
       { ...strike, name: "Valiant slash", power: 5 },
       {
@@ -31,6 +32,33 @@ export const CATS: Cat[] = [
         target: "ally",
         effect: "guard",
       },
+      {
+        id: "taunt",
+        name: "Stand behind me",
+        cost: 2,
+        power: 5,
+        target: "self",
+        effect: "taunt",
+        turnLimit: 1,
+      },
+      {
+        id: "wall",
+        name: "Shield wall",
+        cost: 2,
+        power: 4,
+        target: "all-allies",
+        effect: "guard",
+        turnLimit: 1,
+      },
+      {
+        id: "counter",
+        name: "Counter stance",
+        cost: 1,
+        power: 4,
+        target: "self",
+        effect: "counter",
+        turnLimit: 1,
+      },
     ],
   },
   {
@@ -40,6 +68,7 @@ export const CATS: Cat[] = [
     color: "#a99bea",
     hp: 30,
     initiative: 15,
+    free: ["fury", "mirage"],
     abilities: [
       { ...strike, name: "Moon bolt", power: 5 },
       {
@@ -51,6 +80,34 @@ export const CATS: Cat[] = [
         effect: "fury",
         turnLimit: 1,
       },
+      {
+        id: "mirage",
+        name: "Mirage",
+        cost: 2,
+        power: 0,
+        target: "enemy",
+        effect: "mirage",
+        turnLimit: 1,
+      },
+      {
+        id: "surge",
+        name: "Moonwell",
+        cost: 1,
+        power: 2,
+        target: "self",
+        effect: "ap",
+        roomLimit: 1,
+        turnLimit: 1,
+      },
+      {
+        id: "mark",
+        name: "Lunar mark",
+        cost: 1,
+        power: 3,
+        target: "enemy",
+        effect: "mark",
+        turnLimit: 1,
+      },
     ],
   },
   {
@@ -60,6 +117,7 @@ export const CATS: Cat[] = [
     color: "#88ceb3",
     hp: 40,
     initiative: 20,
+    free: ["line", "pierce"],
     abilities: [
       strike,
       {
@@ -73,6 +131,34 @@ export const CATS: Cat[] = [
         cooldownTurns: 1,
         lifesteal: 30,
       },
+      {
+        id: "pierce",
+        name: "Needle strike",
+        cost: 2,
+        power: 8,
+        target: "enemy",
+        effect: "pierce",
+        turnLimit: 1,
+      },
+      {
+        id: "finish",
+        name: "Finisher",
+        cost: 2,
+        power: 18,
+        target: "enemy",
+        effect: "finish",
+        turnLimit: 1,
+      },
+      {
+        id: "smoke",
+        name: "Smoke bomb",
+        cost: 2,
+        power: 0,
+        target: "ally",
+        effect: "smoke",
+        turnLimit: 1,
+        cooldownTurns: 2,
+      },
     ],
   },
   {
@@ -82,6 +168,7 @@ export const CATS: Cat[] = [
     color: "#d2d98d",
     hp: 36,
     initiative: 10,
+    free: ["heal", "revive"],
     abilities: [
       { ...strike, name: "Thorn swipe" },
       {
@@ -92,6 +179,34 @@ export const CATS: Cat[] = [
         target: "ally",
         effect: "heal",
       },
+      {
+        id: "renewal",
+        name: "Circle of renewal",
+        cost: 3,
+        power: 5,
+        target: "all-allies",
+        effect: "heal-all",
+        turnLimit: 1,
+      },
+      {
+        id: "revive",
+        name: "Return to the hearth",
+        cost: 3,
+        power: 60,
+        target: "fallen-ally",
+        effect: "revive",
+        turnLimit: 1,
+        cooldownTurns: 2,
+      },
+      {
+        id: "bramble",
+        name: "Bramble ward",
+        cost: 2,
+        power: 4,
+        target: "ally",
+        effect: "ward",
+        turnLimit: 1,
+      },
     ],
   },
   {
@@ -101,6 +216,7 @@ export const CATS: Cat[] = [
     color: "#e98e91",
     hp: 42,
     initiative: 12,
+    free: ["slam", "cleave"],
     abilities: [
       { ...strike, name: "Cinder jab", power: 5 },
       {
@@ -112,123 +228,68 @@ export const CATS: Cat[] = [
         cooldownTurns: 1,
         lifesteal: 30,
       },
+      {
+        id: "cleave",
+        name: "Sweeping embers",
+        cost: 3,
+        power: 8,
+        target: "all-enemies",
+        effect: "cleave",
+        turnLimit: 1,
+        cooldownTurns: 1,
+        lifesteal: 30,
+      },
+      {
+        id: "scorch",
+        name: "Scorch",
+        cost: 2,
+        power: 6,
+        target: "enemy",
+        effect: "burn",
+        turnLimit: 1,
+      },
+      {
+        id: "roar",
+        name: "War roar",
+        cost: 2,
+        power: 3,
+        target: "self",
+        effect: "roar",
+        turnLimit: 1,
+        cooldownTurns: 1,
+      },
     ],
   },
 ];
 
-export const SIGNATURE_ABILITIES: Record<string, Ability> = {
-  miso: {
-    id: "taunt",
-    name: "Stand behind me",
-    cost: 2,
-    power: 5,
-    target: "self",
-    effect: "taunt",
-    turnLimit: 1,
-  },
-  luna: {
-    id: "surge",
-    name: "Moonwell",
-    cost: 1,
-    power: 2,
-    target: "self",
-    effect: "ap",
-    roomLimit: 1,
-    turnLimit: 1,
-  },
-  clover: {
-    id: "renewal",
-    name: "Circle of renewal",
-    cost: 3,
-    power: 5,
-    target: "all-allies",
-    effect: "heal-all",
-    turnLimit: 1,
-  },
-  pip: {
-    id: "pierce",
-    name: "Needle strike",
-    cost: 2,
-    power: 8,
-    target: "enemy",
-    effect: "pierce",
-    turnLimit: 1,
-  },
-  ember: {
-    id: "cleave",
-    name: "Sweeping embers",
-    cost: 3,
-    power: 8,
-    target: "all-enemies",
-    effect: "cleave",
-    turnLimit: 1,
-    cooldownTurns: 1,
-    lifesteal: 30,
-  },
-};
-
-export const REVIVE_ABILITY: Ability = {
-  id: "revive",
-  name: "Return to the hearth",
-  cost: 3,
-  power: 60,
-  target: "fallen-ally",
-  effect: "revive",
-  turnLimit: 1,
-  cooldownTurns: 2,
-};
+/** Gold to unlock a skill of a pool. */
+export const SKILL_PRICE = 120;
 
 /** What a Trinket adds to the cat wearing it; a missing field adds nothing. */
 export interface TrinketBonus {
-  hp?: number;
-  initiative?: number;
-  attack?: number;
-  healing?: number;
-  guard?: number;
-  fury?: number;
-  /** Percent critical chance. */
-  crit?: number;
   /** Attack while below half HP. */
   lowHpAttack?: number;
   /** Damage returned to an attacker. */
   thorns?: number;
-  /** Added to the healing skills give the wearer. */
-  healed?: number;
   /** HP restored at the start of each room. */
   roomHeal?: number;
   /** Extra turns on the shields the wearer casts. */
   guardTurns?: number;
-  /** Changes one skill of the wearer. */
-  skill?: { id: string; power?: number; falloff?: readonly number[] };
 }
 /** Every Trinket. Saves hold these names, so never rename or remove one. */
 export const ITEM_BONUS: Record<string, TrinketBonus> = {
-  "Iron bell": { hp: 6 },
-  "Silk ribbon": { initiative: 3 },
-  "Lucky fang": { attack: 1 },
-  "Copper locket": { hp: 3, initiative: 1 },
-  "Brass whistle": { hp: 2, initiative: 2 },
-  "Herb pouch": { healing: 2 },
-  "Knight's button": { guard: 2 },
-  "Moon pebble": { fury: 1 },
-  "Mint sprig": { hp: 3, healing: 1 },
-  "Pewter charm": { hp: 3, guard: 1 },
-  "Four-leaf clover": { crit: 5 },
   "Thorn ring": { thorns: 1 },
   "Pocket lantern": { guardTurns: 1 },
   "Snack bag": { roomHeal: 4 },
   "Brave bell": { lowHpAttack: 1 },
-  "Warm milk": { healed: 2 },
-  "Long thread": { skill: { id: "line", falloff: [1, 0.6, 0.45] } },
-  Hearthstone: { skill: { id: "revive", power: 15 } },
-  "Beacon stone": { skill: { id: "taunt", power: 3 } },
-  "Ember glove": { skill: { id: "slam", power: 4 } },
 };
 export const ITEMS = Object.keys(ITEM_BONUS);
 /** Percent chance that a cleared room before the boss drops a Trinket. */
 export const TRINKET_DROP_CHANCE = 50;
 /** Gold a drop gives once every Trinket is owned. */
 export const TRINKET_DROP_GOLD = 20;
+/** Gold a dangerous path adds when its Room is cleared (lost on defeat, never multiplied). */
+export const PATH_GOLD = 30;
 
 /** Names of the two extra Skins of each Companion; Skin 0 is the original. */
 export const SKINS: Record<string, [string, string]> = {
@@ -241,18 +302,17 @@ export const SKINS: Record<string, [string, string]> = {
 
 export function initialProgress(): Progress {
   return {
-    version: 1,
+    version: 2,
     gold: 30,
-    xp: 0,
-    generalLevel: 0,
-    catLevels: {},
     equipment: {},
-    inventory: [ITEMS[0]!],
+    inventory: [],
     claimedRuns: [],
     expeditionWins: {},
-    spentGold: 0,
     skins: {},
+    boughtSkills: [],
+    skills: {},
     lampBoosts: 0,
+    unlockedDifficulty: 0,
   };
 }
 
@@ -260,19 +320,47 @@ export function initialProgress(): Progress {
 export interface EnemyTraits {
   /** Plan for the rounds whose number modulo 3 is the key; it falls back to an attack when it has no one to act on. */
   cycle?: Partial<Record<0 | 1 | 2, EnemyPlanKind>>;
-  /** Armor before the Ascension bonus. */
   armor?: number;
   /** Guard shield (lasting 2 turns) each room opens with. */
   openingGuard?: number;
   /** Curse power (1 when missing). */
   curse?: number;
+  /** Support enemies plan this cycle instead on Hard and Nightmare: they act more often. */
+  hardCycle?: Partial<Record<0 | 1 | 2, EnemyPlanKind>>;
+  /** The second phase starts at this share on Nightmare. */
+  nightmarePhaseAt?: number;
+  /** Share of max HP at or below which the second phase starts. */
+  phaseAt?: number;
+  /** Power of the second-phase blow to every living cat. */
+  blow?: number;
 }
 
+/** A Bone caller raises once per Room, at this many HP. */
+export const RAISE_LIMIT = 1;
+export const RAISE_HP = 12;
+
 export const ENEMY_TRAITS: Record<string, EnemyTraits> = {
-  "Royal wisp": { cycle: { 1: "heal" } },
-  "Moss slime": { cycle: { 1: "inspire" } },
+  "Royal wisp": { cycle: { 1: "heal" }, hardCycle: { 0: "heal", 1: "heal" } },
+  "Moss slime": {
+    cycle: { 1: "inspire" },
+    hardCycle: { 0: "inspire", 1: "inspire" },
+  },
   "Spore imp": { cycle: { 0: "mirror", 1: "curse", 2: "ward" } },
-  "The Hollow King": { cycle: { 1: "curse" }, armor: 1, curse: 2 },
-  "Bone squire": { cycle: { 1: "rally" }, armor: 2, openingGuard: 6 },
+  "The Hollow King": {
+    cycle: { 1: "curse" },
+    armor: 1,
+    curse: 2,
+    phaseAt: 0.5,
+    nightmarePhaseAt: 0.75,
+    blow: 16,
+  },
+  "Bone squire": {
+    cycle: { 1: "rally" },
+    hardCycle: { 0: "rally", 1: "rally" },
+    armor: 2,
+    openingGuard: 6,
+  },
   "Bone sentry": { armor: 2, openingGuard: 6 },
+  "Grave charger": { cycle: { 1: "charge", 2: "slam" } },
+  "Bone caller": { armor: 2, cycle: { 0: "raise", 1: "raise", 2: "raise" } },
 };

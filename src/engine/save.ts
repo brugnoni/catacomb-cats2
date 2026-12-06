@@ -1,16 +1,42 @@
-import { MAX_TRAINING_RANK, trainingCost } from "../progression";
-import { EXPEDITIONS } from "../expeditions";
+import { DEFEAT_GOLD_PCT, EXPEDITIONS, roomReward } from "../expeditions";
+import { DIFFICULTIES } from "../progression";
 import { type Progress, type Run } from "./model";
 import { CATS, ITEMS, SKINS, initialProgress } from "./data";
+import { readSkills } from "./skills";
+
+/**
+ * Gold a finished Run pays: all it carries on victory, a share of the cleared
+ * Rooms' gold (not of drops) on defeat, nothing while unfinished.
+ */
+export function runPayout(run: Run): number {
+  if (run.status === "victory") return run.gold;
+  if (run.status !== "defeat") return 0;
+  // On defeat, run.room is the Room that was lost, so those before it were cleared.
+  let cleared = 0;
+  for (let room = 0; room < run.room; room++)
+    cleared += roomReward(room, run.expedition, run.difficulty).gold;
+  return Math.floor((cleared * DEFEAT_GOLD_PCT) / 100);
+}
 
 export function claimRewards(progress: Progress, run: Run): Progress {
-  if (run.status !== "victory" || progress.claimedRuns.includes(run.id))
-    return progress;
-  return {
+  const gold = runPayout(run);
+  const won = run.status === "victory";
+  if ((!won && !gold) || progress.claimedRuns.includes(run.id)) return progress;
+  const claimed = {
     ...progress,
     claimedRuns: [...progress.claimedRuns, run.id].slice(-100),
-    gold: progress.gold + run.gold,
-    xp: progress.xp + run.xp,
+    gold: progress.gold + gold,
+  };
+  if (!won) return claimed;
+  return {
+    ...claimed,
+    unlockedDifficulty: Math.max(
+      progress.unlockedDifficulty,
+      Math.min(
+        DIFFICULTIES.length - 1,
+        DIFFICULTIES.indexOf(run.difficulty) + 1,
+      ),
+    ),
     inventory: [...new Set([...progress.inventory, ...run.items])],
     expeditionWins: {
       ...progress.expeditionWins,
@@ -60,37 +86,13 @@ function readLootSeeds(raw: unknown): Pick<Progress, "lootSeeds"> {
 export const LAMP_BOOST_MAX = 5;
 const LAMP_BOOST = 1000;
 
-/** Burrow lantern easter egg: a testing shortcut worth up to 5000 gold and XP in total. */
+/** Burrow lantern easter egg: a testing shortcut worth up to 5000 gold in total. */
 export function lampBoost(progress: Progress): Progress {
   if (progress.lampBoosts >= LAMP_BOOST_MAX) return progress;
   return {
     ...progress,
     gold: progress.gold + LAMP_BOOST,
-    xp: progress.xp + LAMP_BOOST,
     lampBoosts: progress.lampBoosts + 1,
-  };
-}
-
-export function upgradeCost(progress: Progress, catId?: string): number {
-  return catId
-    ? trainingCost(progress.catLevels[catId] ?? 0)
-    : 20 + 20 * progress.generalLevel;
-}
-
-export function buyUpgrade(progress: Progress, catId?: string): Progress {
-  if (catId && !CATS.some((c) => c.id === catId)) return progress;
-  const rank = catId ? (progress.catLevels[catId] ?? 0) : progress.generalLevel;
-  if (rank >= MAX_TRAINING_RANK) return progress;
-  const cost = upgradeCost(progress, catId);
-  if (progress.gold < cost) return progress;
-  return {
-    ...progress,
-    gold: progress.gold - cost,
-    spentGold: progress.spentGold + cost,
-    generalLevel: progress.generalLevel + (catId ? 0 : 1),
-    catLevels: catId
-      ? { ...progress.catLevels, [catId]: rank + 1 }
-      : progress.catLevels,
   };
 }
 
@@ -130,32 +132,23 @@ export function readProgress(raw: string | null): Progress | null {
   try {
     const parsed: unknown = JSON.parse(raw ?? "null");
     if (!parsed || typeof parsed !== "object") return null;
-    // `wins` is the field older saves used before victories were counted per Expedition.
-    const x = parsed as Progress & { wins?: number };
+    const x = parsed as Progress;
     const num = (n: unknown) =>
       typeof n === "number" &&
       Number.isSafeInteger(n) &&
       n >= 0 &&
       n <= 1000000;
     if (
-      x.version !== 1 ||
+      x.version !== 2 ||
       !Array.isArray(x.claimedRuns) ||
       x.claimedRuns.length > 100 ||
       x.claimedRuns.some((id) => typeof id !== "string" || id.length > 100) ||
-      Array.isArray(x.catLevels) ||
       Array.isArray(x.equipment) ||
       !num(x.gold) ||
-      !num(x.xp) ||
-      !num(x.generalLevel) ||
-      !x.catLevels ||
-      typeof x.catLevels !== "object" ||
       !x.equipment ||
       typeof x.equipment !== "object" ||
       !Array.isArray(x.inventory) ||
       x.inventory.some((i) => !ITEMS.includes(i)) ||
-      Object.keys(x.catLevels).some(
-        (id) => !CATS.some((c) => c.id === id) || !num(x.catLevels[id]),
-      ) ||
       Object.keys(x.equipment).some(
         (id) =>
           !CATS.some((c) => c.id === id) ||
@@ -163,46 +156,36 @@ export function readProgress(raw: string | null): Progress | null {
       ) ||
       new Set(Object.values(x.equipment)).size !==
         Object.values(x.equipment).length ||
-      (x.wins !== undefined && !num(x.wins)) ||
-      (x.expeditionWins !== undefined &&
-        (!x.expeditionWins ||
-          typeof x.expeditionWins !== "object" ||
-          Array.isArray(x.expeditionWins) ||
-          // Ids from a newer build are ignored below, not a reason to reset the save.
-          Object.entries(x.expeditionWins).some(
-            ([id, n]) => EXPEDITIONS.some((e) => e.id === id) && !num(n),
-          ))) ||
-      (x.spentGold !== undefined && !num(x.spentGold)) ||
+      !x.expeditionWins ||
+      typeof x.expeditionWins !== "object" ||
+      Array.isArray(x.expeditionWins) ||
+      // Ids from a newer build are ignored below, not a reason to reset the save.
+      Object.entries(x.expeditionWins).some(
+        ([id, n]) => EXPEDITIONS.some((e) => e.id === id) && !num(n),
+      ) ||
       (x.lampBoosts !== undefined && !num(x.lampBoosts))
     )
       return null;
-    const legacySpend =
-      Object.values(x.catLevels).reduce(
-        (sum, rank) => sum + 20 * rank + 10 * rank * (rank - 1),
-        0,
-      ) +
-      20 * x.generalLevel +
-      10 * x.generalLevel * (x.generalLevel - 1);
     return {
-      version: 1,
+      version: 2,
       gold: x.gold,
-      xp: x.xp,
-      generalLevel: x.generalLevel,
-      catLevels: { ...x.catLevels },
       equipment: { ...x.equipment },
       inventory: [...new Set(x.inventory)],
       claimedRuns: [...x.claimedRuns],
-      // Older saves had one route: their victories belong to the first Expedition.
       expeditionWins: Object.fromEntries(
-        Object.entries(
-          x.expeditionWins ?? {
-            [EXPEDITIONS[0]!.id]: x.wins ?? x.claimedRuns.length,
-          },
-        ).filter(([id]) => EXPEDITIONS.some((e) => e.id === id)),
+        Object.entries(x.expeditionWins).filter(([id]) =>
+          EXPEDITIONS.some((e) => e.id === id),
+        ),
       ),
-      spentGold: x.spentGold ?? Math.min(1000000, legacySpend),
       lampBoosts: Math.min(LAMP_BOOST_MAX, x.lampBoosts ?? 0),
+      unlockedDifficulty:
+        Number.isInteger(x.unlockedDifficulty) &&
+        x.unlockedDifficulty >= 0 &&
+        x.unlockedDifficulty < DIFFICULTIES.length
+          ? x.unlockedDifficulty
+          : 0,
       ...readLootSeeds(x.lootSeeds),
+      ...readSkills(x),
       // Older saves have no Skins; bad entries are dropped instead of resetting the save.
       skins: Object.fromEntries(
         Object.entries(

@@ -1,4 +1,4 @@
-/** Spanish for game content: names, training, Hearth and the engine's messages. */
+/** Spanish for game content: names and the engine's messages. */
 export const GAME: Record<string, string> = {
   // Roles
   Vanguard: "Vanguardia",
@@ -10,19 +10,47 @@ export const GAME: Record<string, string> = {
   "Valiant slash": "Tajo valiente",
   "Nine lives": "Nueve vidas",
   "Stand behind me": "Tras de mí",
+  "Shield wall": "Muro de escudos",
+  "Counter stance": "Postura de contraataque",
   "Moon bolt": "Rayo lunar",
   "Moon blessing": "Bendición lunar",
   Moonwell: "Pozo lunar",
+  Mirage: "Espejismo",
+  "Lunar mark": "Marca lunar",
   "Claw strike": "Zarpazo",
   "Dagger line": "Línea de dagas",
   "Needle strike": "Estocada de aguja",
   "Thorn swipe": "Zarpazo de espina",
   "Healing purr": "Ronroneo sanador",
   "Circle of renewal": "Círculo de renovación",
+  "Bramble ward": "Protección de zarzas",
   "Return to the hearth": "Regreso al hogar",
   "Cinder jab": "Jab de brasa",
   "Flame paw": "Garra de fuego",
   "Sweeping embers": "Brasas arrasadoras",
+  Scorch: "Chamusco",
+  "War roar": "Rugido de guerra",
+  "{1} sets {2} ablaze: {3} damage at the start of each of its next 2 turns.":
+    "{1} prende fuego a {2}: {3} de daño al inicio de cada uno de sus próximos 2 turnos.",
+  "{1} burns: {2} damage ({3}/{4} HP).":
+    "{1} se quema: {2} de daño ({3}/{4} PV).",
+  "{1} roars: every enemy deals {2} less damage until the round ends.":
+    "{1} ruge: cada enemigo hace {2} de daño menos hasta que acabe la ronda.",
+  Finisher: "Remate",
+  "Smoke bomb": "Bomba de humo",
+  "Only on an enemy below 40% HP.":
+    "Solo contra un enemigo con menos del 40% de PV.",
+  "The next attack against 1 ally misses.":
+    "El próximo ataque contra 1 aliado falla.",
+  "Only an enemy below 40% HP": "Solo un enemigo con menos del 40% de PV",
+  "Already hidden in smoke": "Ya está oculto en el humo",
+  Smoke: "Humo",
+  "The next attack against this unit misses.":
+    "El próximo ataque contra esta unidad falla.",
+  "{1} is hidden in smoke: the next attack misses.":
+    "{1} se oculta en el humo: el próximo ataque falla.",
+  "{1}'s attack is lost in the smoke around {2}.":
+    "El ataque de {1} se pierde en el humo alrededor de {2}.",
   // Items
   "Relic chosen: {1}.": "Reliquia elegida: {1}.",
   "{1} overheats: -{2} HP ({3}/{4} HP).":
@@ -67,7 +95,6 @@ export const GAME: Record<string, string> = {
     "Rayo lunar también golpea al siguiente enemigo con la mitad.",
   "Smoke step": "Paso de humo",
   "Dagger line has no cooldown.": "Línea de dagas no tiene enfriamiento.",
-  "Iron bell": "Campana de hierro",
   "Iron Warden": "Guardián de Hierro",
   "Golden Aegis": "Égida Dorada",
   Nightshade: "Belladona",
@@ -78,25 +105,10 @@ export const GAME: Record<string, string> = {
   "Field Medic": "Médica de Campaña",
   "Karate Master": "Maestro de Karate",
   "Shaolin Monk": "Monje Shaolin",
-  "Silk ribbon": "Cinta de seda",
-  "Lucky fang": "Colmillo de la suerte",
-  "Copper locket": "Medallón de cobre",
-  "Brass whistle": "Silbato de latón",
-  "Herb pouch": "Bolsita de hierbas",
-  "Knight's button": "Botón de caballero",
-  "Moon pebble": "Guijarro lunar",
-  "Mint sprig": "Ramita de menta",
-  "Pewter charm": "Dije de peltre",
-  "Four-leaf clover": "Trébol de cuatro hojas",
   "Thorn ring": "Anillo de espinas",
   "Pocket lantern": "Farol de bolsillo",
   "Snack bag": "Bolsa de bocados",
   "Brave bell": "Cascabel valiente",
-  "Warm milk": "Leche tibia",
-  "Long thread": "Hilo largo",
-  Hearthstone: "Piedra del hogar",
-  "Beacon stone": "Piedra faro",
-  "Ember glove": "Guante de brasas",
   // Enemies
   "Crypt rat": "Rata de cripta",
   "Moss slime": "Limo musgoso",
@@ -106,6 +118,8 @@ export const GAME: Record<string, string> = {
   "The Hollow King": "El Rey Hueco",
   "Royal wisp": "Voluta real",
   "Bone squire": "Escudero de huesos",
+  "Grave charger": "Cargador de tumbas",
+  "Bone caller": "Invocador de huesos",
   // Enemy plans
   Attack: "Ataque",
   Curse: "Maldición",
@@ -114,6 +128,15 @@ export const GAME: Record<string, string> = {
   "Shield an ally": "Proteger a un aliado",
   "Raise Mirror spores": "Alzar esporas espejo",
   Rally: "Arengar",
+  "Wind up": "Prepararse",
+  "Heavy blow": "Golpe pesado",
+  "Raise a fallen ally": "Alzar a un aliado caído",
+  "Blow to the whole team": "Golpe a todo el equipo",
+  "Warning: a blow to the whole team comes next round.":
+    "Aviso: la próxima ronda llega un golpe a todo el equipo.",
+  "{1} begins its second phase!": "¡{1} inicia su segunda fase!",
+  "{1} gathers its strength: a blow to the whole team comes next round.":
+    "{1} reúne fuerzas: la próxima ronda llega un golpe a todo el equipo.",
   // Rooms
   "Whispering entrance": "Entrada susurrante",
   "The forgotten hall": "El salón olvidado",
@@ -130,115 +153,14 @@ export const GAME: Record<string, string> = {
   "{n} hits": "{n} golpes",
   enemy: "enemigo",
   ally: "aliado",
-  // Training titles
-  "Sturdy paws": "Patas robustas",
-  "Shield practice": "Práctica de escudo",
-  "Ready stance": "Postura lista",
-  "Prepared defender": "Defensor preparado",
-  "Hold the line": "Mantén la línea",
-  "Veteran claws": "Garras veteranas",
-  "Burrow guardian": "Guardián de la Madriguera",
-  "Moon studies": "Estudios lunares",
-  "Quick incantation": "Conjuro rápido",
-  "Brighter blessing": "Bendición más brillante",
-  "Ice ward": "Barrera de hielo",
-  "Focused moonlight": "Luz de luna enfocada",
-  "Astral rhythm": "Ritmo astral",
-  "Winter moon": "Luna de invierno",
-  "Gentle paws": "Patas gentiles",
-  "First responder": "Primera respuesta",
-  "Restorative touch": "Toque reparador",
-  "Soothing spirit": "Espíritu sereno",
-  "Steady hands": "Manos firmes",
-  "Healing rhythm": "Ritmo sanador",
-  "Unbroken spirit": "Espíritu inquebrantable",
-  "Light feet": "Pies ligeros",
-  "Sharp edge": "Filo afilado",
-  "Cave runner": "Corredor de cuevas",
-  Ambush: "Emboscada",
-  "Honed claws": "Garras afiladas",
-  "Fleet scout": "Explorador veloz",
-  "Perfect opening": "Apertura perfecta",
-  "Iron constitution": "Constitución de hierro",
-  "Heavy paws": "Patas pesadas",
-  "Battle rhythm": "Ritmo de batalla",
-  "Battle ready": "Listo para la batalla",
-  "Tempered strength": "Fuerza templada",
-  "Relentless stride": "Zancada implacable",
-  "Forged in fire": "Forjado en fuego",
-  // Training descriptions
-  "+3 max HP.": "+3 PV máx.",
-  "+2 max HP and +1 Guard power.": "+2 PV máx. y +1 de poder de Guardia.",
-  "Unlock Taunt: draw enemy attacks until your next turn.":
-    "Desbloquea Provocación: atrae los ataques enemigos hasta tu siguiente turno.",
-  "+3 max HP and +1 initiative.": "+3 PV máx. y +1 de iniciativa.",
-  "Start each room with a 4-point Guard shield.":
-    "Empieza cada sala con un escudo de Guardia de 4 puntos.",
-  "+3 max HP and +1 attack power.": "+3 PV máx. y +1 de poder de ataque.",
-  "+3 max HP, +1 Guard power; opening shield improves to 6 points.":
-    "+3 PV máx., +1 de poder de Guardia; el escudo inicial mejora a 6 puntos.",
-  "+1 max HP and +1 attack power.": "+1 PV máx. y +1 de poder de ataque.",
-  "+1 max HP and +1 initiative.": "+1 PV máx. y +1 de iniciativa.",
-  "Unlock Moonwell: raise shared AP by 2 for this room, once per room.":
-    "Desbloquea Pozo lunar: sube en 2 los PA compartidos durante esta sala, una vez por sala.",
-  "+1 Inspired blessing power.": "+1 de poder de la bendición Inspirado.",
-  "Start each room reducing damage by 2 for the next 3 incoming attacks.":
-    "Empieza cada sala reduciendo en 2 el daño de los siguientes 3 ataques recibidos.",
-  "+2 max HP and +1 attack power.": "+2 PV máx. y +1 de poder de ataque.",
-  "+1 initiative and +1 Inspired blessing power.":
-    "+1 de iniciativa y +1 de poder de la bendición Inspirado.",
-  "+3 max HP; Ice Ward protects against 4 incoming attacks per room.":
-    "+3 PV máx.; la Barrera de hielo protege contra 4 ataques recibidos por sala.",
-  "+2 max HP and +1 healing power.": "+2 PV máx. y +1 de poder de curación.",
-  "Unlock a choice: heal the party or revive one fallen ally at 60% HP.":
-    "Desbloquea una elección: curar al equipo o revivir a un aliado caído con el 60% de PV.",
-  "Recover 2 HP when an attack damages you, up to 3 times per room.":
-    "Recupera 2 PV cuando un ataque te daña, hasta 3 veces por sala.",
-  "+1 initiative and +1 healing power.":
-    "+1 de iniciativa y +1 de poder de curación.",
-  "+3 max HP; Soothing Spirit can trigger 5 times per room.":
-    "+3 PV máx.; el Espíritu sereno puede activarse 5 veces por sala.",
-  "Unlock Needle strike: a precise attack that ignores armor.":
-    "Desbloquea Estocada de aguja: un ataque preciso que ignora la armadura.",
-  "+2 max HP and +1 initiative.": "+2 PV máx. y +1 de iniciativa.",
-  "Your first damaging skill each room gains +2 attack power.":
-    "Tu primera habilidad de daño de cada sala gana +2 de poder de ataque.",
-  "+2 max HP, +1 attack power; Ambush improves to +3 power.":
-    "+2 PV máx., +1 de poder de ataque; la Emboscada mejora a +3 de poder.",
-  "Unlock Sweeping embers: strike every living enemy.":
-    "Desbloquea Brasas arrasadoras: golpea a todos los enemigos vivos.",
-  "Start each room with a 3-point Guard shield.":
-    "Empieza cada sala con un escudo de Guardia de 3 puntos.",
-  "+3 max HP, +1 attack power; opening shield improves to 5 points.":
-    "+3 PV máx., +1 de poder de ataque; el escudo inicial mejora a 5 puntos.",
-  // Hearth
-  "Warm embers": "Brasas cálidas",
-  "Sharpened claws": "Garras amoladas",
-  "Second Wind": "Segundo aliento",
   "Thick fur": "Pelaje denso",
-  "Soothing light": "Luz serena",
-  "Hunter's focus": "Enfoque de cazador",
-  "Stronger flame": "Llama más fuerte",
-  Hearthlight: "Luz del hogar",
-  "+2 max HP and +1 initiative for every cat.":
-    "+2 PV máx. y +1 de iniciativa para cada gato.",
-  "+1 attack power for every cat.": "+1 de poder de ataque para cada gato.",
-  "+1 attack power and +5% critical chance for every cat.":
-    "+1 de poder de ataque y +5% de probabilidad de crítico para cada gato.",
-  "Once per expedition, the first cat to fall rises at once with 40% HP.":
-    "Una vez por expedición, el primer gato que cae se levanta al instante con el 40% de PV.",
-  "+3 max HP and +1 initiative for every cat.":
-    "+3 PV máx. y +1 de iniciativa para cada gato.",
-  "+1 healing, Guard and Inspired power for every cat.":
-    "+1 de poder de curación, Guardia e Inspirado para cada gato.",
-  "Second Wind restores 60% HP. +3 max HP for every cat.":
-    "Segundo aliento restaura el 60% de PV. +3 PV máx. para cada gato.",
-  "+1 AP in the first round of every room and +5% critical chance for every cat.":
-    "+1 PA en la primera ronda de cada sala y +5% de probabilidad de crítico para cada gato.",
   // Engine log lines
   "The descent begins.": "El descenso comienza.",
-  "Room rewards: +{1} gold, +{2} XP. Spoils are banked when the boss is defeated.":
-    "Recompensas de sala: +{1} de oro, +{2} XP. El botín se guarda al derrotar al jefe.",
+  "Room rewards: +{1} gold. Spoils are banked when the boss is defeated.":
+    "Recompensas de sala: +{1} de oro. El botín se guarda al derrotar al jefe.",
+  "You take the normal path.": "Tomas el camino normal.",
+  "You take the dangerous path.": "Tomas el camino peligroso.",
+  "Dangerous path bonus: +{1} gold.": "Bono del camino peligroso: +{1} de oro.",
   "Trinket found: {1}.": "Amuleto encontrado: {1}.",
   "No new Trinket to find: +{1} gold.":
     "No quedan amuletos nuevos: +{1} de oro.",
@@ -252,11 +174,17 @@ export const GAME: Record<string, string> = {
   "The Hollow King is defeated!": "¡El Rey Hueco ha sido derrotado!",
   "Room cleared. Choose your next descent.":
     "Sala superada. Elige tu próximo descenso.",
-  "Your expedition has fallen. Permanent upgrades remain.":
-    "Tu expedición ha caído. Las mejoras permanentes se conservan.",
+  "Your expedition has fallen. Banked treasures remain.":
+    "Tu expedición ha caído. Los tesoros guardados se conservan.",
   "{1}'s Guard fades.": "La Guardia de {1} se desvanece.",
   "{1} is no longer cursed.": "{1} ya no sufre la maldición.",
   "{1} lifts the curse on {2}.": "{1} libera a {2} de la maldición.",
+  "{1} is warded: recovers {2} HP and returns {3} damage for {4} turns.":
+    "{1} queda protegido: recupera {2} PV y devuelve {3} de daño durante {4} turnos.",
+  "{1} recovers {2} HP from the Bramble ward ({3}/{4} HP).":
+    "{1} recupera {2} PV por la protección de zarzas ({3}/{4} PV).",
+  "The Bramble ward lifts the curse on {1}.":
+    "La protección de zarzas libera a {1} de la maldición.",
   "{1}'s taunt ends at the start of their turn.":
     "La provocación de {1} termina al inicio de su turno.",
   "{1} restores a {2} shield for {3} turns.":
@@ -267,10 +195,8 @@ export const GAME: Record<string, string> = {
     "{1} renueva Inspirado +{2} durante {3} turnos.",
   "{1} gains Inspired +{2} for {3} turns.":
     "{1} gana Inspirado +{2} durante {3} turnos.",
-  "{1} hits {2}: {3} damage ({4} attack power, {5} armor, {6} Guard blocked, {7} Ice Ward blocked; {8}/{9} HP).":
-    "{1} golpea a {2}: {3} de daño ({4} de poder de ataque, {5} de armadura, {6} bloqueado por Guardia, {7} bloqueado por Barrera de hielo; {8}/{9} PV).",
-  "{1} triggers Soothing Spirit: +{2} HP ({3} charges left; {4}/{5} HP).":
-    "{1} activa el Espíritu sereno: +{2} PV ({3} cargas restantes; {4}/{5} PV).",
+  "{1} hits {2}: {3} damage ({4} attack power, {5} armor, {6} Guard blocked; {7}/{8} HP).":
+    "{1} golpea a {2}: {3} de daño ({4} de poder de ataque, {5} de armadura, {6} bloqueado por Guardia; {7}/{8} PV).",
   "{1} reflects {2} damage to {3} ({4}/{5} HP).":
     "{1} refleja {2} de daño a {3} ({4}/{5} PV).",
   "{1} heals {2}: +{3} HP ({4} healing power; {5}/{6} HP).":
@@ -278,17 +204,27 @@ export const GAME: Record<string, string> = {
   "{1} heals {2}: +{3} HP ({4}/{5}).": "{1} cura a {2}: +{3} PV ({4}/{5}).",
   "{1} raises Mirror spores: reflect {2} damage for 2 turns (does not stack).":
     "{1} alza esporas espejo: refleja {2} de daño durante 2 turnos (no se acumula).",
+  "{1} winds up a heavy blow at {2}.":
+    "{1} se prepara para un golpe pesado contra {2}.",
   "{1} curses {2}: -{3} to all skill output for 2 turns (active -{4}).":
     "{1} maldice a {2}: -{3} a todo el efecto de sus habilidades durante 2 turnos (activo -{4}).",
   "{1} has a snack: +{2} HP ({3}/{4} HP).":
     "{1} come un bocado: +{2} PV ({3}/{4} PV).",
   "{1} revives {2} at {3}% HP ({4}/{5}). They act next round.":
     "{1} revive a {2} con el {3}% de PV ({4}/{5}). Actúa en la próxima ronda.",
+  "{1} raises {2} ({3}/{4}).": "{1} alza a {2} ({3}/{4}).",
   "{1} has no one left to help.": "{1} ya no tiene a quién ayudar.",
+  "{1} braces: attackers take {2} damage back until their next turn.":
+    "{1} se prepara: quien lo ataque recibe {2} de daño hasta su próximo turno.",
   "{1} taunts: enemies attack this cat until its next turn.":
     "{1} provoca: los enemigos atacan a este gato hasta su próximo turno.",
-  "{1} expands the reservoir: +2 current and maximum shared AP for this room ({2}/{3} AP after the 1 AP cost).":
-    "{1} amplía la reserva: +2 PA compartidos actuales y máximos en esta sala ({2}/{3} PA tras el coste de 1 PA).",
+  "{1} opens the Moonwell: +{2} shared AP this round ({3} AP left).":
+    "{1} abre el pozo lunar: +{2} PA compartidos en esta ronda (quedan {3} PA).",
+  "{1} conjures a Mirage: {2}'s attack will land on {3}.":
+    "{1} conjura un espejismo: el ataque de {2} caerá sobre {3}.",
+  "{1} marks {2}: +{3} damage per hit until the round ends.":
+    "{1} marca a {2}: +{3} de daño por golpe hasta que termine la ronda.",
+  "{1}'s attack finds no one.": "El ataque de {1} no encuentra a nadie.",
   "Entering room {1}. Expedition Strength remains +{2} damage.":
     "Entrando en la sala {1}. La Fuerza de expedición se mantiene en +{2} de daño.",
   "{1} passes: no usable skills left this turn.":
@@ -297,8 +233,6 @@ export const GAME: Record<string, string> = {
     "{1} pasa automáticamente: no quedan PA compartidos.",
   "{1} has no usable skills left and passes.":
     "{1} no tiene habilidades utilizables y pasa.",
-  "Second Wind! {1} rises at {2}% HP ({3}/{4}). It works once per expedition.":
-    "¡Segundo aliento! {1} se levanta con el {2}% de PV ({3}/{4}). Funciona una vez por expedición.",
   "{1} scores a critical hit on {2}!": "¡{1} asesta un golpe crítico a {2}!",
   "{1} lands a critical heal on {2}!":
     "¡{1} logra una curación crítica en {2}!",
@@ -310,6 +244,11 @@ export const GAME: Record<string, string> = {
   "Not your turn": "No es tu turno",
   "Not enough shared AP": "No hay suficientes PA compartidos",
   "Turn limit reached": "Límite de turno alcanzado",
+  "Mirage needs a second living enemy":
+    "El espejismo necesita un segundo enemigo vivo",
+  "Mirage needs a single announced attack":
+    "El espejismo necesita un ataque anunciado a un solo objetivo",
+  "Already marked this round": "Ya está marcado en esta ronda",
   "Already used this room": "Ya se usó en esta sala",
   "No living caster": "No hay lanzador vivo",
   "This skill targets the caster or whole group":

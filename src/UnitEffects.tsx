@@ -1,7 +1,7 @@
 import { useId, useState } from "react";
 import type { Unit } from "./game";
 import { cooldownText } from "./abilityText";
-import { cooldownRemaining } from "./game";
+import { cooldownRemaining, wardReflect } from "./game";
 import { plural, useT } from "./i18n";
 type EffectKind =
   | "armor"
@@ -9,10 +9,9 @@ type EffectKind =
   | "inspired"
   | "curse"
   | "reflect"
+  | "burn"
   | "taunt"
-  | "ice"
-  | "recovery"
-  | "ambush"
+  | "smoke"
   | "cooldown";
 function EffectIcon({ kind }: { kind: EffectKind }) {
   const paths: Record<EffectKind, string> = {
@@ -22,10 +21,9 @@ function EffectIcon({ kind }: { kind: EffectKind }) {
     curse: "M3 2H13V10H10V14H6V10H3Z M5 5V8H7V5Z M9 5V8H11V5Z M7 10V12H9V10Z",
     reflect:
       "M5 1H11V3H13V11H11V13H9V15H7V13H5V11H3V3H5Z M6 3V11H10V3Z M7 4H9V9H7Z",
+    burn: "M7 1H9V4H11V7H13V12H11V15H5V12H3V8H5V5H7Z M7 9V13H9V9Z",
     taunt: "M3 1H5V2H13V8H5V15H3Z M6 3V6H11V3Z",
-    ice: "M7 0H9V5L12 2L14 4L10 8L14 12L12 14L9 11V16H7V11L4 14L2 12L6 8L2 4L4 2L7 5Z",
-    recovery: "M6 1H10V6H15V10H10V15H6V10H1V6H6Z",
-    ambush: "M11 0H15L11 6H14L4 16L6 9H2Z",
+    smoke: "M5 2H11V4H13V8H15V12H1V8H3V4H5Z M5 4V6H3V10H13V8H11V4Z",
     cooldown: "M3 1H13V4L10 8L13 12V15H3V12L6 8L3 4Z M5 3V4L8 7L11 4V3Z",
   };
   return (
@@ -138,48 +136,36 @@ export function UnitEffects({
         { n: unit.curse, turns: plural(t, unit.curseTurns, "turn") },
       ),
     });
-  if (unit.reflect > 0)
+  const reflect = unit.reflect + wardReflect(unit);
+  if (reflect > 0)
     effects.push({
       kind: "reflect",
       label: t("Reflect"),
-      value: String(unit.reflect),
+      value: String(reflect),
       description: t(
         "Sends {n} damage back to whoever hurts this unit. Lasts {turns}.",
-        { n: unit.reflect, turns: plural(t, unit.reflectTurns, "turn") },
-      ),
-    });
-  if (unit.iceCharges > 0)
-    effects.push({
-      kind: "ice",
-      label: t("Ice Ward"),
-      value: String(unit.iceCharges),
-      description: t("Reduces the next {hits} by {n}.", {
-        hits: plural(t, unit.iceCharges, "hit"),
-        n: unit.iceArmor,
-      }),
-    });
-  if (unit.reactiveHealCharges > 0)
-    effects.push({
-      kind: "recovery",
-      label: t("Healing response"),
-      value: String(unit.reactiveHealCharges),
-      description: t(
-        "Recovers {n} HP when {name} is hurt and survives. {uses} left this room.",
         {
-          n: unit.reactiveHeal,
-          name: unit.name,
-          uses: plural(t, unit.reactiveHealCharges, "use"),
+          n: reflect,
+          turns: plural(t, Math.max(unit.reflectTurns, unit.wardTurns), "turn"),
         },
       ),
     });
-  if (unit.openingAttack > 0)
+  if (unit.burnTurns > 0)
     effects.push({
-      kind: "ambush",
-      label: t("Ambush"),
-      value: `+${unit.openingAttack}`,
-      description: t("The first damaging skill this room gets +{n} damage.", {
-        n: unit.openingAttack,
-      }),
+      kind: "burn",
+      label: t("Burn"),
+      value: String(unit.burn),
+      description: t(
+        "Takes {n} damage at the start of each of its turns. Lasts {turns}.",
+        { n: unit.burn, turns: plural(t, unit.burnTurns, "turn") },
+      ),
+    });
+  if (unit.smoke)
+    effects.push({
+      kind: "smoke",
+      label: t("Smoke"),
+      value: "1",
+      description: t("The next attack against this unit misses."),
     });
   if (taunting)
     effects.push({

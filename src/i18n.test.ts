@@ -8,8 +8,6 @@ import {
   INTENT_LABELS,
   ITEMS,
   RELICS,
-  REVIVE_ABILITY,
-  SIGNATURE_ABILITIES,
   abilityTargetUnavailableReason,
   abilityUnavailableReason,
   act,
@@ -21,20 +19,9 @@ import {
   type Progress,
   type Run,
 } from "./game";
-import { PLURAL_WORDS, identityT, makeT } from "./i18n";
-import {
-  HEARTH_TRACK,
-  TRAINING_TRACKS,
-  nextHearthDescription,
-  nextTrainingDescription,
-} from "./progression";
+import { PLURAL_WORDS, makeT } from "./i18n";
 import { TUTORIAL_STEPS } from "./tutorialSteps";
-import {
-  ROOM_NAMES,
-  ROOM_PATH,
-  nextHearthText,
-  nextTrainingText,
-} from "./uiText";
+import { ROOM_NAMES, ROOM_PATH } from "./uiText";
 
 const es = makeT("es");
 
@@ -85,9 +72,9 @@ const placeholders = (text: string) =>
 /** Terms that are the same in both languages. */
 const SAME = new Set([
   "Muad'Dib",
+  "Normal",
   "FAQ",
   "Tutorial",
-  "XP",
   "Miso",
   "Luna",
   "Pursian",
@@ -105,14 +92,12 @@ describe("Spanish dictionary", () => {
     const missing = [...literalKeys()].filter(([key]) => !(key in ES));
     expect(missing.map(([key, file]) => `${file}: ${key}`)).toEqual([]);
   });
-  it("covers names, labels, training, Hearth, rooms and plurals", () => {
+  it("covers names, labels, rooms and plurals", () => {
     const wanted = new Set<string>();
     for (const cat of CATS) {
       wanted.add(cat.role);
       for (const a of cat.abilities) wanted.add(a.name);
     }
-    for (const a of [...Object.values(SIGNATURE_ABILITIES), REVIVE_ABILITY])
-      wanted.add(a.name);
     for (const item of ITEMS) wanted.add(item);
     for (const [name, relic] of Object.entries(RELICS)) {
       wanted.add(name).add(relic.text);
@@ -120,15 +105,6 @@ describe("Spanish dictionary", () => {
     }
     for (const label of Object.values(INTENT_LABELS)) wanted.add(label);
     for (const name of [...ROOM_NAMES, ...ROOM_PATH]) wanted.add(name);
-    for (const rows of Object.values(TRAINING_TRACKS))
-      for (const row of rows) {
-        wanted.add(row.title);
-        wanted.add(row.description);
-      }
-    for (const row of HEARTH_TRACK) {
-      wanted.add(row.title);
-      wanted.add(row.description);
-    }
     for (const word of PLURAL_WORDS) {
       wanted.add(`{n} ${word}`);
       wanted.add(`{n} ${word}s`);
@@ -145,8 +121,6 @@ describe("Spanish dictionary", () => {
     const progress: Progress = {
       ...initialProgress(),
       expeditionWins: OPEN,
-      spentGold: 3000,
-      xp: 1500,
     };
     let run = createRun(progress, ["miso", "luna", "pip"]);
     for (let room = 0; room < 3; room++) {
@@ -176,43 +150,19 @@ describe("Spanish dictionary", () => {
   });
 });
 
-describe("translated helpers match the English rules text", () => {
-  it("builds the same English training and Hearth lines", () => {
-    for (const cat of Object.keys(TRAINING_TRACKS))
-      for (let rank = 0; rank <= 8; rank++)
-        expect(nextTrainingText(cat, rank, identityT)).toBe(
-          nextTrainingDescription(cat, rank),
-        );
-    for (let rank = 0; rank <= 8; rank++)
-      expect(nextHearthText(rank, identityT)).toBe(nextHearthDescription(rank));
-  });
-  it("renders Spanish for the lobby helpers", () => {
-    expect(nextTrainingText("miso", 0, es)).toBe(
-      "Siguiente rango 1 · Patas robustas: +3 PV máx.",
-    );
-    expect(nextHearthText(0, es)).toContain(
-      "Siguiente rango 1 · Brasas cálidas",
-    );
-  });
-});
-
 /** Plays complete expeditions and collects every log line and refusal reason. */
 function collectEngineText(): Set<string> {
   const texts = new Set<string>();
-  const trained: Progress = {
+  const geared: Progress = {
     ...initialProgress(),
-    generalLevel: 8,
-    catLevels: { miso: 8, luna: 8, clover: 8, pip: 8, ember: 8 },
     expeditionWins: OPEN,
-    spentGold: 1200,
-    xp: 900,
   };
   const parties = [
     ["miso", "luna", "clover"],
     ["pip", "ember", "clover"],
     ["luna", "ember", "miso"],
   ];
-  for (const progress of [initialProgress(), { ...trained, generalLevel: 3 }])
+  for (const progress of [initialProgress(), geared])
     for (const party of parties)
       for (let seed = 1; seed <= 6; seed++) {
         let run: Run = createRun(progress, party, seed);
@@ -280,7 +230,7 @@ describe("engine messages", () => {
     expect(
       translateEngine(
         es,
-        "Crypt rat hits Mei: 5 damage (5 attack power, 0 armor, 0 Guard blocked, 0 Ice Ward blocked; 24/29 HP).",
+        "Crypt rat hits Mei: 5 damage (5 attack power, 0 armor, 0 Guard blocked; 24/29 HP).",
       ),
     ).toContain("Rata de cripta");
     expect(translateEngine(es, "Pursian uses Claw strike.")).toBe(

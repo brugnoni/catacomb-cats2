@@ -13,18 +13,27 @@ export type {
 } from "./engine/model";
 export {
   CATS,
-  SIGNATURE_ABILITIES,
-  REVIVE_ABILITY,
   ITEMS,
   ITEM_BONUS,
   TRINKET_DROP_CHANCE,
   TRINKET_DROP_GOLD,
+  PATH_GOLD,
   SKINS,
+  SKILL_PRICE,
+  RAISE_HP,
+  ENEMY_TRAITS,
   initialProgress,
 } from "./engine/data";
 export type { TrinketBonus } from "./engine/data";
 export { buildCat, trinketIdle } from "./engine/units";
-export { currentUnit } from "./engine/state";
+export {
+  ownsSkill,
+  equippedSkills,
+  buySkill,
+  equipSkill,
+} from "./engine/skills";
+export { currentUnit, wardReflect } from "./engine/state";
+export { DIFFICULTIES, DIFFICULTY_GOLD, type Difficulty } from "./progression";
 export {
   abilityLimit,
   abilityUses,
@@ -37,14 +46,21 @@ export {
 } from "./engine/abilities";
 export { damagePreview } from "./engine/damage";
 export { INTENT_LABELS, enemyIntent } from "./engine/enemyAI";
-export { createRun, act, endTurn, nextRoom, pickRelic } from "./engine/actions";
+export {
+  createRun,
+  act,
+  endTurn,
+  nextRoom,
+  pickRelic,
+  choosePath,
+} from "./engine/actions";
+export { roomEnemies } from "./engine/units";
 export { RELICS, type Relic } from "./engine/relics";
 export {
   claimRewards,
+  runPayout,
   holdLootSeed,
   releaseLootSeed,
-  upgradeCost,
-  buyUpgrade,
   equip,
   lampBoost,
   LAMP_BOOST_MAX,

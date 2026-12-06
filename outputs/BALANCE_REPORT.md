@@ -1,18 +1,74 @@
 # Balance report
 
 Measured with `src/sim.ts` (two bots, all ten teams, seeded) and checked by `src/balance.test.ts`.
-Reproduce a sweep (results go to a file; vitest hides console output):
+Reproduce a sweep (results go to a file; vitest hides console output). `SIM_CONFIGS` is `difficulty:path:loadout`, with path `none`, `normal`, `dangerous` or `mixed` (dangerous only in Room 2) and loadout `free` (starting pair), `bought` (the two bought skills) or `mixed` (basic-slot free skill plus one bought):
 
 ```
-BALANCE_REPORT=1 SIM_OUT=report.txt SIM_SEEDS=16 SIM_STAGES=0,2,4,6,9,12 SIM_BOTS=medium \
-  pnpm exec vitest run src/sim.test.ts -t medium
+BALANCE_REPORT=1 SIM_OUT=report.txt SIM_SEEDS=30 SIM_BOT=medium \
+  SIM_CONFIGS=normal:none:free,hard:dangerous:free,nightmare:none:mixed \
+  pnpm exec vitest run src/sim.test.ts -t "rounds per room"
 ```
 
 ## Bots
 
 - **Medium**: attentive casual player. Revives, heals below 60% HP, shields the cat the strongest enemy has marked, blesses, then spends AP on the best damage per AP. Target: **75-85%** wins.
 - **Optimal**: beam search over the rest of each round using the deterministic engine (crits off). Target: **92-97%**.
-- `playerAfter(wins, team)` builds a typical save: 180 gold and 135 XP per victory, spent round-robin on the team's training, then the Hearth up to half the training rank.
+- `playerAfter(wins, team)` builds a typical save: after the first victory the team wears Trinkets. Before December 2026 it also spent gold on training and the Hearth; the sections below that mention ranks, Hearth, mastery, XP or Ascension describe removed rules.
+
+## Current: balance pass of ticket 17 (December 2026)
+
+Setup: The Catacombs, luck off, starting save (no Trinkets), all ten trios. The simulator now plays equipped skills (the bot has a rule for each new skill), the path choice and all three difficulties. It measures HP **before** the room recovery: the old figure was read after the 33% recovery, so "Room 1 costs almost no HP" was a measurement artifact, not a balance fact (Room 1 ended at about 80% HP with the numbers it already had).
+
+**Before** (medium bot, 20 seeds, free skills, no paths): Normal 85% win, 4.0 / 6.2 / 7.8 rounds per Room; Hard 81%; Nightmare 27%. Room 2 and the boss were too long and Hard was barely harder than Normal.
+
+**After** (medium bot, 30 seeds, 10 trios; HP before recovery after Rooms 1 / 2):
+
+| Setting                     | Win rate | Rounds per Room (1 / 2 / boss) | HP left after Rooms 1 / 2 |
+| --------------------------- | -------- | ------------------------------ | ------------------------- |
+| Normal, normal path         | 85%      | 4.0 / 4.8 / 5.9                | 80% / 52%                 |
+| Normal, dangerous paths     | 82%      | 3.2 / 5.3 / 5.8                | 82% / 39%                 |
+| Normal, dangerous in Room 2 | 79%      | 4.0 / 5.3 / 5.9                | 80% / 39%                 |
+| Hard, normal path           | 61%      | 4.9 / 5.5 / 6.1                | 68% / 45%                 |
+| Hard, dangerous paths       | 67%      | 4.6 / 5.7 / 6.1                | 70% / 35%                 |
+| Nightmare, normal path      | 41%      | 6.6 / 6.3 / 5.9                | 38% / 48%                 |
+| Nightmare, dangerous paths  | 31%      | 6.2 / 6.9 / 5.7                | 38% / 27%                 |
+
+Per trio on Normal (normal path): 60-100%, weakest Luna + Pursian + Mei (60%) and Miso + Luna + Pursian (70%), strongest the trios with Tuntun and Mei.
+
+**Optimal bot** (beam search, 2 seeds, 10 trios, free skills): 100% on Normal, Hard and Nightmare on the normal path and on Normal and Hard dangerous paths, in about 3.2 / 3.5 / 4.3 rounds on Normal. Nightmare on dangerous paths: 85% (Miso + Pursian + Mei lost both seeds, Luna + Pursian + Mei one of two). Every trio can win with the starting skills; no Companion is required.
+
+**Numbers changed** (HP / initiative / power unless noted):
+
+| What                                   | Before   | After    |
+| -------------------------------------- | -------- | -------- |
+| Bone sentry                            | 49/13/10 | 36/13/12 |
+| Grave charger (Room 2 and dangerous)   | 48/10/8  | 34/10/10 |
+| Spore imp                              | 41/9/9   | 32/9/11  |
+| The Hollow King                        | 92/11/11 | 64/11/23 |
+| Royal wisp                             | 37/17/9  | 32/17/13 |
+| Bone caller (boss, dangerous Room 2)   | 46/8/10  | 36/8/14  |
+| Bone caller (Hard swap, Rooms 1 and 2) | 46/8/10  | 36/8/20  |
+| Hollow King second-phase blow, per cat | 14       | 16       |
+
+Unchanged on purpose: Room 1 (Crypt rat, Moss slime and the Nightmare extras), Bone caller raise (once per Room, 12 HP), phase thresholds, the Hard support cycles, skill numbers, path rewards. The pattern: fights were too long, so HP went down to meet the 3-5 / 6 round targets, and power went up so Normal stays near 85% and Hard separates from it.
+
+**Targets still missed or only partly met**
+
+- Hard and Nightmare Rooms are longer than the Normal target (Hard Room 2 5.5, Hard boss 6.1, Nightmare Rooms 1-2 about 6.5): the target is only enforced on Normal; Nightmare has four or five enemies per Room.
+- The medium bot plays the bought skills badly (22% on Normal with both bought skills, 44% with one of each, against 85% with the starting pair), while the optimal bot wins 95-100% on Normal with them. That gap is the bot, not necessarily the skills: the rules for Shield wall, Counter stance, Mirage, Lunar mark, Scorch, War roar, Smoke bomb and Bramble ward are simple triggers. Nightmare with both bought skills and perfect play: 50% (trios with no damage skill, such as Miso + Luna + Mei with Shield wall, Counter stance, Lunar mark, Moonwell, Circle of renewal and Bramble ward).
+- Nightmare is far below the 75-85% band on purpose (41% medium, 100% optimal); whether that is the right difficulty needs players.
+- Critical hits, misses, evasion, Relics and Trinkets are not simulated.
+
+**What only playing can check:** run length in minutes (a Run is about 15 rounds plus planning); whether fights are fun and the decisions (paths, skills, Taunt, Mirage) are interesting; the first-Run win rate of real players (the medium bot says 85% on Normal, a human with no knowledge of the Companions will be lower); whether Hard and Nightmare feel fair rather than only harder; the value of the bought skills for a human choosing a pair; whether the dangerous reward (+30 gold or a full heal) pays for its risk, since dangerous paths barely lower the win rate here but cost HP; and how a Run feels with Relics.
+
+## Before the pass: no numeric progression (1 December 2026)
+
+Training, the Hearth, mastery and XP were removed and every skill is available from the start. No balance value changed. Medium bot, 20 seeds, 10 teams, luck off. These figures were taken with a bot that equipped the free pair only and read HP after the recovery (see above).
+
+| Stage (wins) | Win rate | Rounds per Run | HP left after rooms 1 / 2 |
+| ------------ | -------- | -------------- | ------------------------- |
+| 0            | 99%      | 15.2           | 98% / 81%                 |
+| 1            | 100%     | 15.6           | 98% / 85%                 |
 
 ## Before (initial balance)
 

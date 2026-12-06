@@ -1,4 +1,11 @@
-import { CATS, initialProgress, readProgress, type Progress } from "./game";
+import {
+  CATS,
+  DIFFICULTIES,
+  initialProgress,
+  readProgress,
+  type Difficulty,
+  type Progress,
+} from "./game";
 
 declare global {
   interface Window {
@@ -6,6 +13,8 @@ declare global {
     __CATACOMB_SEED__?: number;
     /** Browser tests: false skips the Relic offers. */
     __CATACOMB_RELICS__?: boolean;
+    /** Browser tests: false skips the path choices. */
+    __CATACOMB_PATHS__?: boolean;
     /** Browser tests: "off" disables critical hits, a number fixes the chance. */
     __CATACOMB_CRIT__?: "off" | number;
     /** Browser tests: removes the pauses of the battle animations. */
@@ -18,6 +27,7 @@ export const runSeed = () =>
   window.__CATACOMB_SEED__ ?? crypto.getRandomValues(new Uint32Array(1))[0]!;
 export const runCrit = () => window.__CATACOMB_CRIT__ ?? "on";
 export const runRelics = () => window.__CATACOMB_RELICS__ ?? true;
+export const runPaths = () => window.__CATACOMB_PATHS__ ?? true;
 export const SAVE_KEY = "catacomb-cats2.progress.v1";
 /** The last save the game could not read, kept before a fresh one replaces it. */
 export const BACKUP_KEY = "catacomb-cats2.progress.backup";
@@ -59,16 +69,34 @@ export interface RunRecord {
   /** Room where the Run ended, from 0. */
   room: number;
   won: boolean;
+  /** The two equipped skills of each Companion. Missing in records from before. */
+  skills?: Record<string, string[]>;
+  difficulty?: Difficulty;
+  /** Per Room played: was it the dangerous path. */
+  paths?: boolean[];
+  /** Per Room played: the rounds it took. */
+  rounds?: number[];
 }
+const isList = (x: unknown, ok: (v: unknown) => boolean) =>
+  Array.isArray(x) && x.every(ok);
+const isText = (x: unknown) => typeof x === "string";
 const isRecord = (x: unknown): x is RunRecord => {
   const r = x as RunRecord | null;
   return (
-    typeof r?.id === "string" &&
-    typeof r.expedition === "string" &&
-    Array.isArray(r.party) &&
-    r.party.every((id) => typeof id === "string") &&
-    Number.isInteger(r.room) &&
-    typeof r.won === "boolean"
+    isText(r?.id) &&
+    isText(r!.expedition) &&
+    isList(r!.party, isText) &&
+    Number.isInteger(r!.room) &&
+    typeof r!.won === "boolean" &&
+    // The fields added later may be absent, never malformed.
+    (r!.skills === undefined ||
+      (typeof r!.skills === "object" &&
+        r!.skills !== null &&
+        Object.values(r!.skills).every((ids) => isList(ids, isText)))) &&
+    (r!.difficulty === undefined || DIFFICULTIES.includes(r!.difficulty)) &&
+    (r!.paths === undefined ||
+      isList(r!.paths, (v) => typeof v === "boolean")) &&
+    (r!.rounds === undefined || isList(r!.rounds, Number.isInteger))
   );
 };
 const records = (x: unknown) => (Array.isArray(x) ? x.filter(isRecord) : []);
@@ -91,9 +119,12 @@ export function storeRunLog(log: RunRecord[]) {
 export function recordRun(run: {
   id: string;
   expedition: string;
-  party: { id: string }[];
+  party: { id: string; abilities: { id: string }[] }[];
   room: number;
   status: string;
+  difficulty: Difficulty;
+  paths: boolean[];
+  rounds: number[];
 }) {
   if (run.status !== "victory" && run.status !== "defeat") return;
   const log = loadRunLog();
@@ -106,6 +137,13 @@ export function recordRun(run: {
       party: run.party.map((u) => u.id),
       room: run.room,
       won: run.status === "victory",
+      // The first ability is the basic attack every Companion carries.
+      skills: Object.fromEntries(
+        run.party.map((u) => [u.id, u.abilities.slice(1).map((a) => a.id)]),
+      ),
+      difficulty: run.difficulty,
+      paths: run.paths,
+      rounds: run.rounds,
     },
   ]);
 }

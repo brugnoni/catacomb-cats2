@@ -4,7 +4,7 @@ import {
   abilityTargetUnavailableReason,
   abilityUnavailableReason,
   act,
-  buyUpgrade,
+  choosePath,
   createRun,
   currentUnit,
   damagePreview,
@@ -17,7 +17,8 @@ import {
   type Progress,
   type Run,
 } from "./game";
-import { EXPEDITIONS, EXPEDITION_REWARD } from "./expeditions";
+import { type Difficulty } from "./progression";
+import { EXPEDITIONS } from "./expeditions";
 
 /** Balance simulator: plays whole expeditions with a bot and reports what happened. */
 export type BotName = "medium" | "optimal";
@@ -33,7 +34,7 @@ export interface RunResult {
   rounds: number[];
   /** Lowest living-cat count seen. */
   fewestAlive: number;
-  /** Party HP percent when each room was cleared. */
+  /** Party HP percent when each room was cleared, before the room recovery. */
   hpAtClear: number[];
 }
 
@@ -106,6 +107,56 @@ export function mediumAction(run: Run): Action {
   const shielded = allies.find((c) => c.id === marked && c.guard === 0);
   const shield = shielded && pick((x) => x.effect === "guard", shielded.id);
   if (shield) return shield;
+  // Newer skills, each with a simple trigger a casual player would also use.
+  const attackers = alive(run.enemies).filter((e) =>
+    ["attack", "slam"].includes(e.plan?.kind ?? ""),
+  );
+  const wall =
+    attackers.length >= 2 &&
+    allies.filter((c) => c.guard === 0).length >= 2 &&
+    pick((x) => x.effect === "guard" && x.target === "all-allies");
+  if (wall) return wall;
+  const hunted = allies.find((c) => c.id === marked);
+  const smoke =
+    hunted && !hunted.smoke && pick((x) => x.effect === "smoke", hunted.id);
+  if (smoke) return smoke;
+  const ward =
+    wounded &&
+    wounded.wardTurns === 0 &&
+    wounded.hp <= wounded.maxHp * 0.8 &&
+    pick((x) => x.effect === "ward", wounded.id);
+  if (ward) return ward;
+  const roar =
+    attackers.length >= 2 && !run.roar && pick((x) => x.effect === "roar");
+  if (roar) return roar;
+  const counter =
+    attackers.some((e) => e.plan?.targetId === actor.id) &&
+    actor.reflectTurns === 0 &&
+    pick((x) => x.effect === "counter");
+  if (counter) return counter;
+  const strongest = [...attackers].sort(
+    (a, b) => b.abilities[0]!.power - a.abilities[0]!.power,
+  )[0];
+  const mirage =
+    strongest &&
+    alive(run.enemies).length >= 2 &&
+    strongest.plan?.kind === "attack" &&
+    pick((x) => x.effect === "mirage", strongest.id);
+  if (mirage) return mirage;
+  const toBurn = [...alive(run.enemies)].sort((a, b) => b.hp - a.hp)[0];
+  const burn =
+    toBurn &&
+    toBurn.burnTurns === 0 &&
+    toBurn.hp > 20 &&
+    pick((x) => x.effect === "burn", toBurn.id);
+  if (burn) return burn;
+  const toMark = [...alive(run.enemies)].sort((a, b) => b.hp - a.hp)[0];
+  const markIt =
+    toMark &&
+    !toMark.marked &&
+    run.ap >= 3 &&
+    pick((x) => x.effect === "mark", toMark.id);
+  if (markIt) return markIt;
   const bless = legal.find(
     (a) =>
       byId(a).effect === "fury" &&
@@ -188,6 +239,18 @@ export function optimalPlan(run: Run, width = 24, maxDepth = 14): Action[] {
   return pool[0]?.path ?? [{}];
 }
 
+export interface PlayOptions {
+  difficulty?: Difficulty;
+  /** Offers the path choice and always takes this one ("mixed": dangerous only in Room 2). */
+  path?: "normal" | "dangerous" | "mixed";
+}
+
+const partyPercent = (run: Run) =>
+  Math.round(
+    (100 * run.party.reduce((s, u) => s + u.hp, 0)) /
+      run.party.reduce((s, u) => s + u.maxHp, 0),
+  );
+
 /** Plays one expedition from the first turn to victory or defeat. */
 export function playRun(
   progress: Progress,
@@ -195,21 +258,30 @@ export function playRun(
   seed: number,
   bot: BotName,
   expedition?: string,
+  options: PlayOptions = {},
 ): RunResult {
-  let run = createRun(progress, party, seed, { expedition });
+  let run = createRun(progress, party, seed, {
+    expedition,
+    difficulty: options.difficulty,
+    paths: options.path !== undefined,
+  });
   const rounds: number[] = [];
   const hpAtClear: number[] = [];
   let fewestAlive = 3;
+  // The last state of a fight: the Room recovery is applied when it ends, so measure before it.
+  let lastFight = run;
   for (let guard = 0; guard < 4000; guard++) {
     fewestAlive = Math.min(fewestAlive, alive(run.party).length);
+    if (run.status === "path") {
+      const dangerous =
+        options.path === "dangerous" ||
+        (options.path === "mixed" && run.room === 1);
+      run = choosePath(run, dangerous);
+      continue;
+    }
     if (run.status === "reward") {
       rounds.push(run.round);
-      hpAtClear.push(
-        Math.round(
-          (100 * run.party.reduce((s, u) => s + u.hp, 0)) /
-            run.party.reduce((s, u) => s + u.maxHp, 0),
-        ),
-      );
+      hpAtClear.push(partyPercent(lastFight));
       run = nextRoom(run);
       continue;
     }
@@ -217,6 +289,7 @@ export function playRun(
     const plan = bot === "optimal" ? optimalPlan(run) : [mediumAction(run)];
     for (const action of plan) {
       const before = run;
+      lastFight = run;
       run = apply(run, action);
       if (run === before) run = endTurn(run);
       if (run.status !== "combat") break;
@@ -232,15 +305,10 @@ export function playRun(
   };
 }
 
-/**
- * A typical player's save after `wins` expedition victories: each win banks 90
- * gold and 135 XP, spent round-robin on the party's training, then the Hearth.
- */
+/** A typical player's save after `wins` expedition victories: only Trinkets grow. */
 export function playerAfter(wins: number, party: string[]): Progress {
   let p: Progress = {
     ...initialProgress(),
-    gold: 30 + EXPEDITION_REWARD.gold * wins,
-    xp: EXPEDITION_REWARD.xp * wins,
     expeditionWins: { [EXPEDITIONS[0]!.id]: wins },
   };
   if (wins >= 1) p = { ...p, inventory: [...ITEMS] };
@@ -248,31 +316,47 @@ export function playerAfter(wins: number, party: string[]): Progress {
     const item = ITEMS[i]!;
     if (p.inventory.includes(item)) p = equip(p, id, item);
   });
-  return spendAll(p, (q) => {
-    const lowest = [...party].sort(
-      (a, b) => (q.catLevels[a] ?? 0) - (q.catLevels[b] ?? 0),
-    )[0]!;
-    const trainRank = q.catLevels[lowest] ?? 0;
-    const wantHearth =
-      trainRank >= 3 && q.generalLevel < Math.floor(trainRank / 2);
-    return wantHearth ? buyUpgrade(q) : buyUpgrade(q, lowest);
-  });
+  return p;
 }
 
-/** Applies `buy` until it stops changing the save (nothing affordable or allowed). */
-function spendAll(p: Progress, buy: (p: Progress) => Progress): Progress {
-  for (let guard = 0; guard < 200; guard++) {
-    const next = buy(p);
-    if (next === p) break;
-    p = next;
-  }
-  return p;
+export type Loadout = "free" | "bought" | "mixed";
+
+/** The same save with every skill owned and each cat carrying this pair of its pool. */
+export function withLoadout(
+  progress: Progress,
+  party: string[],
+  kind: Loadout,
+): Progress {
+  const pools = party.map((id) =>
+    CATS.find((c) => c.id === id)!.abilities.slice(1),
+  );
+  const bought = pools.flatMap((pool, i) =>
+    pool
+      .filter((a) => !CATS.find((c) => c.id === party[i])!.free.includes(a.id))
+      .map((a) => a.id),
+  );
+  const skills = Object.fromEntries(
+    party.map((id, i) => {
+      const free = CATS.find((c) => c.id === id)!.free;
+      const extra = pools[i]!.map((a) => a.id).filter((x) => !free.includes(x));
+      const pair =
+        kind === "free"
+          ? [...free]
+          : kind === "bought"
+            ? extra
+            : [free[0]!, extra[0]!];
+      return [id, pair];
+    }),
+  );
+  return { ...progress, boughtSkills: bought, skills, unlockedDifficulty: 2 };
 }
 
 export interface Summary {
   runs: number;
   winRate: number;
   avgRounds: number;
+  /** Mean rounds of each Room that was cleared. */
+  roundsByRoom: number[];
   avgFewestAlive: number;
   avgHpAtClear: number[];
   lostInRoom: number[];
@@ -291,6 +375,12 @@ export function summarize(results: RunResult[]): Summary {
     runs: n,
     winRate: results.filter((r) => r.won).length / n,
     avgRounds: avg((r) => r.rounds.reduce((s, x) => s + x, 0)),
+    roundsByRoom: [0, 1, 2].map((room) => {
+      const hits = results.filter((r) => r.rounds[room] !== undefined);
+      return hits.length
+        ? hits.reduce((s, r) => s + r.rounds[room]!, 0) / hits.length
+        : NaN;
+    }),
     avgFewestAlive: avg((r) => r.fewestAlive),
     avgHpAtClear: [0, 1, 2].map(roomAvg),
     lostInRoom: [0, 1, 2].map(
