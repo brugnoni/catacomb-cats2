@@ -1,7 +1,7 @@
 import { useId, useState } from "react";
 import type { Unit } from "./game";
 import { cooldownText } from "./abilityText";
-import { cooldownRemaining } from "./game";
+import { cooldownRemaining, wardReflect } from "./game";
 import { plural, useT } from "./i18n";
 type EffectKind =
   | "armor"
@@ -136,14 +136,18 @@ export function UnitEffects({
         { n: unit.curse, turns: plural(t, unit.curseTurns, "turn") },
       ),
     });
-  if (unit.reflect > 0)
+  const reflect = unit.reflect + wardReflect(unit);
+  if (reflect > 0)
     effects.push({
       kind: "reflect",
       label: t("Reflect"),
-      value: String(unit.reflect),
+      value: String(reflect),
       description: t(
         "Sends {n} damage back to whoever hurts this unit. Lasts {turns}.",
-        { n: unit.reflect, turns: plural(t, unit.reflectTurns, "turn") },
+        {
+          n: reflect,
+          turns: plural(t, Math.max(unit.reflectTurns, unit.wardTurns), "turn"),
+        },
       ),
     });
   if (unit.burnTurns > 0)

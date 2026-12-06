@@ -175,6 +175,10 @@ export function currentUnit(run: Run) {
   return units(run).find((u) => u.id === run.order[run.turn]);
 }
 
+/** Damage the Bramble ward returns; kept apart from Counter stance's reflection. */
+export const wardReflect = (unit: Unit) =>
+  unit.wardTurns > 0 ? WARD_REFLECT : 0;
+
 export function clearEffects(unit: Unit) {
   unit.guard =
     unit.guardTurns =
@@ -185,8 +189,12 @@ export function clearEffects(unit: Unit) {
     unit.reflect =
     unit.reflectTurns =
     unit.wardTurns =
+    unit.burn =
+    unit.burnTurns =
       0;
   delete unit.smoke;
+  delete unit.marked;
+  delete unit.mark;
 }
 
 export function prepareRoom(unit: Unit) {
@@ -254,8 +262,7 @@ function wardRecovery(run: Run, actor: Unit) {
 
 /** Bramble ward: recovery on each of the next turns plus returned damage. Recasting renews, never stacks. */
 export function ward(run: Run, target: Unit) {
-  target.wardTurns = target.reflectTurns = WARD_TURNS;
-  target.reflect = WARD_REFLECT;
+  target.wardTurns = WARD_TURNS;
   run.log.push(
     `${target.name} is warded: recovers ${WARD_HEAL} HP and returns ${WARD_REFLECT} damage for ${WARD_TURNS} turns.`,
   );

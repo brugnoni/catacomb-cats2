@@ -47,10 +47,9 @@ describe("Bramble ward", () => {
     let r = act(setup(), "bramble", "miso");
     r = endTurn(r); // Pursian's turn
     expect(miso(r).hp).toBe(10);
-    expect(miso(r).reflect).toBe(3);
     r = endTurn(r); // Miso's first turn: one recovery, one turn left
     expect(miso(r).hp).toBe(14);
-    expect(miso(r).reflectTurns).toBe(1);
+    expect(miso(r).wardTurns).toBe(1);
   });
   it("returns 3 damage to an attacker while it lasts", () => {
     let r = act(setup(), "bramble", "miso");
@@ -75,5 +74,30 @@ describe("Bramble ward", () => {
     miso(r).hp = miso(r).maxHp - 1;
     r = untilTurnOf(act(r, "bramble", "miso"), "miso");
     expect(miso(r).hp).toBe(miso(r).maxHp);
+  });
+  it("keeps its reflection when Counter stance is cast on the same cat", () => {
+    const run = createRun(
+      {
+        ...initialProgress(),
+        boughtSkills: ["bramble", "counter"],
+        skills: { clover: ["heal", "bramble"], miso: ["guard", "counter"] },
+      },
+      ["clover", "pip", "miso"],
+    );
+    run.order = ["clover", "pip", "miso"];
+    run.turn = 0;
+    run.ap = run.maxAp;
+    for (const e of run.enemies) for (const a of e.abilities) a.power = 0;
+    let r = act(run, "bramble", "miso");
+    r = endTurn(endTurn(r)); // Miso's first turn: one ward turn left
+    r = act(r, "counter", "miso");
+    r.order = ["miso", "e0"];
+    r.turn = 0;
+    r.enemies[0]!.plan = { kind: "attack", targetId: "miso" };
+    r.enemies[0]!.armor = 0;
+    r.enemies[0]!.abilities[0]!.power = 6;
+    const before = r.enemies[0]!.hp;
+    r = endTurn(r);
+    expect(r.enemies[0]!.hp).toBe(before - 7); // 4 from Counter, 3 from the ward
   });
 });

@@ -1,6 +1,6 @@
 import { CRIT_MULTIPLIER } from "../progression";
 import { type Ability, type Unit, type Run, type DamagePreview } from "./model";
-import { rollCrit, rollAvoid } from "./state";
+import { rollCrit, rollAvoid, wardReflect } from "./state";
 import { abilityPower } from "./abilities";
 
 /** Extra damage per hit on an enemy under Lunar mark. */
@@ -101,7 +101,9 @@ export function hurt(
     `${actor.name} hits ${target.name}: ${dealt} damage (${power} attack power, ${armor} armor, ${blocked} Guard blocked; ${target.hp}/${target.maxHp} HP).`,
   );
   const returned =
-    target.thorns + (target.reflectTurns > 0 ? target.reflect : 0);
+    target.thorns +
+    (target.reflectTurns > 0 ? target.reflect : 0) +
+    wardReflect(target);
   // Returned damage is applied directly, so it can never be returned again.
   if (dealt > 0 && returned > 0 && actor.hp > 0) {
     const reflected = Math.min(actor.hp, returned);

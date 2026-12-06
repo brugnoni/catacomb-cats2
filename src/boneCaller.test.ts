@@ -55,6 +55,19 @@ describe("Bone caller", () => {
     expect(r.log.join("\n")).toMatch(/Bone caller raises Crypt rat/);
   });
 
+  it("brings no burn or mark back from the fallen", () => {
+    let r = callerRoom();
+    const rat = r.enemies[1]!;
+    Object.assign(rat, { hp: 0, burn: 6, burnTurns: 1, marked: true });
+    rat.mark = "miso";
+    r = nextRound(nextRound(r));
+    const raised = r.enemies[1]!;
+    expect(raised.hp).toBeGreaterThan(0);
+    expect(raised.burnTurns).toBe(0);
+    expect(raised.marked).toBeUndefined();
+    expect(raised.mark).toBeUndefined();
+  });
+
   it("raises once per Room, then attacks", () => {
     let r = callerRoom();
     r.enemies[1]!.hp = 0;

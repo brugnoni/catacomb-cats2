@@ -123,6 +123,7 @@ Permanent progress gives no numbers (`docs/adr/0002-options-instead-of-numeric-p
   - **Nightmare**: Hard plus one extra enemy in Rooms 1 and 2 (`Expedition.nightmare`: a Crypt rat, then a Moss slime; Room 2 then has four enemies), and The Hollow King's second phase at 75% (`nightmarePhaseAt`). Gold x1.5.
   - Hard's two Bone callers have 36 HP and power 20 (the boss and dangerous-path Bone caller has power 14), which is what separates Hard from Normal; the extra Nightmare enemies are the Room 1 rat and slime at their Normal numbers. Measured by ticket 17, see `outputs/BALANCE_REPORT.md`.
   - A Bone caller never raises a boss (a foe with a second phase), and Stone den strengthens only Nine lives and Stand behind me, not Shield wall.
+  - Bramble ward's returned damage no longer shares a field with Counter stance: both apply together (4 + 3). A raised foe comes back without burn, Lunar mark or wound-up blow.
 - Moss Warrens and Bone Vault keep their data and unlock rule in `src/expeditions.ts`, but the camp has no way to choose them. Their balance is not maintained or tested.
 - `Progress.expeditionWins` still counts wins; the old `wins` field is read only to migrate.
 
