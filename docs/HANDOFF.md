@@ -54,21 +54,25 @@ Flow: camp (choose a difficulty) → three rooms (a path choice before Rooms 1 a
 
 ## Skills
 
-Each Companion has a fixed **basic attack** (always carried) and a **skill pool**. The player equips two skills of the pool; the rest are unlocked with 120 gold (`SKILL_PRICE`). Only the basic attack and the two equipped skills appear in a Run. Equipping puts an owned skill in place of an equipped one, so a Companion always has exactly two. Buying does not equip. Purchases and choices are saved (`boughtSkills`, `skills`); a missing or unusable entry falls back to the free pair. A Relic about a skill is offered only while some party Companion has it equipped (`Relic.skills`). Pools are not full yet; the rest arrive in later tickets.
+Each Companion has a fixed **basic attack** (always carried) and a **skill pool**. The player equips two skills of the pool; the rest are unlocked with 120 gold (`SKILL_PRICE`). Only the basic attack and the two equipped skills appear in a Run. Equipping puts an owned skill in place of an equipped one, so a Companion always has exactly two. Buying does not equip. Purchases and choices are saved (`boughtSkills`, `skills`); a missing or unusable entry falls back to the free pair. A Relic about a skill is offered only while some party Companion has it equipped (`Relic.skills`). Miso and Mei have full pools of 6 (2 free, 4 to unlock); the other Companions arrive in later tickets.
 
-| Cat     | Theme            | Basic attack  | Free                               | Bought (120 gold)               |
-| ------- | ---------------- | ------------- | ---------------------------------- | ------------------------------- |
-| Miso    | Knight           | Valiant slash | Nine lives, Stand behind me        | Shield wall, Counter stance     |
-| Luna    | Moon             | Moon bolt     | Moon blessing, Mirage              | Moonwell, Lunar mark            |
-| Pursian | Rogue            | Claw strike   | Dagger line, Needle strike         | Finisher, Smoke bomb            |
-| Mei     | Herbs and hearth | Thorn swipe   | Healing purr, Return to the hearth | Circle of renewal, Bramble ward |
-| Tuntun  | Fire             | Cinder jab    | Flame paw, Sweeping embers         | Scorch, War roar                |
+| Cat     | Theme            | Basic attack  | Free                               | Bought (120 gold)                                          |
+| ------- | ---------------- | ------------- | ---------------------------------- | ---------------------------------------------------------- |
+| Miso    | Knight           | Valiant slash | Nine lives, Stand behind me        | Shield wall, Counter stance, Shield bash, Rallying cry     |
+| Luna    | Moon             | Moon bolt     | Moon blessing, Mirage              | Moonwell, Lunar mark                                       |
+| Pursian | Rogue            | Claw strike   | Dagger line, Needle strike         | Finisher, Smoke bomb                                       |
+| Mei     | Herbs and hearth | Thorn swipe   | Healing purr, Return to the hearth | Circle of renewal, Bramble ward, Thorn bloom, Clover charm |
+| Tuntun  | Fire             | Cinder jab    | Flame paw, Sweeping embers         | Scorch, War roar                                           |
 
 | Skill                | Limits                                                                                                                                                                                                                                                    |
 | -------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Stand behind me      | Taunt, 2 energy, once per turn.                                                                                                                                                                                                                           |
 | Shield wall          | 2 energy, once per turn: a 4 shield on every living ally; never lowers a stronger shield (like a taunt shield).                                                                                                                                           |
 | Counter stance       | 1 energy, once per turn: until Miso's next turn, each attack that damages him returns 4 damage to the attacker (the existing reflection: applied directly, never reflected again; a fully absorbed hit returns nothing).                                  |
+| Shield bash          | 2 energy, once per turn: 8 damage to 1 enemy, then Miso gains a 4 shield (`BASH_SHIELD`; a side shield that keeps a stronger one).                                                                                                                        |
+| Rallying cry         | 2 energy, once per turn: every living ally gains Inspired +2 for 3 turns (does not stack; Inspiration does not amplify it).                                                                                                                               |
+| Thorn bloom          | 2 energy, once per turn: 7 damage to 1 enemy, then the most wounded living ally recovers 4 HP (`BLOOM_HEAL`, lowered by a curse; nothing if all are full).                                                                                                |
+| Clover charm         | 1 energy, once per turn: Inspired +2 for 3 turns on 1 ally (Moon blessing's effect, cheaper).                                                                                                                                                             |
 | Moonwell             | 1 energy, once a room, once per turn: a chosen ally gets +2 energy. On the caster it is added at once; on another ally (`Unit.bonusEnergy`) it is added to its refill when its next turn begins.                                                          |
 | Mirage               | 2 energy, once per turn: an announced single attack of one enemy lands on the next living enemy (`plan.mirageId`); refused with one living enemy, a plan that is not an attack, or a whole-team blow (`plan.wide`). `enemyIntent()` shows the new target. |
 | Lunar mark           | 1 energy, once per turn: one enemy takes +3 damage per hit (`LUNAR_MARK`, in previews too) until the round ends.                                                                                                                                          |

@@ -1,5 +1,5 @@
 import { LINE_FALLOFF, type Ability } from "./game";
-import { GUARD_TURNS } from "./progression";
+import { BASH_SHIELD, BLOOM_HEAL, GUARD_TURNS } from "./progression";
 import { identityT, plural, type Translate } from "./i18n";
 
 export type AbilityKind = "damage" | "heal" | "shield" | "buff" | "utility";
@@ -26,6 +26,7 @@ function kindOf(ability: Ability): AbilityKind {
     case "guard":
       return "shield";
     case "fury":
+    case "rally":
       return "buff";
     case "taunt":
     case "counter":
@@ -154,6 +155,30 @@ function textOf(
           { power },
         ),
         note: t("Also returns 3 damage to attackers while it lasts."),
+      };
+    case "bash":
+      return {
+        text: t("Deal {power} damage to 1 enemy.", { power }),
+        note: t("Also gives the caster a {shield} shield.", {
+          shield: BASH_SHIELD,
+        }),
+      };
+    case "bloom":
+      return {
+        text: t("Deal {power} damage to 1 enemy.", { power }),
+        note: t("Also heals the most wounded ally for {heal} HP.", {
+          heal: BLOOM_HEAL,
+        }),
+      };
+    case "rally":
+      return {
+        text: t(
+          "Inspire all living allies: +{power} to damage, healing and shields. Lasts {turns}.",
+          { power, turns: plural(t, INSPIRED_TURNS, "turn") },
+        ),
+        note: t(
+          "Refreshing this ability restores the duration (does not stack).",
+        ),
       };
     case "guard":
       if (ability.target === "all-allies")

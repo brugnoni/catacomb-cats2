@@ -1,4 +1,9 @@
-import { BASE_CRIT_CHANCE, DIFFICULTIES } from "../progression";
+import {
+  BASE_CRIT_CHANCE,
+  BASH_SHIELD,
+  BLOOM_HEAL,
+  DIFFICULTIES,
+} from "../progression";
 import {
   EXPEDITIONS,
   expeditionById,
@@ -233,6 +238,23 @@ export function applyAbility(
     run.log.push(
       `${actor.name} braces: attackers take ${power} damage back until their next turn.`,
     );
+  } else if (ability.effect === "bash") {
+    hurt(run, actor, target, ability, 1, power);
+    // A side shield: it keeps a stronger one already up.
+    if (actor.hp > 0) guard(run, actor, BASH_SHIELD, undefined, false);
+  } else if (ability.effect === "bloom") {
+    hurt(run, actor, target, ability, 1, power);
+    const hurtMost = run.party
+      .filter((u) => u.hp > 0 && u.hp < u.maxHp)
+      .sort((x, y) => y.maxHp - y.hp - (x.maxHp - x.hp))[0];
+    if (actor.hp > 0 && hurtMost) {
+      const { healed, amount } = healUnit(run, actor, hurtMost, BLOOM_HEAL);
+      run.log.push(
+        `${actor.name} heals ${hurtMost.name}: +${healed} HP (${amount} healing power; ${hurtMost.hp}/${hurtMost.maxHp} HP).`,
+      );
+    }
+  } else if (ability.effect === "rally") {
+    for (const t of abilityReach(run, ability, target.id)) fury(run, t, power);
   } else if (ability.effect === "fury") fury(run, target, power);
   else if (ability.effect === "ward") ward(run, target);
   else if (ability.effect === "smoke") {

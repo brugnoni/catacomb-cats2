@@ -238,6 +238,12 @@ export const UI: Record<string, string> = {
     "Renovar esta habilidad restaura el escudo y la duración completos (no se acumula).",
   "Inspire 1 ally: +{power} to damage, healing and shields. Lasts {turns}.":
     "Inspira a 1 aliado: +{power} al daño, la curación y los escudos. Dura {turns}.",
+  "Inspire all living allies: +{power} to damage, healing and shields. Lasts {turns}.":
+    "Inspira a todos los aliados vivos: +{power} al daño, la curación y los escudos. Dura {turns}.",
+  "Also gives the caster a {shield} shield.":
+    "Además da un escudo de {shield} a quien lanza.",
+  "Also heals the most wounded ally for {heal} HP.":
+    "Además cura {heal} PV al aliado más herido.",
   "Refreshing this ability restores the duration (does not stack).":
     "Renovar esta habilidad restaura la duración (no se acumula).",
   "Enemies attack this cat until its next turn.":
