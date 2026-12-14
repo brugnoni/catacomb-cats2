@@ -31,7 +31,7 @@ Only The Catacombs is offered and every run meets its base enemies; nothing the 
 
 Working rules are in [CLAUDE.md](CLAUDE.md) and the code layout in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md). Browser failure traces are retained under test-results; open them with `pnpm exec playwright show-trace <trace.zip>`.
 
-Git hooks install during pnpm install; verify `git config core.hooksPath` returns `.githooks`. CI additionally audits dependencies and scans secrets; CodeQL and Dependabot configuration are included. The public remote is github.com/brugnoni/catacomb-cats2; `ci.yml` publishes to GitHub Pages only after every check passes.
+Git hooks install (and become executable) during pnpm install; verify `git config core.hooksPath` returns `.githooks`. CI additionally audits dependencies and scans secrets; CodeQL and Dependabot configuration are included. The public remote is github.com/brugnoni/catacomb-cats2; `ci.yml` publishes to GitHub Pages only after every check passes.
 
 This is a desktop vertical slice with raster pixel artwork and initial balance. CI targets Node 24 LTS; local verification may use compatible Node 26. Dependency versions are captured in pnpm-lock.yaml. See SECURITY.md for browser storage and future hosting boundaries.
 
