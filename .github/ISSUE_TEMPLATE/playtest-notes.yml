@@ -1,0 +1,33 @@
+name: Playtest notes
+description: Notes from playing a deployed build, to be triaged into tickets
+title: "Playtest: "
+labels: ["needs-triage"]
+body:
+  - type: textarea
+    id: played
+    attributes:
+      label: What you played
+      description: Build or milestone tag, Expedition, Difficulty, party and how many Runs.
+    validations:
+      required: true
+  - type: dropdown
+    id: difficulty
+    attributes:
+      label: Difficulty felt
+      options: [Too easy, About right, Too hard]
+    validations:
+      required: true
+  - type: textarea
+    id: died
+    attributes:
+      label: Where you died
+      description: Room, enemy and what happened. Write "did not die" if you won.
+  - type: textarea
+    id: boring
+    attributes:
+      label: What felt boring or unfair
+  - type: textarea
+    id: other
+    attributes:
+      label: Anything else
+      description: Bugs, unclear text, ideas.

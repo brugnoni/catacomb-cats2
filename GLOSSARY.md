@@ -9,7 +9,7 @@ A playable cat of the camp; three of them make the party of a Run. The five are 
 _Avoid_: Cat (in visible text), hero, character
 
 **Trinket**:
-A single piece of permanent gear a Companion can wear, dropped at random by the Rooms of an Expedition; it changes one rule for its wearer, each Companion wears one, and each one can be worn by only one Companion at a time. You never own the same Trinket twice.
+_Being replaced by Gear (milestone M3)._ A single piece of permanent gear a Companion can wear, dropped at random by the Rooms of an Expedition; it changes one rule for its wearer, each Companion wears one, and each one can be worn by only one Companion at a time. You never own the same Trinket twice.
 _Avoid_: Item, equipment
 
 **Bag**:
@@ -17,11 +17,11 @@ The grid in the camp, under the Companions, that shows every Trinket (the ones n
 _Avoid_: Inventory screen, backpack
 
 **Relic**:
-A temporary bonus the player picks, one out of three on offer, at the start of a Run and after each Room before the boss. It lasts only for that Run, and some Relics trade a drawback for their bonus.
+A temporary bonus the player picks, one out of three on offer, at the start of a Run and after each Room before the boss (from milestone M2, after Elites and the boss, at Treasure and at Vendors). It lasts only for that Run, and some Relics trade a drawback for their bonus.
 _Avoid_: Trinket, perk, upgrade, buff
 
 **Path**:
-The choice before Room 1 and Room 2 between a normal path (the usual enemies, no extra reward) and a dangerous path (a harder enemy and a drawn reward: +30 gold or a full heal). The reward is shown before choosing and never re-rolls.
+_Being replaced by the Run map and the Elite branch (milestone M2)._ The choice before Room 1 and Room 2 between a normal path (the usual enemies, no extra reward) and a dangerous path (a harder enemy and a drawn reward: +30 gold or a full heal). The reward is shown before choosing and never re-rolls.
 _Avoid_: Route, branch
 
 **Difficulty**:
@@ -78,3 +78,39 @@ _Avoid_: Target selector, highlight
 **Skin**:
 A color variant of a Companion, chosen at the camp; each Companion has its original look and two more, and a Skin changes only how the cat looks.
 _Avoid_: Costume, outfit, palette
+
+**Energy**:
+The per-Companion resource spent on skills: each Companion gets 3 at the start of its own turn and loses what it leaves unspent at the end of that turn. It replaces the shared AP pool, which is being retired (milestone M1).
+_Avoid_: AP (once energy lands), mana, stamina
+
+**Boon**:
+An upgrade to a skill an equipped Companion carries, in Common, Rare or Epic rarity; the player picks one out of three after each won fight and it lasts only for that Run.
+_Avoid_: Perk, buff, Relic
+
+**Gear**:
+Loot a Companion wears in one of its two slots, in Common, Rare or Mythic rarity, found in fights, Treasure and Vendors; it lasts only for the Run. It replaces the Trinket.
+_Avoid_: Trinket, item, equipment
+
+**Fishbones**:
+The permanent currency, earned every Run (more the deeper the party gets, some even on defeat) and spent in the camp on skills, Gear and Relics for the loot pools, camp services and cosmetics. Gold, by contrast, is earned and spent inside a Run and lost when it ends.
+_Avoid_: Coins, gems
+
+**Vendor**:
+A map stop that sells random stock for gold: Gear, Boons, Relics and services.
+_Avoid_: Shop, merchant
+
+**Campfire**:
+A map stop where the party rests or upgrades a Boon.
+_Avoid_: Camp (the Camp is the home screen between Runs), rest stop
+
+**Event**:
+A map stop that offers a choice with a risk and a reward.
+_Avoid_: Random encounter
+
+**Treasure**:
+A map stop that gives loot or a Relic with no fight.
+_Avoid_: Chest
+
+**Elite**:
+A harder fight on a map branch that guarantees a Relic; it is today's dangerous Path under its new name.
+_Avoid_: Mini-boss, dangerous path (once the map lands)
