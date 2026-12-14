@@ -168,7 +168,8 @@ Backgrounds and atlases are generated raster pixel art, reviewed and integrated;
 ## Next work
 
 1. Playtest balance with humans, including the longer Inspired and curses, and tune absolute difficulty step by step. Mei still spends about half her turns idle with the competent bot.
-2. Recalibrate bots, enemies and the boss for Relics and Trinkets, and teach the medium bot to play the bought skills.
+2. Recalibrate bots, enemies and the boss for Relics and Trinkets, and teach the casual bot to play the bought skills.
 3. Own sprites and backgrounds for Moss Warrens and Bone Vault; more rooms per Expedition; optional unlock goals.
 
 - **Energy (1.0, ticket #23):** replaces shared AP. Moonwell now targets an ally. The tutorial and Field Guide (FAQ) entry points are hidden by `GUIDES_ENABLED` in `src/guides.ts` until M3 rewrites them. Balance targets in `src/balance.test.ts` are marked `it.fails` until ticket 13 retunes them; the bots play energy (Moonwell goes to a later ally). Runs are not saved, so the change has no save impact.
+- **Casual and tryhard bots (1.0, ticket #24):** the simulator's medium bot is now the **casual** bot and the lookahead planner the **tryhard** bot (names only; behavior unchanged). `pnpm balance` regenerates `outputs/BALANCE_RESULTS.md` with idle-turn rate per Companion. The Normal targets (about 85% casual wins, every trio 50-98%, 3-5 rounds per Room, up to 6 for the boss) are `it.fails` tests until ticket 13 retunes for energy; Hard and Nightmare are reported, tests only require they are not easier than Normal. With energy the casual bot currently never idles (0% for every Companion).
