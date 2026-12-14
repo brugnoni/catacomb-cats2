@@ -1,4 +1,4 @@
-import { ENEMY_TRAITS, RAISE_HP } from "./data";
+import { ENEMY_TRAITS, RAISE_HP, traitsOf } from "./data";
 import {
   type Unit,
   type Run,
@@ -128,7 +128,10 @@ export function resolveEnemies(run: Run) {
           run,
           actor,
           ally!,
-          Math.max(0, 6 + actor.fury - actor.curse),
+          Math.max(
+            0,
+            (traitsOf(actor.name).healPower ?? 6) + actor.fury - actor.curse,
+          ),
         );
         run.log.push(
           `${actor.name} heals ${ally!.name}: +${healed} HP (${ally!.hp}/${ally!.maxHp}).`,
@@ -136,17 +139,34 @@ export function resolveEnemies(run: Run) {
       } else if (plan.kind === "raise") {
         run.roomUses[actor.id + ":raise"] =
           (run.roomUses[actor.id + ":raise"] ?? 0) + 1;
-        ally!.hp = Math.min(ally!.maxHp, RAISE_HP);
+        ally!.hp = Math.min(
+          ally!.maxHp,
+          traitsOf(actor.name).raiseHp ?? RAISE_HP,
+        );
         clearEffects(ally!);
         run.log.push(
           `${actor.name} raises ${ally!.name} (${ally!.hp}/${ally!.maxHp}).`,
         );
       } else if (plan.kind === "inspire") {
-        fury(run, ally!, Math.max(0, 2 - actor.curse), 2);
+        fury(
+          run,
+          ally!,
+          Math.max(0, (traitsOf(actor.name).inspirePower ?? 2) - actor.curse),
+          2,
+        );
       } else if (plan.kind === "ward") {
-        guard(run, ally!, Math.max(0, 5 + actor.fury - actor.curse), 2);
+        guard(
+          run,
+          ally!,
+          Math.max(
+            0,
+            (traitsOf(actor.name).wardPower ?? 5) + actor.fury - actor.curse,
+          ),
+          2,
+        );
       } else if (plan.kind === "mirror") {
-        if (actor.reflectTurns === 0) actor.reflect = 2;
+        if (actor.reflectTurns === 0)
+          actor.reflect = traitsOf(actor.name).mirrorPower ?? 2;
         actor.reflectTurns = 2;
         run.log.push(
           `${actor.name} raises Mirror spores: reflect ${actor.reflect} damage for 2 turns (does not stack).`,
@@ -182,7 +202,12 @@ export function resolveEnemies(run: Run) {
         for (const cat of run.party)
           if (cat.hp > 0) hurt(run, actor, cat, actor.abilities[0]!, 1, base);
       } else if (plan.kind === "rally") {
-        fury(run, actor, Math.max(0, 2 - actor.curse), 3);
+        fury(
+          run,
+          actor,
+          Math.max(0, (traitsOf(actor.name).rallyPower ?? 2) - actor.curse),
+          3,
+        );
       } else if (plan.mirageId) {
         const lured = run.enemies.find(
           (u) => u.hp > 0 && u.id === plan.mirageId,

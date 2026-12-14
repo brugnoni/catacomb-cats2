@@ -333,9 +333,22 @@ export interface EnemyTraits {
   phaseAt?: number;
   /** Power of the second-phase blow to every living cat. */
   blow?: number;
+  /** A boss is never raised again by a Bone caller. */
+  boss?: boolean;
+  /** Heal an ally plans: HP restored (default 6) and uses per Room (default 2). */
+  healPower?: number;
+  healLimit?: number;
+  /** Raise: HP the fallen ally returns with (default RAISE_HP) and uses per Room (default RAISE_LIMIT). */
+  raiseHp?: number;
+  raiseLimit?: number;
+  /** Fury granted by inspire (default 2), Guard by ward (default 5), reflect by mirror (default 2), fury by rally (default 2). */
+  inspirePower?: number;
+  wardPower?: number;
+  mirrorPower?: number;
+  rallyPower?: number;
 }
 
-/** A Bone caller raises once per Room, at this many HP. */
+/** Default raise: once per Room, at this many HP. Enemies override it with `raiseLimit` and `raiseHp`. */
 export const RAISE_LIMIT = 1;
 export const RAISE_HP = 12;
 
@@ -350,6 +363,7 @@ export const ENEMY_TRAITS: Record<string, EnemyTraits> = {
     cycle: { 1: "curse" },
     armor: 1,
     curse: 2,
+    boss: true,
     phaseAt: 0.5,
     nightmarePhaseAt: 0.75,
     blow: 16,
@@ -364,3 +378,8 @@ export const ENEMY_TRAITS: Record<string, EnemyTraits> = {
   "Grave charger": { cycle: { 1: "charge", 2: "slam" } },
   "Bone caller": { armor: 2, cycle: { 0: "raise", 1: "raise", 2: "raise" } },
 };
+
+/** The traits of an enemy by name; an enemy not listed just attacks. */
+export function traitsOf(name: string): EnemyTraits {
+  return ENEMY_TRAITS[name] ?? {};
+}
