@@ -129,7 +129,7 @@ The save format may change freely until milestone M8; bump the version and migra
 
 ## Agent skills
 
-- Issue tracker: local markdown under `.scratch/`, see `docs/agents/ISSUE_TRACKER.md`.
+- Issue tracker: GitHub Issues and Milestones, see `docs/agents/ISSUE_TRACKER.md`.
 - Triage labels: `docs/agents/TRIAGE_LABELS.md`.
 - Domain docs: `GLOSSARY.md` and `docs/adr/`, see `docs/agents/DOMAIN.md`.
 - Project skills: `.agents/skills/catacomb-feature` and `.agents/skills/catacomb-review`.
