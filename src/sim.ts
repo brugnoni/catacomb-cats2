@@ -20,8 +20,13 @@ import {
 import { type Difficulty } from "./progression";
 import { EXPEDITIONS } from "./expeditions";
 
-/** Balance simulator: plays whole expeditions with a bot and reports what happened. */
-export type BotName = "medium" | "optimal";
+/**
+ * Balance simulator: plays whole expeditions with a bot and reports what happened.
+ * Two bots: **casual** (`casualAction`, one greedy move at a time like a normal player;
+ * target about 85% wins on Normal) and **tryhard** (`tryhardPlan`, a beam search over the
+ * rest of each round; wins nearly everything).
+ */
+export type BotName = "casual" | "tryhard";
 export interface Action {
   /** Undefined means "End turn". */
   abilityId?: string;
@@ -36,6 +41,9 @@ export interface RunResult {
   fewestAlive: number;
   /** Party HP percent when each room was cleared, before the room recovery. */
   hpAtClear: number[];
+  /** Turns each Companion took, and how many of them used no skill at all. */
+  turns: Record<string, number>;
+  idleTurns: Record<string, number>;
 }
 
 export const ALL_TEAMS: string[][] = CATS.flatMap((a, i) =>
@@ -72,8 +80,8 @@ const apply = (run: Run, action: Action): Run =>
     ? act(run, action.abilityId, action.targetId!)
     : endTurn(run);
 
-/** Reasonable player: greedy damage per energy, heals when hurt, protects and revives. */
-export function mediumAction(run: Run): Action {
+/** Casual bot: a reasonable player: greedy damage per energy, heals when hurt, protects and revives. */
+export function casualAction(run: Run): Action {
   const actor = currentUnit(run)!;
   const legal = legalActions(run);
   const byId = (a: Required<Action>) =>
@@ -208,8 +216,8 @@ function evaluate(run: Run): number {
   return hp * 40 + up * 25 - foe * 45 - alive(run.enemies).length * 12;
 }
 
-/** Beam search over the rest of the round; the engine is deterministic without crits. */
-export function optimalPlan(run: Run, width = 24, maxDepth = 14): Action[] {
+/** Tryhard bot: beam search over the rest of the round; the engine is deterministic without crits. */
+export function tryhardPlan(run: Run, width = 24, maxDepth = 14): Action[] {
   interface Node {
     state: Run;
     path: Action[];
@@ -276,6 +284,10 @@ export function playRun(
   const rounds: number[] = [];
   const hpAtClear: number[] = [];
   let fewestAlive = 3;
+  const turns: Record<string, number> = {};
+  const idleTurns: Record<string, number> = {};
+  // A turn is idle when its Companion used no skill before the turn passed.
+  let used = false;
   // The last state of a fight: the Room recovery is applied when it ends, so measure before it.
   let lastFight = run;
   for (let guard = 0; guard < 4000; guard++) {
@@ -294,12 +306,24 @@ export function playRun(
       continue;
     }
     if (run.status !== "combat") break;
-    const plan = bot === "optimal" ? optimalPlan(run) : [mediumAction(run)];
+    const plan = bot === "tryhard" ? tryhardPlan(run) : [casualAction(run)];
     for (const action of plan) {
       const before = run;
+      const actor = currentUnit(run)!;
       lastFight = run;
       run = apply(run, action);
       if (run === before) run = endTurn(run);
+      if (action.abilityId && run !== before) used = true;
+      const passed =
+        run.status !== "combat" ||
+        run.room !== before.room ||
+        run.round !== before.round ||
+        run.turn !== before.turn;
+      if (passed) {
+        turns[actor.id] = (turns[actor.id] ?? 0) + 1;
+        if (!used) idleTurns[actor.id] = (idleTurns[actor.id] ?? 0) + 1;
+        used = false;
+      }
       if (run.status !== "combat") break;
     }
   }
@@ -310,6 +334,8 @@ export function playRun(
     rounds,
     fewestAlive,
     hpAtClear,
+    turns,
+    idleTurns,
   };
 }
 
@@ -368,6 +394,8 @@ export interface Summary {
   avgFewestAlive: number;
   avgHpAtClear: number[];
   lostInRoom: number[];
+  /** Share of each Companion's turns that used no skill (0-1), over the given runs. */
+  idleRate: Record<string, number>;
 }
 export function summarize(results: RunResult[]): Summary {
   const n = results.length;
@@ -394,5 +422,20 @@ export function summarize(results: RunResult[]): Summary {
     lostInRoom: [0, 1, 2].map(
       (room) => results.filter((r) => !r.won && r.endRoom === room).length,
     ),
+    idleRate: idleRates(results),
   };
+}
+
+/** Idle-turn rate per Companion: turns with no skill used over turns taken. */
+export function idleRates(results: RunResult[]): Record<string, number> {
+  const turns: Record<string, number> = {};
+  const idle: Record<string, number> = {};
+  for (const r of results)
+    for (const id of Object.keys(r.turns)) {
+      turns[id] = (turns[id] ?? 0) + r.turns[id]!;
+      idle[id] = (idle[id] ?? 0) + (r.idleTurns[id] ?? 0);
+    }
+  return Object.fromEntries(
+    Object.keys(turns).map((id) => [id, idle[id]! / turns[id]!]),
+  );
 }

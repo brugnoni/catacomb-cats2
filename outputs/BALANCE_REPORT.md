@@ -4,15 +4,17 @@ Measured with `src/sim.ts` (two bots, all ten teams, seeded) and checked by `src
 Reproduce a sweep (results go to a file; vitest hides console output). `SIM_CONFIGS` is `difficulty:path:loadout`, with path `none`, `normal`, `dangerous` or `mixed` (dangerous only in Room 2) and loadout `free` (starting pair), `bought` (the two bought skills) or `mixed` (basic-slot free skill plus one bought):
 
 ```
-BALANCE_REPORT=1 SIM_OUT=report.txt SIM_SEEDS=30 SIM_BOT=medium \
+BALANCE_REPORT=1 SIM_OUT=report.txt SIM_SEEDS=30 SIM_BOT=casual \
   SIM_CONFIGS=normal:none:free,hard:dangerous:free,nightmare:none:mixed \
   pnpm exec vitest run src/sim.test.ts -t "rounds per room"
 ```
 
+Regenerate the current numbers with one command, `pnpm balance`: it writes `BALANCE_RESULTS.md` (win rate, rounds per Room, weakest and strongest trio, idle-turn rate per Companion; Normal, Hard and Nightmare). Sections below keep the names "medium" and "optimal" they were measured under.
+
 ## Bots
 
-- **Medium**: attentive casual player. Revives, heals below 60% HP, shields the cat the strongest enemy has marked, blesses, then spends AP on the best damage per AP. Target: **75-85%** wins.
-- **Optimal**: beam search over the rest of each round using the deterministic engine (crits off). Target: **92-97%**.
+- **Casual** (called medium before ticket 24): attentive casual player. Revives, heals below 60% HP, shields the cat the strongest enemy has marked, blesses, then spends AP on the best damage per AP. Target: **75-85%** wins.
+- **Tryhard** (called optimal before ticket 24): beam search over the rest of each round using the deterministic engine (crits off). Target: **92-97%**.
 - `playerAfter(wins, team)` builds a typical save: after the first victory the team wears Trinkets. Before December 2026 it also spent gold on training and the Hearth; the sections below that mention ranks, Hearth, mastery, XP or Ascension describe removed rules.
 
 ## Current: balance pass of ticket 17 (December 2026)

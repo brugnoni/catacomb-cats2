@@ -3,8 +3,8 @@ import { describe, expect, it } from "vitest";
 import {
   ALL_TEAMS,
   legalActions,
-  mediumAction,
-  optimalPlan,
+  casualAction,
+  tryhardPlan,
   playRun,
   playerAfter,
   summarize,
@@ -31,16 +31,16 @@ describe("simulator", () => {
   it("offers only legal actions and plans a whole round", () => {
     const run = createRun(initialProgress(), ["pip", "miso", "clover"]);
     expect(legalActions(run).length).toBeGreaterThan(0);
-    expect(mediumAction(run).abilityId).toBeDefined();
-    const plan = optimalPlan(run, 6, 6);
+    expect(casualAction(run).abilityId).toBeDefined();
+    const plan = tryhardPlan(run, 6, 6);
     expect(plan.length).toBeGreaterThan(0);
   });
   it("plays complete expeditions with both bots, deterministically", () => {
     const p = initialProgress();
-    const a = playRun(p, ["miso", "luna", "clover"], 3, "medium");
-    const b = playRun(p, ["miso", "luna", "clover"], 3, "medium");
+    const a = playRun(p, ["miso", "luna", "clover"], 3, "casual");
+    const b = playRun(p, ["miso", "luna", "clover"], 3, "casual");
     expect(a).toEqual(b);
-    const o = playRun(p, ["miso", "luna", "clover"], 3, "optimal");
+    const o = playRun(p, ["miso", "luna", "clover"], 3, "tryhard");
     expect(o.rounds.length).toBeGreaterThan(0);
   });
   it("builds a plausible save after some wins", () => {
@@ -52,8 +52,8 @@ describe("simulator", () => {
 
 describe.skipIf(!report)("balance report (BALANCE_REPORT=1)", () => {
   const seeds = Number(process.env.SIM_SEEDS ?? 20);
-  const bots = (process.env.SIM_BOTS ?? "medium").split(",") as (
-    "medium" | "optimal"
+  const bots = (process.env.SIM_BOTS ?? "casual").split(",") as (
+    "casual" | "tryhard"
   )[];
   const stages = (process.env.SIM_STAGES ?? "0,1,2,4,6,9")
     .split(",")
@@ -110,7 +110,7 @@ describe.skipIf(!report || !process.env.SIM_CONFIGS)(
               progress,
               team,
               i + 1,
-              (process.env.SIM_BOT ?? "medium") as "medium",
+              (process.env.SIM_BOT ?? "casual") as "casual",
               undefined,
               options,
             ),

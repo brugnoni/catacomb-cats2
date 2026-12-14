@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { initialProgress, type Progress } from "./game";
 import {
   ALL_TEAMS,
+  idleRates,
   playRun,
   playerAfter,
   summarize,
@@ -9,10 +10,10 @@ import {
   type PlayOptions,
 } from "./sim";
 
-/** Win rate of the medium bot over several seeds; fully deterministic. */
+/** Win rate of the casual bot over several seeds; fully deterministic. */
 function winRate(progress: Progress, team: string[], seeds = 12) {
   const results = Array.from({ length: seeds }, (_, i) =>
-    playRun(progress, team, i + 1, "medium"),
+    playRun(progress, team, i + 1, "casual"),
   );
   return summarize(results);
 }
@@ -30,7 +31,7 @@ const average = (values: number[]) =>
  * be a formality, and no team may be hopeless. Bounds are wider than the targets
  * to absorb seed noise.
  */
-describe("balance targets (medium bot)", () => {
+describe("balance targets (casual bot)", () => {
   // Off until ticket 13 retunes balance for energy; `fails` flips to an error once it does.
   it.fails(
     "the first descent is a real challenge that is still winnable",
@@ -66,25 +67,25 @@ describe("balance targets (medium bot)", () => {
     expect(s.avgHpAtClear[0]).toBeLessThan(95);
   });
   it("a victory leaves the whole party healed and loot banked only after the boss", () => {
-    const won = playRun(playerAfter(3, TEAMS[1]!), TEAMS[1]!, 1, "optimal");
+    const won = playRun(playerAfter(3, TEAMS[1]!), TEAMS[1]!, 1, "tryhard");
     expect(won.won).toBe(true);
     expect(won.rounds).toHaveLength(3);
   });
 });
 
-/** All ten trios on the starting loadout, medium bot, one difficulty and path. */
+/** All ten trios on the starting loadout, casual bot, one difficulty and path. */
 function allTrios(options: PlayOptions, seeds = 8) {
   return summarize(
     ALL_TEAMS.flatMap((team) => {
       const progress = withLoadout(initialProgress(), team, "free");
       return Array.from({ length: seeds }, (_, i) =>
-        playRun(progress, team, i + 1, "medium", undefined, options),
+        playRun(progress, team, i + 1, "casual", undefined, options),
       );
     }),
   );
 }
 
-describe("ticket 17 targets (medium bot, all ten trios)", () => {
+describe("ticket 17 targets (casual bot, all ten trios)", () => {
   // Off until ticket 13 retunes balance for energy; `fails` flips to an error once it does.
   it.fails("a Room lasts 3-5 rounds and the boss up to 6 on Normal", () => {
     const [one, two, boss] = allTrios({ difficulty: "normal" }).roundsByRoom;
@@ -99,7 +100,7 @@ describe("ticket 17 targets (medium bot, all ten trios)", () => {
     for (const difficulty of ["normal", "hard", "nightmare"] as const)
       for (const team of ALL_TEAMS) {
         const progress = withLoadout(initialProgress(), team, "free");
-        const won = playRun(progress, team, 1, "optimal", undefined, {
+        const won = playRun(progress, team, 1, "tryhard", undefined, {
           difficulty,
         });
         expect(won.won, `${difficulty} ${team.join("+")}`).toBe(true);
@@ -119,4 +120,63 @@ describe("ticket 17 targets (medium bot, all ten trios)", () => {
       expect(dangerous.winRate).toBeLessThan(normal);
     },
   );
+});
+
+describe("casual bot targets on Normal (ticket 24)", () => {
+  // Off until ticket 13 retunes balance for energy; `fails` flips to an error once it does.
+  it.fails(
+    "wins about 85 percent and no trio is hopeless or a lock",
+    () => {
+      const s = allTrios({ difficulty: "normal" }, 12);
+      expect(s.winRate).toBeGreaterThanOrEqual(0.75);
+      expect(s.winRate).toBeLessThanOrEqual(0.92);
+      for (const team of ALL_TEAMS) {
+        const progress = withLoadout(initialProgress(), team, "free");
+        const rate = summarize(
+          Array.from({ length: 12 }, (_, i) =>
+            playRun(progress, team, i + 1, "casual", undefined, {
+              difficulty: "normal",
+            }),
+          ),
+        ).winRate;
+        expect(rate, team.join("+")).toBeGreaterThanOrEqual(0.5);
+        expect(rate, team.join("+")).toBeLessThanOrEqual(0.98);
+      }
+    },
+    600_000,
+  );
+  it("Hard and Nightmare are never easier than Normal (numbers: pnpm balance)", () => {
+    const normal = allTrios({ difficulty: "normal" }).winRate;
+    const hard = allTrios({ difficulty: "hard" }).winRate;
+    const nightmare = allTrios({ difficulty: "nightmare" }).winRate;
+    expect(hard).toBeLessThanOrEqual(normal);
+    expect(nightmare).toBeLessThanOrEqual(hard);
+  });
+  it("reports the idle-turn rate per Companion", () => {
+    const team = ["miso", "luna", "clover"];
+    const results = Array.from({ length: 4 }, (_, i) =>
+      playRun(initialProgress(), team, i + 1, "casual"),
+    );
+    const rates = idleRates(results);
+    expect(Object.keys(rates).sort()).toEqual([...team].sort());
+    for (const rate of Object.values(rates)) {
+      expect(rate).toBeGreaterThanOrEqual(0);
+      expect(rate).toBeLessThanOrEqual(1);
+    }
+  });
+  it("counts a turn that passes without a skill as idle", () => {
+    const base = {
+      won: true,
+      endRoom: 3,
+      rounds: [],
+      fewestAlive: 3,
+      hpAtClear: [],
+    };
+    expect(
+      idleRates([
+        { ...base, turns: { miso: 4 }, idleTurns: { miso: 1 } },
+        { ...base, turns: { miso: 4 }, idleTurns: {} },
+      ]),
+    ).toEqual({ miso: 0.125 });
+  });
 });
