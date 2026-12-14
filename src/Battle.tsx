@@ -117,13 +117,6 @@ export function Battle({
           )}
         </div>
       </header>
-      <div className="strength-banner">
-        <strong className="expedition-strength">
-          {t("Expedition Strength +{n} (+{n} damage to all cats)", {
-            n: run.bonus,
-          })}
-        </strong>
-      </div>
       <nav className="room-path" aria-label={t("Expedition progress")}>
         {ROOM_PATH.map((room, index) => (
           <span

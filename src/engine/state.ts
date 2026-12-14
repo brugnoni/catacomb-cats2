@@ -43,6 +43,13 @@ export function relicRandom(run: Run): number {
   return value;
 }
 
+/** A separate stream for Boon offers. */
+export function boonRandom(run: Run): number {
+  const [next, value] = mulberry32(run.boonRng);
+  run.boonRng = next;
+  return value;
+}
+
 /** A separate stream for path rewards. */
 export function pathRandom(run: Run): number {
   const [next, value] = mulberry32(run.pathRng);

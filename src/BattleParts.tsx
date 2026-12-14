@@ -55,9 +55,8 @@ export function BattleResult({
             </p>
             <p>
               {t(
-                "Applied now: surviving cats recovered {pct}% of their max HP (at least {flat}). Fallen cats returned at 25% max HP, rounded up, without extra recovery. Expedition Strength increased by +1 to +{n} damage.",
+                "Applied now: surviving cats recovered {pct}% of their max HP (at least {flat}). Fallen cats returned at 25% max HP, rounded up, without extra recovery.",
                 {
-                  n: run.bonus,
                   pct: ROOM_HEAL.percent,
                   flat: ROOM_HEAL.flat,
                 },

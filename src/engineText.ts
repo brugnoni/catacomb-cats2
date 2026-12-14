@@ -13,6 +13,7 @@ export const RULES: [RegExp, string][] = [
     "Room rewards: +{1} gold. Spoils are banked when the boss is defeated.",
   ],
   [/^Relic chosen: (.+)\.$/, "Relic chosen: {1}."],
+  [/^Boon chosen: (.+)\.$/, "Boon chosen: {1}."],
   [/^You take the normal path\.$/, "You take the normal path."],
   [/^You take the dangerous path\.$/, "You take the dangerous path."],
   [
@@ -27,10 +28,6 @@ export const RULES: [RegExp, string][] = [
   [
     /^No new Trinket to find: \+(\d+) gold\.$/,
     "No new Trinket to find: +{1} gold.",
-  ],
-  [
-    /^Expedition Strength \+1: all damage is now \+(\d+) for the rest of this run\.$/,
-    "Expedition Strength +1: all damage is now +{1} for the rest of this run.",
   ],
   [
     /^(.+) fully recovers after expedition victory \((\d+)\/(\d+) HP\)\.$/,
@@ -156,10 +153,7 @@ export const RULES: [RegExp, string][] = [
     "{1} marks {2}: +{3} damage per hit until the round ends.",
   ],
   [/^(.+)'s attack finds no one\.$/, "{1}'s attack finds no one."],
-  [
-    /^Entering room (\d+)\. Expedition Strength remains \+(\d+) damage\.$/,
-    "Entering room {1}. Expedition Strength remains +{2} damage.",
-  ],
+  [/^Entering room (\d+)\.$/, "Entering room {1}."],
   [
     /^(.+) passes: no usable skills left this turn\.$/,
     "{1} passes: no usable skills left this turn.",

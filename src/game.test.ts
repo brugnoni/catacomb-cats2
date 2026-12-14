@@ -161,13 +161,11 @@ describe("basic expedition and lobby regression", () => {
     r = clear(r);
     expect(r.status).toBe("reward");
     expect(r.gold).toBe(40);
-    expect(r.bonus).toBe(1);
     expect(r.party[0]!.hp).toBe(
       r.party[0]!.maxHp - 20 + roomHeal(r.party[0]!.maxHp),
     );
     expect(act(r, "strike", "e0")).toBe(r);
     r = nextRoom(r);
-    expect(r.bonus).toBe(1);
     r = clear(r);
     r = clear(nextRoom(r));
     expect(r.status).toBe("victory");

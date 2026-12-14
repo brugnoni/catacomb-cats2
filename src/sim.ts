@@ -4,6 +4,8 @@ import {
   abilityTargetUnavailableReason,
   abilityUnavailableReason,
   act,
+  BOONS,
+  pickBoon,
   choosePath,
   createRun,
   currentUnit,
@@ -270,6 +272,19 @@ export function tryhardPlan(run: Run, width = 24, maxDepth = 14): Action[] {
   return pool[0]?.path ?? [{}];
 }
 
+const RARITY_RANK = { common: 0, rare: 1, epic: 2 } as const;
+
+/** Casual takes the first Boon offered; tryhard takes the rarest (the first of equals). */
+export function boonChoice(run: Run, bot: BotName): string {
+  const offer = run.boonOffer;
+  if (bot === "casual") return offer[0]!;
+  return offer.reduce((best, name) =>
+    RARITY_RANK[BOONS[name]!.rarity] > RARITY_RANK[BOONS[best]!.rarity]
+      ? name
+      : best,
+  );
+}
+
 export interface PlayOptions {
   difficulty?: Difficulty;
   /** Offers the path choice and always takes this one ("mixed": dangerous only in Room 2). */
@@ -295,6 +310,7 @@ export function playRun(
     expedition,
     difficulty: options.difficulty,
     paths: options.path !== undefined,
+    boons: true,
   });
   const rounds: number[] = [];
   const hpAtClear: number[] = [];
@@ -312,6 +328,10 @@ export function playRun(
         options.path === "dangerous" ||
         (options.path === "mixed" && run.room === 1);
       run = choosePath(run, dangerous);
+      continue;
+    }
+    if (run.status === "boon") {
+      run = pickBoon(run, boonChoice(run, bot));
       continue;
     }
     if (run.status === "reward") {

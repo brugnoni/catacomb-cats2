@@ -84,7 +84,7 @@ The per-Companion resource spent on skills: each Companion gets 3 at the start o
 _Avoid_: AP, action points, mana, stamina
 
 **Boon**:
-An upgrade to a skill an equipped Companion carries, in Common, Rare or Epic rarity; the player picks one out of three after each won fight and it lasts only for that Run.
+An upgrade to a skill an equipped Companion carries, in Common, Rare or Epic rarity; the player picks one out of three after each won fight (not the boss) and it lasts only for that Run. It is shown on the skill it changes and replaced the flat +1 damage of Expedition Strength.
 _Avoid_: Perk, buff, Relic
 
 **Gear**:

@@ -12,6 +12,7 @@ import {
   act,
   cooldownRemaining,
   damagePreview,
+  skillBoons,
   type Ability,
   type Run,
   type Unit,
@@ -62,6 +63,7 @@ export function AbilityButton({
     previewEnemy && ability.target === "enemy"
       ? damagePreview(run, current, ability, previewEnemy)
       : undefined;
+  const boons = skillBoons(run, current.id, ability.id);
   const info = describeAbility(ability, power, t);
   const usageLabel = ability.roomLimit ? t("this room") : t("this turn");
   return (
@@ -83,6 +85,11 @@ export function AbilityButton({
           ability={{ ...ability, cost: abilityCost(run, ability) }}
           power={power}
         />
+        {boons.length > 0 && (
+          <span className="ability-detail boon-tags">
+            {t("Boons: {names}", { names: boons.map((b) => t(b)).join(", ") })}
+          </span>
+        )}
         {preview && (
           <span className="ability-detail damage-preview">
             {preview.damage > 0

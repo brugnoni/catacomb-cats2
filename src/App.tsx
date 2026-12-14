@@ -8,6 +8,7 @@ import { Lobby } from "./Lobby";
 import { SkinsContext } from "./Sprite";
 import { Battle } from "./Battle";
 import { PathPick } from "./PathPick";
+import { BoonPick } from "./BoonPick";
 import { RelicPick } from "./RelicPick";
 import { useTutorial } from "./useTutorial";
 import {
@@ -18,6 +19,7 @@ import {
   recordRun,
   runCrit,
   runPaths,
+  runBoons,
   runRelics,
   runSeed,
 } from "./storage";
@@ -37,6 +39,7 @@ import {
 import {
   createRun,
   nextRoom,
+  pickBoon,
   pickRelic,
   choosePath,
   claimRewards,
@@ -242,6 +245,7 @@ function Game({ onLanguage }: { onLanguage: (lang: Lang) => void }) {
                 createRun(held, party, runSeed(), {
                   crit: runCrit(),
                   relics: runRelics(),
+                  boons: runBoons(),
                   paths: runPaths(),
                   expedition,
                   difficulty: level,
@@ -265,28 +269,37 @@ function Game({ onLanguage }: { onLanguage: (lang: Lang) => void }) {
             onLeave={leave}
           />
         )}
-        {run && run.status !== "relic" && run.status !== "path" && (
-          // Kept mounted behind the field guide so the selection and previews survive.
-          <div style={{ display: showFaq ? "none" : "contents" }}>
-            <Battle
-              key={`${run.id}:${run.room}`}
-              run={run}
-              practice={practice}
-              locked={locked}
-              turnLocked={turnLocked}
-              onRun={updateRun}
-              onLeave={leave}
-              onContinue={() => {
-                if (practice) endTutorial("done");
-                else {
-                  keptScroll.current = window.scrollY;
-                  // Enemies that act first can already end the Run here.
-                  updateRun(nextRoom(run));
-                }
-              }}
-            />
-          </div>
+        {run?.status === "boon" && !showFaq && (
+          <BoonPick
+            run={run}
+            onPick={(name) => updateRun(pickBoon(run, name))}
+          />
         )}
+        {run &&
+          run.status !== "relic" &&
+          run.status !== "path" &&
+          run.status !== "boon" && (
+            // Kept mounted behind the field guide so the selection and previews survive.
+            <div style={{ display: showFaq ? "none" : "contents" }}>
+              <Battle
+                key={`${run.id}:${run.room}`}
+                run={run}
+                practice={practice}
+                locked={locked}
+                turnLocked={turnLocked}
+                onRun={updateRun}
+                onLeave={leave}
+                onContinue={() => {
+                  if (practice) endTutorial("done");
+                  else {
+                    keptScroll.current = window.scrollY;
+                    // Enemies that act first can already end the Run here.
+                    updateRun(nextRoom(run));
+                  }
+                }}
+              />
+            </div>
+          )}
         <footer className="footer">
           <span>
             CATACOMB CATS <span className="footer-dot">·</span> {t("CHAPTER I")}
