@@ -107,6 +107,10 @@ export interface Unit {
   smoke?: true;
   /** Recoveries still to come from Bramble ward. */
   wardTurns: number;
+  /** Cat only: energy left this turn; refilled when its turn begins, lost when it ends. */
+  energy: number;
+  /** Cat only: extra energy waiting for its next turn (Moonwell). */
+  bonusEnergy: number;
   color: string;
   cooldowns: Record<string, number>;
   /** From the Trinket worn; 0 without one (see TrinketBonus). */
@@ -164,8 +168,6 @@ export interface Run {
   order: string[];
   turn: number;
   round: number;
-  ap: number;
-  maxAp: number;
   room: number;
   /** Chosen difficulty of this Run. */
   difficulty: Difficulty;

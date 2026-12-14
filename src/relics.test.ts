@@ -12,6 +12,7 @@ import {
   nextRoom,
   pickRelic,
   type Run,
+  currentUnit,
 } from "./game";
 
 const PARTY = ["miso", "luna", "pip"];
@@ -38,7 +39,7 @@ const skill = (run: Run, id: string, ability: string) =>
 const turnOf = (run: Run, id: string) => {
   run.order = [id, ...run.enemies.map((e) => e.id)];
   run.turn = 0;
-  run.ap = 6;
+  currentUnit(run)!.energy = 6;
   for (const e of run.enemies) {
     e.hp = e.maxHp = 100;
     e.guard = e.armor = 0;
@@ -151,8 +152,8 @@ const CASES: Record<string, () => void> = {
     const run = turnOf(holding("Kindling", TUNTUN), "ember");
     expect(abilityCost(run, skill(run, "ember", "strike"))).toBe(0);
     const once = act(run, "strike", "e0");
-    expect(once.ap).toBe(6);
-    expect(act(once, "strike", "e0").ap).toBe(5);
+    expect(currentUnit(once)!.energy).toBe(6);
+    expect(currentUnit(act(once, "strike", "e0"))!.energy).toBe(5);
   },
   Overheat: () => {
     const run = holding("Overheat", TUNTUN);
@@ -186,9 +187,9 @@ describe("every Relic", () => {
 describe("Kindling without shared AP", () => {
   it("keeps the free jab after the AP run out", () => {
     const run = turnOf(holding("Kindling", TUNTUN), "ember");
-    run.ap = 3;
+    currentUnit(run)!.energy = 3;
     const after = act(run, "slam", "e0");
-    expect(after.ap).toBe(0);
+    expect(currentUnit(after)!.energy).toBe(0);
     expect(after.order[after.turn]).toBe("ember");
     const jabbed = act(after, "strike", "e0");
     expect(jabbed.enemies[0]!.hp).toBeLessThan(after.enemies[0]!.hp);
@@ -197,7 +198,7 @@ describe("Kindling without shared AP", () => {
   it("lets Tuntun act in a turn that starts with none", () => {
     const run = turnOf(holding("Kindling", TUNTUN), "miso");
     run.order = ["miso", "ember", ...run.enemies.map((e) => e.id)];
-    run.ap = 0;
+    currentUnit(run)!.energy = 0;
     const next = endTurn(run);
     expect(next.order[next.turn]).toBe("ember");
   });

@@ -16,21 +16,21 @@ Flow: camp (choose a difficulty) → three rooms (a path choice before Rooms 1 a
 
 ## Combat rules to preserve
 
-- One initiative queue with living cats and enemies. The party shares 6 AP per round.
-- A 1 AP skill can be used up to three times per own turn, a 2 AP skill up to twice. Some skills have tighter limits (Moon blessing: once per turn).
-- At 0 AP the turn ends, cats without AP are skipped, enemies act and control returns to the next playable turn. A new round refills AP.
-- **Auto pass:** a cat with AP but no usable skill ends its turn by itself (`canAct()`).
-- Invalid attempts consume no AP, uses or cooldowns. The engine validates and the UI explains.
+- One initiative queue with living cats and enemies. Each Companion has **3 energy**, refilled when its own turn begins and lost when it ends (`Unit.energy`, `ENERGY_PER_TURN`). There is no shared pool.
+- A 1-energy skill can be used up to three times per own turn, a 2-energy skill up to twice. Costs are 1-3 energy. Some skills have tighter limits (Moon blessing: once per turn).
+- At 0 energy (or with no affordable skill) the turn ends by itself; enemies act when their turn comes. The next Companion starts with its own 3 energy.
+- **Auto pass:** a cat with energy but no usable skill ends its turn by itself (`canAct()`).
+- Invalid attempts consume no energy, uses or cooldowns. The engine validates and the UI explains.
 - Timed effects count only the **affected unit's own turns**, never per End turn click of others. Guard, reflection, Taunt and cooldowns advance when its turn **starts**; Inspired and curses count down when its turn **ends**, so they work during that turn (a cat that blesses itself spends one count on that same turn). Guard on Mei follows Mei's turns even when Miso casts it.
 - **Guard** lasts 3 turns (`GUARD_TURNS`; Pocket lantern adds one to the shields its wearer casts). Shields never add. Casting Nine lives sets the amount and duration of the new cast, even if weaker; it is refused on a full-duration shield unless the new one is stronger. A side shield (Stand behind me, Shield stance, an enemy ward) never lowers a stronger one. A fully consumed shield can be applied again.
-- **Inspired** (Moon blessing; internally `fury`, never shown as "Fury") improves damage, healing and Guard, not AP, taunt or another blessing. A recast sets both the amount and the duration of the new cast, minus any curse on the receiver. A full-duration effect blocks an accidental repeat.
+- **Inspired** (Moon blessing; internally `fury`, never shown as "Fury") improves damage, healing and Guard, not energy, taunt or another blessing. A recast sets both the amount and the duration of the new cast, minus any curse on the receiver. A full-duration effect blocks an accidental repeat.
 - Single-target healing is refused on a full-HP cat; group healing when every living ally is full.
 - **Curse** lowers the damage, healing and shields the cursed cat gives **and** the healing, shields and Inspired it receives (minimum 0). It lasts two of that cat's turns; a new one refreshes the duration and the stronger penalty stays, never added.
 - **Mei lifts curses:** Healing purr and Circle of renewal clear the curse on whom they heal, and can be cast on a cursed ally at full HP.
 - **Bramble ward** (`wardTurns`, plus `reflect` 3 for 2 turns): counts only the warded ally's own turns, like Guard. Each recovery is 4 HP minus any curse, never above maximum HP, and lifts the curse like other healing; Inspired does not change it. A recast renews and never stacks. Reflection ends when the second recovery happens.
 - **Lifesteal:** Flame paw, Sweeping embers and Dagger line heal the caster for 30% of the damage that reaches HP, per target, rounded up, never from armor or shields nor above maximum HP. Critical hits do not raise the percentage.
 - **Piercing (Needle strike)** ignores armor and Guard and spends no shield.
-- **Dagger line** (1 AP, power 5, once per turn, cooldown 1): hits the target for 100%, the next living enemy to its right for 50% and the one after for 35% (`LINE_FALLOFF`). Armor and shields reduce each hit. It never hits enemies in front of the target.
+- **Dagger line** (1 energy, power 5, once per turn, cooldown 1): hits the target for 100%, the next living enemy to its right for 50% and the one after for 35% (`LINE_FALLOFF`). Armor and shields reduce each hit. It never hits enemies in front of the target.
 - Damage order, shared by resolution and preview (`damagePreview()`): modified power → armor → Guard → HP lost.
 - An attack keeps its living enemy target during the same cat turn.
 
@@ -64,36 +64,36 @@ Each Companion has a fixed **basic attack** (always carried) and a **skill pool*
 | Mei     | Herbs and hearth | Thorn swipe   | Healing purr, Return to the hearth | Circle of renewal, Bramble ward |
 | Tuntun  | Fire             | Cinder jab    | Flame paw, Sweeping embers         | Scorch, War roar                |
 
-| Skill                | Limits                                                                                                                                                                                                                                                |
-| -------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Stand behind me      | Taunt, 2 AP, once per turn.                                                                                                                                                                                                                           |
-| Shield wall          | 2 AP, once per turn: a 4 shield on every living ally; never lowers a stronger shield (like a taunt shield).                                                                                                                                           |
-| Counter stance       | 1 AP, once per turn: until Miso's next turn, each attack that damages him returns 4 damage to the attacker (the existing reflection: applied directly, never reflected again; a fully absorbed hit returns nothing).                                  |
-| Moonwell             | 1 AP, +2 AP in the current round only (the next round starts at 6 again), once a room.                                                                                                                                                                |
-| Mirage               | 2 AP, once per turn: an announced single attack of one enemy lands on the next living enemy (`plan.mirageId`); refused with one living enemy, a plan that is not an attack, or a whole-team blow (`plan.wide`). `enemyIntent()` shows the new target. |
-| Lunar mark           | 1 AP, once per turn: one enemy takes +3 damage per hit (`LUNAR_MARK`, in previews too) until the round ends.                                                                                                                                          |
-| Circle of renewal    | Heals all living allies, 3 AP, once per turn, no cooldown.                                                                                                                                                                                            |
-| Bramble ward         | 2 AP, once per turn: the ally recovers 4 HP at the start of each of its next 2 turns and returns 3 damage to attackers until the second one starts.                                                                                                   |
-| Return to the hearth | Revives a fallen ally at 60% HP, rounded up, 3 AP.                                                                                                                                                                                                    |
-| Needle strike        | 2 AP, ignores armor and shields, once per turn.                                                                                                                                                                                                       |
-| Finisher             | 2 AP, 18 damage, only on an enemy below 40% HP (refused otherwise, nothing spent), once per turn.                                                                                                                                                     |
-| Smoke bomb           | 2 AP, once per turn, cooldown 2: the next attack against a chosen ally misses (`Unit.smoke`, shown as a Smoke badge, consumed by one attack, cleared when a room starts). Refused on an ally already hidden.                                          |
-| Scorch               | 2 AP, once per turn: 6 damage at the start of each of the target's next 2 turns.                                                                                                                                                                      |
-| War roar             | 2 AP, once per turn, cooldown 1: every enemy deals 3 less damage until the round ends.                                                                                                                                                                |
-| Sweeping embers      | 3 AP, power 8, all living enemies, once per turn, cooldown 1.                                                                                                                                                                                         |
+| Skill                | Limits                                                                                                                                                                                                                                                    |
+| -------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Stand behind me      | Taunt, 2 energy, once per turn.                                                                                                                                                                                                                           |
+| Shield wall          | 2 energy, once per turn: a 4 shield on every living ally; never lowers a stronger shield (like a taunt shield).                                                                                                                                           |
+| Counter stance       | 1 energy, once per turn: until Miso's next turn, each attack that damages him returns 4 damage to the attacker (the existing reflection: applied directly, never reflected again; a fully absorbed hit returns nothing).                                  |
+| Moonwell             | 1 energy, once a room, once per turn: a chosen ally gets +2 energy. On the caster it is added at once; on another ally (`Unit.bonusEnergy`) it is added to its refill when its next turn begins.                                                          |
+| Mirage               | 2 energy, once per turn: an announced single attack of one enemy lands on the next living enemy (`plan.mirageId`); refused with one living enemy, a plan that is not an attack, or a whole-team blow (`plan.wide`). `enemyIntent()` shows the new target. |
+| Lunar mark           | 1 energy, once per turn: one enemy takes +3 damage per hit (`LUNAR_MARK`, in previews too) until the round ends.                                                                                                                                          |
+| Circle of renewal    | Heals all living allies, 3 energy, once per turn, no cooldown.                                                                                                                                                                                            |
+| Bramble ward         | 2 energy, once per turn: the ally recovers 4 HP at the start of each of its next 2 turns and returns 3 damage to attackers until the second one starts.                                                                                                   |
+| Return to the hearth | Revives a fallen ally at 60% HP, rounded up, 3 energy.                                                                                                                                                                                                    |
+| Needle strike        | 2 energy, ignores armor and shields, once per turn.                                                                                                                                                                                                       |
+| Finisher             | 2 energy, 18 damage, only on an enemy below 40% HP (refused otherwise, nothing spent), once per turn.                                                                                                                                                     |
+| Smoke bomb           | 2 energy, once per turn, cooldown 2: the next attack against a chosen ally misses (`Unit.smoke`, shown as a Smoke badge, consumed by one attack, cleared when a room starts). Refused on an ally already hidden.                                          |
+| Scorch               | 2 energy, once per turn: 6 damage at the start of each of the target's next 2 turns.                                                                                                                                                                      |
+| War roar             | 2 energy, once per turn, cooldown 1: every enemy deals 3 less damage until the round ends.                                                                                                                                                                |
+| Sweeping embers      | 3 energy, power 8, all living enemies, once per turn, cooldown 1.                                                                                                                                                                                         |
 
 - **Only Mei's revive has a two-turn cooldown**, not shared with her heals. Used on turn N, it is blocked on N+1 and N+2. The revived cat acts from the next round.
-- **Tuntun:** Cinder jab has no cooldown. Flame paw (power 24, 3 AP) has cooldown 1 and must deal more damage per AP than repeating Cinder jab (tested).
+- **Tuntun:** Cinder jab has no cooldown. Flame paw (power 24, 3 energy) has cooldown 1 and must deal more damage per energy than repeating Cinder jab (tested).
 - **Scorch** burns directly from HP (armor and Guard do not stop it), at the start of the enemy's turn before it acts, so a burn can kill it and the Room ends as usual. Burning again renews the 2 turns, never stacks. **War roar** applies to enemy damage only (floor 0), also in the intent preview; it ends when the round counter advances or a new Room starts.
 - Cooldowns count the owner's turn starts and reset between rooms.
-- Nine lives costs 1 AP.
+- Nine lives costs 1 energy.
 - **Shield stance** reads its duration from whichever of Miso's equipped skills is a shield (Nine lives, Stand behind me or Shield wall), so it and the Pocket lantern still work without Nine lives.
 
 Base HP: Miso 40, Luna 30, Pursian 40, Mei 36, Tuntun 42. Tuntun's initiative is 12.
 
 ## Progression
 
-Permanent progress gives no numbers (`docs/adr/0002-options-instead-of-numeric-progression.md`): training ranks and passives, the Hearth blessing (with Second Wind and the extra AP), mastery and XP were removed. A cat's numbers are its base values; a Trinket changes a rule, never a stat. Gold is earned, kept and spent on skills of the pool.
+Permanent progress gives no numbers (`docs/adr/0002-options-instead-of-numeric-progression.md`): training ranks and passives, the Hearth blessing (with Second Wind and the extra energy), mastery and XP were removed. A cat's numbers are its base values; a Trinket changes a rule, never a stat. Gold is earned, kept and spent on skills of the pool.
 
 ## Trinkets and Relics
 
@@ -132,10 +132,10 @@ Permanent progress gives no numbers (`docs/adr/0002-options-instead-of-numeric-p
 
 - A loading screen preloads battle art before a Run or practice (0.9 s minimum, 5 s maximum).
 - After an action, play is replayed step by step: a round banner, then each enemy attacking on its own. A room where enemies act first shows "The enemies strike first!". Hover is locked meanwhile.
-- While enemies play, an "Enemy turn" panel replaces the skills and shared AP, keeping the same height. It shows only the acting enemy and, once its hit lands, a short version of its log line (no numbers breakdown, no actor name). The combat log keeps the full line.
+- While enemies play, an "Enemy turn" panel replaces the skills and energy, keeping the same height. It shows only the acting enemy and, once its hit lands, a short version of its log line (no numbers breakdown, no actor name). The combat log keeps the full line.
 - Threads are not always on: the Threats button shows every pending plan (hover, focus or click to pin), and hovering or focusing a unit shows only what concerns it.
 - Hovering or focusing a skill outlines its reachable targets in yellow, after a short delay if the cursor was already resting there.
-- The turn button says "Pass to {next cat}", or "End turn" for the last one. AP is explained as shared. The chosen party is remembered.
+- The turn button says "Pass to {next cat}", or "End turn" for the last one. Each Companion card shows its energy pips; the counter beside the skills shows the acting Companion's energy. The chosen party is remembered.
 - Hits flash red and heals green on the card; a shield keeps a silver border; status icons show tooltips on hover or focus; cooldown badges sit above each cat; "ready", "MISS!" and "EVADED!" are announced.
 - `src/abilityText.ts` writes each skill's type, target and a short sentence; durations are stated in turns.
 - Accessibility (`tests/a11y.spec.ts`): named controls and 4.5 contrast in camp, offer and battle (background images are not measured); targets describe their HP; the latest log line is announced; focus moves to the Relic offer and the result.
@@ -143,7 +143,7 @@ Permanent progress gives no numbers (`docs/adr/0002-options-instead-of-numeric-p
 ## Tutorial and languages
 
 - **Tutorial:** 11 steps, 3 in camp and 8 in a practice battle (first room, enemies at 60% HP and power 3, never saved). Steps with a `gate` advance when the player does the action. Offered on first visit after the language choice; the top-bar button replays it except during a real Run.
-- **Languages:** the first visit asks for English or Spanish (`catacomb-cats2.lang`, separate from progress); the top-bar menu changes it any time. Spanish terms: PV (HP), PA (AP), Guardia, Barrera de hielo, Madriguera (Burrow). How translation works: `docs/ARCHITECTURE.md`.
+- **Languages:** the first visit asks for English or Spanish (`catacomb-cats2.lang`, separate from progress); the top-bar menu changes it any time. Spanish terms: PV (HP), PA (energy), Guardia, Barrera de hielo, Madriguera (Burrow). How translation works: `docs/ARCHITECTURE.md`.
 
 ## Balance notes
 
@@ -170,3 +170,5 @@ Backgrounds and atlases are generated raster pixel art, reviewed and integrated;
 1. Playtest balance with humans, including the longer Inspired and curses, and tune absolute difficulty step by step. Mei still spends about half her turns idle with the competent bot.
 2. Recalibrate bots, enemies and the boss for Relics and Trinkets, and teach the medium bot to play the bought skills.
 3. Own sprites and backgrounds for Moss Warrens and Bone Vault; more rooms per Expedition; optional unlock goals.
+
+- **Energy (1.0, ticket #23):** replaces shared AP. Moonwell now targets an ally. The tutorial and Field Guide (FAQ) entry points are hidden by `GUIDES_ENABLED` in `src/guides.ts` until M3 rewrites them. Balance targets in `src/balance.test.ts` are marked `it.fails` until ticket 13 retunes them; the bots play energy (Moonwell goes to a later ally). Runs are not saved, so the change has no save impact.

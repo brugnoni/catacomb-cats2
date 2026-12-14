@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { act, createRun, initialProgress, type Run } from "./game";
+import { act, createRun, initialProgress, type Run, currentUnit } from "./game";
 import { describeAbility } from "./abilityText";
 
 const PARTY = ["miso", "luna", "clover"];
@@ -9,7 +9,7 @@ const skill = (r: Run, id: string, ability: string) =>
 const turnOf = (r: Run, id: string) => {
   r.order = [id, ...r.order.filter((x) => x !== id)];
   r.turn = 0;
-  r.ap = 6;
+  currentUnit(r)!.energy = 6;
   return r;
 };
 const cast = (r: Run, id: string, ability: string, target = id) =>

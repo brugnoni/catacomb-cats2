@@ -112,7 +112,7 @@ export function AbilityButton({
                 limit,
                 when: usageLabel,
               })
-            : t("AP limited")}
+            : t("Energy only")}
         </span>
       </button>
     </span>

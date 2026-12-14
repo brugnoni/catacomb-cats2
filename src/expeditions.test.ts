@@ -8,6 +8,7 @@ import {
   parseProgress,
   type Progress,
   type Run,
+  currentUnit,
 } from "./game";
 import { ENEMY_TRAITS } from "./engine/data";
 import {
@@ -162,7 +163,7 @@ describe("later Expeditions", () => {
         ...run.enemies.map((u) => u.id),
       ];
       run.turn = 0;
-      run.ap = 6;
+      currentUnit(run)!.energy = 6;
       return act(run, "strike", "e0");
     };
     expect(loot("catacombs").gold).toBe(roomReward(0).gold);

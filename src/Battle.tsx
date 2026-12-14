@@ -13,7 +13,13 @@ import { useT } from "./i18n";
 import { translateEngine } from "./engineText";
 import { ROOM_NAMES as roomNames, ROOM_PATH } from "./uiText";
 
-import { endTurn, isDamaging, type Ability, type Run } from "./game";
+import {
+  ENERGY_PER_TURN,
+  endTurn,
+  isDamaging,
+  type Ability,
+  type Run,
+} from "./game";
 
 /** How long the controls stay locked after an action, so its effects can be read. */
 const ACTION_MS = 700;
@@ -69,6 +75,7 @@ export function Battle({
   // The run already holds the final state, so while enemy turns play the
   // highlight follows the acting enemy and the next cat waits for them.
   const turnId = phasing ? actingId : currentId;
+  const energyNow = run.party.find((u) => u.id === currentId)?.energy ?? 0;
   const feedback = useCombatFeedback(run, phase);
   // A short pause after each action so its animations can be followed.
   const [busy, setBusy] = useState(false);
@@ -165,6 +172,7 @@ export function Battle({
                   units={units}
                   taunting={run.tauntId === unit.id}
                   sprite={unit.id}
+                  showEnergy
                   turn={unit.id === turnId ? "active" : ""}
                   targeted={unit.id === target}
                   marked={markedIds.has(unit.id)}
@@ -284,30 +292,25 @@ export function Battle({
                 <div className="turn-side">
                   <div
                     className="round-counter"
-                    aria-label={t("Shared AP")}
+                    aria-label={t("Energy")}
                     title={t(
-                      "Ability points are shared by the whole party, not owned by one cat.",
+                      "Each Companion gets 3 energy when its own turn begins. Unspent energy is lost when the turn ends.",
                     )}
                   >
-                    <span className="ap-label">{t("SHARED AP")}</span>
+                    <span className="ap-label">{t("ENERGY")}</span>
                     <span>{t("ROUND {n}", { n: run.round })}</span>
-                    <strong>
-                      {run.ap}
-                      <small>
-                        {" "}
-                        / {Math.max(run.ap, run.maxAp)} {t("AP")}
-                      </small>
+                    <strong data-testid="energy-current">
+                      {energyNow}
+                      <small> / {Math.max(energyNow, ENERGY_PER_TURN)}</small>
                     </strong>
-                    <span className="ap-note">
-                      {t("Shared by all your cats")}
-                    </span>
+                    <span className="ap-note">{t("Per Companion")}</span>
                     <span className="ap-pips" aria-hidden="true">
                       {Array.from(
-                        { length: Math.max(run.ap, run.maxAp) },
+                        { length: Math.max(energyNow, ENERGY_PER_TURN) },
                         (_, index) => (
                           <i
                             key={index}
-                            className={index < run.ap ? "on" : ""}
+                            className={index < energyNow ? "on" : ""}
                           />
                         ),
                       )}
@@ -334,6 +337,14 @@ export function Battle({
                       : {
                           ...run,
                           turn: Math.max(0, run.order.indexOf(unit.id)),
+                          party: run.party.map((u) =>
+                            u.id === unit.id
+                              ? {
+                                  ...u,
+                                  energy: ENERGY_PER_TURN + u.bonusEnergy,
+                                }
+                              : u,
+                          ),
                         };
                     return (
                       <div

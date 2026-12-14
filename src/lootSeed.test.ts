@@ -10,6 +10,7 @@ import {
   pickRelic,
   releaseLootSeed,
   type Run,
+  currentUnit,
 } from "./game";
 import { EXPEDITIONS } from "./expeditions";
 
@@ -66,7 +67,7 @@ describe("locked Relic offers", () => {
 const clearRoom = (run: Run) => {
   run.order = ["miso", ...run.enemies.map((e) => e.id)];
   run.turn = 0;
-  run.ap = 6;
+  currentUnit(run)!.energy = 6;
   run.enemies.forEach((e, i) => {
     e.hp = i === 0 ? 1 : 0;
     e.guard = e.armor = 0;

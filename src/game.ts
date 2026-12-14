@@ -32,7 +32,7 @@ export {
   buySkill,
   equipSkill,
 } from "./engine/skills";
-export { currentUnit, wardReflect } from "./engine/state";
+export { currentUnit, wardReflect, ENERGY_PER_TURN } from "./engine/state";
 export { DIFFICULTIES, DIFFICULTY_GOLD, type Difficulty } from "./progression";
 export {
   abilityLimit,

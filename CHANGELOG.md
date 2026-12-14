@@ -2,6 +2,7 @@
 
 One line per PR, newest first: date, title, PR number, and any deleted branch or file. Dependency, CI, hook, balance and save changes are named here.
 
+- 2026-12-14: Per-Companion energy replaces shared AP: 3 energy refilled each own turn, Moonwell now gives an ally +2 energy, bots and battle screen play and show energy, Tutorial and Field Guide hidden until M3 (#23). Balance impact: win rates rise, targets in `balance.test.ts` are `it.fails` until ticket 13. Save impact: none (runs are not saved).
 - 2026-12-14: Roadmap committed as `docs/ROADMAP.md`, glossary terms for the 1.0 plan, playtest notes issue template (#34)
 - 2026-12-14: Browser tests fall back to the preinstalled Chromium in cloud sessions when the pinned browser is missing; CI unchanged (#32)
 - 2026-12-14: Enemy rules fully data-driven: heal, raise, inspire, ward, mirror and rally numbers and the boss flag move into `ENEMY_TRAITS`; no behavior change (#22)

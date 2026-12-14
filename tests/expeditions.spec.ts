@@ -56,9 +56,6 @@ test("only The Catacombs is offered", async ({ page }) => {
   ).toHaveCount(0);
   const removed = /Ascension|Threat \d|Recommended|\bPower\b|Rank cap/;
   await expect(page.locator("body")).not.toContainText(removed);
-  await page.getByRole("button", { name: "FAQ" }).click();
-  await expect(page.locator("body")).not.toContainText(removed);
-  await page.getByRole("button", { name: "FAQ" }).click();
   await page.getByRole("button", { name: "Enter the dungeon" }).click();
   await expect(page.locator(".enemies .combatant")).toHaveCount(2);
   await expect(page.locator("body")).not.toContainText(removed);

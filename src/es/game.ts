@@ -218,8 +218,10 @@ export const GAME: Record<string, string> = {
     "{1} se prepara: quien lo ataque recibe {2} de daño hasta su próximo turno.",
   "{1} taunts: enemies attack this cat until its next turn.":
     "{1} provoca: los enemigos atacan a este gato hasta su próximo turno.",
-  "{1} opens the Moonwell: +{2} shared AP this round ({3} AP left).":
-    "{1} abre el pozo lunar: +{2} PA compartidos en esta ronda (quedan {3} PA).",
+  "{1} opens the Moonwell: {2} gets +{3} energy this turn.":
+    "{1} abre el pozo lunar: {2} recibe +{3} de energía este turno.",
+  "{1} opens the Moonwell: {2} gets +{3} energy next turn.":
+    "{1} abre el pozo lunar: {2} recibe +{3} de energía en su próximo turno.",
   "{1} conjures a Mirage: {2}'s attack will land on {3}.":
     "{1} conjura un espejismo: el ataque de {2} caerá sobre {3}.",
   "{1} marks {2}: +{3} damage per hit until the round ends.":
@@ -229,8 +231,8 @@ export const GAME: Record<string, string> = {
     "Entrando en la sala {1}. La Fuerza de expedición se mantiene en +{2} de daño.",
   "{1} passes: no usable skills left this turn.":
     "{1} pasa: no le quedan habilidades utilizables este turno.",
-  "{1} automatically passes: no shared AP remain.":
-    "{1} pasa automáticamente: no quedan PA compartidos.",
+  "{1} automatically passes: no energy remains.":
+    "{1} pasa automáticamente: no queda energía.",
   "{1} has no usable skills left and passes.":
     "{1} no tiene habilidades utilizables y pasa.",
   "{1} scores a critical hit on {2}!": "¡{1} asesta un golpe crítico a {2}!",
@@ -242,7 +244,7 @@ export const GAME: Record<string, string> = {
   "{1} uses {2}.": "{1} usa {2}.",
   // Refusal reasons
   "Not your turn": "No es tu turno",
-  "Not enough shared AP": "No hay suficientes PA compartidos",
+  "Not enough energy": "No hay suficiente energía",
   "Turn limit reached": "Límite de turno alcanzado",
   "Mirage needs a second living enemy":
     "El espejismo necesita un segundo enemigo vivo",
