@@ -15,7 +15,7 @@ export function AbilityHead({
   return (
     <>
       <span>
-        {t(ability.name)} · {ability.cost} AP
+        {t(ability.name)} · {t("{n} energy", { n: ability.cost })}
       </span>
       <span className="ability-tags">
         <span className={`ability-tag kind-${info.kind}`}>

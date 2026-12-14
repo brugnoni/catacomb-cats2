@@ -25,7 +25,7 @@ const wallRun = (relics: string[] = [], item = "") => {
     run = pickRelic({ ...run, status: "relic", offer: [name] }, name);
   run.order = ["miso", "luna", "pip", ...run.enemies.map((e) => e.id)];
   run.turn = 0;
-  run.ap = 6;
+  currentUnit(run)!.energy = 6;
   return run;
 };
 const cat = (run: Run, id: string) => run.party.find((u) => u.id === id)!;
@@ -47,7 +47,7 @@ describe("Miso: Shield wall and Counter stance", () => {
     let run = wallRun();
     cat(run, "pip").hp = 0;
     run = act(run, "wall", "miso");
-    expect(run.ap).toBe(4);
+    expect(currentUnit(run)!.energy).toBe(4);
     expect(run.party.map((u) => u.guard)).toEqual([4, 4, 0]);
     expect(act(run, "wall", "miso")).toBe(run);
   });
@@ -58,7 +58,7 @@ describe("Miso: Shield wall and Counter stance", () => {
   });
   it("Counter stance returns 4 damage to each attacker until Miso's next turn", () => {
     let run = act(wallRun(), "counter", "miso");
-    expect(run.ap).toBe(5);
+    expect(currentUnit(run)!.energy).toBe(5);
     for (const e of run.enemies) {
       e.hp = e.maxHp = 100;
       e.plan = { kind: "attack", targetId: "miso" };

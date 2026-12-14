@@ -140,8 +140,12 @@ export const RULES: [RegExp, string][] = [
     "{1} taunts: enemies attack this cat until its next turn.",
   ],
   [
-    /^(.+) opens the Moonwell: \+(\d+) shared AP this round \((\d+) AP left\)\.$/,
-    "{1} opens the Moonwell: +{2} shared AP this round ({3} AP left).",
+    /^(.+) opens the Moonwell: (.+) gets \+(\d+) energy this turn\.$/,
+    "{1} opens the Moonwell: {2} gets +{3} energy this turn.",
+  ],
+  [
+    /^(.+) opens the Moonwell: (.+) gets \+(\d+) energy next turn\.$/,
+    "{1} opens the Moonwell: {2} gets +{3} energy next turn.",
   ],
   [
     /^(.+) conjures a Mirage: (.+)'s attack will land on (.+)\.$/,
@@ -161,8 +165,8 @@ export const RULES: [RegExp, string][] = [
     "{1} passes: no usable skills left this turn.",
   ],
   [
-    /^(.+) automatically passes: no shared AP remain\.$/,
-    "{1} automatically passes: no shared AP remain.",
+    /^(.+) automatically passes: no energy remains\.$/,
+    "{1} automatically passes: no energy remains.",
   ],
   [
     /^(.+) has no usable skills left and passes\.$/,
@@ -182,7 +186,7 @@ export const RULES: [RegExp, string][] = [
   [/^(.+) uses (.+)\.$/, "{1} uses {2}."],
   // Refusal reasons shown on skill buttons.
   [/^Not your turn$/, "Not your turn"],
-  [/^Not enough shared AP$/, "Not enough shared AP"],
+  [/^Not enough energy$/, "Not enough energy"],
   [/^Turn limit reached$/, "Turn limit reached"],
   [
     /^Mirage needs a second living enemy$/,

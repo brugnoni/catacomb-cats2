@@ -72,7 +72,7 @@ const apply = (run: Run, action: Action): Run =>
     ? act(run, action.abilityId, action.targetId!)
     : endTurn(run);
 
-/** Reasonable player: greedy damage per AP, heals when hurt, protects and revives. */
+/** Reasonable player: greedy damage per energy, heals when hurt, protects and revives. */
 export function mediumAction(run: Run): Action {
   const actor = currentUnit(run)!;
   const legal = legalActions(run);
@@ -86,7 +86,15 @@ export function mediumAction(run: Run): Action {
     legal.find((a) => test(byId(a)) && (!target || a.targetId === target));
   const revive = pick((x) => x.effect === "revive");
   if (revive) return revive;
-  const moon = pick((x) => x.effect === "ap");
+  // Moonwell: lend energy to a later ally that has none waiting.
+  const later = new Set(run.order.slice(run.turn + 1));
+  const moon = legal.find(
+    (a) =>
+      byId(a).effect === "ap" &&
+      a.targetId !== actor.id &&
+      later.has(a.targetId) &&
+      run.party.find((u) => u.id === a.targetId)!.bonusEnergy === 0,
+  );
   if (moon) return moon;
   if (wounded && wounded.hp <= wounded.maxHp * 0.6) {
     const group = allies.filter((c) => c.hp <= c.maxHp * 0.7).length >= 2;
@@ -154,7 +162,7 @@ export function mediumAction(run: Run): Action {
   const markIt =
     toMark &&
     !toMark.marked &&
-    run.ap >= 3 &&
+    actor.energy >= 3 &&
     pick((x) => x.effect === "mark", toMark.id);
   if (markIt) return markIt;
   const bless = legal.find(

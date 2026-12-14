@@ -1,3 +1,4 @@
+import { GUIDES_ENABLED } from "./guides";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 
 import { Faq } from "./Faq";
@@ -190,25 +191,29 @@ function Game({ onLanguage }: { onLanguage: (lang: Lang) => void }) {
                 <option value="es">Español</option>
               </select>
             </label>
-            <button
-              className="faq-nav quiet"
-              disabled={Boolean(run) && !practice}
-              title={
-                run && !practice
-                  ? t("Finish or retreat from the expedition first.")
-                  : undefined
-              }
-              onClick={startTutorial}
-            >
-              {t("Tutorial")}
-            </button>
-            <button
-              className="faq-nav quiet"
-              aria-expanded={showFaq}
-              onClick={() => setShowFaq(!showFaq)}
-            >
-              FAQ
-            </button>
+            {GUIDES_ENABLED && (
+              <>
+                <button
+                  className="faq-nav quiet"
+                  disabled={Boolean(run) && !practice}
+                  title={
+                    run && !practice
+                      ? t("Finish or retreat from the expedition first.")
+                      : undefined
+                  }
+                  onClick={startTutorial}
+                >
+                  {t("Tutorial")}
+                </button>
+                <button
+                  className="faq-nav quiet"
+                  aria-expanded={showFaq}
+                  onClick={() => setShowFaq(!showFaq)}
+                >
+                  FAQ
+                </button>
+              </>
+            )}
           </div>
         </header>
         {notice && (
@@ -216,7 +221,7 @@ function Game({ onLanguage }: { onLanguage: (lang: Lang) => void }) {
             {notice}
           </div>
         )}
-        {showFaq && <Faq onClose={() => setShowFaq(false)} />}
+        {GUIDES_ENABLED && showFaq && <Faq onClose={() => setShowFaq(false)} />}
         {!showFaq && !run && (
           <Lobby
             progress={progress}

@@ -12,6 +12,7 @@ import {
   runPayout,
   type Progress,
   type Run,
+  currentUnit,
 } from "./game";
 
 type Level = "normal" | "hard" | "nightmare";
@@ -32,7 +33,7 @@ function clearRoom(run: Run): Run {
     ...run.enemies.map((u) => u.id),
   ];
   run.turn = 0;
-  run.ap = 6;
+  currentUnit(run)!.energy = 6;
   return act(run, "strike", "e0");
 }
 const names = (run: Run) => run.enemies.map((e) => e.name);

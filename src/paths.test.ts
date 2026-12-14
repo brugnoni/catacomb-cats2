@@ -24,6 +24,7 @@ const clear = (run: Run): Run => {
   r.order = [...r.party.map((c) => c.id), ...r.enemies.map((e) => e.id)];
   r.turn = 0;
   r.round = 1;
+  currentUnit(r)!.energy = 6;
   return act(r, currentUnit(r)!.abilities[0]!.id, "e0");
 };
 

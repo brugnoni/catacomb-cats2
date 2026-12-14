@@ -37,8 +37,9 @@ function tuntunTurn(): Run {
     ...r.enemies.map((u) => u.id),
   ];
   r.turn = 0;
+  currentUnit(r)!.energy = 6;
   r.uses = {};
-  r.ap = r.maxAp;
+  currentUnit(r)!.energy = 6;
   return r;
 }
 /** Ends turns until it is Tuntun's again in a later round. */
@@ -71,7 +72,7 @@ describe("Scorch", () => {
   it("costs 2 AP, once per turn, and burns the enemy for 6 on each of its next 2 turns", () => {
     let r = tuntunTurn();
     r = act(r, "scorch", "e0");
-    expect(r.ap).toBe(4);
+    expect(currentUnit(r)!.energy).toBe(4);
     expect(r.enemies[0]!.hp).toBe(100);
     expect(abilityUnavailableReason(r, ability(r, "scorch"))).toBe(
       "Turn limit reached",
@@ -101,7 +102,7 @@ describe("War roar", () => {
     let r = tuntunTurn();
     const base = abilityPower(r, r.enemies[0]!, r.enemies[0]!.abilities[0]!);
     r = act(r, "roar", "ember");
-    expect(r.ap).toBe(4);
+    expect(currentUnit(r)!.energy).toBe(4);
     for (const e of r.enemies)
       expect(abilityPower(r, e, e.abilities[0]!)).toBe(Math.max(0, base - 3));
     const hit = damagePreview(

@@ -94,7 +94,7 @@ export const CATS: Cat[] = [
         name: "Moonwell",
         cost: 1,
         power: 2,
-        target: "self",
+        target: "ally",
         effect: "ap",
         roomLimit: 1,
         turnLimit: 1,

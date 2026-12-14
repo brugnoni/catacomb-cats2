@@ -48,7 +48,7 @@ function turn(run: Run, id: string) {
   ];
   run.turn = 0;
   run.uses = {};
-  run.ap = run.maxAp;
+  currentUnit(run)!.energy = 6;
   return run;
 }
 /** A Run on `id`'s turn. */
@@ -77,11 +77,11 @@ describe("basic expedition and lobby regression", () => {
       createRun(initialProgress(), ["pip", "miso", "unknown"]),
     ).toThrow();
   });
-  it("initiative, shared AP and immutable actions", () => {
+  it("initiative, energy and immutable actions", () => {
     const r = start();
     expect(currentUnit(r)?.id).toBe("pip");
     const next = act(r, "strike", "e0");
-    expect(next.ap).toBe(5);
+    expect(currentUnit(next)!.energy).toBe(2);
     expect(next.enemies[0]!.hp).toBe(32);
     expect(r.enemies[0]!.hp).toBe(36);
     expect(currentUnit(endTurn(next))?.id).toBe("miso");
@@ -90,14 +90,14 @@ describe("basic expedition and lobby regression", () => {
     const r = start();
     expect(act(r, "strike", "pip")).toBe(r);
     expect(act(r, "bad", "e0")).toBe(r);
-    r.ap = 0;
+    currentUnit(r)!.energy = 0;
     expect(act(r, "line", "e0")).toBe(r);
   });
   it("1AP skills stop at three uses and new actors reset counts", () => {
-    let r = start();
+    let r = turn(start(), "pip");
     r.enemies[0]!.hp = 500;
     for (let i = 0; i < 3; i++) r = act(r, "strike", "e0");
-    expect(r.ap).toBe(3);
+    expect(currentUnit(r)!.energy).toBe(3);
     expect(abilityUses(r, "strike")).toBe(3);
     expect(act(r, "strike", "e0")).toBe(r);
     const next = endTurn(r);
@@ -108,7 +108,7 @@ describe("basic expedition and lobby regression", () => {
     let r = turn(start(), "clover");
     r.party.find((c) => c.id === "miso")!.hp = 1;
     r = act(act(r, "heal", "miso"), "heal", "miso");
-    expect(r.ap).toBe(2);
+    expect(currentUnit(r)!.energy).toBe(2);
     expect(
       abilityLimit(r.party.find((c) => c.id === "clover")!.abilities[1]!),
     ).toBe(2);
@@ -116,7 +116,7 @@ describe("basic expedition and lobby regression", () => {
   });
   it("Moon blessing works once per turn", () => {
     const r = act(turnOf("luna"), "fury", "luna");
-    expect(r.ap).toBeGreaterThanOrEqual(2);
+    expect(currentUnit(r)!.energy).toBeGreaterThanOrEqual(2);
     expect(act(r, "fury", "pip")).toBe(r);
   });
   it("AP resets each round and next turn allows same skill again", () => {
@@ -124,7 +124,7 @@ describe("basic expedition and lobby regression", () => {
     r = act(r, "strike", "e0");
     for (let i = 0; i < 20 && r.round === 1; i++) r = endTurn(r);
     expect(r.round).toBe(2);
-    expect(r.ap).toBe(6);
+    expect(currentUnit(r)!.energy).toBe(3);
     expect(abilityUses(r, "strike")).toBe(0);
   });
   const fallIn = (room: number, from = start()) => {
@@ -168,7 +168,6 @@ describe("basic expedition and lobby regression", () => {
     expect(act(r, "strike", "e0")).toBe(r);
     r = nextRoom(r);
     expect(r.bonus).toBe(1);
-    expect(r.maxAp).toBe(6);
     r = clear(r);
     r = clear(nextRoom(r));
     expect(r.status).toBe("victory");
@@ -564,7 +563,7 @@ describe("revival, inspiration and safe targeting regressions", () => {
       "full duration",
     );
     expect(act(r, "fury", "miso")).toBe(r);
-    expect(r.ap).toBe(4);
+    expect(currentUnit(r)!.energy).toBe(4);
     expect(abilityUses(r, "fury")).toBe(1);
     const tank = r.party[1]!;
     tank.furyTurns = 2;
@@ -587,7 +586,7 @@ describe("revival, inspiration and safe targeting regressions", () => {
   });
   it("lets a stronger shield replace Stand behind me at full duration, never adding to it", () => {
     let r = turn(turnOf("miso"), "miso");
-    r.ap = 10;
+    currentUnit(r)!.energy = 10;
     r = act(r, "taunt", "miso");
     const miso = () => r.party.find((c) => c.id === "miso")!;
     const weak = miso().guard;
@@ -722,33 +721,30 @@ describe("owner-start clocks, automatic exhaustion and expedition recovery", () 
     expect(currentUnit(r)?.id).toBe("pip");
     expect(r.party[0]!.reflect).toBe(0);
   });
-  it.each([6, 8])(
-    "spending the final AP skips exhausted cats, resolves enemies and refills %i AP",
-    (capacity) => {
-      let r = start();
-      r.maxAp = capacity;
-      r.ap = 1;
-      r.enemies.forEach((foe) => (foe.hp = foe.maxHp = 500));
-      r = act(r, "strike", "e0");
-      expect(r.round).toBe(2);
-      expect(r.ap).toBe(capacity);
-      expect(currentUnit(r)?.id).toBe("pip");
-      expect(r.log.some((line) => line.includes("automatically passes"))).toBe(
-        true,
-      );
-      expect(r.log.some((line) => line.includes("Crypt rat hits"))).toBe(true);
-    },
-  );
-  it("exhausted auto-passes end Taunt only when Miso next starts", () => {
+  it("spending the final energy ends the turn and the next Companion starts with 3", () => {
+    let r = start();
+    expect(currentUnit(r)?.id).toBe("pip");
+    currentUnit(r)!.energy = 1;
+    r.enemies.forEach((foe) => (foe.hp = foe.maxHp = 500));
+    r = act(r, "strike", "e0");
+    const next = currentUnit(r)!;
+    expect(next.id).not.toBe("pip");
+    expect(next.energy).toBe(3);
+    expect(r.party.find((u) => u.id === "pip")!.energy).toBe(0);
+  });
+  it("spending all energy passes the turn and Taunt ends only when Miso next starts", () => {
     let r = turnOf("miso");
     r.order = ["miso", "pip", "e0", "clover", "e1"];
     r = act(r, "taunt", "miso");
-    r.ap = 1;
+    currentUnit(r)!.energy = 1;
     r.enemies[0]!.hp = 500;
-    const tankBefore = r.party[0]!.hp;
     r = act(r, "strike", "e0");
-    expect(r.party[0]!.hp).toBeLessThan(tankBefore);
-    // The new round starts with Pursian; Miso's taunt remains until his own start.
+    expect(currentUnit(r)?.id).toBe("pip");
+    expect(r.party.find((u) => u.id === "miso")!.energy).toBe(0);
+    expect(r.tauntId).toBe("miso");
+    r = endTurn(r);
+    r = endTurn(r);
+    expect(r.round).toBe(2);
     expect(currentUnit(r)?.id).toBe("pip");
     expect(r.tauntId).toBe("miso");
     r = endTurn(r);
@@ -810,7 +806,7 @@ describe("revival choices and cooldown timing", () => {
     r = act(r, "revive", fallen.id);
     const restored = r.party.find((c) => c.id === fallen.id)!;
     expect(restored.hp).toBe(Math.ceil(restored.maxHp * 0.6));
-    expect(r.ap).toBe(3);
+    expect(currentUnit(r)!.energy).toBe(3);
     expect(cooldownRemaining(r.party[0]!, revival)).toBe(3);
     const heal = r.party[0]!.abilities.find((a) => a.id === "renewal")!;
     const singleHeal = r.party[0]!.abilities.find((a) => a.id === "heal")!;
@@ -1006,11 +1002,11 @@ describe("automatic pass when no skill is usable", () => {
   it("passes Tuntun's turn after three Cinder jabs leave 1 AP and nothing else fits", () => {
     let r = turnOf("ember");
     r.enemies.forEach((e) => (e.hp = e.maxHp = 200));
-    r.ap = 4;
+    currentUnit(r)!.energy = 4;
     r = act(r, "strike", "e0");
     r = act(r, "strike", "e0");
     expect(currentUnit(r)!.id).toBe("ember");
-    expect(r.ap).toBe(2);
+    expect(currentUnit(r)!.energy).toBe(2);
     r = act(r, "strike", "e0");
     // The third use hits the per-turn limit; 1 AP remain but Flame paw and
     // Sweeping embers cost 3, so the turn ends on its own.
@@ -1025,7 +1021,7 @@ describe("automatic pass when no skill is usable", () => {
     r = act(r, "strike", "e0");
     // 3 AP remain: Flame paw is usable, so Tuntun keeps acting.
     expect(currentUnit(r)!.id).toBe("ember");
-    expect(r.ap).toBe(3);
+    expect(currentUnit(r)!.energy).toBe(3);
   });
 });
 
@@ -1415,7 +1411,7 @@ describe("misses and evasion", () => {
       if (miss) {
         avoided++;
         expect(after.enemies[0]!.hp).toBe(500);
-        expect(after.ap).toBe(r.ap - 1);
+        expect(currentUnit(after)!.energy).toBe(currentUnit(r)!.energy - 1);
         expect(after.log.join(" ")).toMatch(
           /misses Crypt rat!|Crypt rat evades Pursian's attack!/,
         );
@@ -1619,6 +1615,7 @@ describe("Trinket drops", () => {
     run.enemies[0]!.guard = run.enemies[0]!.armor = 0;
     run.order = [run.party[0]!.id, ...run.enemies.map((e) => e.id)];
     run.turn = 0;
+    currentUnit(run)!.energy = 6;
     return act(run, "strike", "e0");
   };
   const expedition = (progress: Progress, seed: number) => {

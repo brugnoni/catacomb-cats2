@@ -1,3 +1,4 @@
+import { GUIDES_ENABLED } from "./guides";
 import { useEffect, useState } from "react";
 import type { Run } from "./game";
 import {
@@ -27,7 +28,9 @@ export function useTutorial({
   onLeavePractice: () => void;
 }) {
   // Asked once on the first visit, always reachable from the top bar.
-  const [offer, setOffer] = useState(() => loadTutorialFlag() === null);
+  const [offer, setOffer] = useState(
+    () => GUIDES_ENABLED && loadTutorialFlag() === null,
+  );
   const [tutorial, setTutorial] = useState<{
     step: number;
     mark: string;
@@ -56,7 +59,7 @@ export function useTutorial({
   const gateDone = (step: (typeof TUTORIAL_STEPS)[number]) =>
     !!run &&
     (step.gate === "attack"
-      ? run.ap < run.maxAp
+      ? (run.party.find((u) => u.id === run.order[run.turn])?.energy ?? 0) < 3
       : step.gate === "pass"
         ? turnMark !== tutorial?.mark
         : step.gate === "reward"

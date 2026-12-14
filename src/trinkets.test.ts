@@ -36,7 +36,7 @@ const skill = (r: Run, id: string, ability: string) =>
 function turnOf(r: Run, id: string): Run {
   r.order = [id, ...r.order.filter((x) => x !== id)];
   r.turn = 0;
-  r.ap = 6;
+  currentUnit(r)!.energy = 6;
   for (const e of r.enemies) {
     e.hp = e.maxHp = 500;
     e.armor = 0;

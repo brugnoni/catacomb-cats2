@@ -1,5 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { act, createRun, endTurn, initialProgress, type Run } from "./game";
+import {
+  act,
+  createRun,
+  endTurn,
+  initialProgress,
+  type Run,
+  currentUnit,
+} from "./game";
 
 /** Mei carries Bramble ward; the order has no enemies so only party turns pass. */
 function setup(): Run {
@@ -13,7 +20,7 @@ function setup(): Run {
   );
   r.order = ["clover", "pip", "miso"];
   r.turn = 0;
-  r.ap = r.maxAp;
+  currentUnit(r)!.energy = 6;
   r.party.find((u) => u.id === "miso")!.hp = 10;
   // Harmless foes, so only the ward changes Miso's HP across rounds.
   for (const e of r.enemies) for (const a of e.abilities) a.power = 0;
@@ -30,7 +37,7 @@ function untilTurnOf(r: Run, id: string): Run {
 describe("Bramble ward", () => {
   it("costs 2 AP and can be cast once per turn", () => {
     const r = act(setup(), "bramble", "miso");
-    expect(r.ap).toBe(r.maxAp - 2);
+    expect(currentUnit(r)!.energy).toBe(4);
     expect(act(r, "bramble", "pip")).toBe(r);
   });
   it("heals 4 on each of the next 2 turns of the ally, then stops", () => {
@@ -86,7 +93,7 @@ describe("Bramble ward", () => {
     );
     run.order = ["clover", "pip", "miso"];
     run.turn = 0;
-    run.ap = run.maxAp;
+    currentUnit(run)!.energy = 6;
     for (const e of run.enemies) for (const a of e.abilities) a.power = 0;
     let r = act(run, "bramble", "miso");
     r = endTurn(endTurn(r)); // Miso's first turn: one ward turn left

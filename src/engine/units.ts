@@ -18,6 +18,8 @@ export function statusFields() {
     burn: 0,
     burnTurns: 0,
     wardTurns: 0,
+    energy: 0,
+    bonusEnergy: 0,
     cooldowns: {},
     lowHpAttack: 0,
     thorns: 0,

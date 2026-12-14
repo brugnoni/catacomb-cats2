@@ -19,7 +19,7 @@ export function abilityUses(run: Run, abilityId: string): number {
   return run.uses[abilityId] ?? 0;
 }
 
-/** What using the skill takes from the shared AP right now. */
+/** What using the skill takes from the Companion's energy right now. */
 export function abilityCost(run: Run, ability: Ability): number {
   const free =
     run.relics.includes("Kindling") &&
@@ -48,7 +48,7 @@ export function abilityUnavailableReason(
   const remaining = cooldownRemaining(actor, ability);
   if (remaining > 0)
     return `Cooldown: ready in ${remaining} turn${remaining === 1 ? "" : "s"}`;
-  if (abilityCost(run, ability) > run.ap) return "Not enough shared AP";
+  if (abilityCost(run, ability) > actor.energy) return "Not enough energy";
   if (abilityUses(run, ability.id) >= abilityLimit(ability))
     return "Turn limit reached";
   if (

@@ -8,6 +8,7 @@ import {
   enemyIntent,
   initialProgress,
   type Run,
+  currentUnit,
 } from "./game";
 
 const gold = (n: number) => ({ ...initialProgress(), gold: n });
@@ -24,7 +25,7 @@ const lunaRun = (pair: string[]) =>
 const turnOfLuna = (r: Run) => {
   r.order = ["luna", ...r.order.filter((x) => x !== "luna")];
   r.turn = 0;
-  r.ap = 6;
+  currentUnit(r)!.energy = 6;
   return r;
 };
 const foe = (r: Run, i: number) => r.enemies[i]!;
@@ -53,7 +54,7 @@ describe("Luna's skills", () => {
     };
     it("sends an announced attack to another enemy and shows it", () => {
       const r = act(planned(), "mirage", "e0");
-      expect(r.ap).toBe(4);
+      expect(currentUnit(r)!.energy).toBe(4);
       const intent = enemyIntent(r, foe(r, 0))!;
       expect(intent.mirageId).toBe("e1");
       expect(intent.targetId).toBeUndefined();
@@ -80,7 +81,7 @@ describe("Luna's skills", () => {
       act(turnOfLuna(lunaRun(["mirage", "mark"])), "mark", "e0");
     it("adds 3 to every hit in previews and real hits, until the round ends", () => {
       const r = marked();
-      expect(r.ap).toBe(5);
+      expect(currentUnit(r)!.energy).toBe(5);
       const luna = r.party[0]!;
       const strike = luna.abilities[0]!;
       expect(damagePreview(r, luna, strike, foe(r, 0)).power).toBe(8);
@@ -97,16 +98,22 @@ describe("Luna's skills", () => {
     });
   });
 
-  it("Moonwell adds 2 AP in the current round only", () => {
+  it("Moonwell on the caster adds 2 energy this turn; on an ally it waits for that ally's turn", () => {
     const r = act(turnOfLuna(lunaRun(["surge", "mirage"])), "surge", "luna");
-    expect([r.ap, r.maxAp]).toEqual([7, 6]);
+    expect(currentUnit(r)!.energy).toBe(7);
     expect(act(r, "surge", "luna")).toBe(r);
-    expect(toNextRound(r).ap).toBe(6);
+    const ally = act(turnOfLuna(lunaRun(["surge", "mirage"])), "surge", "miso");
+    expect(ally.party[1]!.bonusEnergy).toBe(2);
+    expect(currentUnit(ally)!.energy).toBe(5);
+    const next = endTurn(ally);
+    expect(currentUnit(next)!.id).toBe("miso");
+    expect(currentUnit(next)!.energy).toBe(5);
+    expect(currentUnit(next)!.bonusEnergy).toBe(0);
   });
   it("Inspired does not raise Moonwell", () => {
     const r = turnOfLuna(lunaRun(["surge", "mirage"]));
     r.party[0]!.fury = 2;
     r.party[0]!.furyTurns = 3;
-    expect(act(r, "surge", "luna").ap).toBe(7);
+    expect(currentUnit(act(r, "surge", "luna"))!.energy).toBe(7);
   });
 });

@@ -19,6 +19,7 @@ export function Combatant({
   hover,
   disabled,
   onTarget,
+  showEnergy,
   children,
 }: {
   unit: Unit;
@@ -35,6 +36,8 @@ export function Combatant({
   hover: (id: string) => object;
   disabled: boolean;
   onTarget: () => void;
+  /** A Companion shows its energy pips; enemies do not. */
+  showEnergy?: boolean;
   /** Extra overlay, like the turn banner. */
   children?: ReactNode;
 }) {
@@ -68,6 +71,19 @@ export function Combatant({
       <span className="health-value" id={healthId}>
         {hp} / {unit.maxHp} {t("HP")}
       </span>
+      {showEnergy && unit.hp > 0 && (
+        <span
+          className="energy-pips"
+          data-testid={`energy-${unit.id}`}
+          role="img"
+          aria-label={t("Energy {n}", { n: unit.energy })}
+        >
+          {Array.from({ length: Math.max(3, unit.energy) }, (_, i) => (
+            <i key={i} className={i < unit.energy ? "on" : ""} />
+          ))}
+          {unit.bonusEnergy > 0 && <b>+{unit.bonusEnergy}</b>}
+        </span>
+      )}
     </article>
   );
 }

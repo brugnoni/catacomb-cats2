@@ -11,7 +11,7 @@ export function usageText(ability: Ability, t: Translate): string {
   const limit = abilityLimit(ability);
   return Number.isFinite(limit)
     ? t("Up to {uses} per turn", { uses: plural(t, limit, "use") })
-    : t("Limited by shared AP");
+    : t("Limited by energy");
 }
 
 /** The Field Guide's Companions section: pick a cat and see its skills. */

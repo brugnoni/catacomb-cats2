@@ -79,9 +79,9 @@ export function resolveEnemies(run: Run) {
     if (isCat && canAct(run, actor)) return;
     if (isCat)
       run.log.push(
-        run.ap > 0
+        actor.energy > 0
           ? `${actor.name} passes: no usable skills left this turn.`
-          : `${actor.name} automatically passes: no shared AP remain.`,
+          : `${actor.name} automatically passes: no energy remains.`,
       );
     if (run.enemies.some((u) => u.id === actor.id)) {
       const firstEvent = run.events.length;

@@ -80,8 +80,8 @@ A color variant of a Companion, chosen at the camp; each Companion has its origi
 _Avoid_: Costume, outfit, palette
 
 **Energy**:
-The per-Companion resource spent on skills: each Companion gets 3 at the start of its own turn and loses what it leaves unspent at the end of that turn. It replaces the shared AP pool, which is being retired (milestone M1).
-_Avoid_: AP (once energy lands), mana, stamina
+The per-Companion resource spent on skills: each Companion gets 3 at the start of its own turn and loses what it leaves unspent at the end of that turn. It replaced the shared AP pool.
+_Avoid_: AP, action points, mana, stamina
 
 **Boon**:
 An upgrade to a skill an equipped Companion carries, in Common, Rare or Epic rarity; the player picks one out of three after each won fight and it lasts only for that Run.

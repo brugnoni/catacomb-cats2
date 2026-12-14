@@ -7,6 +7,9 @@ import {
 import { type Unit, type Run, type EnemyPlan } from "./model";
 import { ENEMY_TRAITS, RAISE_LIMIT, traitsOf } from "./data";
 
+/** Energy a Companion gets when its own turn begins. */
+export const ENERGY_PER_TURN = 3;
+
 const WARD_HEAL = 4;
 const WARD_REFLECT = 3;
 const WARD_TURNS = 2;
@@ -221,6 +224,10 @@ export function roomSnack(run: Run, unit: Unit) {
 export function beginTurn(run: Run) {
   const actor = currentUnit(run);
   if (!actor || actor.hp <= 0) return;
+  if (run.party.some((u) => u.id === actor.id)) {
+    actor.energy = ENERGY_PER_TURN + actor.bonusEnergy;
+    actor.bonusEnergy = 0;
+  }
   for (const key of Object.keys(actor.cooldowns)) {
     actor.cooldowns[key] = Math.max(0, actor.cooldowns[key]! - 1);
     if (actor.cooldowns[key] === 0) {
@@ -277,6 +284,7 @@ export function ward(run: Run, target: Unit) {
 function finishTurn(run: Run) {
   const actor = currentUnit(run);
   if (!actor || actor.hp <= 0) return;
+  actor.energy = 0;
   if (actor.furyTurns > 0 && --actor.furyTurns === 0) actor.fury = 0;
   if (actor.curseTurns > 0 && --actor.curseTurns === 0) {
     actor.curse = 0;
@@ -291,7 +299,6 @@ export function advance(run: Run) {
   if (run.turn >= run.order.length) {
     run.round++;
     for (const e of run.enemies) delete e.marked;
-    run.ap = run.maxAp;
     delete run.roar;
     setOrder(run);
     planRound(run);

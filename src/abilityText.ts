@@ -203,7 +203,7 @@ function textOf(
       };
     case "ap":
       return {
-        text: t("Gain +{power} AP in the current round only.", { power }),
+        text: t("An ally gets +{power} energy on its turn.", { power }),
         note: t("Once per room."),
       };
     case "mirage":

@@ -37,7 +37,7 @@ export const UI: Record<string, string> = {
   "/ 3 READY": "/ 3 LISTOS",
   HP: "PV",
   INIT: "INIC",
-  AP: "PA",
+  "{n} energy": "{n} de energía",
   "Add to party": "Añadir al equipo",
   "Remove from party": "Quitar del equipo",
   TRINKET: "AMULETO",
@@ -127,7 +127,8 @@ export const UI: Record<string, string> = {
     "Haz clic en un personaje para apuntar y elige una acción.",
   "{name} next turn:": "{name} en su próximo turno:",
   "a new random cat": "un gato al azar",
-  "Shared AP": "PA compartidos",
+  Energy: "Energía",
+  "Energy {n}": "Energía {n}",
   "ROUND {n}": "RONDA {n}",
   "this room": "esta sala",
   "this turn": "este turno",
@@ -135,14 +136,14 @@ export const UI: Record<string, string> = {
   "Deals 0 damage": "Hace 0 de daño",
   "{n} blocked": "{n} bloqueado",
   "{left}/{limit} uses left {when}": "{left}/{limit} usos restantes en {when}",
-  "AP limited": "Limitado por PA",
+  "Energy only": "Solo energía",
   "End turn": "Terminar turno",
   "Pass to {name}": "Pasar a {name}",
   "Cooldown · {name}": "Enfriamiento · {name}",
-  "SHARED AP": "PA COMPARTIDOS",
-  "Shared by all your cats": "Compartidos por todos tus gatos",
-  "Ability points are shared by the whole party, not owned by one cat.":
-    "Los puntos de habilidad son del grupo entero, no de un solo gato.",
+  ENERGY: "ENERGÍA",
+  "Per Companion": "Por Compañero",
+  "Each Companion gets 3 energy when its own turn begins. Unspent energy is lost when the turn ends.":
+    "Cada Compañero recibe 3 de energía al empezar su turno. La energía sin gastar se pierde al terminarlo.",
   "The enemies strike first!": "¡Los enemigos atacan primero!",
   Threats: "Amenazas",
   "MISS!": "¡FALLO!",
@@ -242,8 +243,8 @@ export const UI: Record<string, string> = {
     "Quemar de nuevo la renueva (no se acumula).",
   "Every enemy deals {power} less damage until the round ends.":
     "Cada enemigo hace {power} de daño menos hasta que acabe la ronda.",
-  "Gain +{power} AP in the current round only.":
-    "Gana +{power} PA solo en la ronda actual.",
+  "An ally gets +{power} energy on its turn.":
+    "Un aliado recibe +{power} de energía en su turno.",
   "An announced attack of 1 enemy lands on another enemy.":
     "El ataque anunciado de 1 enemigo cae sobre otro enemigo.",
   "Not against a blow to the whole team.":
@@ -306,5 +307,5 @@ export const UI: Record<string, string> = {
   "Equip {skill} in place of {old}": "Equipar {skill} en lugar de {old}",
   "{uses} per room": "{uses} por sala",
   "Up to {uses} per turn": "Hasta {uses} por turno",
-  "Limited by shared AP": "Limitado por los PA compartidos",
+  "Limited by energy": "Limitado por la energía",
 };

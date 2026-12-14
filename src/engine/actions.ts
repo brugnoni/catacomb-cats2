@@ -80,8 +80,6 @@ export function createRun(
     order: [],
     turn: 0,
     round: 1,
-    ap: 6,
-    maxAp: 6,
     room: 0,
     difficulty,
     paths: [],
@@ -236,9 +234,10 @@ export function applyAbility(
       `${actor.name} taunts: enemies attack this cat until its next turn.`,
     );
   } else if (ability.effect === "ap") {
-    run.ap += power;
+    if (target.id === actor.id) target.energy += power;
+    else target.bonusEnergy += power;
     run.log.push(
-      `${actor.name} opens the Moonwell: +${power} shared AP this round (${run.ap} AP left).`,
+      `${actor.name} opens the Moonwell: ${target.name} gets +${power} energy ${target.id === actor.id ? "this turn" : "next turn"}.`,
     );
   } else if (ability.effect === "mirage") {
     // The next living enemy after the attacker takes the blow.
@@ -344,7 +343,7 @@ export function act(state: Run, abilityId: string, targetId: string): Run {
   return transition(state, (run) => {
     const a = currentUnit(run)!;
     const t = units(run).find((u) => u.id === targetId)!;
-    run.ap -= abilityCost(run, ability);
+    a.energy -= abilityCost(run, ability);
     run.uses[ability.id] = abilityUses(run, ability.id) + 1;
     const key = `${a.id}:${ability.id}`;
     run.roomUses[key] = (run.roomUses[key] ?? 0) + 1;
@@ -352,9 +351,9 @@ export function act(state: Run, abilityId: string, targetId: string): Run {
       a.cooldowns[ability.cooldownGroup ?? ability.id] =
         ability.cooldownTurns + 1;
     applyAbility(run, a, ability, t);
-    // The turn ends by itself when nothing usable is left (Kindling casts at 0 AP).
+    // The turn ends by itself when nothing usable is left (Kindling casts at 0 energy).
     if (!settleRoom(run) && !canAct(run, currentUnit(run)!)) {
-      if (run.ap > 0)
+      if (a.energy > 0)
         run.log.push(`${a.name} has no usable skills left and passes.`);
       advance(run);
       resolveEnemies(run);
@@ -376,8 +375,6 @@ export function nextRoom(state: Run): Run {
     run.room++;
     run.enemies = roomEnemies(run.room, run.expedition, false, run.difficulty);
     run.round = 1;
-    run.maxAp = 6;
-    run.ap = 6;
     run.status = "combat";
     run.uses = {};
     run.roomUses = {};

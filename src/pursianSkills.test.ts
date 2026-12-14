@@ -8,6 +8,7 @@ import {
   equipSkill,
   initialProgress,
   type Run,
+  currentUnit,
 } from "./game";
 
 const owned = equipSkill(
@@ -26,6 +27,7 @@ function pursian(): Run {
   const r = createRun(owned, ["pip", "miso", "clover"]);
   r.order = ["pip", "miso", "clover", ...r.enemies.map((u) => u.id)];
   r.turn = 0;
+  currentUnit(r)!.energy = 6;
   return r;
 }
 
@@ -51,7 +53,7 @@ describe("Pursian: Finisher", () => {
     foe.armor = 0;
     const after = act(r, "finish", foe.id);
     expect(after.enemies[0]!.hp).toBe(21);
-    expect(after.ap).toBe(r.ap - 2);
+    expect(currentUnit(after)!.energy).toBe(currentUnit(r)!.energy - 2);
     expect(act(after, "finish", foe.id)).toBe(after);
   });
 });
@@ -60,7 +62,7 @@ describe("Pursian: Smoke bomb", () => {
   it("shows as an effect on the ally, costs 2 AP and starts a 2-turn cooldown", () => {
     const r = act(pursian(), "smoke", "miso");
     expect(r.party[1]!.smoke).toBe(true);
-    expect(r.ap).toBe(4);
+    expect(currentUnit(r)!.energy).toBe(4);
     expect(cooldownRemaining(r.party[0]!, r.party[0]!.abilities[2]!)).toBe(3);
   });
   it("is refused on an ally that already has it", () => {

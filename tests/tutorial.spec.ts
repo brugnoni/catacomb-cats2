@@ -2,6 +2,9 @@ import { expect, test, type Page } from "@playwright/test";
 
 const progressKey = "catacomb-cats2.progress.v1";
 
+// Hidden until milestone M3 rewrites the tutorial for energy (GUIDES_ENABLED).
+test.skip(true, "tutorial hidden until M3");
+
 test.beforeEach(async ({ page }) => {
   // Battle pauses are covered by the "enemy phase" tests; the rest skip them.
   await page.addInitScript(() => {
