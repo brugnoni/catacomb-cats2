@@ -5,7 +5,7 @@ import {
   evadeChance,
 } from "../progression";
 import { type Unit, type Run, type EnemyPlan } from "./model";
-import { ENEMY_TRAITS, RAISE_LIMIT } from "./data";
+import { ENEMY_TRAITS, RAISE_LIMIT, traitsOf } from "./data";
 
 const WARD_HEAL = 4;
 const WARD_REFLECT = 3;
@@ -107,18 +107,23 @@ export function planEnemyAction(run: Run, actor: Unit): EnemyPlan {
       ? traits.hardCycle
       : traits?.cycle;
   const kind = cycle?.[(run.round % 3) as 0 | 1 | 2];
-  if (kind === "heal" && wounded && (run.roomUses[actor.id + ":heal"] ?? 0) < 2)
+  if (
+    kind === "heal" &&
+    wounded &&
+    (run.roomUses[actor.id + ":heal"] ?? 0) < (traits?.healLimit ?? 2)
+  )
     return { kind, allyId: wounded.id };
   if ((kind === "inspire" || kind === "ward") && ally)
     return { kind, allyId: ally.id };
   // A boss never rises again.
   const fallen = run.enemies.find(
-    (u) => u.hp <= 0 && u.id !== actor.id && !ENEMY_TRAITS[u.name]?.phaseAt,
+    (u) => u.hp <= 0 && u.id !== actor.id && !traitsOf(u.name).boss,
   );
   if (
     kind === "raise" &&
     fallen &&
-    (run.roomUses[actor.id + ":raise"] ?? 0) < RAISE_LIMIT
+    (run.roomUses[actor.id + ":raise"] ?? 0) <
+      (traits?.raiseLimit ?? RAISE_LIMIT)
   )
     return { kind, allyId: fallen.id };
   if (kind === "mirror" || kind === "rally") return { kind };
