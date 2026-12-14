@@ -2,6 +2,7 @@
 
 One line per PR, newest first: date, title, PR number, and any deleted branch or file. Dependency, CI, hook, balance and save changes are named here.
 
+- 2026-12-14: Browser tests fall back to the preinstalled Chromium in cloud sessions when the pinned browser is missing; CI unchanged (#32)
 - 2026-12-14: Autonomous agent workflow in CLAUDE.md, committed changelog, executable pre-commit hook (#19). Replaces the git-ignored `.scratch/changelog.md`; hook mode is set on install.
 - 2026-12-06: MVP: skill pool, paths, difficulties and new enemies (#13)
 - 2026-12-01: Remove Ascension, Power and Rank cap (#12)

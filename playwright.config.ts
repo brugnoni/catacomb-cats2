@@ -1,4 +1,12 @@
-import { defineConfig } from "@playwright/test";
+import { existsSync } from "node:fs";
+import { chromium, defineConfig } from "@playwright/test";
+// Cloud sessions preinstall a Chromium that differs from the pinned Playwright's build.
+// Use it only when the pinned browser is missing; CI installs the pinned one and never falls back.
+const FALLBACK_CHROMIUM = "/opt/pw-browsers/chromium";
+const executablePath =
+  !existsSync(chromium.executablePath()) && existsSync(FALLBACK_CHROMIUM)
+    ? FALLBACK_CHROMIUM
+    : undefined;
 // E2E_PORT lets two checkouts run the browser tests side by side.
 // Default port derives from the checkout path so parallel chats never share a preview server.
 const hash = [...process.cwd()].reduce(
@@ -15,6 +23,7 @@ export default defineConfig({
     baseURL: `http://127.0.0.1:${port}`,
     browserName: "chromium",
     trace: "retain-on-failure",
+    launchOptions: executablePath ? { executablePath } : {},
   },
   webServer: {
     command: `pnpm preview --port ${port}`,
