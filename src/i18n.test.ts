@@ -7,6 +7,7 @@ import {
   CATS,
   INTENT_LABELS,
   ITEMS,
+  BOONS,
   RELICS,
   abilityTargetUnavailableReason,
   abilityUnavailableReason,
@@ -102,6 +103,9 @@ describe("Spanish dictionary", () => {
     for (const [name, relic] of Object.entries(RELICS)) {
       wanted.add(name).add(relic.text);
       if (relic.drawback) wanted.add(relic.drawback);
+    }
+    for (const [name, boon] of Object.entries(BOONS)) {
+      wanted.add(name).add(boon.text);
     }
     for (const label of Object.values(INTENT_LABELS)) wanted.add(label);
     for (const name of [...ROOM_NAMES, ...ROOM_PATH]) wanted.add(name);

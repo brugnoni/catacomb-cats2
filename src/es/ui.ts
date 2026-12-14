@@ -90,6 +90,13 @@ export const UI: Record<string, string> = {
   "It lasts until this expedition ends.":
     "Dura hasta que termine esta expedición.",
   Relics: "Reliquias",
+  "Choose a Boon": "Elige un don",
+  "It upgrades a skill until this expedition ends.":
+    "Mejora una habilidad hasta que termine esta expedición.",
+  Common: "Común",
+  Rare: "Rara",
+  Epic: "Épica",
+  "Boons: {names}": "Dones: {names}",
   "Hit 1 enemy for {power} and the one behind it for {second}.":
     "Golpea a 1 enemigo por {power} y al de detrás por {second}.",
   "Export progress": "Exportar progreso",
@@ -111,8 +118,6 @@ export const UI: Record<string, string> = {
     "La expedición ha terminado. Tus tesoros guardados están a salvo.",
   // Battle
   "THE HOLLOW BELOW / CHAMBER 0{n}": "EL HUECO SUBTERRÁNEO / CÁMARA 0{n}",
-  "Expedition Strength +{n} (+{n} damage to all cats)":
-    "Fuerza de expedición +{n} (+{n} de daño a todos los gatos)",
   "Expedition progress": "Progreso de la expedición",
   "Target {name}": "Apuntar a {name}",
   "Initiative order": "Orden de iniciativa",
@@ -154,8 +159,8 @@ export const UI: Record<string, string> = {
   "Room reward: +{gold} gold.": "Recompensa de sala: +{gold} de oro.",
   "Added to expedition loot. Gold and items are banked when the boss is defeated.":
     "Añadido al botín de la expedición. El oro y los objetos se guardan al derrotar al jefe.",
-  "Applied now: surviving cats recovered {pct}% of their max HP (at least {flat}). Fallen cats returned at 25% max HP, rounded up, without extra recovery. Expedition Strength increased by +1 to +{n} damage.":
-    "Aplicado ahora: los gatos supervivientes recuperaron el {pct}% de sus PV máx. (al menos {flat}). Los gatos caídos volvieron con el 25% de PV máx., redondeado hacia arriba, sin recuperación extra. La Fuerza de expedición subió +1, hasta +{n} de daño.",
+  "Applied now: surviving cats recovered {pct}% of their max HP (at least {flat}). Fallen cats returned at 25% max HP, rounded up, without extra recovery.":
+    "Aplicado ahora: los gatos supervivientes recuperaron el {pct}% de sus PV máx. (al menos {flat}). Los gatos caídos volvieron con el 25% de PV máx., redondeado hacia arriba, sin recuperación extra.",
   "Continue to next room →": "Continuar a la siguiente sala →",
   "THE CROWN HAS FALLEN": "LA CORONA HA CAÍDO",
   "THE DARK TAKES ITS DUE": "LA OSCURIDAD COBRA SU PRECIO",

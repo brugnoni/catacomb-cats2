@@ -53,6 +53,29 @@ export const GAME: Record<string, string> = {
     "El ataque de {1} se pierde en el humo alrededor de {2}.",
   // Items
   "Relic chosen: {1}.": "Reliquia elegida: {1}.",
+  "Boon chosen: {1}.": "Don elegido: {1}.",
+  "Warm coals": "Brasas tibias",
+  "Cinder jab deals 2 more damage.": "Jab de brasa hace 2 de daño más.",
+  "Fanned flame": "Llama avivada",
+  "Cinder jab deals 3 more damage and heals 30% of it.":
+    "Jab de brasa hace 3 de daño más y cura el 30% de él.",
+  "Heavy paw": "Garra pesada",
+  "Flame paw deals 5 more damage.": "Garra de fuego hace 5 de daño más.",
+  "Hungry flame": "Llama hambrienta",
+  "Flame paw heals 25% more of the damage it deals.":
+    "Garra de fuego cura un 25% más del daño que hace.",
+  "Wide embers": "Brasas anchas",
+  "Sweeping embers deals 3 more damage to every foe.":
+    "Brasas arrasadoras hace 3 de daño más a cada enemigo.",
+  "Banked fire": "Fuego guardado",
+  "Sweeping embers costs 1 less energy and has no cooldown.":
+    "Brasas arrasadoras cuesta 1 de energía menos y no tiene enfriamiento.",
+  "Deep burn": "Quemadura honda",
+  "Scorch burns for 4 more damage each turn.":
+    "Chamusco quema 4 de daño más cada turno.",
+  "Rolling thunder": "Trueno rodante",
+  "War roar weakens enemies by 2 more and has no cooldown.":
+    "Rugido de guerra debilita 2 más a los enemigos y no tiene enfriamiento.",
   "{1} overheats: -{2} HP ({3}/{4} HP).":
     "{1} se sobrecalienta: -{2} PV ({3}/{4} PV).",
   "Warm broth": "Caldo caliente",
@@ -164,8 +187,6 @@ export const GAME: Record<string, string> = {
   "Trinket found: {1}.": "Amuleto encontrado: {1}.",
   "No new Trinket to find: +{1} gold.":
     "No quedan amuletos nuevos: +{1} de oro.",
-  "Expedition Strength +1: all damage is now +{1} for the rest of this run.":
-    "Fuerza de expedición +1: todo el daño es ahora +{1} durante el resto de esta partida.",
   "{1} fully recovers after expedition victory ({2}/{3} HP).":
     "{1} se recupera por completo tras la victoria de la expedición ({2}/{3} PV).",
   "{1} resurrects at 25% HP ({2}/{3}); no additional room recovery.":
@@ -227,8 +248,7 @@ export const GAME: Record<string, string> = {
   "{1} marks {2}: +{3} damage per hit until the round ends.":
     "{1} marca a {2}: +{3} de daño por golpe hasta que termine la ronda.",
   "{1}'s attack finds no one.": "El ataque de {1} no encuentra a nadie.",
-  "Entering room {1}. Expedition Strength remains +{2} damage.":
-    "Entrando en la sala {1}. La Fuerza de expedición se mantiene en +{2} de daño.",
+  "Entering room {1}.": "Entrando en la sala {1}.",
   "{1} passes: no usable skills left this turn.":
     "{1} pasa: no le quedan habilidades utilizables este turno.",
   "{1} automatically passes: no energy remains.":

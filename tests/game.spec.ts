@@ -107,7 +107,8 @@ async function playBestSkill(page: Page) {
     /^Needle strike/,
     /^Dagger line/,
     /^Stand behind me/,
-    /^(Claw strike|Moon bolt|Valiant slash)/,
+    /^Flame paw/,
+    /^(Claw strike|Moon bolt|Valiant slash|Cinder jab)/,
   ]) {
     const skill = page.getByRole("button", { name });
     if ((await skill.count()) && (await skill.isEnabled()))
@@ -149,6 +150,19 @@ test("a party completes all three rooms and persists earned rewards", async ({
     page.getByRole("button", { name: "Enter the dungeon" }),
   ).toBeDisabled();
   await miso.getByRole("button", { name: "Add to party" }).click();
+  // Tuntun's Boons replace the flat damage the rooms used to give.
+  await page
+    .locator(".cat-card")
+    .filter({
+      has: page.getByRole("heading", { name: "Pursian", exact: true }),
+    })
+    .getByRole("button", { name: "Remove from party" })
+    .click();
+  await page
+    .locator(".cat-card")
+    .filter({ has: page.getByRole("heading", { name: "Tuntun", exact: true }) })
+    .getByRole("button", { name: "Add to party" })
+    .click();
   await enterDungeon(page);
   const ratTarget = page.getByRole("button", {
     name: "Target Crypt rat",
@@ -176,9 +190,6 @@ test("a party completes all three rooms and persists earned rewards", async ({
           ? "Room reward: +40 gold."
           : "Room reward: +60 gold.",
       );
-      await expect(page.locator(".strength-banner")).toContainText(
-        `Expedition Strength +${roomsCleared} (+${roomsCleared} damage to all cats)`,
-      );
       await expect(page.locator(".run-loot")).toContainText(
         "Unbanked expedition loot",
       );
@@ -193,7 +204,12 @@ test("a party completes all three rooms and persists earned rewards", async ({
       expect(await page.evaluate(() => scrollY)).toBe(before);
       continue;
     }
-    await expect(page.getByTestId("end-turn")).toBeVisible();
+    const boon = page.locator(".boon-cards button").first();
+    await expect(boon.or(page.getByTestId("end-turn"))).toBeVisible();
+    if (await boon.isVisible()) {
+      await boon.click();
+      continue;
+    }
     await page
       .locator(".enemies .combatant:not(.dead) .unit-target")
       .first()
@@ -1013,17 +1029,6 @@ test("lobby cat cards line up row by row", async ({ page }) => {
   for (const tops of rows) expect(new Set(tops).size).toBe(1);
 });
 
-test("Expedition Strength is shown in the header under the room name", async ({
-  page,
-}) => {
-  await page.goto("/");
-  await enterDungeon(page);
-  await expect(page.locator(".strength-banner")).toContainText(
-    "Expedition Strength +0 (+0 damage to all cats)",
-  );
-  await expect(page.locator(".expedition-effects")).toHaveCount(0);
-});
-
 test.skip("the field guide has two sections and shows skills as cards", async ({
   page,
 }) => {
@@ -1122,9 +1127,6 @@ test("the Language menu switches between English and Spanish at any time", async
   // Enemies, skills and the log are translated in the middle of an expedition.
   await page.getByRole("button", { name: /Entrar en la mazmorra/ }).click();
   await expect(page.getByRole("button", { name: /^Zarpazo/ })).toBeVisible();
-  await expect(page.locator(".strength-banner")).toContainText(
-    "Fuerza de expedición +0 (+0 de daño a todos los gatos)",
-  );
   await expect(page.getByLabel("Registro de combate")).toContainText(
     "El descenso comienza",
   );
@@ -2022,15 +2024,31 @@ test("a won run picks a Relic before every room and banks its Trinkets", async (
     ).__CATACOMB_RELICS__ = true;
   });
   await page.goto("/");
+  // Tuntun's Boons replace the flat damage the rooms used to give.
+  const cat = (name: string) =>
+    page
+      .locator(".cat-card")
+      .filter({ has: page.getByRole("heading", { name, exact: true }) });
+  await cat("Pursian")
+    .getByRole("button", { name: "Remove from party" })
+    .click();
+  await cat("Tuntun").getByRole("button", { name: "Add to party" }).click();
   await page.getByRole("button", { name: "Enter the dungeon" }).click();
-  const cards = page.locator(".relic-cards button");
+  const cards = page.locator(".relic-cards:not(.boon-cards) button");
+  const boons = page.locator(".boon-cards button");
   const next = page.getByRole("button", { name: "Continue to next room" });
   const won = page.getByRole("heading", { name: "The burrow has its heroes." });
   const end = page.getByTestId("end-turn");
   let picks = 0;
   for (let action = 0; action < 150 && !(await won.isVisible()); action++) {
-    await expect(cards.first().or(next).or(won).or(end).first()).toBeVisible();
+    await expect(
+      cards.first().or(boons.first()).or(next).or(won).or(end).first(),
+    ).toBeVisible();
     if (await won.isVisible()) break;
+    if (await boons.first().isVisible()) {
+      await boons.first().click();
+      continue;
+    }
     if (await cards.first().isVisible()) {
       await expect(cards).toHaveCount(3);
       await cards.first().click();
@@ -2074,4 +2092,48 @@ test("a Trinket given to another Companion leaves the first one", async ({
   await expect(page.locator('[data-worn="miso"]')).toContainText(
     "Nothing equipped",
   );
+});
+
+test("a won fight offers three Boons, the pick is focused and shows on the skill", async ({
+  page,
+}) => {
+  await page.goto("/");
+  const card = (name: string) =>
+    page
+      .locator(".cat-card")
+      .filter({ has: page.getByRole("heading", { name, exact: true }) });
+  await card("Pursian")
+    .getByRole("button", { name: "Remove from party" })
+    .click();
+  await card("Tuntun").getByRole("button", { name: "Add to party" }).click();
+  await enterDungeon(page);
+  const heading = page.getByRole("heading", { name: "Choose a Boon" });
+  for (let action = 0; action < 120; action++) {
+    if (await heading.isVisible()) break;
+    await page
+      .locator(
+        '[data-unit="e0"] .unit-target:not([disabled]), [data-unit="e1"] .unit-target:not([disabled]), [data-unit="e2"] .unit-target:not([disabled])',
+      )
+      .first()
+      .click({ timeout: 1000 })
+      .catch(() => undefined);
+    const basic = page.getByTestId("ability").first();
+    const end = page.locator('[data-testid="end-turn"]:not([disabled])');
+    // The basic attack is always the first skill; when it cannot be used the turn passes.
+    if ((await basic.count()) && (await basic.isEnabled({ timeout: 500 })))
+      await basic.click({ timeout: 1000, force: true }).catch(() => undefined);
+    else if (await end.count())
+      await end.click({ timeout: 1000 }).catch(() => undefined);
+    await page.waitForTimeout(100);
+  }
+  await expect(heading).toBeFocused();
+  const offers = page.locator(".relic-cards button");
+  await expect(offers).toHaveCount(3);
+  await expect(offers.first()).toContainText("Tuntun");
+  await offers.first().press("Enter");
+  await expect(
+    page.getByRole("button", { name: /Continue to next room/ }),
+  ).toBeVisible();
+  await page.getByRole("button", { name: /Continue to next room/ }).click();
+  await expect(page.locator(".boon-tags").first()).toContainText("Boons:");
 });

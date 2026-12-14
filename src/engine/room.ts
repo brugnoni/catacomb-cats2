@@ -7,6 +7,7 @@ import {
   TRINKET_DROP_CHANCE,
   TRINKET_DROP_GOLD,
 } from "./data";
+import { rollBoons } from "./boons";
 import { clearEffects, dropRandom } from "./state";
 
 /** The boss always drops a Trinket and other rooms sometimes; gold once all are owned. */
@@ -59,12 +60,6 @@ export function settleRoom(run: Run): boolean {
       run.log.push(`Dangerous path bonus: +${PATH_GOLD} gold.`);
     }
     rollDrop(run, boss);
-    if (!boss) {
-      run.bonus++;
-      run.log.push(
-        `Expedition Strength +1: all damage is now +${run.bonus} for the rest of this run.`,
-      );
-    }
     for (const c of run.party) {
       if (run.status === "victory") {
         c.hp = c.maxHp;
@@ -100,6 +95,10 @@ export function settleRoom(run: Run): boolean {
       }
     }
     if (run.status === "victory") delete run.tauntId;
+    if (!boss && run.useBoons) {
+      run.boonOffer = rollBoons(run);
+      if (run.boonOffer.length) run.status = "boon";
+    }
     run.log.push(
       run.status === "victory"
         ? "The Hollow King is defeated!"

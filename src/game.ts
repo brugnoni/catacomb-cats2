@@ -52,10 +52,12 @@ export {
   endTurn,
   nextRoom,
   pickRelic,
+  pickBoon,
   choosePath,
 } from "./engine/actions";
 export { roomEnemies } from "./engine/units";
 export { RELICS, type Relic } from "./engine/relics";
+export { BOONS, skillBoons, type Boon, type Rarity } from "./engine/boons";
 export {
   claimRewards,
   runPayout,

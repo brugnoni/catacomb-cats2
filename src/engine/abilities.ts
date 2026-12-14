@@ -76,9 +76,7 @@ export function abilityPower(run: Run, actor: Unit, ability: Ability): number {
   // Inspiration does not amplify other blessings: avoid recursive power inflation.
   const inspired = ability.effect === "fury" ? 0 : actor.fury;
   const bonus =
-    inspired +
-    (damaging && actor.hp * 2 < actor.maxHp ? actor.lowHpAttack : 0) +
-    (damaging && run.party.some((u) => u.id === actor.id) ? run.bonus : 0);
+    inspired + (damaging && actor.hp * 2 < actor.maxHp ? actor.lowHpAttack : 0);
   const roared = run.party.some((u) => u.id === actor.id) ? 0 : (run.roar ?? 0);
   return Math.max(0, ability.power + bonus - actor.curse - roared);
 }

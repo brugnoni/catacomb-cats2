@@ -13,6 +13,7 @@ declare global {
     __CATACOMB_SEED__?: number;
     /** Browser tests: false skips the Relic offers. */
     __CATACOMB_RELICS__?: boolean;
+    __CATACOMB_BOONS__?: boolean;
     /** Browser tests: false skips the path choices. */
     __CATACOMB_PATHS__?: boolean;
     /** Browser tests: "off" disables critical hits, a number fixes the chance. */
@@ -26,6 +27,7 @@ export const pace = (ms: number) => (window.__CATACOMB_FAST__ ? 0 : ms);
 export const runSeed = () =>
   window.__CATACOMB_SEED__ ?? crypto.getRandomValues(new Uint32Array(1))[0]!;
 export const runCrit = () => window.__CATACOMB_CRIT__ ?? "on";
+export const runBoons = () => window.__CATACOMB_BOONS__ ?? true;
 export const runRelics = () => window.__CATACOMB_RELICS__ ?? true;
 export const runPaths = () => window.__CATACOMB_PATHS__ ?? true;
 export const SAVE_KEY = "catacomb-cats2.progress.v1";

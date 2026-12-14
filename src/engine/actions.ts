@@ -12,6 +12,7 @@ import {
   type Run,
   type RunOptions,
 } from "./model";
+import { applyBoon } from "./boons";
 import { CATS } from "./data";
 import { buildCat, roomEnemies } from "./units";
 import {
@@ -91,7 +92,10 @@ export function createRun(
     items: [],
     owned: [...progress.inventory],
     dropRng: ((options.lootSeed ?? seed) ^ 0x5bd1e995) >>> 0,
-    bonus: 0,
+    boons: [],
+    boonOffer: [],
+    useBoons: options.boons ?? false,
+    boonRng: ((options.lootSeed ?? seed) ^ 0x3c6ef372) >>> 0,
     uses: {},
     roomUses: {},
     relics: [],
@@ -144,6 +148,17 @@ export function pickRelic(state: Run, name: string): Run {
     RELICS[name]!.apply?.(run);
     run.log.push(`Relic chosen: ${name}.`);
     enterRoom(run);
+  });
+}
+
+export function pickBoon(state: Run, name: string): Run {
+  if (state.status !== "boon" || !state.boonOffer.includes(name)) return state;
+  return transition(state, (run) => {
+    run.boons.push(name);
+    run.boonOffer = [];
+    run.status = "reward";
+    applyBoon(run, name);
+    run.log.push(`Boon chosen: ${name}.`);
   });
 }
 
@@ -382,9 +397,7 @@ export function nextRoom(state: Run): Run {
     delete run.roar;
     delete run.dangerous;
     delete run.pathReward;
-    run.log.push(
-      `Entering room ${run.room + 1}. Expedition Strength remains +${run.bonus} damage.`,
-    );
+    run.log.push(`Entering room ${run.room + 1}.`);
     offerOrEnter(run);
   });
 }

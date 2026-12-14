@@ -177,7 +177,8 @@ export interface Run {
   /** Id of the Expedition this Run belongs to. */
   expedition: string;
   /** "path": a path must be chosen, then "relic": a Relic must be picked, before the room starts. */
-  status: "path" | "relic" | "combat" | "reward" | "victory" | "defeat";
+  status:
+    "path" | "relic" | "combat" | "boon" | "reward" | "victory" | "defeat";
   /** Relics held in this Run, and the ones on offer. */
   relics: string[];
   offer: string[];
@@ -203,7 +204,13 @@ export interface Run {
   owned: string[];
   /** Separate generator for Trinket drops. */
   dropRng: number;
-  bonus: number;
+  /** Boons held in this Run, and the ones on offer after a won fight. */
+  boons: string[];
+  boonOffer: string[];
+  /** Boons are offered after won fights in this Run. */
+  useBoons: boolean;
+  /** Separate generator for Boon offers. */
+  boonRng: number;
   uses: Record<string, number>;
   roomUses: Record<string, number>;
   tauntId?: string;
@@ -222,6 +229,8 @@ export interface Run {
 export interface RunOptions {
   /** Offers a Relic before every room; off by default. */
   relics?: boolean;
+  /** Offers 1 of 3 Boons after each won fight that is not the boss; off by default. */
+  boons?: boolean;
   /** Offers a normal or dangerous path before Room 1 and Room 2; off by default. */
   paths?: boolean;
   /** Seeds Relic offers and drops apart from the combat seed. */

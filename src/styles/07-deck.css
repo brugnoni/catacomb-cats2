@@ -119,10 +119,6 @@
     text-shadow: 0 0 8px #3fd25e;
   }
 }
-.expedition-strength {
-  color: #f0d58a;
-  font-weight: 400;
-}
 
 /* Field guide: two sections and skill cards */
 .guide-tabs {
@@ -227,6 +223,16 @@
 .relic-cards button {
   padding: 18px 12px;
   align-items: center;
+}
+.rarity-rare {
+  color: #8fc2e8;
+}
+.rarity-epic {
+  color: #c79bf0;
+}
+.boon-tags {
+  color: #edcf89;
+  font-size: 13px;
 }
 .relic-drawback {
   color: #e98e91;
