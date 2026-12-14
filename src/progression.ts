@@ -20,3 +20,7 @@ export const DIFFICULTY_GOLD: Record<Difficulty, number> = {
   hard: 1.25,
   nightmare: 1.5,
 };
+/** Miso's Shield bash: the shield he gains after the blow, and how long it lasts. */
+export const BASH_SHIELD = 4;
+/** Mei's Thorn bloom: HP given to the most wounded ally after the blow. */
+export const BLOOM_HEAL = 4;

@@ -179,6 +179,21 @@ export function casualAction(run: Run): Action {
       allies.some((c) => c.id === a.targetId && c.furyTurns === 0),
   );
   if (bless) return bless;
+  const rally =
+    allies.filter((c) => c.furyTurns === 0).length >= 2 &&
+    pick((x) => x.effect === "rally");
+  if (rally) return rally;
+  // Thorn bloom and Shield bash: a hit that also tends to the team.
+  const lowest = [...alive(run.enemies)].sort((a, b) => a.hp - b.hp)[0];
+  const bloom =
+    lowest &&
+    wounded &&
+    wounded.hp < wounded.maxHp &&
+    pick((x) => x.effect === "bloom", lowest.id);
+  if (bloom) return bloom;
+  const bash =
+    lowest && actor.guard === 0 && pick((x) => x.effect === "bash", lowest.id);
+  if (bash) return bash;
   const taunt = pick((x) => x.effect === "taunt");
   if (taunt && allies.some((c) => c.hp < c.maxHp * 0.7)) return taunt;
   const enemies = [...alive(run.enemies)].sort((a, b) => a.hp - b.hp);
@@ -377,7 +392,7 @@ export function withLoadout(
         kind === "free"
           ? [...free]
           : kind === "bought"
-            ? extra
+            ? extra.slice(-2)
             : [free[0]!, extra[0]!];
       return [id, pair];
     }),

@@ -25,7 +25,10 @@ export interface Ability {
     | "mark"
     | "finish"
     | "smoke"
-    | "ward";
+    | "ward"
+    | "bash"
+    | "rally"
+    | "bloom";
   turnLimit?: number;
   roomLimit?: number;
   cooldownTurns?: number;
@@ -44,7 +47,9 @@ export const isDamaging = (ability: Ability): boolean =>
   ability.effect === "pierce" ||
   ability.effect === "cleave" ||
   ability.effect === "line" ||
-  ability.effect === "finish";
+  ability.effect === "finish" ||
+  ability.effect === "bash" ||
+  ability.effect === "bloom";
 
 /** Damage shares of Dagger line: the target, the enemy behind it, and the next one. */
 export const LINE_FALLOFF = [1, 0.5, 0.35] as const;
