@@ -34,6 +34,7 @@ Enemy targets use the seeded `Run.rng`, crits `Run.critRng` and Relic offers `Ru
 
 - Unit tests are `src/**/*.test.ts` (rules, progression, seeded balance simulations, storage, texts).
 - Browser tests in `tests/` drive the built app. The port derives from the checkout path (`E2E_PORT` overrides).
+- `playwright.config.ts` falls back to the preinstalled Chromium at `/opt/pw-browsers/chromium` only when the pinned Playwright's own browser is missing (cloud sessions). CI installs the pinned browser, so it never falls back.
 - Browser tests set English and mark the tutorial `skipped` through `localStorage`, and fix randomness with `window.__CATACOMB_SEED__`, `__CATACOMB_CRIT__` and `__CATACOMB_RELICS__`.
 - Pick targets with `[data-unit="id"] .unit-target`; wait for `previewDone(page)` before hovering; press the turn button through `getByTestId("end-turn")`, because its label changes.
 
