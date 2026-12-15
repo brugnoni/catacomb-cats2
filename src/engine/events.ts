@@ -51,6 +51,11 @@ const RATS: readonly EnemySpec[] = [
   ["Crypt rat", 43, 14, 10],
 ];
 
+const SLIMES: readonly EnemySpec[] = [
+  ["Moss slime", 53, 7, 10],
+  ["Moss slime", 53, 7, 10],
+];
+
 /** The Events of the Catacombs. Ids and choice ids never change; the texts are translated. */
 export const EVENTS: Record<string, GameEvent> = {
   saucer: {
@@ -130,6 +135,143 @@ export const EVENTS: Record<string, GameEvent> = {
         id: "curl",
         label: "Curl up and wait for it to tire",
         fixed: [{ kind: "heal", percent: 10 }],
+      },
+    ],
+  },
+  yarn: {
+    id: "yarn",
+    title: "A tangle of red yarn",
+    story:
+      "Red yarn spills from a crack in the wall, unravelling into the dark. Every whisker in the party twitches at once.",
+    choices: [
+      {
+        id: "pull",
+        label: "Pull the thread, gently",
+        roll: {
+          chance: 55,
+          win: [{ kind: "relic" }],
+          lose: [{ kind: "harm", percent: 15 }],
+        },
+      },
+      {
+        id: "bat",
+        label: "Bat it around until it gives",
+        fixed: [
+          { kind: "harm", percent: 10 },
+          { kind: "boon", mode: "offer" },
+        ],
+      },
+      {
+        id: "nap",
+        label: "Nap in the loops",
+        fixed: [{ kind: "heal", percent: 15 }],
+      },
+    ],
+  },
+  sunbeam: {
+    id: "sunbeam",
+    title: "A stray sunbeam",
+    story:
+      "One golden beam falls through a crack in the ceiling and lands on the cold floor. Dust motes dance in it, begging to be chased.",
+    choices: [
+      {
+        id: "bask",
+        label: "Bask in it, all together",
+        fixed: [{ kind: "heal", percent: 30 }],
+      },
+      {
+        id: "chase",
+        label: "Chase the dust motes",
+        roll: {
+          chance: 50,
+          win: [{ kind: "boon", mode: "grant" }],
+          lose: [{ kind: "harm", percent: 20 }],
+        },
+      },
+      { id: "shade", label: "Stay in the shadows", fixed: [] },
+    ],
+  },
+  bellmouse: {
+    id: "bellmouse",
+    title: "The bell-mouse",
+    story:
+      "A little mouse with a silver bell on its collar sits on a tomb, eating crumbs. It looks at you. It does not run.",
+    choices: [
+      {
+        id: "hunt",
+        label: "Pounce",
+        roll: {
+          chance: 50,
+          win: [{ kind: "relic" }],
+          lose: [{ kind: "fight", enemies: SLIMES }],
+        },
+      },
+      {
+        id: "befriend",
+        label: "Offer it a crumb of your own",
+        fixed: [{ kind: "boon", mode: "grant" }],
+      },
+      {
+        id: "shoo",
+        label: "Look away and let it go",
+        fixed: [{ kind: "heal", percent: 10 }],
+      },
+    ],
+  },
+  post: {
+    id: "post",
+    title: "The scratching post",
+    story:
+      "A tall, shredded post stands in the middle of the hall, lovingly clawed by a hundred ghosts. It smells of home.",
+    choices: [
+      {
+        id: "sharpen",
+        label: "Sharpen your claws",
+        fixed: [
+          { kind: "harm", percent: 10 },
+          { kind: "boon", mode: "offer" },
+        ],
+      },
+      {
+        id: "mark",
+        label: "Leave your mark, loudly",
+        roll: {
+          chance: 40,
+          win: [{ kind: "boon", mode: "grant" }],
+          lose: [{ kind: "curse", curse: "Hollow chill" }],
+        },
+      },
+      {
+        id: "stretch",
+        label: "Stretch and move on",
+        fixed: [{ kind: "heal", percent: 10 }],
+      },
+    ],
+  },
+  tomcat: {
+    id: "tomcat",
+    title: "The old tomcat",
+    story:
+      "A grey tomcat in a tiny crown sits on a crumbling throne. His left ear is missing and he is very proud of it. He says he has been waiting for you.",
+    choices: [
+      {
+        id: "bow",
+        label: "Bow low and bring tribute",
+        fixed: [{ kind: "harm", percent: 15 }, { kind: "relic" }],
+      },
+      {
+        id: "story",
+        label: "Sit and hear his old stories",
+        fixed: [{ kind: "heal", percent: 20 }],
+      },
+      {
+        id: "crown",
+        label: "Swipe the crown",
+        roll: {
+          chance: 40,
+          win: [{ kind: "relic" }],
+          lose: [{ kind: "curse", curse: "Restless paws" }],
+        },
       },
     ],
   },

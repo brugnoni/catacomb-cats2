@@ -131,6 +131,36 @@ export const UI: Record<string, string> = {
   "Hiss back": "Bufarle de vuelta",
   "Curl up and wait for it to tire":
     "Hacerse un ovillo y esperar a que se canse",
+  "A tangle of red yarn": "Un ovillo de lana roja",
+  "Red yarn spills from a crack in the wall, unravelling into the dark. Every whisker in the party twitches at once.":
+    "Lana roja se escurre de una grieta en la pared y se desenrolla hacia la oscuridad. Todos los bigotes del grupo se agitan a la vez.",
+  "Pull the thread, gently": "Tirar del hilo, con suavidad",
+  "Bat it around until it gives": "Manotearlo hasta que ceda",
+  "Nap in the loops": "Echarse una siesta entre las lazadas",
+  "A stray sunbeam": "Un rayo de sol perdido",
+  "One golden beam falls through a crack in the ceiling and lands on the cold floor. Dust motes dance in it, begging to be chased.":
+    "Un rayo dorado cae por una grieta del techo y se posa en el suelo frío. Motas de polvo bailan en él, pidiendo que las persigan.",
+  "Bask in it, all together": "Tumbarse al sol, todos juntos",
+  "Chase the dust motes": "Perseguir las motas de polvo",
+  "Stay in the shadows": "Quedarse en las sombras",
+  "The bell-mouse": "El ratón del cascabel",
+  "A little mouse with a silver bell on its collar sits on a tomb, eating crumbs. It looks at you. It does not run.":
+    "Un ratoncito con un cascabel de plata en el collar come migas sobre una tumba. Te mira. No huye.",
+  Pounce: "Saltarle encima",
+  "Offer it a crumb of your own": "Ofrecerle una miga propia",
+  "Look away and let it go": "Mirar a otro lado y dejarlo ir",
+  "The scratching post": "El rascador",
+  "A tall, shredded post stands in the middle of the hall, lovingly clawed by a hundred ghosts. It smells of home.":
+    "Un poste alto y deshilachado se alza en medio del salón, arañado con cariño por cien fantasmas. Huele a hogar.",
+  "Sharpen your claws": "Afilarse las garras",
+  "Leave your mark, loudly": "Dejar tu marca, a todo volumen",
+  "Stretch and move on": "Estirarse y seguir",
+  "The old tomcat": "El viejo gato",
+  "A grey tomcat in a tiny crown sits on a crumbling throne. His left ear is missing and he is very proud of it. He says he has been waiting for you.":
+    "Un gato gris con una coronita se sienta en un trono desmoronado. Le falta la oreja izquierda y está muy orgulloso. Dice que os esperaba.",
+  "Bow low and bring tribute": "Hacer una reverencia y traer tributo",
+  "Sit and hear his old stories": "Sentarse a oír sus viejas historias",
+  "Swipe the crown": "Birlarle la corona",
   Rest: "Descansar",
   Study: "Estudiar",
   Fallen: "Caído",
