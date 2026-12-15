@@ -132,3 +132,15 @@ describe.skipIf(!report || !process.env.SIM_CONFIGS)(
     });
   },
 );
+
+describe("casual bot with Gear and the Vendor", () => {
+  it("finishes Runs, visits Vendors and spends gold", () => {
+    const results = [1, 2, 3, 4, 5, 6].map((seed) =>
+      playRun(initialProgress(), ["miso", "luna", "clover"], seed, "casual"),
+    );
+    expect(results.every((r) => r.endRoom >= 0)).toBe(true);
+    expect(results.some((r) => r.vendorVisits > 0)).toBe(true);
+    expect(results.some((r) => r.goldSpent > 0)).toBe(true);
+    expect(results.some((r) => r.gearWorn > 0)).toBe(true);
+  });
+});

@@ -46,8 +46,8 @@ describe.skipIf(!outFile)("balance report (pnpm balance)", () => {
       "",
       "## Casual bot",
       "",
-      "| Difficulty | Win rate | Rounds Room 1 / 2 / boss | HP left after Rooms 1 / 2 | Weakest trio | Strongest trio |",
-      "| --- | --- | --- | --- | --- | --- |",
+      "| Difficulty | Win rate | Rounds Room 1 / 2 / boss | HP left after Rooms 1 / 2 | Gear worn | Vendor stops | Gold spent | Weakest trio | Strongest trio |",
+      "| --- | --- | --- | --- | --- | --- | --- | --- | --- |",
     ];
     const idle: string[] = [];
     for (const difficulty of DIFFICULTIES) {
@@ -63,7 +63,7 @@ describe.skipIf(!outFile)("balance report (pnpm balance)", () => {
           .map((x) => `${Math.round(x)}%`)
           .join(
             " / ",
-          )} | ${rates[0]![0]} ${pct(rates[0]![1])} | ${rates.at(-1)![0]} ${pct(rates.at(-1)![1])} |`,
+          )} | ${one(s.avgGearWorn)} | ${one(s.avgVendorVisits)} | ${one(s.avgGoldSpent)} | ${rates[0]![0]} ${pct(rates[0]![1])} | ${rates.at(-1)![0]} ${pct(rates.at(-1)![1])} |`,
       );
       const rate = idleRates(all);
       idle.push(
@@ -82,15 +82,15 @@ describe.skipIf(!outFile)("balance report (pnpm balance)", () => {
       "",
       "## Tryhard bot",
       "",
-      "| Difficulty | Win rate | Rounds Room 1 / 2 / boss |",
-      "| --- | --- | --- |",
+      "| Difficulty | Win rate | Rounds Room 1 / 2 / boss | Gear worn | Vendor stops | Gold spent |",
+      "| --- | --- | --- | --- | --- | --- |",
     );
     for (const difficulty of DIFFICULTIES) {
       const s = summarize(
         Object.values(play("tryhard", difficulty, tryhardSeeds)).flat(),
       );
       lines.push(
-        `| ${difficulty} | ${pct(s.winRate)} | ${s.roundsByRoom.map(one).join(" / ")} |`,
+        `| ${difficulty} | ${pct(s.winRate)} | ${s.roundsByRoom.map(one).join(" / ")} | ${one(s.avgGearWorn)} | ${one(s.avgVendorVisits)} | ${one(s.avgGoldSpent)} |`,
       );
     }
     writeFileSync(outFile!, lines.join("\n") + "\n");

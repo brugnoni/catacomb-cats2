@@ -65,6 +65,10 @@ export interface RunResult {
   flawlessFights: number;
   /** Events met, as "event:choice". */
   events: string[];
+  /** Gear worn when the Run ended, Vendor stops visited, and gold spent there. */
+  gearWorn: number;
+  vendorVisits: number;
+  goldSpent: number;
 }
 
 export const ALL_TEAMS: string[][] = CATS.flatMap((a, i) =>
@@ -354,19 +358,17 @@ export function nodeChoice(
   const stop = nodes.findIndex((n) => n.kind === "stop");
   if (route === "elite") return elite;
   if (route === "stop") return stop;
-  // Tryhard detours to a Vendor once it carries enough gold; casual meets one when hurt
-  // (its Elite rule comes first: with it taking every Vendor the casual win rate passes 98%).
+  // Each bot detours to a Vendor once it carries enough gold (casual 40, tryhard 60).
   const vendor = (nodes[stop] as { stop?: string }).stop === "vendor";
-  if (vendor && bot === "tryhard" && run.gold >= VENDOR_GOLD.tryhard)
-    return stop;
+  if (vendor && run.gold >= VENDOR_GOLD[bot]) return stop;
   const share = partyPercent(run) / 100;
   const healthy =
     bot === "casual" ? share > ELITE_HP.casual : share >= ELITE_HP.tryhard;
   return healthy ? elite : stop;
 }
 
-/** Gold the tryhard bot needs before it takes a Vendor stop. */
-const VENDOR_GOLD = { tryhard: 60 } as const;
+/** Gold each bot needs before it takes a Vendor stop. */
+const VENDOR_GOLD = { casual: 40, tryhard: 60 } as const;
 /** Party HP share below which a bot buys the heal at a Vendor. */
 const VENDOR_HEAL_BELOW = { casual: 0.5, tryhard: 0.8 } as const;
 const GEAR_RANK = { common: 0, rare: 1, mythic: 2 } as const;
@@ -456,6 +458,8 @@ export function playRun(
   let maxActionsInTurn = 0;
   let maxFightRounds = 0;
   let flawlessFights = 0;
+  let vendorVisits = 0;
+  let goldSpent = 0;
   const hpTotal = (r: Run) => r.party.reduce((s, u) => s + u.hp, 0);
   let fightStartHp = hpTotal(run);
   let lowestHp = fightStartHp;
@@ -473,7 +477,10 @@ export function playRun(
       continue;
     }
     if (run.status === "vendor") {
+      const gold = run.gold;
       run = shop(run, bot);
+      vendorVisits++;
+      goldSpent += gold - run.gold;
       continue;
     }
     if (run.status === "campfire") {
@@ -550,6 +557,9 @@ export function playRun(
     maxFightRounds,
     flawlessFights,
     events: run.tales,
+    gearWorn: Object.values(run.worn).flat().length,
+    vendorVisits,
+    goldSpent,
   };
 }
 
@@ -561,12 +571,28 @@ export function playerAfter(wins: number): Progress {
   };
 }
 
-/** Wears every Gear in the Run bag, filling the party's empty slots in order. */
+/**
+ * Wears every Gear in the Run bag, highest rarity first, on a Companion its hint names
+ * (any Companion with a free slot when none of them is in the party or all are full).
+ */
 function wearAll(run: Run): Run {
-  for (const id of run.gear)
-    for (const unit of run.party)
-      if (!Object.values(run.worn).flat().includes(id))
-        run = equipGear(run, unit.id, id);
+  const bag = [...run.gear]
+    .filter((id) => !Object.values(run.worn).flat().includes(id))
+    .sort((a, b) => GEAR_RANK[GEAR[b]!.rarity] - GEAR_RANK[GEAR[a]!.rarity]);
+  for (const id of bag) {
+    const hint = GEAR[id]!.suits;
+    const units = [
+      ...run.party.filter((u) => hint.includes(u.id)),
+      ...run.party.filter((u) => !hint.includes(u.id)),
+    ];
+    for (const unit of units) {
+      const next = equipGear(run, unit.id, id);
+      if (next !== run) {
+        run = next;
+        break;
+      }
+    }
+  }
   return run;
 }
 
@@ -613,6 +639,10 @@ export interface Summary {
   lostInRoom: number[];
   /** Share of each Companion's turns that used no skill (0-1), over the given runs. */
   idleRate: Record<string, number>;
+  /** Per Run: Gear worn at the end, Vendor stops visited, gold spent at Vendors. */
+  avgGearWorn: number;
+  avgVendorVisits: number;
+  avgGoldSpent: number;
 }
 export function summarize(results: RunResult[]): Summary {
   const n = results.length;
@@ -640,6 +670,9 @@ export function summarize(results: RunResult[]): Summary {
       (room) => results.filter((r) => !r.won && r.endRoom === room).length,
     ),
     idleRate: idleRates(results),
+    avgGearWorn: avg((r) => r.gearWorn),
+    avgVendorVisits: avg((r) => r.vendorVisits),
+    avgGoldSpent: avg((r) => r.goldSpent),
   };
 }
 
