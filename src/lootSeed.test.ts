@@ -126,9 +126,13 @@ describe("saved loot seeds", () => {
     expect(parseProgress(JSON.stringify(held))).toEqual(held);
     for (const bad of [-1, 1.5, 2 ** 32, "7", null] as unknown as number[]) {
       const read = parseProgress(
-        JSON.stringify({ ...held, gold: 555, lootSeeds: { [first]: bad } }),
+        JSON.stringify({
+          ...held,
+          fishbones: 555,
+          lootSeeds: { [first]: bad },
+        }),
       );
-      expect(read.gold).toBe(555);
+      expect(read.fishbones).toBe(555);
       expect(read.lootSeeds).toBeUndefined();
     }
     for (const lootSeeds of [{ nowhere: 3 }, [3], "x"])

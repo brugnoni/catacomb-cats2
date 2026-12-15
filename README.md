@@ -11,13 +11,13 @@ If dependencies are already installed, you can also start the game with `npm run
 
 Installing dependencies and running the full quality gate still require the pinned pnpm version from package.json. Do not run npm install or create a second lockfile.
 
-Progress is stored only in this browser. Closing a dungeon loses that run. Banked gold and Trinkets remain after defeat, and a defeat also pays 25% of the Room gold of the cleared Rooms. No cloud backup.
+Progress is stored only in this browser. Closing a dungeon loses that run. Banked Fishbones and Trinkets remain after defeat, and a defeat also pays 25% of the Room Fishbones of the cleared Rooms. No cloud backup.
 
 ## First expedition
 
 Select three of five cats. Equipment has one slot per cat; assigning an owned item moves it from its previous owner. Choose Empty slot to remove it. There are four Trinkets, each changing a rule: Thorn ring, Pocket lantern, Snack bag and Brave bell.
 
-Every cat has a basic attack and a pool of skills: two are free, the others cost 120 gold, and you equip two per cat before a Run. Nothing is trained or levelled: there are no stat ranks, Hearth blessing, mastery or XP, and a cat's numbers are its base values plus the rule its Trinket changes.
+Every cat has a basic attack and a pool of skills: two are free, the others cost 120 Fishbones, and you equip two per cat before a Run. Nothing is trained or levelled: there are no stat ranks, Hearth blessing, mastery or XP, and a cat's numbers are its base values plus the rule its Trinket changes.
 
 Each round uses a global initiative queue. Each Companion gets 3 energy when its own turn begins and loses what it leaves unspent when the turn ends. Each 1-energy skill is limited to three uses per turn; each 2-energy skill to two. Some skills impose tighter per-turn or per-room limits. Guard and Inspired cannot be stacked. Full-duration effects reject duplicate player casts without spending energy or uses; once their duration drops they can be refreshed. A refresh sets both the duration and the new cast’s amount, minus any curse on the receiver. Inspired boosts damage, healing and Guard, but not energy, taunt or another blessing. Status values and remaining turns are visible in combat.
 

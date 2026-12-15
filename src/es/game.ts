@@ -270,8 +270,8 @@ export const GAME: Record<string, string> = {
   "Thick fur": "Pelaje denso",
   // Engine log lines
   "The descent begins.": "El descenso comienza.",
-  "Room rewards: +{1} gold. Spoils are banked when the boss is defeated.":
-    "Recompensas de sala: +{1} de oro. El botín se guarda al derrotar al jefe.",
+  "Room rewards: +{1} Fishbones. Spoils are banked when the boss is defeated.":
+    "Recompensas de sala: +{1} raspas. El botín se guarda al derrotar al jefe.",
   "You take the normal path.": "Tomas el camino normal.",
   "You take the dangerous path.": "Tomas el camino peligroso.",
   "You take the Elite node.": "Tomas el nodo Élite.",

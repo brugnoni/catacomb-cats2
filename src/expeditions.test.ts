@@ -57,11 +57,11 @@ describe("victories per Expedition", () => {
   it("ignores Expedition ids from a newer build instead of resetting", () => {
     const newer = {
       ...initialProgress(),
-      gold: 77,
+      fishbones: 77,
       expeditionWins: { catacombs: 2, future: 9 },
     };
     const loaded = parseProgress(JSON.stringify(newer));
-    expect(loaded.gold).toBe(77);
+    expect(loaded.fishbones).toBe(77);
     expect(loaded.expeditionWins).toEqual({ catacombs: 2 });
   });
 
@@ -95,7 +95,7 @@ describe("unlock rule", () => {
 describe("base enemies", () => {
   const owned: Progress = {
     ...initialProgress(),
-    gold: 100000,
+    fishbones: 100000,
     expeditionWins: { catacombs: 30 },
   };
   const rooms = (progress: Progress) => {
@@ -165,10 +165,10 @@ describe("later Expeditions", () => {
       currentUnit(run)!.energy = 6;
       return act(run, "strike", "e0");
     };
-    expect(loot("catacombs").gold).toBe(roomReward(0).gold);
-    expect(loot("warrens").gold).toBe(roomReward(0, "warrens").gold);
-    expect(loot("vault").gold).toBe(roomReward(0, "vault").gold);
-    expect(roomReward(0, "vault").gold).toBe(80);
+    expect(loot("catacombs").fishbones).toBe(roomReward(0).fishbones);
+    expect(loot("warrens").fishbones).toBe(roomReward(0, "warrens").fishbones);
+    expect(loot("vault").fishbones).toBe(roomReward(0, "vault").fishbones);
+    expect(roomReward(0, "vault").fishbones).toBe(80);
   });
 });
 

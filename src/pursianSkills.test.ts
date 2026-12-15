@@ -13,7 +13,10 @@ import {
 
 const owned = equipSkill(
   equipSkill(
-    buySkill(buySkill({ ...initialProgress(), gold: 240 }, "finish"), "smoke"),
+    buySkill(
+      buySkill({ ...initialProgress(), fishbones: 240 }, "finish"),
+      "smoke",
+    ),
     "pip",
     "finish",
     "line",
@@ -34,7 +37,7 @@ function pursian(): Run {
 describe("Pursian: Finisher", () => {
   it("is for sale at the usual price", () => {
     expect(owned.boughtSkills).toEqual(["finish", "smoke"]);
-    expect(owned.gold).toBe(0);
+    expect(owned.fishbones).toBe(0);
   });
   it("is refused at 40% HP or more, without spending anything", () => {
     const r = pursian();

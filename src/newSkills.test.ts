@@ -36,7 +36,7 @@ describe("pools of Miso and Mei", () => {
     }
   });
   it("can be bought and equipped at camp", () => {
-    let p = { ...initialProgress(), gold: 500 };
+    let p = { ...initialProgress(), fishbones: 500 };
     p = buySkill(buySkill(p, "bash"), "bloom");
     p = equipSkill(p, "miso", "bash", "guard");
     p = equipSkill(p, "clover", "bloom", "heal");

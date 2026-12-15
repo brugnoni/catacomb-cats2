@@ -7,6 +7,7 @@ export type Outcome =
   | { kind: "harm"; percent: number }
   | { kind: "boon"; mode: "offer" | "grant" }
   | { kind: "relic" }
+  | { kind: "fishbones"; amount: number }
   | { kind: "curse"; curse: string }
   | { kind: "fight"; enemies: readonly EnemySpec[] };
 
@@ -283,6 +284,7 @@ const WORTH: Record<Outcome["kind"], number> = {
   harm: 0,
   boon: 25,
   relic: 30,
+  fishbones: 10,
   curse: -25,
   fight: -15,
 };
@@ -331,6 +333,12 @@ export function applyOutcomes(
       for (const c of run.party)
         if (c.hp > 0)
           c.hp = Math.max(1, c.hp - Math.ceil((c.maxHp * o.percent) / 100));
+      applied.push(o);
+    } else if (o.kind === "fishbones") {
+      // Never negative: an Event only gives, and what it gives is kept on defeat.
+      const amount = Math.max(0, Math.floor(o.amount));
+      run.fishbones += amount;
+      run.keptFishbones += amount;
       applied.push(o);
     } else if (o.kind === "curse") {
       run.curses.push(o.curse);

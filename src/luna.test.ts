@@ -11,7 +11,7 @@ import {
   currentUnit,
 } from "./game";
 
-const gold = (n: number) => ({ ...initialProgress(), gold: n });
+const fishbones = (n: number) => ({ ...initialProgress(), fishbones: n });
 /** Luna carrying the given pair, both bought skills owned. */
 const lunaRun = (pair: string[]) =>
   createRun(
@@ -43,7 +43,7 @@ describe("Luna's skills", () => {
       "mirage",
     ]);
     for (const id of ["surge", "mark"])
-      expect(buySkill(gold(240), id).boughtSkills).toEqual([id]);
+      expect(buySkill(fishbones(240), id).boughtSkills).toEqual([id]);
   });
 
   describe("Mirage", () => {

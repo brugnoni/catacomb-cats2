@@ -47,15 +47,15 @@ export const TUTORIAL_STEPS: TutorialStep[] = [
     id: "loadout",
     phase: "lobby",
     spot: ".skill-pool",
-    title: "Skills and gold",
-    body: "Every cat always carries its basic attack, the first skill. It also equips 2 more skills from its skill pool: buy new ones with gold and equip them in place of another. You earn gold by clearing rooms. It is banked in full when you beat the boss; a defeat pays only a small share.",
+    title: "Skills and Fishbones",
+    body: "Every cat always carries its basic attack, the first skill. It also equips 2 more skills from its skill pool: buy new ones with Fishbones and equip them in place of another. You earn Fishbones by clearing rooms. It is banked in full when you beat the boss; a defeat pays only a small share.",
   },
   {
     id: "difficulty",
     phase: "lobby",
     spot: ".difficulty-pick",
     title: "Difficulty",
-    body: "Choose the difficulty before you enter: Normal, Hard and Nightmare. Only Normal is open at first; winning on one opens the next. Harder difficulties bring tougher enemies and pay more gold.",
+    body: "Choose the difficulty before you enter: Normal, Hard and Nightmare. Only Normal is open at first; winning on one opens the next. Harder difficulties bring tougher enemies and pay more Fishbones.",
   },
   {
     id: "paths",
@@ -129,7 +129,7 @@ export const TUTORIAL_STEPS: TutorialStep[] = [
     phase: "battle",
     spot: ".result",
     title: "Loot and what comes next",
-    body: "Clearing a room gives gold, banked in full only when the boss falls; a defeat pays a small share of the gold. Practice rewards are not kept. You can open this tutorial again any time from the Tutorial button.",
+    body: "Clearing a room gives Fishbones, banked in full only when the boss falls; a defeat pays a small share of the Fishbones. Practice rewards are not kept. You can open this tutorial again any time from the Tutorial button.",
     next: "finish",
   },
 ];

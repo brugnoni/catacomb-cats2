@@ -79,12 +79,12 @@ describe("saved progress", () => {
       SAVE_KEY,
       JSON.stringify({
         ...initialProgress(),
-        gold: 77,
+        fishbones: 77,
         expeditionWins: { catacombs: 2 },
       }),
     );
     expect(loadProgress()).toMatchObject({
-      gold: 77,
+      fishbones: 77,
       expeditionWins: { catacombs: 2 },
     });
   });
@@ -120,9 +120,9 @@ describe("save file", () => {
       ).toBeNull();
   });
   it("round-trips progress and rejects anything invalid", () => {
-    const progress = { ...initialProgress(), gold: 99 };
+    const progress = { ...initialProgress(), fishbones: 99 };
     expect(importSave(exportSave(progress))?.progress).toMatchObject({
-      gold: 99,
+      fishbones: 99,
     });
     expect(importSave("nonsense")).toBeNull();
     expect(importSave('{"version":2}')).toBeNull();
@@ -224,14 +224,36 @@ describe("run record", () => {
       inventory: ["Snack bag"],
     });
     expect(importSave(v2)?.progress).toMatchObject({
-      version: 4,
-      gold: 7,
+      version: 5,
+      fishbones: 7,
       unlockedGear: ["Snack bag"],
     });
-    expect(initialProgress().version).toBe(4);
+    expect(initialProgress().version).toBe(5);
     expect(
-      importSave(JSON.stringify({ ...initialProgress(), version: 5 })),
+      importSave(JSON.stringify({ ...initialProgress(), version: 6 })),
     ).toBeNull();
+  });
+  it("migrates version 4 gold to Fishbones one for one", () => {
+    const rest: Partial<Progress> = initialProgress();
+    delete rest.fishbones;
+    const v4 = JSON.stringify({ ...rest, version: 4, gold: 321 });
+    const p = importSave(v4)?.progress;
+    expect(p?.version).toBe(5);
+    expect(p?.fishbones).toBe(321);
+    expect(p).not.toHaveProperty("gold");
+    // A version 5 save reads back as it is, and a version 4 one without gold is refused.
+    expect(
+      importSave(JSON.stringify({ ...initialProgress(), fishbones: 9 }))
+        ?.progress.fishbones,
+    ).toBe(9);
+    expect(importSave(JSON.stringify({ ...rest, version: 4 }))).toBeNull();
+  });
+  it("reads run records written before Fishbones", () => {
+    const old = { ...record } as Record<string, unknown>;
+    delete old.difficulty;
+    expect(
+      importSave(JSON.stringify({ ...initialProgress(), runs: [old] }))?.runs,
+    ).toEqual([old]);
   });
   it("travels with the save file", () => {
     recordRun(run);

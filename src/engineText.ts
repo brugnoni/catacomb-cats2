@@ -9,8 +9,8 @@ import type { Translate } from "./i18n";
 export const RULES: [RegExp, string][] = [
   [/^The descent begins\.$/, "The descent begins."],
   [
-    /^Room rewards: \+(\d+) gold\. Spoils are banked when the boss is defeated\.$/,
-    "Room rewards: +{1} gold. Spoils are banked when the boss is defeated.",
+    /^Room rewards: \+(\d+) Fishbones\. Spoils are banked when the boss is defeated\.$/,
+    "Room rewards: +{1} Fishbones. Spoils are banked when the boss is defeated.",
   ],
   [/^Relic chosen: (.+)\.$/, "Relic chosen: {1}."],
   [/^Boon chosen: (.+)\.$/, "Boon chosen: {1}."],

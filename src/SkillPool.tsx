@@ -14,7 +14,7 @@ import {
   type Progress,
 } from "./game";
 
-/** The camp's skill pool: what each Companion carries, and what gold unlocks. */
+/** The camp's skill pool: what each Companion carries, and what Fishbones unlocks. */
 export function SkillPool({
   progress,
   onStore,
@@ -61,7 +61,7 @@ export function SkillPool({
       >
         {cat.abilities.map((ability, i) => {
           const owned = i === 0 || ownsSkill(progress, cat, ability.id);
-          const missing = SKILL_PRICE - progress.gold;
+          const missing = SKILL_PRICE - progress.fishbones;
           return (
             <li className="ability-card" key={ability.id}>
               <AbilityHead ability={ability} power={ability.power} />
@@ -78,14 +78,14 @@ export function SkillPool({
                     ? t("Equipped")
                     : owned
                       ? t("Owned")
-                      : t("Locked · {n} gold", { n: SKILL_PRICE })}
+                      : t("Locked · {n} Fishbones", { n: SKILL_PRICE })}
               </strong>
               {i > 0 && !owned && (
                 <>
                   <button
                     disabled={missing > 0}
                     aria-describedby={`need-${ability.id}`}
-                    aria-label={t("Buy {skill} for {n} gold", {
+                    aria-label={t("Buy {skill} for {n} Fishbones", {
                       skill: t(ability.name),
                       n: SKILL_PRICE,
                     })}
@@ -96,11 +96,11 @@ export function SkillPool({
                       );
                     }}
                   >
-                    {t("Buy for {n} gold", { n: SKILL_PRICE })}
+                    {t("Buy for {n} Fishbones", { n: SKILL_PRICE })}
                   </button>
                   {missing > 0 && (
                     <small id={`need-${ability.id}`}>
-                      {t("{n} more gold needed", { n: missing })}
+                      {t("{n} more Fishbones needed", { n: missing })}
                     </small>
                   )}
                 </>

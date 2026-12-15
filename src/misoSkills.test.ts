@@ -13,7 +13,7 @@ import { wearing } from "./gearTestHelpers";
 
 /** Miso carrying Shield wall and Counter stance, holding the given Relics. */
 const wallRun = (relics: string[] = [], item = "") => {
-  let p = { ...initialProgress(), gold: 500 };
+  let p = { ...initialProgress(), fishbones: 500 };
   p = buySkill(buySkill(p, "wall"), "counter");
   p = { ...p, skills: { miso: ["wall", "counter"] } };
   let run = createRun(p, ["miso", "luna", "pip"], 1, {
@@ -38,7 +38,7 @@ describe("Stone den", () => {
 
 describe("Miso: Shield wall and Counter stance", () => {
   it("are bought skills of Miso's pool", () => {
-    const p = { ...initialProgress(), gold: 500 };
+    const p = { ...initialProgress(), fishbones: 500 };
     expect(buySkill(p, "wall").boughtSkills).toEqual(["wall"]);
     expect(buySkill(p, "counter").boughtSkills).toEqual(["counter"]);
   });

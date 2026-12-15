@@ -25,14 +25,14 @@ _Retired in milestone M2: the Run map and the Elite node replaced it._ It was th
 _Avoid_: Route, branch
 
 **Difficulty**:
-Normal, Hard or Nightmare, chosen in the camp before a Run; winning one opens the next. Higher ones change enemy teams and patterns, not only numbers, and multiply each Room's gold (x1, x1.25, x1.5), never the path bonus.
+Normal, Hard or Nightmare, chosen in the camp before a Run; winning one opens the next. Higher ones change enemy teams and patterns, not only numbers, and multiply each Room's Fishbones (x1, x1.25, x1.5), never the path bonus.
 _Avoid_: Difficulty level, tier, mode, Ascension, Threat
 
 **Basic attack**:
 The one fixed skill of a Companion (Claw strike, Valiant slash...), always carried into a Run.
 
 **Skill pool**:
-The skills of a Companion besides its basic attack. Two are free; the others are bought with gold in the camp. The player equips two of them, and only those appear in a Run.
+The skills of a Companion besides its basic attack. Two are free; the others are bought with Fishbones in the camp. The player equips two of them, and only those appear in a Run.
 _Avoid_: Loadout, spellbook
 
 **Blessing**:

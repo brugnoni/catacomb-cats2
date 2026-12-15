@@ -72,7 +72,7 @@ export function CompanionSheet() {
                       ? t("Basic attack: always carried")
                       : cat.free.includes(ability.id)
                         ? t("Free")
-                        : t("Locked · {n} gold", { n: SKILL_PRICE })}
+                        : t("Locked · {n} Fishbones", { n: SKILL_PRICE })}
                   </strong>
                 </li>
               ))}

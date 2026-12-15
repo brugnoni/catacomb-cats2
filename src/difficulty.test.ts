@@ -18,6 +18,7 @@ import {
   type Run,
   currentUnit,
 } from "./game";
+import { applyOutcomes } from "./engine/events";
 
 /** Rests at a Campfire and walks past an Event so the tests that follow fights see the Room's combat. */
 const camp = (run: Run): Run => {
@@ -107,32 +108,32 @@ describe("choosing a difficulty", () => {
     const old: Partial<Progress> = unlocked(1);
     delete old.unlockedDifficulty;
     expect(parseProgress(JSON.stringify(old)).unlockedDifficulty).toBe(0);
-    const bad = { ...unlocked(1), unlockedDifficulty: 7, gold: 9 };
+    const bad = { ...unlocked(1), unlockedDifficulty: 7, fishbones: 9 };
     const read = parseProgress(JSON.stringify(bad));
     expect(read.unlockedDifficulty).toBe(0);
-    expect(read.gold).toBe(9);
+    expect(read.fishbones).toBe(9);
   });
 });
 
-describe("gold by difficulty", () => {
+describe("Fishbones by difficulty", () => {
   const roomGold = (d: Level) => {
     let run = createRun(unlocked(2), party, 1, { difficulty: d });
-    const gold: number[] = [];
+    const gains: number[] = [];
     for (let i = 0; i < 3; i++) {
       if (i) run = nextRoom(run);
-      const before = run.gold;
+      const before = run.fishbones;
       run = clearRoom(run);
-      gold.push(run.gold - before);
+      gains.push(run.fishbones - before);
     }
-    return gold;
+    return gains;
   };
-  it("multiplies each Room's gold and rounds down", () => {
+  it("multiplies each Room's Fishbones and rounds down", () => {
     expect(roomGold("normal")).toEqual([40, 60, 80]);
     expect(roomGold("hard")).toEqual([50, 75, 100]);
     expect(roomGold("nightmare")).toEqual([60, 90, 120]);
   });
 
-  it("a defeat pays 25% of the multiplied gold of the cleared Rooms", () => {
+  it("a defeat pays 25% of the multiplied Fishbones of the cleared Rooms", () => {
     const lost = (d: Level, r: number) =>
       runPayout({
         ...createRun(unlocked(2), party, 1, { difficulty: d }),
@@ -144,14 +145,46 @@ describe("gold by difficulty", () => {
     expect([0, 1, 2].map((r) => lost("nightmare", r))).toEqual([0, 15, 37]);
   });
 
-  it("an Elite pays the same multiplied gold as a stop", () => {
-    const gold = (elite: boolean) => {
+  it("an Elite pays its Room plus 10 Fishbones, kept on defeat", () => {
+    const fishbones = (elite: boolean) => {
       const run = room("hard", 0, elite);
-      const before = run.gold;
-      return clearRoom(run).gold - before;
+      const before = run.fishbones;
+      return clearRoom(run).fishbones - before;
     };
-    expect(gold(true)).toBe(50);
-    expect(gold(false)).toBe(50);
+    expect(fishbones(true)).toBe(60);
+    expect(fishbones(false)).toBe(50);
+  });
+
+  it("pays the Elite bonus on victory and keeps it on defeat, claimed once", () => {
+    let run = room("normal", 0, true);
+    run = nextRoom(clearRoom(run));
+    expect(run.fishbones).toBe(50);
+    const lostRun = { ...run, status: "defeat" } as Run;
+    // Room 1 cleared: 25% of 40, plus the Elite's 10.
+    expect(runPayout(lostRun)).toBe(20);
+    const first = claimRewards(initialProgress(), lostRun);
+    expect(first.fishbones).toBe(initialProgress().fishbones + 20);
+    expect(claimRewards(first, lostRun)).toBe(first);
+    const won = { ...run, status: "victory" } as Run;
+    expect(runPayout(won)).toBe(50);
+    expect(runPayout({ ...run, status: "map" } as Run)).toBe(0);
+  });
+
+  it("a Stop pays no Elite bonus and an Elite defeat is not paid for the lost Room", () => {
+    const run = room("normal", 0, false);
+    expect(clearRoom(run).keptFishbones).toBe(0);
+    const lostElite = { ...room("normal", 0, true), status: "defeat" } as Run;
+    expect(runPayout(lostElite)).toBe(0);
+  });
+
+  it("Event Fishbones are kept on defeat and never negative", () => {
+    const run = createRun(initialProgress(), party, 1);
+    applyOutcomes(run, [{ kind: "fishbones", amount: 15 }], () => undefined);
+    expect(run.fishbones).toBe(15);
+    expect(run.keptFishbones).toBe(15);
+    applyOutcomes(run, [{ kind: "fishbones", amount: -5 }], () => undefined);
+    expect(run.fishbones).toBe(15);
+    expect(runPayout({ ...run, status: "defeat" } as Run)).toBe(15);
   });
 });
 

@@ -1,31 +1,32 @@
-import { DEFEAT_GOLD_PCT, EXPEDITIONS, roomReward } from "../expeditions";
+import { DEFEAT_FISHBONES_PCT, EXPEDITIONS, roomReward } from "../expeditions";
 import { DIFFICULTIES } from "../progression";
 import { type Progress, type Run } from "./model";
 import { GEAR_IDS, SKINS, initialProgress } from "./data";
 import { readSkills } from "./skills";
 
 /**
- * Gold a finished Run pays: all it carries on victory, a share of the cleared
- * Rooms' gold (not of drops) on defeat, nothing while unfinished.
+ * Fishbones a finished Run pays: all it carries on victory, a share of the cleared
+ * Rooms' Fishbones (not of drops) on defeat, nothing while unfinished.
  */
 export function runPayout(run: Run): number {
-  if (run.status === "victory") return run.gold;
+  if (run.status === "victory") return run.fishbones;
   if (run.status !== "defeat") return 0;
   // On defeat, run.room is the Room that was lost, so those before it were cleared.
   let cleared = 0;
   for (let room = 0; room < run.room; room++)
-    cleared += roomReward(room, run.expedition, run.difficulty).gold;
-  return Math.floor((cleared * DEFEAT_GOLD_PCT) / 100);
+    cleared += roomReward(room, run.expedition, run.difficulty).fishbones;
+  return Math.floor((cleared * DEFEAT_FISHBONES_PCT) / 100) + run.keptFishbones;
 }
 
 export function claimRewards(progress: Progress, run: Run): Progress {
-  const gold = runPayout(run);
+  const fishbones = runPayout(run);
   const won = run.status === "victory";
-  if ((!won && !gold) || progress.claimedRuns.includes(run.id)) return progress;
+  if ((!won && !fishbones) || progress.claimedRuns.includes(run.id))
+    return progress;
   const claimed = {
     ...progress,
     claimedRuns: [...progress.claimedRuns, run.id].slice(-100),
-    gold: progress.gold + gold,
+    fishbones: progress.fishbones + fishbones,
   };
   if (!won) return claimed;
   return {
@@ -85,12 +86,12 @@ function readLootSeeds(raw: unknown): Pick<Progress, "lootSeeds"> {
 export const LAMP_BOOST_MAX = 5;
 const LAMP_BOOST = 1000;
 
-/** Burrow lantern easter egg: a testing shortcut worth up to 5000 gold in total. */
+/** Burrow lantern easter egg: a testing shortcut worth up to 5000 Fishbones in total. */
 export function lampBoost(progress: Progress): Progress {
   if (progress.lampBoosts >= LAMP_BOOST_MAX) return progress;
   return {
     ...progress,
-    gold: progress.gold + LAMP_BOOST,
+    fishbones: progress.fishbones + LAMP_BOOST,
     lampBoosts: progress.lampBoosts + 1,
   };
 }
@@ -113,21 +114,23 @@ export function readProgress(raw: string | null): Progress | null {
   try {
     const parsed: unknown = JSON.parse(raw ?? "null");
     if (!parsed || typeof parsed !== "object") return null;
-    const x = parsed as Progress & { inventory?: string[] };
+    const x = parsed as Progress & { inventory?: string[]; gold?: number };
+    // Version 5 renamed the permanent gold to Fishbones, one for one.
+    const fishbones = (x.version as number) < 5 ? x.gold : x.fishbones;
     // Version 4 replaced Trinkets with Gear: the ones owned are unlocked, who wore what is dropped.
-    const owned = (x.version as number) === 4 ? x.unlockedGear : x.inventory;
+    const owned = (x.version as number) >= 4 ? x.unlockedGear : x.inventory;
     const num = (n: unknown) =>
       typeof n === "number" &&
       Number.isSafeInteger(n) &&
       n >= 0 &&
       n <= 1000000;
     if (
-      // Older saves migrate (see below) and are rewritten as 4.
-      ![2, 3, 4].includes(x.version as number) ||
+      // Older saves migrate (see below) and are rewritten as 5.
+      ![2, 3, 4, 5].includes(x.version as number) ||
       !Array.isArray(x.claimedRuns) ||
       x.claimedRuns.length > 100 ||
       x.claimedRuns.some((id) => typeof id !== "string" || id.length > 100) ||
-      !num(x.gold) ||
+      !num(fishbones) ||
       !Array.isArray(owned) ||
       owned.some((i) => !GEAR_IDS.includes(i)) ||
       !x.expeditionWins ||
@@ -141,8 +144,8 @@ export function readProgress(raw: string | null): Progress | null {
     )
       return null;
     return {
-      version: 4,
-      gold: x.gold,
+      version: 5,
+      fishbones: fishbones as number,
       unlockedGear: [...new Set(owned)],
       claimedRuns: [...x.claimedRuns],
       expeditionWins: Object.fromEntries(

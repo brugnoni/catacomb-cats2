@@ -6,13 +6,17 @@ import {
   ROOM_HEAL,
 } from "./progression";
 import {
-  DIFFICULTY_GOLD,
+  DIFFICULTY_FISHBONES,
   ENEMY_TRAITS,
   RAISE_HP,
   SKILL_PRICE,
   GEAR_SLOTS,
 } from "./game";
-import { DEFEAT_GOLD_PCT, EXPEDITION_REWARD, roomReward } from "./expeditions";
+import {
+  DEFEAT_FISHBONES_PCT,
+  EXPEDITION_REWARD,
+  roomReward,
+} from "./expeditions";
 
 const NIGHTMARE_PHASE_PCT = Math.round(
   ENEMY_TRAITS["The Hollow King"]!.nightmarePhaseAt! * 100,
@@ -84,7 +88,7 @@ export function buildEntries(t: Translate): [string, string][] {
     [
       t("How do I choose a companion's skills?"),
       t(
-        "Every companion has a basic attack that is always carried and a pool of skills. Two of the pool are free and the rest cost {price} gold each in the camp. Before a Run, pick two skills per companion: choose an owned skill and the one it replaces. Only the basic attack and the two equipped skills appear in the Run. Your choices are saved.",
+        "Every companion has a basic attack that is always carried and a pool of skills. Two of the pool are free and the rest cost {price} Fishbones each in the camp. Before a Run, pick two skills per companion: choose an owned skill and the one it replaces. Only the basic attack and the two equipped skills appear in the Run. Your choices are saved.",
         { price: SKILL_PRICE },
       ),
     ],
@@ -103,12 +107,12 @@ export function buildEntries(t: Translate): [string, string][] {
     [
       t("How do the difficulties work?"),
       t(
-        "Before a run you choose Normal, Hard or Nightmare. Only Normal is open at first; winning a run on one difficulty opens the next. Normal uses the base enemies. Hard also swaps in compositions that combine, such as a Grave charger beside a Bone caller, and its support enemies act more often. Nightmare is Hard plus one more enemy in the first and second rooms, and The Hollow King changes phase at {pct}% HP. The gold of every room is multiplied: x{hard} on Hard and x{nightmare} on Nightmare, rounded down. A defeat pays {share}% of the multiplied gold of the rooms you cleared. The camp shows each difficulty's multiplier, and the local run record keeps the difficulty, skills, route and rounds of every run.",
+        "Before a run you choose Normal, Hard or Nightmare. Only Normal is open at first; winning a run on one difficulty opens the next. Normal uses the base enemies. Hard also swaps in compositions that combine, such as a Grave charger beside a Bone caller, and its support enemies act more often. Nightmare is Hard plus one more enemy in the first and second rooms, and The Hollow King changes phase at {pct}% HP. The Fishbones of every room is multiplied: x{hard} on Hard and x{nightmare} on Nightmare, rounded down. A defeat pays {share}% of the multiplied Fishbones of the rooms you cleared. The camp shows each difficulty's multiplier, and the local run record keeps the difficulty, skills, route and rounds of every run.",
         {
           pct: NIGHTMARE_PHASE_PCT,
-          hard: DIFFICULTY_GOLD.hard,
-          nightmare: DIFFICULTY_GOLD.nightmare,
-          share: DEFEAT_GOLD_PCT,
+          hard: DIFFICULTY_FISHBONES.hard,
+          nightmare: DIFFICULTY_FISHBONES.nightmare,
+          share: DEFEAT_FISHBONES_PCT,
         },
       ),
     ],
@@ -122,13 +126,13 @@ export function buildEntries(t: Translate): [string, string][] {
     [
       t("When do I receive loot, and what applies after a room?"),
       t(
-        "Room rewards are provisional, carried loot. Clearing a room DOES NOT add its gold to your permanent lobby inventory. Room 1 adds {g1} gold, room 2 adds {g2} gold, and the boss adds {g3} gold to the expedition's carried total. To keep the loot, defeat the final boss: the full {gt} gold is banked the moment it falls. A defeat pays only {share}% of the room gold of the rooms you cleared, rounded down. Retreat or reloading during a run pays nothing; previously banked progress is preserved. Separately, clearing either of the first two rooms immediately restores {pct}% of maximum HP (at least {flat}) to each surviving cat, revives fallen cats at 25% maximum HP (rounded up, minimum 1 HP) and grants +1 damage to all cat attacks for the rest of the run, stacking to +2 after room 2. Defeating the final boss fully heals and revives the whole party.",
+        "Room rewards are provisional, carried loot. Clearing a room DOES NOT add its Fishbones to your permanent lobby inventory. Room 1 adds {g1} Fishbones, room 2 adds {g2} Fishbones, and the boss adds {g3} Fishbones to the expedition's carried total. To keep the loot, defeat the final boss: the full {gt} Fishbones is banked the moment it falls. A defeat pays only {share}% of the room Fishbones of the rooms you cleared, rounded down. Retreat or reloading during a run pays nothing; previously banked progress is preserved. Separately, clearing either of the first two rooms immediately restores {pct}% of maximum HP (at least {flat}) to each surviving cat, revives fallen cats at 25% maximum HP (rounded up, minimum 1 HP) and grants +1 damage to all cat attacks for the rest of the run, stacking to +2 after room 2. Defeating the final boss fully heals and revives the whole party.",
         {
-          g1: roomReward(0).gold,
-          g2: roomReward(1).gold,
-          g3: roomReward(2).gold,
-          gt: EXPEDITION_REWARD.gold,
-          share: DEFEAT_GOLD_PCT,
+          g1: roomReward(0).fishbones,
+          g2: roomReward(1).fishbones,
+          g3: roomReward(2).fishbones,
+          gt: EXPEDITION_REWARD.fishbones,
+          share: DEFEAT_FISHBONES_PCT,
           pct: ROOM_HEAL.percent,
           flat: ROOM_HEAL.flat,
         },

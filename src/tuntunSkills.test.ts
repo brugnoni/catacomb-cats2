@@ -15,7 +15,10 @@ import {
 
 const owned = equipSkill(
   equipSkill(
-    buySkill(buySkill({ ...initialProgress(), gold: 240 }, "scorch"), "roar"),
+    buySkill(
+      buySkill({ ...initialProgress(), fishbones: 240 }, "scorch"),
+      "roar",
+    ),
     "ember",
     "scorch",
     "slam",
@@ -63,7 +66,7 @@ describe("Tuntun's bought skills", () => {
       "scorch",
       "roar",
     ]);
-    const poor = { ...initialProgress(), gold: 119 };
+    const poor = { ...initialProgress(), fishbones: 119 };
     expect(buySkill(poor, "scorch")).toBe(poor);
   });
 });
@@ -93,7 +96,7 @@ describe("Scorch", () => {
     r = nextOwnTurn(r);
     expect(r.enemies[0]!.hp).toBe(0);
     expect(r.status).toBe("reward");
-    expect(r.gold).toBeGreaterThan(0);
+    expect(r.fishbones).toBeGreaterThan(0);
   });
 });
 

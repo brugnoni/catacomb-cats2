@@ -1,7 +1,7 @@
 import { useT } from "./i18n";
 import {
   DIFFICULTIES,
-  DIFFICULTY_GOLD,
+  DIFFICULTY_FISHBONES,
   ENEMY_TRAITS,
   type Difficulty,
   type Progress,
@@ -55,7 +55,7 @@ export function DifficultyPick({
                 ? t("Locked: win {name} first", {
                     name: names[DIFFICULTIES[index - 1]!],
                   })
-                : t("Gold x{n}", { n: DIFFICULTY_GOLD[id] })}
+                : t("Fishbones x{n}", { n: DIFFICULTY_FISHBONES[id] })}
             </small>
           </label>
         );

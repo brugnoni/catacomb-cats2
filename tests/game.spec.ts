@@ -37,10 +37,9 @@ async function seedSave(page: Page, overrides: Record<string, unknown> = {}) {
     {
       key: saveKey,
       value: {
-        version: 2,
-        gold: 30,
-        equipment: {},
-        inventory: ["Snack bag"],
+        version: 5,
+        fishbones: 30,
+        unlockedGear: ["Snack bag"],
         claimedRuns: [],
         expeditionWins: {},
         ...overrides,
@@ -186,8 +185,8 @@ test("a party completes all three rooms and persists earned rewards", async ({
       roomsCleared++;
       await expect(page.locator(".reward-details")).toContainText(
         roomsCleared === 1
-          ? "Room reward: +40 gold."
-          : "Room reward: +60 gold.",
+          ? "Room reward: +40 Fishbones."
+          : "Room reward: +60 Fishbones.",
       );
       await expect(page.locator(".run-loot")).toContainText(
         "Unbanked expedition loot",
@@ -223,9 +222,9 @@ test("a party completes all three rooms and persists earned rewards", async ({
     page.getByText("All companions are fully healed", { exact: false }),
   ).toBeVisible();
   // Banked when the boss falls: closing the tab here loses nothing.
-  await expect(page.locator(".currency")).toContainText("210 gold");
+  await expect(page.locator(".currency")).toContainText("210 Fishbones");
   const stored = await page.evaluate((k) => localStorage.getItem(k), saveKey);
-  expect(JSON.parse(stored!).gold).toBe(210);
+  expect(JSON.parse(stored!).fishbones).toBe(210);
   for (const health of await page.locator(".allies .health-value").all()) {
     const values = (await health.innerText()).match(/(\d+) \/ (\d+) HP/)!;
     expect(values[1]).toBe(values[2]);
@@ -233,14 +232,14 @@ test("a party completes all three rooms and persists earned rewards", async ({
   await page
     .getByRole("button", { name: "Return to lobby", exact: true })
     .click();
-  await expect(page.locator(".currency")).toContainText("210 gold");
+  await expect(page.locator(".currency")).toContainText("210 Fishbones");
   await enterDungeon(page);
   for (const health of await page.locator(".allies .health-value").all()) {
     const values = (await health.innerText()).match(/(\d+) \/ (\d+) HP/)!;
     expect(values[1]).toBe(values[2]);
   }
   await page.reload();
-  await expect(page.locator(".currency")).toContainText("210 gold");
+  await expect(page.locator(".currency")).toContainText("210 Fishbones");
 });
 
 test("defeat resets the expedition while preserving the camp", async ({
@@ -279,7 +278,7 @@ test("defeat resets the expedition while preserving the camp", async ({
   ).toBeVisible();
 });
 
-test("a defeat in the second room shows and banks its share of gold", async ({
+test("a defeat in the second room shows and banks its share of Fishbones", async ({
   page,
 }) => {
   test.slow();
@@ -308,14 +307,14 @@ test("a defeat in the second room shows and banks its share of gold", async ({
     await end.click();
   }
   await expect(
-    page.getByText("Gold paid for the rooms you cleared: 10."),
+    page.getByText("Fishbones paid for the rooms you cleared: 10."),
   ).toBeVisible();
-  await expect(page.locator(".currency")).toContainText("40 gold");
+  await expect(page.locator(".currency")).toContainText("40 Fishbones");
   await page
     .getByRole("button", { name: "Return to lobby", exact: true })
     .click();
   await page.reload();
-  await expect(page.locator(".currency")).toContainText("40 gold");
+  await expect(page.locator(".currency")).toContainText("40 Fishbones");
 });
 
 test("reloading abandons the active dungeon and keeps only lobby progress", async ({
@@ -335,7 +334,7 @@ test("malformed saved data recovers to a playable lobby", async ({ page }) => {
   );
   await page.goto("/");
   await expect(page.getByRole("heading", { name: "The Burrow" })).toBeVisible();
-  await expect(page.locator(".currency")).toContainText("30 gold");
+  await expect(page.locator(".currency")).toContainText("30 Fishbones");
   await enterDungeon(page);
 });
 
@@ -481,7 +480,7 @@ test("a save from the previous version is backed up and a new one starts", async
   const old = { version: 1, gold: 500, xp: 300, catLevels: { luna: 3 } };
   await seedSave(page, old);
   await page.goto("/");
-  await expect(page.locator(".currency")).toContainText("30 gold");
+  await expect(page.locator(".currency")).toContainText("30 Fishbones");
   const backup = await page.evaluate(() =>
     localStorage.getItem("catacomb-cats2.progress.backup"),
   );
@@ -715,19 +714,19 @@ test("Mei can revive at 60 percent with a revive-only cooldown while party heali
   );
 });
 
-test("skills are bought with gold, equipped two at a time and remembered", async ({
+test("skills are bought with Fishbones, equipped two at a time and remembered", async ({
   page,
 }) => {
-  await seedSave(page, { gold: 130 });
+  await seedSave(page, { fishbones: 130 });
   await page.goto("/");
   const pool = page.getByRole("region", { name: "Skills" });
   await pool.getByRole("button", { name: "Mei" }).click();
   const buy = pool.getByRole("button", {
-    name: "Buy Circle of renewal for 120 gold",
+    name: "Buy Circle of renewal for 120 Fishbones",
   });
   await expect(buy).toBeEnabled();
   await buy.click();
-  await expect(page.locator(".currency")).toHaveText("10 gold");
+  await expect(page.locator(".currency")).toHaveText("10 Fishbones");
   const swap = pool.getByRole("button", {
     name: "Equip Circle of renewal in place of Return to the hearth",
   });
@@ -742,7 +741,7 @@ test("skills are bought with gold, equipped two at a time and remembered", async
     }),
   ).toContainText("Owned");
   await page.reload();
-  await expect(page.locator(".currency")).toHaveText("10 gold");
+  await expect(page.locator(".currency")).toHaveText("10 Fishbones");
   await chooseParty(page, ["Mei"], ["Pursian"]);
   await enterDungeon(page);
   await advanceToCat(page, "Mei");
@@ -754,16 +753,18 @@ test("skills are bought with gold, equipped two at a time and remembered", async
   ).toHaveCount(0);
 });
 
-test("a locked skill cannot be bought without enough gold", async ({
+test("a locked skill cannot be bought without enough Fishbones", async ({
   page,
 }) => {
   await page.goto("/");
   const pool = page.getByRole("region", { name: "Skills" });
   await pool.getByRole("button", { name: "Mei" }).click();
   await expect(
-    pool.getByRole("button", { name: "Buy Circle of renewal for 120 gold" }),
+    pool.getByRole("button", {
+      name: "Buy Circle of renewal for 120 Fishbones",
+    }),
   ).toBeDisabled();
-  await expect(pool).toContainText("90 more gold needed");
+  await expect(pool).toContainText("90 more Fishbones needed");
 });
 
 test("Tuntun Flame paw has a one-turn cooldown while Cinder jab has none", async ({
@@ -1862,20 +1863,20 @@ test("ten quick clicks on the Burrow lantern pay out and stop after five", async
   page,
 }) => {
   await page.goto("/");
-  const gold = page.locator(".currency");
-  await expect(gold).toHaveText(/^30 gold/);
+  const fishbones = page.locator(".currency");
+  await expect(fishbones).toHaveText(/^30 Fishbones/);
   const lamp = page.locator(".lamp-hotspot");
   for (let i = 0; i < 10; i++) await lamp.dispatchEvent("click");
-  await expect(gold).toHaveText(/^1030 gold/);
-  await expect(page.getByRole("status")).toContainText("+1000 gold");
+  await expect(fishbones).toHaveText(/^1030 Fishbones/);
+  await expect(page.getByRole("status")).toContainText("+1000 Fishbones");
   for (let i = 0; i < 60; i++) await lamp.dispatchEvent("click");
-  await expect(gold).toHaveText(/^5030 gold/);
+  await expect(fishbones).toHaveText(/^5030 Fishbones/);
 });
 
 test("progress exports to a file and imports back, rejecting a bad file", async ({
   page,
 }) => {
-  await seedSave(page, { gold: 77 });
+  await seedSave(page, { fishbones: 77 });
   await page.goto("/");
   const download = page.waitForEvent("download");
   await page.getByRole("button", { name: "Export progress" }).click();
@@ -1887,14 +1888,14 @@ test("progress exports to a file and imports back, rejecting a bad file", async 
     buffer: Buffer.from("nonsense"),
   });
   await expect(page.locator(".notice")).toContainText("Nothing was changed");
-  await expect(page.locator(".currency")).toContainText("77 gold");
-  // The lantern shortcut changes the gold before the import puts it back.
+  await expect(page.locator(".currency")).toContainText("77 Fishbones");
+  // The lantern shortcut changes the Fishbones before the import puts it back.
   const lamp = page.locator(".lamp-hotspot");
   for (let i = 0; i < 10; i++) await lamp.dispatchEvent("click");
-  await expect(page.locator(".currency")).toContainText("1077 gold");
+  await expect(page.locator(".currency")).toContainText("1077 Fishbones");
   page.once("dialog", (dialog) => void dialog.accept());
   await picker.setInputFiles(file);
-  await expect(page.locator(".currency")).toHaveText(/^77 gold/);
+  await expect(page.locator(".currency")).toHaveText(/^77 Fishbones/);
 });
 
 // Relic offers have their own test; the rest start straight in the room.
@@ -2113,7 +2114,7 @@ test("a won run picks a Relic at the start and at each Treasure (never at a Camp
     saveKey,
   );
   // Gear is never banked, and the won Run frees the loot seed.
-  expect(saved.version).toBe(4);
+  expect(saved.version).toBe(5);
   expect(saved.lootSeeds).toEqual({});
 });
 

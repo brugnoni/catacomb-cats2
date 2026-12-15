@@ -25,10 +25,9 @@ async function seedSave(page: Page, overrides: Record<string, unknown> = {}) {
     {
       key: saveKey,
       value: {
-        version: 2,
-        gold: 30,
-        equipment: {},
-        inventory: ["Snack bag"],
+        version: 5,
+        fishbones: 30,
+        unlockedGear: ["Snack bag"],
         claimedRuns: [],
         expeditionWins: {},
         ...overrides,
@@ -39,7 +38,7 @@ async function seedSave(page: Page, overrides: Record<string, unknown> = {}) {
 
 test("only The Catacombs is offered", async ({ page }) => {
   await seedSave(page, {
-    gold: 5000,
+    fishbones: 5000,
     claimedRuns: ["a", "b", "c"],
     expeditionWins: { catacombs: 3 },
   });

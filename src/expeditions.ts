@@ -1,4 +1,4 @@
-import { DIFFICULTY_GOLD, type Difficulty } from "./progression";
+import { DIFFICULTY_FISHBONES, type Difficulty } from "./progression";
 
 /** What a stop can be; the Vendor joins later as data. */
 export type StopKind = "treasure" | "campfire" | "event";
@@ -21,7 +21,7 @@ export interface Expedition {
   id: string;
   name: string;
   theme: string;
-  /** Multiplies the gold of every room. */
+  /** Multiplies the Fishbones of every room. */
   rewardMultiplier: number;
   /** Victories in another Expedition needed to open this one. */
   unlock?: { from: string; wins: number };
@@ -161,9 +161,11 @@ export function expeditionById(id: string): Expedition {
 export const expeditionUnlocked = (progress: Wins, e: Expedition) =>
   !e.unlock || (progress.expeditionWins[e.unlock.from] ?? 0) >= e.unlock.wins;
 /** Loot for clearing a room (0-2). Banked when the boss falls. */
-export const ROOM_REWARD = { gold: [40, 60, 80] } as const;
-/** Percent of the cleared Rooms' gold that a defeat pays. */
-export const DEFEAT_GOLD_PCT = 25;
+export const ROOM_REWARD = { fishbones: [40, 60, 80] } as const;
+/** Percent of the cleared Rooms' Fishbones that a defeat pays. */
+export const DEFEAT_FISHBONES_PCT = 25;
+/** Fishbones a won Elite pays on top of its Room; kept on defeat. */
+export const ELITE_FISHBONES = 10;
 /** Room loot of an Expedition (the first one by default). */
 export const roomReward = (
   room: number,
@@ -171,13 +173,15 @@ export const roomReward = (
   difficulty: Difficulty = "normal",
 ) => {
   const { rewardMultiplier } = expeditionById(expedition);
-  const base = Math.round((ROOM_REWARD.gold[room] ?? 0) * rewardMultiplier);
-  return { gold: Math.floor(base * DIFFICULTY_GOLD[difficulty]) };
+  const base = Math.round(
+    (ROOM_REWARD.fishbones[room] ?? 0) * rewardMultiplier,
+  );
+  return { fishbones: Math.floor(base * DIFFICULTY_FISHBONES[difficulty]) };
 };
-/** Gold for clearing all three rooms of an Expedition. */
+/** Fishbones for clearing all three rooms of an Expedition. */
 export const expeditionReward = (expedition: string) => ({
-  gold: [0, 1, 2].reduce(
-    (sum, room) => sum + roomReward(room, expedition).gold,
+  fishbones: [0, 1, 2].reduce(
+    (sum, room) => sum + roomReward(room, expedition).fishbones,
     0,
   ),
 });

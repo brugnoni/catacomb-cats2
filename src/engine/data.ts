@@ -355,7 +355,7 @@ export const CATS: Cat[] = [
   },
 ];
 
-/** Gold to unlock a skill of a pool. */
+/** Fishbones to unlock a skill of a pool. */
 export const SKILL_PRICE = 120;
 
 /** What a piece of Gear adds to the cat wearing it; a missing field adds nothing. */
@@ -416,8 +416,8 @@ export const SKINS: Record<string, [string, string]> = {
 
 export function initialProgress(): Progress {
   return {
-    version: 4,
-    gold: 30,
+    version: 5,
+    fishbones: 30,
     unlockedGear: [],
     claimedRuns: [],
     expeditionWins: {},
