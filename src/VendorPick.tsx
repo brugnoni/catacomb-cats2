@@ -10,7 +10,7 @@ import {
   type Run,
   type VendorItem,
 } from "./game";
-import { itemBonusText } from "./uiText";
+import { gearSuitsText, itemBonusText } from "./uiText";
 
 /** A Vendor: every price is shown before paying; Gear bought can be worn right here. */
 export function VendorPick({
@@ -46,6 +46,7 @@ export function VendorPick({
               : t("Mythic")}
         </small>
         <span>{itemBonusText(item.id, t)}</span>
+        <small>{gearSuitsText(item.id, t)}</small>
       </>
     ) : item.kind === "relic" ? (
       <RelicText name={item.id} />

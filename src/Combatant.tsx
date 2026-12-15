@@ -1,3 +1,4 @@
+import { itemBonusText } from "./uiText";
 import { useId, type ReactNode } from "react";
 import { Sprite } from "./Sprite";
 import { UnitEffects } from "./UnitEffects";
@@ -20,6 +21,7 @@ export function Combatant({
   disabled,
   onTarget,
   showEnergy,
+  gear = [],
   children,
 }: {
   unit: Unit;
@@ -38,6 +40,8 @@ export function Combatant({
   onTarget: () => void;
   /** A Companion shows its energy pips; enemies do not. */
   showEnergy?: boolean;
+  /** Gear the Companion wears, shown under its name with what each does. */
+  gear?: string[];
   /** Extra overlay, like the turn banner. */
   children?: ReactNode;
 }) {
@@ -65,6 +69,15 @@ export function Combatant({
         <Sprite id={sprite} />
       </button>
       <h3>{t(unit.name)}</h3>
+      {gear.length > 0 && (
+        <ul className="worn-gear" aria-label={t("Gear worn")}>
+          {gear.map((id) => (
+            <li key={id} title={`${t(id)} ${itemBonusText(id, t)}`}>
+              {t(id)} <small>{itemBonusText(id, t)}</small>
+            </li>
+          ))}
+        </ul>
+      )}
       <div className="health">
         <span style={{ width: `${(hp / unit.maxHp) * 100}%` }} />
       </div>

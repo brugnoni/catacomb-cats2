@@ -126,6 +126,16 @@ export interface Unit {
   lowHpAttack: number;
   thorns: number;
   roomHeal: number;
+  critBonus: number;
+  gearArmor: number;
+  healPower: number;
+  guardPower: number;
+  firstHit: number;
+  damageBonus: number;
+  lifestealGear: number;
+  energyBonus: number;
+  roomGuard: number;
+  cooldownCut: number;
   /** Enemy only: Lunar mark, +3 damage per hit until the round ends. */
   marked?: boolean;
   /** Enemy only: what it declared for this round; gone once it has acted. */

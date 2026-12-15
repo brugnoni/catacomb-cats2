@@ -571,22 +571,19 @@ export function playerAfter(wins: number): Progress {
   };
 }
 
-/** The Companion a Gear's hint names, when the Gear data carries one. */
-const hintedCat = (id: string) => (GEAR[id] as { suits?: string }).suits;
-
 /**
- * Wears every Gear in the Run bag, highest rarity first, on the Companion its hint names
- * (any Companion with a free slot when it names none or that one is full).
+ * Wears every Gear in the Run bag, highest rarity first, on a Companion its hint names
+ * (any Companion with a free slot when none of them is in the party or all are full).
  */
 function wearAll(run: Run): Run {
   const bag = [...run.gear]
     .filter((id) => !Object.values(run.worn).flat().includes(id))
     .sort((a, b) => GEAR_RANK[GEAR[b]!.rarity] - GEAR_RANK[GEAR[a]!.rarity]);
   for (const id of bag) {
-    const hint = hintedCat(id);
+    const hint = GEAR[id]!.suits;
     const units = [
-      ...run.party.filter((u) => u.id === hint),
-      ...run.party.filter((u) => u.id !== hint),
+      ...run.party.filter((u) => hint.includes(u.id)),
+      ...run.party.filter((u) => !hint.includes(u.id)),
     ];
     for (const unit of units) {
       const next = equipGear(run, unit.id, id);

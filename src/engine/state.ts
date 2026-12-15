@@ -57,7 +57,7 @@ export function eventRandom(run: Run): number {
   return value;
 }
 
-/** A separate stream for Trinket drops. */
+/** A separate stream for Gear drops. */
 export function dropRandom(run: Run): number {
   const [next, value] = mulberry32(run.dropRng);
   run.dropRng = next;
@@ -73,7 +73,7 @@ export function critRandom(run: Run): number {
 
 export function rollCrit(run: Run, actor: Unit): boolean {
   const chance = run.party.some((u) => u.id === actor.id)
-    ? run.critChance
+    ? run.critChance + actor.critBonus
     : run.enemyCritChance;
   return chance > 0 && critRandom(run) * 100 < chance;
 }
@@ -232,7 +232,7 @@ export function beginTurn(run: Run) {
   const actor = currentUnit(run);
   if (!actor || actor.hp <= 0) return;
   if (run.party.some((u) => u.id === actor.id)) {
-    actor.energy = ENERGY_PER_TURN + actor.bonusEnergy;
+    actor.energy = ENERGY_PER_TURN + actor.bonusEnergy + actor.energyBonus;
     actor.bonusEnergy = 0;
   }
   for (const key of Object.keys(actor.cooldowns)) {
