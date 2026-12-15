@@ -37,6 +37,22 @@ export function saveLang(lang: Lang) {
     /* The choice still works for this visit. */
   }
 }
+/** Settings, not progress: whether the Tutorial was offered, kept next to the language. */
+export const TUTORIAL_SEEN_KEY = "catacomb-cats2.tutorial-seen";
+export function loadTutorialSeen(): boolean {
+  try {
+    return localStorage.getItem(TUTORIAL_SEEN_KEY) === "1";
+  } catch {
+    return false;
+  }
+}
+export function saveTutorialSeen() {
+  try {
+    localStorage.setItem(TUTORIAL_SEEN_KEY, "1");
+  } catch {
+    /* It will simply be offered again next visit. */
+  }
+}
 /** Words that have a singular and plural form in the dictionary: "{n} turn" / "{n} turns". */
 export const PLURAL_WORDS = ["turn", "use"] as const;
 export function plural(t: Translate, n: number, word: string): string {

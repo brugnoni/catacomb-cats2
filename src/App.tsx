@@ -1,4 +1,4 @@
-import { GUIDES_ENABLED } from "./guides";
+import { FIELD_GUIDE_ENABLED } from "./guides";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 
 import { Faq } from "./Faq";
@@ -128,7 +128,9 @@ function Game({ onLanguage }: { onLanguage: (lang: Lang) => void }) {
     stepIndex,
     startTutorial,
     endTutorial,
+    waiting,
     nextTutorialStep,
+    startPracticeMap,
   } = useTutorial({
     run,
     showFaq,
@@ -166,7 +168,7 @@ function Game({ onLanguage }: { onLanguage: (lang: Lang) => void }) {
     );
   const leave = () => {
     if (practice) {
-      endTutorial("skipped");
+      endTutorial();
       return;
     }
     setNotice(
@@ -209,28 +211,26 @@ function Game({ onLanguage }: { onLanguage: (lang: Lang) => void }) {
                 <option value="es">Español</option>
               </select>
             </label>
-            {GUIDES_ENABLED && (
-              <>
-                <button
-                  className="faq-nav quiet"
-                  disabled={Boolean(run) && !practice}
-                  title={
-                    run && !practice
-                      ? t("Finish or retreat from the expedition first.")
-                      : undefined
-                  }
-                  onClick={startTutorial}
-                >
-                  {t("Tutorial")}
-                </button>
-                <button
-                  className="faq-nav quiet"
-                  aria-expanded={showFaq}
-                  onClick={() => setShowFaq(!showFaq)}
-                >
-                  FAQ
-                </button>
-              </>
+            <button
+              className="faq-nav quiet"
+              disabled={Boolean(run) && !practice}
+              title={
+                run && !practice
+                  ? t("Finish or retreat from the expedition first.")
+                  : undefined
+              }
+              onClick={startTutorial}
+            >
+              {t("Tutorial")}
+            </button>
+            {FIELD_GUIDE_ENABLED && (
+              <button
+                className="faq-nav quiet"
+                aria-expanded={showFaq}
+                onClick={() => setShowFaq(!showFaq)}
+              >
+                FAQ
+              </button>
             )}
           </div>
         </header>
@@ -239,7 +239,9 @@ function Game({ onLanguage }: { onLanguage: (lang: Lang) => void }) {
             {notice}
           </div>
         )}
-        {GUIDES_ENABLED && showFaq && <Faq onClose={() => setShowFaq(false)} />}
+        {FIELD_GUIDE_ENABLED && showFaq && (
+          <Faq onClose={() => setShowFaq(false)} />
+        )}
         {!showFaq && !run && (
           <Lobby
             progress={progress}
@@ -276,6 +278,7 @@ function Game({ onLanguage }: { onLanguage: (lang: Lang) => void }) {
           <MapPick
             run={run}
             onPick={(index) => updateRun(chooseNode(run, index))}
+            only={practice ? 0 : undefined}
             onEquip={(cat, gear, slot) =>
               updateRun(equipGear(run, cat, gear, slot))
             }
@@ -300,7 +303,9 @@ function Game({ onLanguage }: { onLanguage: (lang: Lang) => void }) {
               updateRun(equipGear(run, cat, gear, slot))
             }
             onUnequip={(cat, slot) => updateRun(unequipGear(run, cat, slot))}
-            onContinue={() => updateRun(leaveVendor(run))}
+            onContinue={() =>
+              practice ? leave() : updateRun(leaveVendor(run))
+            }
             onLeave={leave}
           />
         )}
@@ -344,7 +349,7 @@ function Game({ onLanguage }: { onLanguage: (lang: Lang) => void }) {
                 onRun={updateRun}
                 onLeave={leave}
                 onContinue={() => {
-                  if (practice) endTutorial("done");
+                  if (practice) startPracticeMap();
                   else {
                     keptScroll.current = window.scrollY;
                     // Enemies that act first can already end the Run here.
@@ -370,17 +375,14 @@ function Game({ onLanguage }: { onLanguage: (lang: Lang) => void }) {
         </div>
       )}
       {offer && !run && !showFaq && !tutorial && (
-        <TutorialOffer
-          onStart={startTutorial}
-          onLater={() => endTutorial("skipped")}
-        />
+        <TutorialOffer onStart={startTutorial} onLater={() => endTutorial()} />
       )}
       {tutorial && !showFaq && (
         <TutorialCoach
           index={stepIndex}
-          waiting={false}
+          waiting={waiting}
           onNext={nextTutorialStep}
-          onSkip={() => endTutorial("skipped")}
+          onSkip={() => endTutorial()}
         />
       )}
     </SkinsContext.Provider>

@@ -16,7 +16,7 @@ export function TutorialOffer({
         <h2>{t("New here?")}</h2>
         <p>
           {t(
-            "Learn the basics in a few minutes: your cats, skills, Fishbones, paths and a short practice battle.",
+            "Learn the basics in a few minutes: your cats, skills, the Fishbones shop, a practice battle and a practice map.",
           )}
         </p>
         <div className="language-options">
@@ -49,9 +49,11 @@ export function TutorialCoach({
   const label =
     step.next === "practice"
       ? t("Start practice battle")
-      : step.next === "finish"
-        ? t("Finish tutorial")
-        : t("Next");
+      : step.next === "map"
+        ? t("Start practice map")
+        : step.next === "finish"
+          ? t("Finish tutorial")
+          : t("Next");
   return (
     <aside className="tutorial-coach" aria-label={t("Tutorial")}>
       <span className="tutorial-step">
@@ -66,7 +68,7 @@ export function TutorialCoach({
         <button className="quiet" onClick={onSkip}>
           {t("Skip tutorial")}
         </button>
-        {step.gate ? (
+        {waiting ? (
           <span className="tutorial-wait">{t("Do it to continue")}</span>
         ) : (
           <button className="primary" onClick={onNext} disabled={waiting}>

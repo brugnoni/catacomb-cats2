@@ -1,90 +1,52 @@
 import { createRun, initialProgress, type Run } from "./game";
 
-export const TUTORIAL_KEY = "catacomb-cats2.tutorial";
-export type TutorialFlag = "done" | "skipped";
-
-export function loadTutorialFlag(): TutorialFlag | null {
-  try {
-    const value = localStorage.getItem(TUTORIAL_KEY);
-    return value === "done" || value === "skipped" ? value : null;
-  } catch {
-    return null;
-  }
-}
-export function saveTutorialFlag(flag: TutorialFlag) {
-  try {
-    localStorage.setItem(TUTORIAL_KEY, flag);
-  } catch {
-    /* It will simply be offered again next visit. */
-  }
-}
-
 /** What the player must do before the tutorial moves on by itself. */
-export type TutorialGate = "attack" | "pass" | "reward";
+export type TutorialGate =
+  "attack" | "support" | "reward" | "boon" | "node" | "buy" | "equip";
 export interface TutorialStep {
   id: string;
-  /** Lobby steps highlight the camp; battle steps run inside the practice battle. */
-  phase: "lobby" | "battle";
+  /** Camp steps highlight the camp; battle steps run in the practice battle; map steps on the practice map. */
+  phase: "lobby" | "battle" | "map";
   /** CSS selector of what to highlight. */
   spot: string;
   title: string;
   body: string;
+  /** A gated step moves on by itself once the action is done, unless it has a `next` button. */
   gate?: TutorialGate;
-  /** What the Next button does on this step. */
-  next?: "practice" | "finish";
+  /** What the button does on this step: begin a practice part, or end the tutorial. */
+  next?: "practice" | "map" | "finish";
 }
 
 /** English text is the translation key, like everywhere else in the game. */
 export const TUTORIAL_STEPS: TutorialStep[] = [
   {
-    id: "welcome",
+    id: "party",
     phase: "lobby",
     spot: ".roster",
     title: "Welcome to the Burrow",
     body: "This is your camp. You lead a company of five cats, and every expedition takes three of them underground. Choose who goes with Add to party or Remove from party. HP is a cat's health and INIT decides who acts first.",
   },
   {
-    id: "loadout",
+    id: "skills",
     phase: "lobby",
     spot: ".skill-pool",
-    title: "Skills and Fishbones",
-    body: "Every cat always carries its basic attack, the first skill. It also equips 2 more skills from its skill pool: buy new ones with Fishbones and equip them in place of another. You earn Fishbones by clearing rooms. It is banked in full when you beat the boss; a defeat pays only a small share.",
+    title: "Skills",
+    body: "Every cat always carries its basic attack, the first skill. It also equips 2 more skills from its skill pool: equip them in place of another, and unlock new ones in the Fishbones shop.",
   },
   {
-    id: "difficulty",
+    id: "shop",
     phase: "lobby",
-    spot: ".difficulty-pick",
-    title: "Difficulty",
-    body: "Choose the difficulty before you enter: Normal, Hard and Nightmare. Only Normal is open at first; winning on one opens the next. Harder difficulties bring tougher enemies and pay more Fishbones.",
-  },
-  {
-    id: "paths",
-    phase: "lobby",
-    spot: ".expedition-gate",
-    title: "Rooms and the map",
-    body: "An expedition has three chambers: two rooms and then the boss. Before each room you choose a node on the Run map: an Elite swaps in a harder enemy and pays a Boon and then a Relic, while a Treasure gives a Relic before a normal fight. You will meet this choice in a real expedition, not in the practice battle.",
-  },
-  {
-    id: "rooms",
-    phase: "lobby",
-    spot: ".expedition-gate",
-    title: "Try combat first",
-    body: "Press Start practice battle to try combat; nothing in it is saved.",
+    spot: ".camp-shop",
+    title: "The Fishbones shop",
+    body: "Fishbones are permanent: every Run pays some, more the deeper you get. Spend them here on skills, Gear and Relics that can turn up in later Runs, services and cosmetics. Gold is different: you earn and spend it inside a Run, and lose it when the Run ends. Press Start practice battle to try combat; nothing in it is saved.",
     next: "practice",
   },
   {
-    id: "order",
+    id: "energy",
     phase: "battle",
-    spot: ".initiative",
-    title: "Turn order",
-    body: "Cats and enemies act one at a time, by initiative. The arrow over a unit marks whose turn it is, and the TURN ORDER bar shows who comes next.",
-  },
-  {
-    id: "ap",
-    phase: "battle",
-    spot: ".round-counter",
-    title: "Shared ability points",
-    body: "Your whole team shares 6 ability points (AP) each round. Any cat can spend them on its turn, and every skill shows its cost. When they run out, the turn ends by itself.",
+    spot: ".energy-pips",
+    title: "Energy",
+    body: "Each cat gets 3 energy when its turn begins, and every skill shows its cost. Unspent energy is lost when the turn ends, so use it. Cats and enemies act one at a time, by initiative.",
   },
   {
     id: "attack",
@@ -95,26 +57,19 @@ export const TUTORIAL_STEPS: TutorialStep[] = [
     gate: "attack",
   },
   {
-    id: "skills",
-    phase: "battle",
-    spot: ".actions",
-    title: "Skills",
-    body: "Each cat shows its basic attack and its 2 equipped skills. Each skill says what it does (Damage, Heal, Shield, Buff or Utility) and who it reaches. Hover a skill to outline its targets in yellow. Skills have uses per turn, and a skill on cooldown shows a badge above its cat.",
-  },
-  {
-    id: "pass",
-    phase: "battle",
-    spot: '[data-testid="end-turn"]',
-    title: "Passing the turn",
-    body: "When a cat is done, press the turn button. It says Pass to the next cat, and End turn for the last one, when the enemies act. Unspent AP stay for the next cat. Pass the turn now.",
-    gate: "pass",
-  },
-  {
     id: "threats",
     phase: "battle",
     spot: ".battlefield",
-    title: "Enemy threats",
+    title: "Threat threads",
     body: "When a round starts, every enemy chooses its target: red threads attack a cat, green help an ally, violet curse. Hover an enemy or a cat to see them again. Shields, healing and Taunt change what hurts.",
+  },
+  {
+    id: "support",
+    phase: "battle",
+    spot: ".actions",
+    title: "Shield or heal",
+    body: "Not every skill hurts: a shield absorbs damage and a heal restores HP. Use a Shield or Heal skill when a cat that has one acts, such as Miso's Guard. Press the turn button to pass to the next cat.",
+    gate: "support",
   },
   {
     id: "win",
@@ -125,21 +80,93 @@ export const TUTORIAL_STEPS: TutorialStep[] = [
     gate: "reward",
   },
   {
-    id: "loot",
+    id: "boon",
     phase: "battle",
-    spot: ".result",
-    title: "Loot and what comes next",
-    body: "Clearing a room gives Fishbones, banked in full only when the boss falls; a defeat pays a small share of the Fishbones. Practice rewards are not kept. You can open this tutorial again any time from the Tutorial button.",
+    spot: ".relic-pick",
+    title: "Pick a Boon",
+    body: "Winning a room offers a Boon: pick 1 of 3. A Boon is a bonus that lasts the whole Run. Press Start practice map to see what comes between fights.",
+    gate: "boon",
+    next: "map",
+  },
+  {
+    id: "node",
+    phase: "map",
+    spot: ".run-map .map-cards",
+    title: "Choose a node",
+    body: "Before each room you choose a node on the Run map: an Elite, an Event, a Campfire, a Vendor or a Treasure. Take the Vendor here.",
+    gate: "node",
+  },
+  {
+    id: "vendor",
+    phase: "map",
+    spot: ".vendor-stock",
+    title: "The Vendor",
+    body: "A Vendor sells Gear, Relics, Boons and a heal for gold, with the price on each item. You have 100 practice gold: buy anything.",
+    gate: "buy",
+  },
+  {
+    id: "gear",
+    phase: "map",
+    spot: ".gear-panel",
+    title: "Equip Gear",
+    body: "Gear lasts one Run. Pick a piece from the Run bag, then the slot that wears it; each cat has 2 slots. Equip your practice Gear now.",
+    gate: "equip",
     next: "finish",
   },
 ];
 
 /** A safe, weak first room so a new player cannot lose while learning. */
 export function practiceRun(): Run {
-  const run = createRun(initialProgress(), ["miso", "luna", "pip"], 1);
+  const run = createRun(initialProgress(), ["miso", "luna", "pip"], 1, {
+    boons: true,
+  });
   for (const enemy of run.enemies) {
     enemy.hp = enemy.maxHp = Math.round(enemy.maxHp * 0.6);
     enemy.abilities[0]!.power = 3;
   }
   return run;
+}
+
+/** A guided map: its first step offers a Vendor, and a practice piece of Gear waits in the bag. */
+export function practiceMapRun(): Run {
+  const run = createRun(initialProgress(), ["miso", "luna", "pip"], 1, {
+    map: true,
+    gold: 100,
+    gear: ["Snack bag"],
+  });
+  run.map[0]!.nodes = [
+    { kind: "stop", stop: "vendor" },
+    { kind: "stop", stop: "treasure" },
+  ];
+  return run;
+}
+
+/** The player has done what a gated step asks. */
+export function gateDone(gate: TutorialGate, run: Run): boolean {
+  switch (gate) {
+    case "attack":
+      // A hit or a miss from the player's side, not from an enemy's turn.
+      return (
+        run.status !== "combat" ||
+        run.events.some(
+          (e) => !e.actorId && (e.type === "hit" || e.type === "avoid"),
+        )
+      );
+    case "support":
+      return (
+        run.status !== "combat" ||
+        run.party.some((u) => u.guard > 0 || u.armor > 0) ||
+        run.events.some((e) => e.type === "heal")
+      );
+    case "reward":
+      return run.status !== "combat";
+    case "boon":
+      return run.status !== "combat" && run.status !== "boon";
+    case "node":
+      return run.status !== "map";
+    case "buy":
+      return !!run.shop?.items.some((i) => i.sold);
+    case "equip":
+      return Object.values(run.worn).some((slots) => slots.some(Boolean));
+  }
 }

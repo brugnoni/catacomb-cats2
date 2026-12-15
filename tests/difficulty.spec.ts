@@ -11,7 +11,7 @@ test.beforeEach(async ({ page }) => {
     w.__CATACOMB_RELICS__ = false;
     w.__CATACOMB_MAP__ = false;
     localStorage.setItem("catacomb-cats2.lang", "en");
-    localStorage.setItem("catacomb-cats2.tutorial", "skipped");
+    localStorage.setItem("catacomb-cats2.tutorial-seen", "1");
   });
 });
 
