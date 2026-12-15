@@ -187,6 +187,8 @@ describe("casual bot targets on Normal (ticket 24)", () => {
       gearWorn: 0,
       vendorVisits: 0,
       goldSpent: 0,
+      goldEarned: 0,
+      payout: 0,
       events: [],
     };
     expect(

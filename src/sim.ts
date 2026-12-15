@@ -24,6 +24,7 @@ import {
   endTurn,
   equipGear,
   initialProgress,
+  runPayout,
   isDamaging,
   nextRoom,
   type Ability,
@@ -69,6 +70,10 @@ export interface RunResult {
   gearWorn: number;
   vendorVisits: number;
   goldSpent: number;
+  /** Gold the Run held at its end plus what it spent: the most it took in (Event losses count as spent). */
+  goldEarned: number;
+  /** The Fishbones the finished Run pays through `runPayout`. */
+  payout: number;
 }
 
 export const ALL_TEAMS: string[][] = CATS.flatMap((a, i) =>
@@ -336,7 +341,13 @@ export interface PlayOptions {
   relics?: boolean;
   /** Takes this Boon whenever it is offered (to measure it); otherwise the bot's usual pick. */
   boon?: string;
+  /** Starts the Run with this Gear in the bag (to measure one piece); the bot wears it as usual. */
+  gear?: string;
+  /** A fixed Vendor strategy: buys only this kind of stock ("none" buys nothing); otherwise the bot's own rule. */
+  buy?: BuyStrategy;
 }
+
+export type BuyStrategy = "gear" | "relic" | "heal" | "none";
 
 const partyPercent = (run: Run) =>
   Math.round(
@@ -378,7 +389,8 @@ const GEAR_RANK = { common: 0, rare: 1, mythic: 2 } as const;
  * when the party is under half HP and never rerolls. Tryhard buys the best Gear first, then
  * Relic and Boon, and rerolls once when no Rare or Mythic Gear is on offer.
  */
-function shop(run: Run, bot: BotName): Run {
+function shop(run: Run, bot: BotName, buy?: BuyStrategy): Run {
+  if (buy) return leaveVendor(wearAll(fixedBuys(run, buy)));
   const items = () => run.shop!.items.filter((i) => !i.sold);
   const order = (kind: string) =>
     items()
@@ -431,6 +443,25 @@ function lookahead(run: Run): number {
  * Tryhard shopping: simulates every affordable purchase (and keeping the gold) with
  * `lookahead`, buys the best one and repeats until nothing beats keeping the gold.
  */
+/** A fixed strategy: buy every affordable item of one kind, cheapest first. */
+function fixedBuys(run: Run, buy: BuyStrategy): Run {
+  if (buy === "none") return run;
+  for (;;) {
+    const pick = run
+      .shop!.items.filter(
+        (i) =>
+          !i.sold &&
+          i.kind === buy &&
+          i.price <= run.gold &&
+          (buy !== "heal" || run.party.some((u) => u.hp > 0 && u.hp < u.maxHp)),
+      )
+      .sort((a, b) => a.price - b.price)[0];
+    const bought = pick && buyVendorItem(run, run.shop!.items.indexOf(pick));
+    if (!bought || bought === run) return run;
+    run = bought;
+  }
+}
+
 function simulatedBuys(run: Run): Run {
   for (;;) {
     const hurt = partyPercent(run) < VENDOR_HEAL_BELOW.tryhard * 100;
@@ -487,6 +518,7 @@ export function playRun(
     relics: options.relics ?? false,
     boons: true,
   });
+  if (options.gear) run = { ...run, gear: [...run.gear, options.gear] };
   const rounds: number[] = [];
   const hpAtClear: number[] = [];
   let fewestAlive = 3;
@@ -520,7 +552,7 @@ export function playRun(
     }
     if (run.status === "vendor") {
       const gold = run.gold;
-      run = shop(run, bot);
+      run = shop(run, bot, options.buy);
       vendorVisits++;
       goldSpent += gold - run.gold;
       continue;
@@ -602,6 +634,8 @@ export function playRun(
     gearWorn: Object.values(run.worn).flat().length,
     vendorVisits,
     goldSpent,
+    goldEarned: run.gold + goldSpent,
+    payout: runPayout(run),
   };
 }
 
@@ -751,4 +785,10 @@ export function dominantEntries(
     const median = rest[Math.floor(rest.length / 2)]!;
     return rates[name]! - median > margin;
   });
+}
+
+/** Gap between the best and the worst rate of a record: the buy-strategy check of the M3 exploit tests. */
+export function spread(rates: Record<string, number>): number {
+  const values = Object.values(rates);
+  return values.length ? Math.max(...values) - Math.min(...values) : 0;
 }
