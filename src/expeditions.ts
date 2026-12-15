@@ -69,15 +69,15 @@ export const EXPEDITIONS: readonly Expedition[] = [
     // Hard swaps in a stronger Bone caller (power 20) than the boss one; it is what makes Hard harder than Normal.
     hard: {
       0: [0, ["Bone caller", 43, 8, 22]],
-      1: [0, ["Bone caller", 43, 8, 22]],
+      1: [1, ["Bone caller", 43, 8, 22]],
     },
     nightmare: {
       0: ["Crypt rat", 43, 14, 10],
       1: ["Moss slime", 53, 7, 10],
     },
     elite: {
-      0: [1, ["Grave charger", 41, 10, 11]],
-      1: [2, ["Bone caller", 43, 8, 15]],
+      0: [1, ["Grave charger", 45, 10, 11]],
+      1: [2, ["Bone caller", 28, 8, 15]],
     },
     rooms: [
       [
@@ -85,14 +85,14 @@ export const EXPEDITIONS: readonly Expedition[] = [
         ["Moss slime", 53, 7, 10],
       ],
       [
-        ["Bone sentry", 43, 13, 13],
-        ["Grave charger", 41, 10, 11],
-        ["Spore imp", 38, 9, 12],
+        ["Bone sentry", 38, 13, 13],
+        ["Grave charger", 37, 10, 11],
+        ["Spore imp", 34, 9, 12],
       ],
       [
-        ["The Hollow King", 77, 11, 25],
+        ["The Hollow King", 70, 11, 25],
         ["Royal wisp", 38, 17, 14],
-        ["Bone caller", 43, 8, 15],
+        ["Bone caller", 34, 8, 15],
       ],
     ],
   },

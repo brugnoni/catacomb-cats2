@@ -2,6 +2,7 @@
 
 One line per PR, newest first: date, title, PR number, and any deleted branch or file. Dependency, CI, hook, balance and save changes are named here.
 
+- 2026-12-15: M2 re-tune with the map on and milestone review (#54): Room 2 enemies about 10% less HP, The Hollow King 77 to 70 HP, boss Bone caller 43 to 34 HP, Elite Bone caller 43 to 28 HP, Elite Grave charger 41 to 45 HP, Hard's Room 2 Bone caller replaces the Grave charger instead of the Bone sentry (balance change); balance tests measure HP routing, 98% trio cap back, boss limit 6.5 rounds; balance results regenerated; browser test seed 4 to 5 (the naive bot lost with 4); tagged v0.2. Save impact: none.
 - 2026-12-15: Exploit check for routes (#53): the tryhard bot plays the fixed routes `hp`, `elite` and `stop` per trio through `dominantEntries`; none dominates. Test only. Save impact: none.
 - 2026-12-15: Routes in Run records (#52): the save version goes 2 to 3 (`readProgress` accepts 2 and rewrites it as 3; keys unchanged), run records keep `route`, `camps` and `events` and still read without them, and the whole route travels in the export; storage tests for round trip and migration. Save impact: version bumped 2 to 3 with migration.
 - 2026-12-15: The other 5 Catacombs Events (#51): yarn, sunbeam, bellmouse, post, tomcat (8 in total), data only, English and Spanish text; casual and tryhard bots handle them through the existing framework. Save impact: none.

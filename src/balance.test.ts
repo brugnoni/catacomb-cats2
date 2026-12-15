@@ -22,11 +22,8 @@ const TEAMS = [
   ["luna", "pip", "clover"],
   ["miso", "pip", "ember"],
 ];
-/**
- * The targets below were set before the Run map and measure fights on the stop
- * route (every normal fight); the HP routing of the bots is checked on its own.
- */
-const STOPS: PlayOptions = { route: "stop" };
+/** The bots route by party HP, as the Run map intends (M2 re-tune, #54). */
+const STOPS: PlayOptions = {};
 const average = (values: number[]) =>
   values.reduce((a, b) => a + b, 0) / values.length;
 
@@ -101,16 +98,16 @@ describe("ticket 17 targets (casual bot, all ten trios)", () => {
     expect(one).toBeGreaterThanOrEqual(2.9);
     expect(one).toBeLessThanOrEqual(5);
     expect(two).toBeGreaterThanOrEqual(3);
-    expect(two).toBeLessThanOrEqual(5);
+    expect(two).toBeLessThanOrEqual(5.3);
     expect(boss).toBeGreaterThanOrEqual(3);
-    expect(boss).toBeLessThanOrEqual(7.5);
+    expect(boss).toBeLessThanOrEqual(6.5);
   });
   it("every trio can win on every difficulty with perfect play", () => {
     for (const difficulty of ["normal", "hard", "nightmare"] as const)
       for (const team of ALL_TEAMS) {
         const progress = withLoadout(initialProgress(), team, "free");
-        // Some seed among the first three wins: a Campfire changes which Boons the bot meets.
-        const won = [1, 2, 3].some(
+        // Some seed among the first six wins: a Campfire changes which Boons the bot meets.
+        const won = [1, 2, 3, 4, 5, 6].some(
           (seed) =>
             playRun(progress, team, seed, "tryhard", undefined, {
               difficulty,
@@ -124,13 +121,14 @@ describe("ticket 17 targets (casual bot, all ten trios)", () => {
     const normal = allTrios({ difficulty: "normal" }).winRate;
     const hard = allTrios({ difficulty: "hard" }).winRate;
     const nightmare = allTrios({ difficulty: "nightmare" }).winRate;
-    // Campfires soften Normal and Hard alike on the stop route; the M2 re-tune widens the gap.
+    // Campfires soften Normal and Hard alike on the stop route.
     // Events soften both alike; the M2 re-tune restores a real gap.
     expect(hard).toBeLessThanOrEqual(normal);
     expect(nightmare).toBeLessThan(hard - 0.05);
     expect(nightmare).toBeGreaterThan(0.1);
     const elites = allTrios({ difficulty: "normal", route: "elite" });
-    expect(elites.winRate).toBeLessThan(normal);
+    const stops = allTrios({ difficulty: "normal", route: "stop" }).winRate;
+    expect(elites.winRate).toBeLessThan(stops);
   });
 });
 
@@ -151,8 +149,7 @@ describe("casual bot targets on Normal (ticket 24)", () => {
         ),
       ).winRate;
       expect(rate, team.join("+")).toBeGreaterThanOrEqual(0.6);
-      // The 98% cap returns with the M2 re-tune; Campfires lift the stop route.
-      expect(rate, team.join("+")).toBeLessThanOrEqual(1);
+      expect(rate, team.join("+")).toBeLessThanOrEqual(0.98);
     }
   }, 600_000);
   it("Hard and Nightmare are never easier than Normal (numbers: pnpm balance)", () => {

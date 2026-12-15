@@ -8,9 +8,9 @@ Setup: The Catacombs, luck off, starting save and free skills, normal path, all 
 
 | Difficulty | Win rate | Rounds Room 1 / 2 / boss | HP left after Rooms 1 / 2 | Weakest trio              | Strongest trio               |
 | ---------- | -------- | ------------------------ | ------------------------- | ------------------------- | ---------------------------- |
-| normal     | 86%      | 3.0 / 4.7 / 7.4          | 92% / 76%                 | Miso + Luna + Pursian 67% | Miso + Pursian + Tuntun 100% |
-| hard       | 77%      | 3.9 / 5.3 / 7.3          | 86% / 71%                 | Miso + Pursian + Mei 42%  | Luna + Pursian + Tuntun 100% |
-| nightmare  | 38%      | 6.5 / 7.4 / 7.9          | 56% / 52%                 | Miso + Luna + Pursian 0%  | Luna + Mei + Tuntun 83%      |
+| normal     | 89%      | 2.9 / 5.2 / 6.3          | 85% / 66%                 | Miso + Luna + Pursian 67% | Pursian + Mei + Tuntun 100%  |
+| hard       | 78%      | 3.7 / 6.2 / 6.4          | 89% / 53%                 | Miso + Mei + Tuntun 42%   | Luna + Mei + Tuntun 100%     |
+| nightmare  | 33%      | 6.3 / 6.7 / 5.7          | 50% / 34%                 | Miso + Luna + Pursian 0%  | Luna + Pursian + Tuntun 100% |
 
 ### Idle-turn rate per Companion (casual bot)
 
@@ -26,6 +26,6 @@ Share of a Companion's turns that used no skill.
 
 | Difficulty | Win rate | Rounds Room 1 / 2 / boss |
 | ---------- | -------- | ------------------------ |
-| normal     | 100%     | 2.9 / 3.6 / 5.3          |
-| hard       | 100%     | 3.2 / 3.9 / 5.5          |
-| nightmare  | 95%      | 4.7 / 5.3 / 5.5          |
+| normal     | 100%     | 2.5 / 3.3 / 4.6          |
+| hard       | 90%      | 3.2 / 4.5 / 4.1          |
+| nightmare  | 55%      | 4.2 / 5.8 / 4.6          |

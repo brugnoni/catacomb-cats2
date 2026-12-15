@@ -131,7 +131,7 @@ Permanent progress gives no numbers (`docs/adr/0002-options-instead-of-numeric-p
 
 - Only **The Catacombs** is offered. The balance simulator is `src/sim.ts`.
 - **Difficulty** (`Run.difficulty`, chosen in the camp, `DifficultyPick`): Normal, Hard, Nightmare. Only Normal is open in a new save; winning a Run on a difficulty raises `unlockedDifficulty` to the next one (never lowers it, claimed once with the gold). `createRun` refuses a locked one. A choice above the save's unlock (after an import) falls back to Normal.
-  - **Hard** (`Expedition.hard`, `ENEMY_TRAITS.hardCycle`): Room 1 and Room 2 swap their first enemy for a Bone caller, on every node (the Elite swap then applies on top: Hard Room 1 Elite is Bone caller plus Grave charger; Room 2 Elite holds two Bone callers). Support enemies plan their support more often: Royal wisp heals, Moss slime inspires and Bone squire rallies in rounds `% 3` of 0 and 1 instead of 1 only (the wisp's heal still stops after two per Room). Gold x1.25.
+  - **Hard** (`Expedition.hard`, `ENEMY_TRAITS.hardCycle`): Room 1 swaps its first enemy and Room 2 its second (the Grave charger) for a Bone caller, on every node (the Elite swap then applies on top: Hard Room 1 Elite is Bone caller plus Grave charger; Room 2 Elite holds two Bone callers). Support enemies plan their support more often: Royal wisp heals, Moss slime inspires and Bone squire rallies in rounds `% 3` of 0 and 1 instead of 1 only (the wisp's heal still stops after two per Room). Gold x1.25.
   - **Nightmare**: Hard plus one extra enemy in Rooms 1 and 2 (`Expedition.nightmare`: a Crypt rat, then a Moss slime; Room 2 then has four enemies), and The Hollow King's second phase at 75% (`nightmarePhaseAt`). Gold x1.5.
   - Hard's two Bone callers have 36 HP and power 20 (the boss and Elite Bone caller has power 14), which is what separates Hard from Normal; the extra Nightmare enemies are the Room 1 rat and slime at their Normal numbers. Measured by ticket 17, see `outputs/BALANCE_REPORT.md`.
   - A Bone caller never raises a boss (a foe with a second phase), and Stone den strengthens only Nine lives and Stand behind me, not Shield wall.
@@ -158,16 +158,19 @@ Permanent progress gives no numbers (`docs/adr/0002-options-instead-of-numeric-p
 
 ## Balance notes
 
+- **M2 re-tune with the map on (#54):** the casual bot routes by party HP (Elite above 80%, Rest below 60%). Re-measured over 30 seeds and all ten trios: Normal 84% (every trio 63-97%) in 2.9 / 5.1 / 6.2 rounds; Hard 73%; Nightmare 30%; the tryhard bot wins 100% / 95% / 60% on Normal / Hard / Nightmare. What changed: Room 2 enemies lost about 10% HP, The Hollow King 77 to 70 HP and the boss and Elite Bone callers 43 to 34 and 28 (Bone callers raised fallen foes and made fights long), the Elite Grave charger 41 to 45 HP, and Hard's Room 2 Bone caller replaces the Grave charger instead of the Bone sentry (the sentry hits harder, so Hard was easier than Normal). Mirage and Luna are untouched. `src/balance.test.ts` now measures HP routing, with the cap 98% per trio, boss limit 6.5 rounds and Room 2 limit 5.3. Numbers: `outputs/BALANCE_RESULTS.md`.
+
 - **Trio spread (#45):** Mirage was what drove every Luna trio to 100% for the casual bot on Normal: with Mirage disabled they fell to 3-73%, with Moon blessing disabled nothing changed, and Luna's HP, Moon bolt and enemy numbers barely moved them. Mirage (2 energy, no limit) was cast every turn against the strongest attacker. It now costs 3 and rests 1 turn. The Luna-less trios (37-70% before) got Stand behind me's shield 5 to 8. Result (30 seeds): every trio 60-97%, overall 86%. Rooms got longer (Room 1 / Room 2 / boss about 3.1 / 4.7 / 7.3 rounds), so the boss limit in `src/balance.test.ts` is 7.5. `src/balance.test.ts` enforces 60-98% per trio and about 85% overall.
 
 Re-measured by the balance pass (ticket 17; full numbers, bots and limits in `outputs/BALANCE_REPORT.md`). Targets on Normal: 3-5 rounds per Room and up to 6 for the boss, every trio can win, no Companion required.
 
-| Enemy (HP / initiative / power)                | Normal numbers              |
-| ---------------------------------------------- | --------------------------- |
-| Room 1: Crypt rat, Moss slime                  | 43/14/10, 53/7/10           |
-| Room 2: Bone sentry, Grave charger, Spore imp  | 43/13/13, 41/10/11, 38/9/12 |
-| Boss: The Hollow King, Royal wisp, Bone caller | 77/11/25, 38/17/14, 43/8/15 |
-| Hard swaps (Room 1 and 2, first enemy)         | Bone caller 43/8/22         |
+| Enemy (HP / initiative / power)                | Normal numbers                              |
+| ---------------------------------------------- | ------------------------------------------- |
+| Room 1: Crypt rat, Moss slime                  | 43/14/10, 53/7/10                           |
+| Room 2: Bone sentry, Grave charger, Spore imp  | 38/13/13, 37/10/11, 34/9/12                 |
+| Boss: The Hollow King, Royal wisp, Bone caller | 70/11/25, 38/17/14, 34/8/15                 |
+| Hard swaps (Room 1 first enemy, Room 2 second) | Bone caller 43/8/22                         |
+| Elite swaps (Room 1 slot 2, Room 2 slot 3)     | Grave charger 45/10/11, Bone caller 28/8/15 |
 
 - Medium bot (a casual player; free skills, 30 seeds, all ten trios, luck off): Normal wins 85% (70-100% per trio) in 4.0 / 4.8 / 5.9 rounds; Hard 61%; Nightmare 41%. The optimal bot wins every trio on every difficulty with the starting skills (2 seeds).
 - **The old "Room 1 costs almost no HP" was a measurement artifact:** `hpAtClear` was read after the room recovery (33%), which hides any loss below a third. The simulator now reads HP before the recovery: Room 1 ends at about 80% and Room 2 at about 52% on Normal.
