@@ -175,6 +175,9 @@ describe("casual bot targets on Normal (ticket 24)", () => {
       endRoom: 3,
       rounds: [],
       fewestAlive: 3,
+      maxActionsInTurn: 0,
+      maxFightRounds: 0,
+      flawlessFights: 0,
       hpAtClear: [],
     };
     expect(
