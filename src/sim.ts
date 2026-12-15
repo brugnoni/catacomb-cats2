@@ -236,7 +236,26 @@ function evaluate(run: Run): number {
   if (run.status === "victory") return 2000 + hp * 50;
   if (run.status === "reward") return 1000 + run.room * 400 + hp * 50 + up * 20;
   const foe = run.enemies.reduce((s, u) => s + u.hp / u.maxHp, 0);
-  return hp * 40 + up * 25 - foe * 45 - alive(run.enemies).length * 12;
+  // Setup the search cannot see as hp: shields, damage boosts and wards held by cats, marks and curses on foes, energy lent forward.
+  const held = alive(run.party).reduce(
+    (s, u) =>
+      s +
+      (u.fury > 0 ? 0.15 : 0) +
+      (u.wardTurns > 0 ? 0.2 : 0) +
+      u.bonusEnergy * 0.1,
+    0,
+  );
+  const hexed = alive(run.enemies).reduce(
+    (s, u) => s + (u.marked ? 0.2 : 0) + (u.curse > 0 ? 0.15 : 0),
+    0,
+  );
+  return (
+    (held + hexed) * 30 +
+    hp * 40 +
+    up * 25 -
+    foe * 45 -
+    alive(run.enemies).length * 12
+  );
 }
 
 /** Tryhard bot: beam search over the rest of the round; the engine is deterministic without crits. */
