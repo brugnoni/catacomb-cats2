@@ -1,4 +1,3 @@
-import { FIELD_GUIDE_ENABLED } from "./guides";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 
 import { Faq } from "./Faq";
@@ -223,15 +222,13 @@ function Game({ onLanguage }: { onLanguage: (lang: Lang) => void }) {
             >
               {t("Tutorial")}
             </button>
-            {FIELD_GUIDE_ENABLED && (
-              <button
-                className="faq-nav quiet"
-                aria-expanded={showFaq}
-                onClick={() => setShowFaq(!showFaq)}
-              >
-                FAQ
-              </button>
-            )}
+            <button
+              className="faq-nav quiet"
+              aria-expanded={showFaq}
+              onClick={() => setShowFaq(!showFaq)}
+            >
+              {t("Field Guide")}
+            </button>
           </div>
         </header>
         {notice && (
@@ -239,9 +236,7 @@ function Game({ onLanguage }: { onLanguage: (lang: Lang) => void }) {
             {notice}
           </div>
         )}
-        {FIELD_GUIDE_ENABLED && showFaq && (
-          <Faq onClose={() => setShowFaq(false)} />
-        )}
+        {showFaq && <Faq onClose={() => setShowFaq(false)} />}
         {!showFaq && !run && (
           <Lobby
             progress={progress}

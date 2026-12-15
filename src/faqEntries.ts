@@ -4,138 +4,219 @@ import {
   MISS_CHANCE,
   evadeChance,
   ROOM_HEAL,
+  REST_HEAL,
+  REST_RAISE,
 } from "./progression";
 import {
+  BOONS,
+  CURSES,
+  DECORATION_PRICE,
   DIFFICULTY_FISHBONES,
+  ELITE_GEAR_WEIGHTS,
   ENEMY_TRAITS,
-  RAISE_HP,
-  SKILL_PRICE,
+  ENERGY_PER_TURN,
+  FIGHT_GEAR_CHANCE,
+  GEAR,
+  GEAR_IDS,
+  GEAR_PRICE,
   GEAR_SLOTS,
+  RELICS,
+  RELIC_UNLOCK_PRICE,
+  REROLL_START,
+  REROLL_STEP,
+  SERVICE_PRICE,
+  SKILL_PRICE,
+  SKIN_PRICE,
+  SKINS,
+  TREASURE_MYTHIC_CHANCE,
+  VENDOR_HEAL_PERCENT,
+  VENDOR_PRICE,
 } from "./game";
 import {
   DEFEAT_FISHBONES_PCT,
-  EXPEDITION_REWARD,
+  ELITE_FISHBONES,
+  ELITE_GOLD,
+  EXPEDITIONS,
+  ROOM_GOLD,
   roomReward,
 } from "./expeditions";
 
 const NIGHTMARE_PHASE_PCT = Math.round(
   ENEMY_TRAITS["The Hollow King"]!.nightmarePhaseAt! * 100,
 );
+const gearCount = (rarity: string) =>
+  GEAR_IDS.filter((id) => GEAR[id]!.rarity === rarity).length;
+const stopShare = (kind: string) => {
+  const stops = EXPEDITIONS[0]!.stops;
+  const total = stops.reduce((sum, s) => sum + s.weight, 0);
+  return Math.round(
+    ((stops.find((s) => s.kind === kind)?.weight ?? 0) / total) * 100,
+  );
+};
+const decorationPrices = Object.values(DECORATION_PRICE);
 
-/** The Field Guide's frequently asked questions, as [question, answer] pairs. */
+/** The Field Guide's entries, as [question, answer] pairs. Every number comes from game data. */
 export function buildEntries(t: Translate): [string, string][] {
   return [
     [
-      t("How do turns and AP work?"),
+      t("How do energy and turns work?"),
       t(
-        "All living cats and monsters act in initiative order. Your team normally shares 6 AP each round: AP belong to the whole party, not to one cat, and any cat can spend them on its turn. The turn button says Pass to the next cat in the order; on the last cat it says End turn and the enemies act. Each cat can use each 1 AP skill at most 3 times and each 2 AP skill at most twice during its own turn. Some skills have stricter limits, shown on the button. End turn leaves AP for later cats. Moonwell adds 2 AP to the current round only.",
+        "All living cats and enemies act in initiative order. Each cat has {energy} energy, refilled when its own turn begins and lost when it ends; there is no shared pool. Skills cost 1 to 3 energy, a 1 energy skill can be used up to three times a turn and a 2 energy skill twice, and some have tighter limits or cooldowns shown on the button. When a cat has no energy or no usable skill its turn ends by itself. Before the round, every enemy shows with a thread whom it will hit; hover or focus it to read the note.",
+        { energy: ENERGY_PER_TURN },
       ),
     ],
     [
-      t("What do the special skills do?"),
+      t("What are Boons?"),
       t(
-        "Miso's taunt costs 2 AP, once per turn: enemy damaging attacks still pending in the round, and those chosen when a round starts while it is active, target Miso; he gains a shield and the effect lasts until the start of his next turn. Curses and support spells are not redirected. Miso's Shield wall (bought at camp) costs 2 AP, once per turn: every living ally gains a 4 shield that never lowers a stronger one. His Counter stance (bought at camp) costs 1 AP, once per turn: until his next turn, each attack that damages him returns 4 damage to the attacker. Luna's Mirage costs 3 AP, once per turn, cooldown 1: an announced attack of one enemy lands on another enemy (not against a blow to the whole team). Her Moonwell (bought at camp) costs 1 AP, once per room, and grants 2 AP in the current round only. Her Lunar mark (bought at camp) costs 1 AP: one enemy takes 3 more damage per hit until the round ends. Mei's Circle of renewal (bought at camp) costs 3 AP and heals all living allies; her Bramble ward (bought at camp) costs 2 AP: the ally recovers 4 HP at the start of each of its next 2 turns and returns 3 damage to attackers meanwhile; her Return to the hearth costs 3 AP and revives one fallen ally at 60% of maximum HP (rounded up); click a fallen cat before reviving. Pursian has a 2 AP attack that ignores armor and shields; his bought skills are Finisher (2 AP, 18 damage to an enemy below 40% HP) and Smoke bomb (2 AP, cooldown 2: the next attack against an ally misses). Tuntun has a 3 AP attack against every living enemy. His bought Scorch (2 AP) burns an enemy for 6 at the start of each of its next 2 turns, and War roar (2 AP) makes every enemy deal 3 less damage until the round ends. The Companions section lists every skill with its limits and cooldowns.",
+        "A Boon upgrades one skill a cat has equipped for the rest of the Run, in Common, Rare or Epic rarity. There are {n} in all, {m} per cat. You pick one of three after a won fight that is not the boss, after an Elite, and when you Study at a Campfire; some Events and the Vendor sell or grant one too. Offers only hold Boons for skills you carry.",
+        {
+          n: Object.keys(BOONS).length,
+          m: Object.keys(BOONS).length / 5,
+        },
       ),
     ],
     [
-      t("How do cooldowns work?"),
+      t("What are the map and Stops?"),
       t(
-        "Some skills rest after use. A two-turn cooldown means: use it on turn N, it is unavailable on N+1 and N+2, and ready on N+3. Mei's revival has two turns; Tuntun's Flame paw, Sweeping embers and War roar have one. Each attack has its own cooldown, so another ready skill can still be used. Cooldowns count only that cat's own turn starts, never other characters' End turn clicks, and reset when entering a new room. Invalid casts do not start cooldowns or spend AP.",
+        "Before the first and the second Room you choose one of two nodes, and the whole map is visible from the start: an Elite, or a Stop drawn by chance: Event {event}%, Vendor {vendor}%, Campfire {campfire}% and Treasure {treasure}%, never the same kind twice in a row. The last Room is always the boss. Retreating or reloading never changes the map or its offers.",
+        {
+          event: stopShare("event"),
+          vendor: stopShare("vendor"),
+          campfire: stopShare("campfire"),
+          treasure: stopShare("treasure"),
+        },
       ),
     ],
     [
-      t("How do Guard, Inspired and other timed effects work?"),
+      t("What is an Elite?"),
       t(
-        "Timed effects count only the affected unit’s own turns, not End turn clicks by other units. Guard and reflection count down when its turn starts; Inspired and curses count down when its turn ends, so they work during that turn. A 3-turn Guard drops to 2 when the protected cat begins its next turn, to 1 at the turn after, and expires at the beginning of the third turn. Guard can also be depleted by damage. Taunt ends when Miso’s next turn begins or he is no longer alive. Inspired and shields do not stack: a target with a full-duration effect cannot receive it again; you may refresh a shield once its next turn begins, and Inspired once its turn ends. Refreshing Guard or Inspired sets both the amount and the duration of the new cast, minus any curse still on the receiver. A weaker shield from another source, such as Stand behind me, never lowers a stronger one. Inspired’s bonus (normally +2) raises damage, healing and Guard for every class, but not AP generation, taunt or another Inspired. Hover or keyboard-focus an effect icon above a character to see its rules and remaining turns.",
+        "An Elite swaps one enemy for a harder one (a Grave charger in the first Room, a Bone caller in the second). Win and you pick a Boon, then a Relic; it always drops one Gear (Rare {rare}%, Mythic {mythic}%), and pays {gold} extra gold and {fish} extra Fishbones, kept even on defeat. The Grave charger winds up a round before a heavy blow on a marked cat; a Bone caller announces that it will raise a fallen enemy.",
+        {
+          rare: ELITE_GEAR_WEIGHTS.rare,
+          mythic: ELITE_GEAR_WEIGHTS.mythic,
+          gold: ELITE_GOLD,
+          fish: ELITE_FISHBONES,
+        },
       ),
     ],
     [
-      t("How do enemies choose who to attack?"),
+      t("What does a Campfire do?"),
       t(
-        "When each round starts, every enemy declares what it will do and to whom: attacks and curses pick a living cat, support picks an ally. An enemy that has acted shows no target until the next round. If the chosen cat falls first, the enemy picks another on its turn; if the chosen ally falls, the help is lost. Taunt moves the attacks still pending to Miso, never curses, and targets already chosen stay when it ends. Hover or focus an enemy to see its thread and a note with its action, or a cat to see who is after it; the Threats button shows them all. A Bone caller announces a round ahead that it will raise a fallen enemy; the thread points at that enemy. It does so once per room and the enemy returns with {hp} HP, so defeat the caller first or finish the raised enemy again.",
-        { hp: RAISE_HP },
+        "At a Campfire you either Rest or Study. Rest heals every living cat {heal}% of its maximum HP and raises fallen cats at {raise}%. Study offers a new Boon, one of three. Separately, winning a Room heals survivors {pct}% of maximum HP (at least {flat}).",
+        {
+          heal: REST_HEAL,
+          raise: REST_RAISE,
+          pct: ROOM_HEAL.percent,
+          flat: ROOM_HEAL.flat,
+        },
       ),
     ],
     [
-      t("How does the Grave charger's heavy blow work?"),
+      t("What happens at an Event?"),
       t(
-        "The Grave charger winds up for a round, with a thread and a note naming the cat it has marked, and deals no damage then. The next round it brings down a heavy blow on that cat for double its attack. Taunt does not move the blow. Defeat the Grave charger before it acts, or shield the marked cat, to answer it. If the marked cat has fallen, the blow picks another cat. After the blow it attacks normally for a round, then winds up again.",
+        "An Event tells a short story and offers two or three choices. A choice is fixed or a roll with the odds shown first. Outcomes can heal or hurt the party, give a Boon or a Relic, add or take gold, give Fishbones (never take them), start an extra fight, or add a Curse. Each Event appears once per Run until all {n} have been met.",
+        { n: EXPEDITIONS[0]!.events?.length ?? 0 },
       ),
     ],
     [
-      t("How do curses work?"),
+      t("How does Gear work?"),
       t(
-        "Some enemies reduce a cat's damage, healing or protection output by 1 or 2 for two turns of that cat. Output cannot go below zero. A cursed cat also receives that much less healing, shielding and Inspired. Reapplying a curse refreshes its duration without adding together penalties. Healing purr and Circle of renewal also lift a curse from whoever they heal, even at full HP. Unit labels and Field Notes report the amount and duration.",
+        "Gear lasts for one Run: {total} pieces ({common} Common, {rare} Rare, {mythic} Mythic). Each cat has {slots} slots and any Gear fits any slot; the screen only hints who it suits best. A won normal fight drops one {chance}% of the time, a Treasure adds a Rare one (Mythic {tm}%), and a won Elite always drops one. Found Gear goes into the Run bag; equip or take it off from the map screen between fights. A piece is worn by one cat at a time and never drops twice in a Run. Some pieces start locked until you unlock them in the camp.",
+        {
+          total: GEAR_IDS.length,
+          common: gearCount("common"),
+          rare: gearCount("rare"),
+          mythic: gearCount("mythic"),
+          slots: GEAR_SLOTS,
+          chance: FIGHT_GEAR_CHANCE,
+          tm: TREASURE_MYTHIC_CHANCE,
+        },
       ),
     ],
     [
-      t("What does The Hollow King do at half HP?"),
+      t("How does the Vendor work?"),
       t(
-        "At half HP or below, The Hollow King begins a second phase, announced once in Field Notes. From then on it alternates a curse with a blow that hits every living cat ({blow} damage each). The curse round warns that the blow comes next round, so spend that round to heal or raise Guard. Armor and Guard reduce each hit of the blow as usual. On Nightmare this phase begins at {pct}% HP instead.",
+        "A Vendor sells gold-priced stock of five slots, the same after a reload: Gear Common {c} or Rare {r}, Gear Rare or Mythic {r} or {m}, a Relic {relic}, a Boon {boon} and a heal for everyone ({heal}% of maximum HP) for {healPrice}. One reroll per visit costs {start} gold and {step} more each use. There is no selling.",
+        {
+          c: GEAR_PRICE.common,
+          r: GEAR_PRICE.rare,
+          m: GEAR_PRICE.mythic,
+          relic: VENDOR_PRICE.relic,
+          boon: VENDOR_PRICE.boon,
+          heal: VENDOR_HEAL_PERCENT,
+          healPrice: VENDOR_PRICE.heal,
+          start: REROLL_START,
+          step: REROLL_STEP,
+        },
+      ),
+    ],
+    [
+      t("What is the difference between gold and Fishbones?"),
+      t(
+        "Gold is earned and spent inside one Run, at Vendors, and is lost when the Run ends: Room 1 pays {g1}, Room 2 {g2}, the boss none. Fishbones are permanent. Rooms pay {f1}, {f2} and {f3} on Normal; bank them by winning, or {share}% of the cleared Rooms on defeat. Retreat or reload pays nothing. Spend Fishbones in the camp on skills ({skill}), Gear, Relics, services, Skins and decorations.",
+        {
+          g1: ROOM_GOLD[0],
+          g2: ROOM_GOLD[1],
+          f1: roomReward(0).fishbones,
+          f2: roomReward(1).fishbones,
+          f3: roomReward(2).fishbones,
+          share: DEFEAT_FISHBONES_PCT,
+          skill: SKILL_PRICE,
+        },
+      ),
+    ],
+    [
+      t("What are Relics?"),
+      t(
+        "A Relic is a bonus that lasts one Run; there are {n}, some with a drawback or tied to one cat. You pick one of three at the start, after an Elite and at a Treasure; Events and the Vendor can offer one too. Locked Relics join the pool when you unlock them in the camp for {price} Fishbones each. Fortune reading ({fortune} Fishbones) lets you reroll the starting offer once per Run.",
+        {
+          n: Object.keys(RELICS).length,
+          price: RELIC_UNLOCK_PRICE,
+          fortune: SERVICE_PRICE.fortune,
+        },
+      ),
+    ],
+    [
+      t("What are Curses?"),
+      t(
+        "A Curse is a penalty some Events add for the rest of the Run: {list}. Separately, some enemies lower a cat's damage, healing or protection for two of its turns; healing from Healing purr or Circle of renewal lifts that curse.",
+        {
+          list: Object.entries(CURSES)
+            .map(([name, { text }]) => `${t(name)}: ${t(text)}`)
+            .join(" "),
+        },
+      ),
+    ],
+    [
+      t("How do the difficulties work?"),
+      t(
+        "Before a Run you choose Normal, Hard or Nightmare; winning on one opens the next. Hard also swaps in tougher enemy compositions and Nightmare adds one more enemy in the first two Rooms, and The Hollow King changes phase at {pct}% HP. Room Fishbones and Room gold are multiplied by x{hard} on Hard and x{nightmare} on Nightmare, rounded down.",
         {
           pct: NIGHTMARE_PHASE_PCT,
-          blow: ENEMY_TRAITS["The Hollow King"]!.blow!,
+          hard: DIFFICULTY_FISHBONES.hard,
+          nightmare: DIFFICULTY_FISHBONES.nightmare,
+        },
+      ),
+    ],
+    [
+      t("What are Skins and decorations?"),
+      t(
+        "Skins change how a cat looks: {skins} are available at {skin} Fishbones each. The camp also has {n} decorations at {low} to {high} Fishbones, one slot each, that you can switch on and off. They are only cosmetic. The Packed satchel ({satchel} Fishbones) starts every Run with one Common Gear you own.",
+        {
+          skins: Object.keys(SKINS).length,
+          skin: SKIN_PRICE,
+          n: decorationPrices.length,
+          low: Math.min(...decorationPrices),
+          high: Math.max(...decorationPrices),
+          satchel: SERVICE_PRICE.satchel,
         },
       ),
     ],
     [
       t("How do critical hits, misses and evasion work?"),
       t(
-        "Every hit and every heal, from cats and from enemies, has a {base}% chance to be critical and deal 50% more damage or healing (rounded up). Attack and healing bonuses do not change it; only the Lucky whisker Relic raises it for your cats. Every hit also has a {miss}% chance to miss, and fast units can evade: 1% for each point of initiative above 12, at most {max}% (for example Pursian with 20 initiative evades 8% of hits). A miss or an evasion deals no damage and its skill still costs AP; healing, shields and blessings never miss. Area attacks and Dagger line roll separately for each target. CRITICAL!, MISS! and EVADED! show over the target and are written in Field Notes.",
+        "Every hit and every heal has a {base}% chance to be critical and deal 50% more (rounded up). Every hit also has a {miss}% chance to miss, and fast units evade 1% for each point of initiative above 12, at most {max}%. A miss or an evasion deals no damage and its skill still costs energy; healing and shields never miss. CRITICAL!, MISS! and EVADED! show over the target and in Field Notes.",
         { base: BASE_CRIT_CHANCE, miss: MISS_CHANCE, max: evadeChance(99) },
-      ),
-    ],
-    [
-      t("How do I choose a companion's skills?"),
-      t(
-        "Every companion has a basic attack that is always carried and a pool of skills. Two of the pool are free and the rest cost {price} Fishbones each in the camp. Before a Run, pick two skills per companion: choose an owned skill and the one it replaces. Only the basic attack and the two equipped skills appear in the Run. Your choices are saved.",
-        { price: SKILL_PRICE },
-      ),
-    ],
-    [
-      t("What are Relics?"),
-      t(
-        "A Relic is a bonus that lasts one expedition. You pick one at the start, and the Run map offers three more chances: an Elite gives one after its Boon, and a Treasure gives one before its fight. Some belong to one companion or skill and only appear when that cat is in the party or that skill is equipped, and some take something in exchange.",
-      ),
-    ],
-    [
-      t("What is the Run map?"),
-      t(
-        "Before the first and the second room you choose one of two nodes, and the whole map is visible from the start. An Elite swaps one enemy for a harder one (a Grave charger in the first room, a Bone caller in the second); after you win you pick a Boon and then a Relic. A Treasure stop lets you pick a Relic first and then you fight the normal enemies. The last room is always the boss. Retreating or reloading never changes the map or its offers.",
-      ),
-    ],
-    [
-      t("How do the difficulties work?"),
-      t(
-        "Before a run you choose Normal, Hard or Nightmare. Only Normal is open at first; winning a run on one difficulty opens the next. Normal uses the base enemies. Hard also swaps in compositions that combine, such as a Grave charger beside a Bone caller, and its support enemies act more often. Nightmare is Hard plus one more enemy in the first and second rooms, and The Hollow King changes phase at {pct}% HP. The Fishbones of every room is multiplied: x{hard} on Hard and x{nightmare} on Nightmare, rounded down. A defeat pays {share}% of the multiplied Fishbones of the rooms you cleared. The camp shows each difficulty's multiplier, and the local run record keeps the difficulty, skills, route and rounds of every run.",
-        {
-          pct: NIGHTMARE_PHASE_PCT,
-          hard: DIFFICULTY_FISHBONES.hard,
-          nightmare: DIFFICULTY_FISHBONES.nightmare,
-          share: DEFEAT_FISHBONES_PCT,
-        },
-      ),
-    ],
-    [
-      t("How do I equip or remove Gear?"),
-      t(
-        "Gear lasts for one Run. A won Elite always drops one piece into the Run bag. On the map screen, open the Gear panel and pick a piece, then the cat and slot that wears it. Each cat has {slots} slots, any Gear fits any slot, and Take off returns it to the bag. A piece can be worn by only one cat at a time, and the same one never drops twice in a Run.",
-        { slots: GEAR_SLOTS },
-      ),
-    ],
-    [
-      t("When do I receive loot, and what applies after a room?"),
-      t(
-        "Room rewards are provisional, carried loot. Clearing a room DOES NOT add its Fishbones to your permanent lobby inventory. Room 1 adds {g1} Fishbones, room 2 adds {g2} Fishbones, and the boss adds {g3} Fishbones to the expedition's carried total. To keep the loot, defeat the final boss: the full {gt} Fishbones is banked the moment it falls. A defeat pays only {share}% of the room Fishbones of the rooms you cleared, rounded down. Retreat or reloading during a run pays nothing; previously banked progress is preserved. Separately, clearing either of the first two rooms immediately restores {pct}% of maximum HP (at least {flat}) to each surviving cat, revives fallen cats at 25% maximum HP (rounded up, minimum 1 HP) and grants +1 damage to all cat attacks for the rest of the run, stacking to +2 after room 2. Defeating the final boss fully heals and revives the whole party.",
-        {
-          g1: roomReward(0).fishbones,
-          g2: roomReward(1).fishbones,
-          g3: roomReward(2).fishbones,
-          gt: EXPEDITION_REWARD.fishbones,
-          share: DEFEAT_FISHBONES_PCT,
-          pct: ROOM_HEAL.percent,
-          flat: ROOM_HEAL.flat,
-        },
       ),
     ],
   ];
