@@ -220,6 +220,9 @@ export function applyAbility(
       run.log.push(
         `${actor.name} heals ${t.name}: +${healed} HP (${amount} healing power; ${t.hp}/${t.maxHp} HP).`,
       );
+      // Healing beyond full HP is not lost: it becomes a side shield.
+      if (ability.overflowShield && amount > healed)
+        guard(run, t, amount - healed, undefined, false);
       if (t.curse > 0) {
         t.curse = 0;
         t.curseTurns = 0;

@@ -243,6 +243,157 @@ export const BOONS: Record<string, Boon> = {
       a.power += 1;
     },
   },
+
+  // Pursian
+  "Quick knives": {
+    companion: "pip",
+    skill: "strike",
+    rarity: "common",
+    text: "Claw strike deals 2 more damage.",
+    change: (a) => {
+      a.power += 2;
+    },
+  },
+  "Keen edge": {
+    companion: "pip",
+    skill: "strike",
+    rarity: "epic",
+    text: "Claw strike deals 3 more damage and heals 25% of it.",
+    change: (a) => {
+      a.power += 3;
+      a.lifesteal = (a.lifesteal ?? 0) + 25;
+    },
+  },
+  "Long dagger": {
+    companion: "pip",
+    skill: "line",
+    rarity: "common",
+    text: "Dagger line deals 2 more damage.",
+    change: (a) => {
+      a.power += 2;
+    },
+  },
+  "Hungry blade": {
+    companion: "pip",
+    skill: "line",
+    rarity: "rare",
+    text: "Dagger line heals 20% more of the damage it deals.",
+    change: (a) => {
+      a.lifesteal = (a.lifesteal ?? 0) + 20;
+    },
+  },
+  "Needle point": {
+    companion: "pip",
+    skill: "pierce",
+    rarity: "common",
+    text: "Needle strike deals 3 more damage.",
+    change: (a) => {
+      a.power += 3;
+    },
+  },
+  "Hollow needle": {
+    companion: "pip",
+    skill: "pierce",
+    rarity: "epic",
+    text: "Needle strike deals 4 more damage and costs 1 less energy.",
+    change: (a) => {
+      a.power += 4;
+      a.cost = Math.max(1, a.cost - 1);
+    },
+  },
+  "Killing edge": {
+    companion: "pip",
+    skill: "finish",
+    rarity: "rare",
+    text: "Finisher deals 6 more damage.",
+    change: (a) => {
+      a.power += 6;
+    },
+  },
+  "Thick smoke": {
+    companion: "pip",
+    skill: "smoke",
+    rarity: "rare",
+    text: "Smoke bomb has no cooldown.",
+    change: (a) => {
+      delete a.cooldownTurns;
+    },
+  },
+
+  // Mei
+  "Sharper thorns": {
+    companion: "clover",
+    skill: "strike",
+    rarity: "common",
+    text: "Thorn swipe deals 2 more damage.",
+    change: (a) => {
+      a.power += 2;
+    },
+  },
+  "Warm purr": {
+    companion: "clover",
+    skill: "heal",
+    rarity: "common",
+    text: "Healing purr heals 3 more.",
+    change: (a) => {
+      a.power += 3;
+    },
+  },
+  "Brimming purr": {
+    companion: "clover",
+    skill: "heal",
+    rarity: "epic",
+    text: "Healing purr turns healing beyond full HP into a shield.",
+    change: (a) => {
+      a.overflowShield = true;
+    },
+  },
+  "Wide circle": {
+    companion: "clover",
+    skill: "renewal",
+    rarity: "common",
+    text: "Circle of renewal heals 2 more to every ally.",
+    change: (a) => {
+      a.power += 2;
+    },
+  },
+  "Easy circle": {
+    companion: "clover",
+    skill: "renewal",
+    rarity: "rare",
+    text: "Circle of renewal costs 1 less energy.",
+    change: (a) => {
+      a.cost = Math.max(1, a.cost - 1);
+    },
+  },
+  "Warm hearth": {
+    companion: "clover",
+    skill: "revive",
+    rarity: "rare",
+    text: "Return to the hearth revives at 20% more HP.",
+    change: (a) => {
+      a.power += 20;
+    },
+  },
+  "Deep bloom": {
+    companion: "clover",
+    skill: "bloom",
+    rarity: "rare",
+    text: "Thorn bloom deals 3 more damage.",
+    change: (a) => {
+      a.power += 3;
+    },
+  },
+  "Four-leaf charm": {
+    companion: "clover",
+    skill: "charm",
+    rarity: "epic",
+    text: "Clover charm gives 1 more damage and can be used once more each turn.",
+    change: (a) => {
+      a.power += 1;
+      a.turnLimit = (a.turnLimit ?? 1) + 1;
+    },
+  },
 };
 
 /** The Boons the Run has picked for one skill of one cat, in pick order. */

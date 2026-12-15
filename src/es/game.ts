@@ -80,6 +80,47 @@ export const GAME: Record<string, string> = {
   "Rolling thunder": "Trueno rodante",
   "War roar weakens enemies by 2 more and has no cooldown.":
     "Rugido de guerra debilita 2 más a los enemigos y no tiene enfriamiento.",
+  "Quick knives": "Cuchillos rápidos",
+  "Claw strike deals 2 more damage.": "Zarpazo hace 2 de daño más.",
+  "Keen edge": "Filo fino",
+  "Claw strike deals 3 more damage and heals 25% of it.":
+    "Zarpazo hace 3 de daño más y cura el 25% de él.",
+  "Long dagger": "Daga larga",
+  "Dagger line deals 2 more damage.": "Línea de dagas hace 2 de daño más.",
+  "Hungry blade": "Hoja hambrienta",
+  "Dagger line heals 20% more of the damage it deals.":
+    "Línea de dagas cura un 20% más del daño que hace.",
+  "Needle point": "Punta de aguja",
+  "Needle strike deals 3 more damage.": "Estocada de aguja hace 3 de daño más.",
+  "Hollow needle": "Aguja hueca",
+  "Needle strike deals 4 more damage and costs 1 less energy.":
+    "Estocada de aguja hace 4 de daño más y cuesta 1 de energía menos.",
+  "Killing edge": "Filo mortal",
+  "Finisher deals 6 more damage.": "Remate hace 6 de daño más.",
+  "Thick smoke": "Humo espeso",
+  "Smoke bomb has no cooldown.": "Bomba de humo no tiene enfriamiento.",
+  "Sharper thorns": "Espinas más afiladas",
+  "Thorn swipe deals 2 more damage.": "Zarpazo de espina hace 2 de daño más.",
+  "Warm purr": "Ronroneo cálido",
+  "Healing purr heals 3 more.": "Ronroneo sanador cura 3 más.",
+  "Brimming purr": "Ronroneo rebosante",
+  "Healing purr turns healing beyond full HP into a shield.":
+    "Ronroneo sanador convierte la curación que sobra del máximo en escudo.",
+  "Wide circle": "Círculo amplio",
+  "Circle of renewal heals 2 more to every ally.":
+    "Círculo de renovación cura 2 más a cada aliado.",
+  "Easy circle": "Círculo fácil",
+  "Circle of renewal costs 1 less energy.":
+    "Círculo de renovación cuesta 1 de energía menos.",
+  "Warm hearth": "Hogar cálido",
+  "Return to the hearth revives at 20% more HP.":
+    "Regreso al hogar revive con un 20% más de vida.",
+  "Deep bloom": "Floración profunda",
+  "Thorn bloom deals 3 more damage.":
+    "Floración de espinas hace 3 de daño más.",
+  "Four-leaf charm": "Trébol de cuatro hojas",
+  "Clover charm gives 1 more damage and can be used once more each turn.":
+    "Amuleto de trébol da 1 de daño más y se puede usar una vez más por turno.",
   "Sharpened claws": "Garras afiladas",
   "Valiant slash deals 2 more damage.": "Tajo valiente hace 2 de daño más.",
   "Dense coat": "Pelaje tupido",

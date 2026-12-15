@@ -206,6 +206,8 @@ export const UI: Record<string, string> = {
     "También le da un escudo de {power}. Dura {turns}.",
   "Heals the caster for {pct}% of the damage dealt.":
     "Cura a quien lanza el {pct}% del daño causado.",
+  "Healing beyond full HP becomes a shield.":
+    "La curación que sobra del máximo se convierte en escudo.",
   "Ignores armor and shields.": "Ignora la armadura y los escudos.",
   "Line of enemies": "Fila de enemigos",
   "Hit 1 enemy for {power}, the one behind it for {second} and the next for {third}.":

@@ -251,6 +251,10 @@ function withLifesteal(
   ability: Ability,
   t: Translate,
 ) {
+  if (ability.overflowShield) {
+    const spill = t("Healing beyond full HP becomes a shield.");
+    d = { ...d, note: d.note ? `${d.note} ${spill}` : spill };
+  }
   if (!ability.lifesteal) return d;
   const drain = t("Heals the caster for {pct}% of the damage dealt.", {
     pct: ability.lifesteal,
