@@ -6,11 +6,11 @@ Setup: The Catacombs, luck off, starting save and free skills, normal path, all 
 
 ## Casual bot
 
-| Difficulty | Win rate | Rounds Room 1 / 2 / boss | HP left after Rooms 1 / 2 | Weakest trio              | Strongest trio               |
-| ---------- | -------- | ------------------------ | ------------------------- | ------------------------- | ---------------------------- |
-| normal     | 89%      | 2.9 / 5.2 / 6.3          | 85% / 66%                 | Miso + Luna + Pursian 67% | Pursian + Mei + Tuntun 100%  |
-| hard       | 78%      | 3.7 / 6.2 / 6.4          | 89% / 53%                 | Miso + Mei + Tuntun 42%   | Luna + Mei + Tuntun 100%     |
-| nightmare  | 33%      | 6.3 / 6.7 / 5.7          | 50% / 34%                 | Miso + Luna + Pursian 0%  | Luna + Pursian + Tuntun 100% |
+| Difficulty | Win rate | Rounds Room 1 / 2 / boss | HP left after Rooms 1 / 2 | Gear worn | Vendor stops | Gold spent | Weakest trio             | Strongest trio               |
+| ---------- | -------- | ------------------------ | ------------------------- | --------- | ------------ | ---------- | ------------------------ | ---------------------------- |
+| normal     | 86%      | 3.1 / 4.8 / 5.8          | 87% / 65%                 | 2.0       | 0.3          | 10.0       | Miso + Luna + Mei 67%    | Miso + Pursian + Tuntun 100% |
+| hard       | 82%      | 3.7 / 6.0 / 5.9          | 89% / 51%                 | 2.0       | 0.3          | 10.0       | Miso + Pursian + Mei 25% | Pursian + Mei + Tuntun 100%  |
+| nightmare  | 33%      | 6.2 / 7.0 / 5.5          | 60% / 31%                 | 2.4       | 0.3          | 15.0       | Miso + Luna + Pursian 0% | Luna + Mei + Tuntun 83%      |
 
 ### Idle-turn rate per Companion (casual bot)
 
@@ -24,8 +24,8 @@ Share of a Companion's turns that used no skill.
 
 ## Tryhard bot
 
-| Difficulty | Win rate | Rounds Room 1 / 2 / boss |
-| ---------- | -------- | ------------------------ |
-| normal     | 100%     | 2.5 / 3.3 / 4.6          |
-| hard       | 90%      | 3.2 / 4.5 / 4.1          |
-| nightmare  | 55%      | 4.2 / 5.8 / 4.6          |
+| Difficulty | Win rate | Rounds Room 1 / 2 / boss | Gear worn | Vendor stops | Gold spent |
+| ---------- | -------- | ------------------------ | --------- | ------------ | ---------- |
+| normal     | 100%     | 2.6 / 3.5 / 4.3          | 2.0       | 0.0          | 0.0        |
+| hard       | 85%      | 3.2 / 4.7 / 4.1          | 2.0       | 0.0          | 0.0        |
+| nightmare  | 45%      | 4.4 / 5.5 / 4.4          | 2.0       | 0.0          | 0.0        |

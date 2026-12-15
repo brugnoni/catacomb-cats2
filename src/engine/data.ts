@@ -470,12 +470,12 @@ export const GEAR: Record<string, GearDef> = {
   "Spiked bracers": RARE(["miso", "ember"], { thorns: 3 }),
   "Healer's satchel": RARE(["clover"], { healPower: 3 }),
   "Opening claw": RARE(["pip", "luna"], { firstHit: 4 }),
-  "Iron paws": LOCKED.rare(["miso", "ember"], { armor: 2 }),
+  "Iron paws": LOCKED.rare(["miso", "ember"], { armor: 1, thorns: 2 }),
   "Hunter's eye": LOCKED.rare(["luna", "pip"], { critChance: 20 }),
   "Stonebrow band": LOCKED.rare(["miso"], { guardPower: 3 }),
-  "Crown of claws": LOCKED.mythic(["luna", "pip", "ember"], { damage: 2 }),
+  "Crown of claws": LOCKED.mythic(["luna", "pip", "ember"], { damage: 1 }),
   "Hearthfire amulet": LOCKED.mythic(["clover", "luna"], { energy: 1 }),
-  "Vampire fang": LOCKED.mythic(["ember", "pip"], { lifesteal: 40 }),
+  "Vampire fang": LOCKED.mythic(["ember", "pip"], { lifesteal: 25 }),
   "Pocket hourglass": MYTHIC(["pip", "ember"], { cooldownCut: 1 }),
 };
 export const GEAR_IDS = Object.keys(GEAR);
