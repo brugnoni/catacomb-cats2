@@ -1,19 +1,25 @@
 import { describe, it, expect } from "vitest";
 import {
   act,
-  chooseNode,
+  chooseNode as chooseNodeRaw,
   claimRewards,
   createRun,
   endTurn,
   enemyIntent,
   initialProgress,
-  nextRoom,
+  nextRoom as nextRoomRaw,
+  rest,
   parseProgress,
   runPayout,
   type Progress,
   type Run,
   currentUnit,
 } from "./game";
+
+/** Rests at a Campfire so the tests that follow fights see the Room's combat. */
+const camp = (run: Run): Run => (run.status === "campfire" ? rest(run) : run);
+const chooseNode = (run: Run, index: number) => camp(chooseNodeRaw(run, index));
+const nextRoom = (run: Run) => camp(nextRoomRaw(run));
 
 type Level = "normal" | "hard" | "nightmare";
 const party = ["pip", "miso", "clover"];

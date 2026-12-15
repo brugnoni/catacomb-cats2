@@ -53,6 +53,8 @@ export {
   pickRelic,
   pickBoon,
   chooseNode,
+  rest,
+  study,
 } from "./engine/actions";
 export {
   generateMap,

@@ -1,7 +1,7 @@
 import { DIFFICULTY_GOLD, type Difficulty } from "./progression";
 
 /** What a stop can be; Campfire, Event and Vendor join later as data. */
-export type StopKind = "treasure";
+export type StopKind = "treasure" | "campfire";
 
 /** A stop kind with its weight in the draw of a step's stop. */
 export interface StopWeight {
@@ -37,7 +37,10 @@ export interface Expedition {
   nightmare?: Readonly<Record<number, EnemySpec>>;
 }
 
-const STOPS: readonly StopWeight[] = [{ kind: "treasure", weight: 1 }];
+const STOPS: readonly StopWeight[] = [
+  { kind: "treasure", weight: 1 },
+  { kind: "campfire", weight: 1 },
+];
 
 /**
  * Every Expedition, in unlock order. Only the first one is offered; the others

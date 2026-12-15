@@ -276,6 +276,13 @@ export const GAME: Record<string, string> = {
   "You take the dangerous path.": "Tomas el camino peligroso.",
   "You take the Elite node.": "Tomas el nodo Élite.",
   "You stop at a Treasure.": "Te detienes en un Tesoro.",
+  "You stop at a Campfire.": "Te detienes en una Hoguera.",
+  "You study by the fire.": "Estudias junto al fuego.",
+  "Nothing new to study.": "No hay nada nuevo que estudiar.",
+  "{1} rises at 50% HP ({2}/{3}).":
+    "{1} se levanta con el 50% de PV ({2}/{3}).",
+  "{1} rests and recovers {2} HP ({3}/{4}).":
+    "{1} descansa y recupera {2} PV ({3}/{4}).",
   "Trinket found: {1}.": "Amuleto encontrado: {1}.",
   "No new Trinket to find: +{1} gold.":
     "No quedan amuletos nuevos: +{1} de oro.",

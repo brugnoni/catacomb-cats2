@@ -2,9 +2,13 @@ import { focusOnShow } from "./BattleParts";
 import { useT } from "./i18n";
 import { roomEnemies, routeKind, type MapNode, type Run } from "./game";
 
-const ICONS = { elite: "☠", treasure: "◆" } as const;
+const ICONS = { elite: "☠", treasure: "◆", campfire: "♨" } as const;
 const kindName = (node: MapNode) =>
-  node.kind === "elite" ? "Elite" : "Treasure";
+  node.kind === "elite"
+    ? "Elite"
+    : node.stop === "campfire"
+      ? "Campfire"
+      : "Treasure";
 
 /** The Run map: every step from the start, with the current one open for a choice. */
 export function MapPick({
@@ -29,12 +33,17 @@ export function MapPick({
             names: team(true),
           },
         )
-      : t(
-          "A treasure first: pick 1 of 3 Relics, then a normal fight: {names}.",
-          {
-            names: team(false),
-          },
-        );
+      : node.stop === "campfire"
+        ? t(
+            "A campfire first: Rest to heal, or Study for a new Boon, then a normal fight: {names}.",
+            { names: team(false) },
+          )
+        : t(
+            "A treasure first: pick 1 of 3 Relics, then a normal fight: {names}.",
+            {
+              names: team(false),
+            },
+          );
   return (
     <section className="relic-pick run-map" aria-labelledby="map-heading">
       <h2 id="map-heading" tabIndex={-1} ref={focusOnShow}>

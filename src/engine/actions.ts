@@ -3,6 +3,8 @@ import {
   BASH_SHIELD,
   BLOOM_HEAL,
   DIFFICULTIES,
+  REST_HEAL,
+  REST_RAISE,
 } from "../progression";
 import {
   EXPEDITIONS,
@@ -17,7 +19,7 @@ import {
   type Run,
   type RunOptions,
 } from "./model";
-import { applyBoon } from "./boons";
+import { applyBoon, rollBoons } from "./boons";
 import { CATS } from "./data";
 import { buildCat, roomEnemies } from "./units";
 import {
@@ -89,6 +91,7 @@ export function createRun(
     room: 0,
     difficulty,
     route: [],
+    camps: [],
     rounds: [],
     expedition: chosen.id,
     status: "combat",
@@ -130,6 +133,9 @@ function openRoom(run: Run) {
   if (run.map.length && !boss) {
     run.status = "map";
     delete run.node;
+  } else if (run.map.length) {
+    // The fixed Campfire before the boss.
+    run.status = "campfire";
   } else {
     run.status = "combat";
     enterRoom(run);
@@ -147,9 +153,62 @@ export function chooseNode(state: Run, index: number): Run {
     if (node.kind === "elite") {
       run.enemies = roomEnemies(run.room, run.expedition, true, run.difficulty);
       run.log.push("You take the Elite node.");
+    } else if (node.stop === "campfire") {
+      run.status = "campfire";
+      run.log.push("You stop at a Campfire.");
+      return;
     } else run.log.push("You stop at a Treasure.");
     if (!(node.kind === "stop" && run.useRelics && offerRelic(run, "treasure")))
       enterRoom(run);
+  });
+}
+
+/** Leaves the Campfire: the Room's fight begins. */
+function leaveCamp(run: Run) {
+  run.status = "combat";
+  enterRoom(run);
+}
+
+/** Rest at a Campfire: living Companions heal 40% of max HP, fallen ones rise at 50%. */
+export function rest(state: Run): Run {
+  if (state.status !== "campfire") return state;
+  return transition(state, (run) => {
+    run.camps.push("rest");
+    for (const c of run.party) {
+      if (c.hp <= 0) {
+        c.hp = Math.max(1, Math.ceil((c.maxHp * REST_RAISE) / 100));
+        clearEffects(c);
+        if (run.tauntId === c.id) delete run.tauntId;
+        run.log.push(`${c.name} rises at 50% HP (${c.hp}/${c.maxHp}).`);
+      } else {
+        const healed = Math.min(
+          Math.ceil((c.maxHp * REST_HEAL) / 100),
+          c.maxHp - c.hp,
+        );
+        c.hp += healed;
+        run.log.push(
+          `${c.name} rests and recovers ${healed} HP (${c.hp}/${c.maxHp}).`,
+        );
+      }
+    }
+    leaveCamp(run);
+  });
+}
+
+/** Study at a Campfire: a new 1-of-3 Boon offer; refused when the Run has no Boons. */
+export function study(state: Run): Run {
+  if (state.status !== "campfire" || !state.useBoons) return state;
+  return transition(state, (run) => {
+    run.camps.push("study");
+    run.boonOffer = rollBoons(run);
+    if (run.boonOffer.length) {
+      run.boonFrom = "campfire";
+      run.status = "boon";
+      run.log.push("You study by the fire.");
+    } else {
+      run.log.push("Nothing new to study.");
+      leaveCamp(run);
+    }
   });
 }
 
@@ -175,10 +234,13 @@ export function pickBoon(state: Run, name: string): Run {
   return transition(state, (run) => {
     run.boons.push(name);
     run.boonOffer = [];
+    const camp = run.boonFrom === "campfire";
+    delete run.boonFrom;
     run.status = "reward";
     applyBoon(run, name);
     run.log.push(`Boon chosen: ${name}.`);
-    afterBoon(run);
+    if (camp) leaveCamp(run);
+    else afterBoon(run);
   });
 }
 

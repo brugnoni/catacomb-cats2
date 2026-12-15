@@ -10,7 +10,12 @@ export const evadeChance = (initiative: number) =>
 /** Turns a Guard shield lasts. */
 export const GUARD_TURNS = 3;
 /** Healing a surviving cat gets when a room is cleared: the larger of a flat amount and a share of max HP. */
-export const ROOM_HEAL = { flat: 8, percent: 33 };
+export const ROOM_HEAL = { flat: 4, percent: 15 };
+/** Campfire: share of max HP living Companions heal when resting, and the share fallen ones rise at. */
+export const REST_HEAL = 40;
+export const REST_RAISE = 50;
+/** Share of max HP a fallen Companion rises at after a won fight. */
+export const FIGHT_RAISE = 25;
 /** Difficulties in unlock order: winning one opens the next. */
 export const DIFFICULTIES = ["normal", "hard", "nightmare"] as const;
 export type Difficulty = (typeof DIFFICULTIES)[number];

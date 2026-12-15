@@ -7,6 +7,8 @@ import {
   BOONS,
   pickBoon,
   chooseNode,
+  rest,
+  study,
   pickRelic,
   createRun,
   currentUnit,
@@ -348,6 +350,16 @@ export function nodeChoice(
   return healthy ? elite : stop;
 }
 
+/** Party HP share below which each bot rests at a Campfire instead of studying. */
+const REST_BELOW = { casual: 0.6, tryhard: 0.45 } as const;
+
+/** Rest when the party is hurt enough, else Study (Rest when there is nothing to study). */
+function campChoice(run: Run, bot: BotName): Run {
+  const hurt = partyPercent(run) / 100 < REST_BELOW[bot];
+  const studied = hurt ? run : study(run);
+  return studied !== run ? studied : rest(run);
+}
+
 /** Plays one expedition from the first turn to victory or defeat. */
 export function playRun(
   progress: Progress,
@@ -384,6 +396,10 @@ export function playRun(
     fewestAlive = Math.min(fewestAlive, alive(run.party).length);
     if (run.status === "map") {
       run = chooseNode(run, nodeChoice(run, bot, options.route));
+      continue;
+    }
+    if (run.status === "campfire") {
+      run = campChoice(run, bot);
       continue;
     }
     if (run.status === "relic") {

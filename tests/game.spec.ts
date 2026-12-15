@@ -1951,6 +1951,8 @@ test("the Run map shows both nodes, keeps them on retreat and reload, and an Eli
     // A fresh random combat seed on every entry, as in the real game.
     delete w.__CATACOMB_SEED__;
   });
+  // Loot seed 1 draws a Treasure for Step 1.
+  await seedSave(page, { lootSeeds: { catacombs: 1 } });
   await page.goto("/");
   const enter = page.getByRole("button", { name: "Enter the dungeon" });
   const cards = page.locator(".map-cards button");
@@ -2024,13 +2026,13 @@ test("retreating or reloading does not re-roll the Relic offer", async ({
   await expect(names).toHaveText(offer);
 });
 
-test("a won run picks a Relic at the start and at each Treasure, and banks its Trinkets", async ({
+test("a won run picks a Relic at the start and at each Treasure (never at a Campfire), and banks its Trinkets", async ({
   page,
 }) => {
   test.slow();
   // The naive bot wins the tougher M1 Catacombs only with some seeds; this one is pinned.
   await page.addInitScript(() => {
-    (window as unknown as { __CATACOMB_SEED__: number }).__CATACOMB_SEED__ = 3;
+    (window as unknown as { __CATACOMB_SEED__: number }).__CATACOMB_SEED__ = 1;
   });
   // Moonwell gives the bot the extra AP the stronger Catacombs need.
   await seedSave(page, {
@@ -2059,15 +2061,20 @@ test("a won run picks a Relic at the start and at each Treasure, and banks its T
   const cards = page.locator(".relic-cards:not(.boon-cards) button");
   const boons = page.locator(".boon-cards button");
   const treasure = page.locator(".map-cards button", { hasText: "Treasure" });
+  const campfire = page.locator(".map-cards button", { hasText: "Campfire" });
+  const rest = page.getByRole("button", { name: /^Rest/ });
   const next = page.getByRole("button", { name: "Continue to next room" });
   const won = page.getByRole("heading", { name: "The burrow has its heroes." });
   const end = page.getByTestId("end-turn");
   let picks = 0;
+  let treasures = 0;
   for (let action = 0; action < 150 && !(await won.isVisible()); action++) {
     await expect(
       cards
         .first()
         .or(treasure)
+        .or(campfire)
+        .or(rest)
         .or(boons.first())
         .or(next)
         .or(won)
@@ -2075,8 +2082,17 @@ test("a won run picks a Relic at the start and at each Treasure, and banks its T
         .first(),
     ).toBeVisible();
     if (await won.isVisible()) break;
+    if (await rest.isVisible()) {
+      await rest.click();
+      continue;
+    }
     if (await treasure.isVisible()) {
       await treasure.click();
+      treasures++;
+      continue;
+    }
+    if (await campfire.isVisible()) {
+      await campfire.click();
       continue;
     }
     if (await boons.first().isVisible()) {
@@ -2100,7 +2116,7 @@ test("a won run picks a Relic at the start and at each Treasure, and banks its T
     await playBestSkill(page);
   }
   await expect(won).toBeVisible();
-  expect(picks).toBe(3);
+  expect(picks).toBe(1 + treasures);
   const saved = await page.evaluate(
     (key) => JSON.parse(localStorage.getItem(key)!),
     saveKey,
@@ -2170,4 +2186,25 @@ test("a won fight offers three Boons, the pick is focused and shows on the skill
   ).toBeVisible();
   await page.getByRole("button", { name: /Continue to next room/ }).click();
   await expect(page.locator(".boon-tags").first()).toContainText("Boons:");
+});
+
+test("a Campfire shows each Companion's HP, and Rest starts the fight", async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    const w = window as unknown as { __CATACOMB_MAP__: boolean };
+    w.__CATACOMB_MAP__ = true;
+  });
+  // Loot seed 5 draws a Campfire for Step 1.
+  await seedSave(page, { lootSeeds: { catacombs: 5 } });
+  await page.goto("/");
+  await page.getByRole("button", { name: "Enter the dungeon" }).click();
+  await page
+    .locator(".map-cards button", { hasText: "Campfire" })
+    .press("Enter");
+  await expect(page.getByRole("heading", { name: "Campfire" })).toBeFocused();
+  await expect(page.locator(".camp-party li")).toHaveCount(3);
+  await expect(page.locator(".camp-party li").first()).toContainText("HP");
+  await page.getByRole("button", { name: /^Rest/ }).click();
+  await expect(page.getByTestId("end-turn")).toBeVisible();
 });

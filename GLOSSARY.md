@@ -111,6 +111,15 @@ _Avoid_: Random encounter
 A map stop that gives loot or a Relic with no fight.
 _Avoid_: Chest
 
+**Campfire**:
+A stop where the party Rests or Studies before a fight. A fixed Campfire always comes before the boss.
+
+**Rest**:
+The Campfire choice that heals living Companions by 40% of max HP and raises fallen ones at 50% (rounded up).
+
+**Study**:
+The Campfire choice that offers a new 1-of-3 Boon.
+
 **Run map**:
 The Expedition's route, generated from the Run's saved loot seed and visible from the start: Step 1 and Step 2 each offer two nodes, and Step 3 leads to the boss. Retreating or reloading never changes it.
 _Avoid_: Path, route (the route is what the player took)
@@ -122,7 +131,7 @@ One Room of the Run map before the boss; the player takes one node of it.
 One choice of a step: an Elite, or a stop followed by a normal fight.
 
 **Stop**:
-What a non-Elite node does before its normal fight. Only Treasure exists so far (a 1-of-3 Relic offer); the kinds and weights are data on the Expedition.
+What a non-Elite node does before its normal fight. Treasure (a 1-of-3 Relic offer) and Campfire exist so far; the kinds and weights are data on the Expedition.
 
 **Elite**:
 A harder fight on a map node: the dangerous enemy swap of its Room, which pays the usual Boon and then a guaranteed 1-of-3 Relic offer. It replaced the dangerous Path.

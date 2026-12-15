@@ -1,4 +1,4 @@
-import { ROOM_HEAL } from "../progression";
+import { FIGHT_RAISE, ROOM_HEAL } from "../progression";
 import { expeditionById, roomReward } from "../expeditions";
 import { type Run } from "./model";
 import { ITEMS, TRINKET_DROP_CHANCE, TRINKET_DROP_GOLD } from "./data";
@@ -70,7 +70,7 @@ export function settleRoom(run: Run): boolean {
           `${c.name} fully recovers after expedition victory (${c.hp}/${c.maxHp} HP).`,
         );
       } else if (c.hp <= 0) {
-        c.hp = Math.max(1, Math.ceil(c.maxHp * 0.25));
+        c.hp = Math.max(1, Math.ceil((c.maxHp * FIGHT_RAISE) / 100));
         clearEffects(c);
         if (run.tauntId === c.id) delete run.tauntId;
         run.log.push(

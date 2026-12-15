@@ -185,7 +185,19 @@ export interface Run {
   /** Id of the Expedition this Run belongs to. */
   expedition: string;
   /** "map": a node must be chosen; "relic": a Relic must be picked (see relicSource). */
-  status: "map" | "relic" | "combat" | "boon" | "reward" | "victory" | "defeat";
+  status:
+    | "map"
+    | "campfire"
+    | "relic"
+    | "combat"
+    | "boon"
+    | "reward"
+    | "victory"
+    | "defeat";
+  /** What the Run chose at each Campfire it reached, in order (the local Run record). */
+  camps: ("rest" | "study")[];
+  /** Set while a Boon offer comes from studying at a Campfire. */
+  boonFrom?: "campfire";
   /** The Run map, fixed when the Run starts; empty when this Run has none. */
   map: MapStep[];
   /** The node the current Room was reached through. */
