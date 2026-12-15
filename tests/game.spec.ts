@@ -192,9 +192,9 @@ test("a party completes all three rooms and persists earned rewards", async ({
         "Unbanked expedition loot",
       );
       // A real click keeps the page scroll where the player left it.
-      // Stop short of the very bottom, so a shorter next room cannot clamp the scroll.
+      // Stop short of the very bottom (more so when a Gear drop line adds height), so a shorter next room cannot clamp the scroll.
       await next.evaluate((el) => el.scrollIntoView({ block: "center" }));
-      await page.evaluate(() => scrollBy(0, -80));
+      await page.evaluate(() => scrollBy(0, -110));
       const box = (await next.boundingBox())!;
       const before = await page.evaluate(() => scrollY);
       await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);

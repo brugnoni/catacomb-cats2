@@ -257,6 +257,8 @@ export interface Run {
   worn: Record<string, string[]>;
   /** What the last cleared room dropped, a Gear name, if anything. */
   drop?: string;
+  /** The bonus Gear of the Treasure stop being visited, shown with its Relic pick. */
+  treasureGear?: string;
   /** Gear that may drop in this Run: the starter set and what the save unlocked. */
   gearPool: string[];
   /** Separate generator for Gear drops. */

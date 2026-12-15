@@ -68,6 +68,7 @@ export const UI: Record<string, string> = {
   "{gear} selected.": "{gear} elegido.",
   "Gear: {list}": "Equipamiento: {list}",
   "Gear found: {1}.": "Equipamiento encontrado: {1}.",
+  "Treasure bonus: {1}.": "Bonificación del tesoro: {1}.",
   "Whole party": "Todo el equipo",
   Difficulty: "Dificultad",
   Normal: "Normal",
