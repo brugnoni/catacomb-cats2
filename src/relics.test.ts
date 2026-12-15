@@ -94,9 +94,9 @@ const roomHealOf = (run: Run) => {
 /** One case per Relic: what its text promises and what its drawback takes. */
 const CASES: Record<string, () => void> = {
   "Warm broth": () => {
-    // Miso has 40 max HP: 33% is 14 and 53% is 22.
-    expect(roomHealOf(base())).toBe(15);
-    expect(roomHealOf(holding("Warm broth"))).toBe(23);
+    // Miso has 40 max HP: 15% is 6 and 35% is 14.
+    expect(roomHealOf(base())).toBe(7);
+    expect(roomHealOf(holding("Warm broth"))).toBe(15);
   },
   "Lucky whisker": () => {
     expect(holding("Lucky whisker").critChance).toBe(base().critChance + 10);

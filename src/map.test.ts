@@ -1,17 +1,23 @@
 import { describe, expect, it } from "vitest";
 import {
   act,
-  chooseNode,
+  chooseNode as chooseNodeRaw,
   createRun,
   currentUnit,
   generateMap,
   initialProgress,
-  nextRoom,
+  nextRoom as nextRoomRaw,
+  rest,
   pickBoon,
   pickRelic,
   type Run,
 } from "./game";
 import { nodeChoice, playRun } from "./sim";
+
+/** Rests at a Campfire so the tests that follow fights see the Room's combat. */
+const camp = (run: Run): Run => (run.status === "campfire" ? rest(run) : run);
+const chooseNode = (run: Run, index: number) => camp(chooseNodeRaw(run, index));
+const nextRoom = (run: Run) => camp(nextRoomRaw(run));
 
 const PARTY = ["miso", "luna", "pip"];
 const start = (lootSeed: number, options = {}) =>
@@ -118,16 +124,25 @@ describe("choosing a node", () => {
 });
 
 describe("Relic offers on the map", () => {
+  /** A loot seed whose first stop is a Treasure. */
+  const TREASURE_SEED = Array.from({ length: 50 }, (_, i) => i + 1).find((s) =>
+    generateMap("catacombs", s ^ 0x6a09e667)[0]!.nodes.some(
+      (n) => n.kind === "stop" && n.stop === "treasure",
+    ),
+  )!;
   const withRelics = (seed: number) => start(seed, { relics: true });
   it("keeps the starting pick, then shows the map", () => {
-    const run = withRelics(4);
+    const run = withRelics(TREASURE_SEED);
     expect(run.status).toBe("relic");
     const picked = pickRelic(run, run.offer[0]!);
     expect(picked.status).toBe("map");
     expect(picked.relics).toHaveLength(1);
   });
   it("a Treasure offers 3 Relics before its fight", () => {
-    const run = pickRelic(withRelics(4), withRelics(4).offer[0]!);
+    const run = pickRelic(
+      withRelics(TREASURE_SEED),
+      withRelics(TREASURE_SEED).offer[0]!,
+    );
     const treasure = chooseNode(run, stop(run));
     expect(treasure.status).toBe("relic");
     expect(treasure.offer).toHaveLength(3);
@@ -138,7 +153,10 @@ describe("Relic offers on the map", () => {
     expect(picked.relics).toHaveLength(2);
   });
   it("an Elite gives its Boon first and then 3 Relics", () => {
-    let run = pickRelic(withRelics(4), withRelics(4).offer[0]!);
+    let run = pickRelic(
+      withRelics(TREASURE_SEED),
+      withRelics(TREASURE_SEED).offer[0]!,
+    );
     run = { ...chooseNode(run, elite(run)) };
     expect(run.status).toBe("combat");
     run = clear({ ...run, useBoons: true });
@@ -151,14 +169,14 @@ describe("Relic offers on the map", () => {
     expect(run.relics).toHaveLength(2);
   });
   it("an Elite without Boons goes straight to the Relic offer", () => {
-    const run = start(4, { relics: true, boons: false });
+    const run = start(TREASURE_SEED, { relics: true, boons: false });
     let next = pickRelic(run, run.offer[0]!);
     next = clear(chooseNode(next, elite(next)));
     expect(next.status).toBe("relic");
     expect(pickRelic(next, "nonsense")).toBe(next);
   });
   it("a normal fight after a stop gives no Relic", () => {
-    let run = start(4, { relics: true, boons: false });
+    let run = start(TREASURE_SEED, { relics: true, boons: false });
     run = pickRelic(run, run.offer[0]!);
     run = pickRelic(
       chooseNode(run, stop(run)),

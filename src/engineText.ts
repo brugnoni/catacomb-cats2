@@ -16,6 +16,17 @@ export const RULES: [RegExp, string][] = [
   [/^Boon chosen: (.+)\.$/, "Boon chosen: {1}."],
   [/^You take the Elite node\.$/, "You take the Elite node."],
   [/^You stop at a Treasure\.$/, "You stop at a Treasure."],
+  [/^You stop at a Campfire\.$/, "You stop at a Campfire."],
+  [/^You study by the fire\.$/, "You study by the fire."],
+  [/^Nothing new to study\.$/, "Nothing new to study."],
+  [
+    /^(.+) rises at 50% HP \((\d+)\/(\d+)\)\.$/,
+    "{1} rises at 50% HP ({2}/{3}).",
+  ],
+  [
+    /^(.+) rests and recovers (\d+) HP \((\d+)\/(\d+)\)\.$/,
+    "{1} rests and recovers {2} HP ({3}/{4}).",
+  ],
   [
     /^(.+) overheats: -(\d+) HP \((\d+)\/(\d+) HP\)\.$/,
     "{1} overheats: -{2} HP ({3}/{4} HP).",

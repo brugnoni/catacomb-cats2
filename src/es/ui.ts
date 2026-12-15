@@ -83,6 +83,18 @@ export const UI: Record<string, string> = {
   "Step {n}": "Paso {n}",
   Elite: "Élite",
   Treasure: "Tesoro",
+  Campfire: "Hoguera",
+  Rest: "Descansar",
+  Study: "Estudiar",
+  Fallen: "Caído",
+  "{hp}/{max} HP": "{hp}/{max} PV",
+  "The party gathers by the fire. Rest or study before the fight.":
+    "El grupo se reúne junto al fuego. Descansa o estudia antes del combate.",
+  "Living Companions heal {heal}% of max HP; fallen ones rise at {raise}%.":
+    "Los compañeros vivos curan el {heal}% de sus PV máx.; los caídos se levantan con el {raise}%.",
+  "Choose 1 of 3 new Boons.": "Elige 1 de 3 dones nuevos.",
+  "A campfire first: Rest to heal, or Study for a new Boon, then a normal fight: {names}.":
+    "Primero una hoguera: descansa para curarte o estudia para un don nuevo; luego un combate normal: {names}.",
   Boss: "Jefe",
   "A dangerous enemy leads the fight: {names}. Win to pick a Boon and then a Relic.":
     "Un enemigo peligroso lidera el combate: {names}. Si ganas, eliges un don y luego una reliquia.",

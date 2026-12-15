@@ -8,6 +8,7 @@ import { Lobby } from "./Lobby";
 import { SkinsContext } from "./Sprite";
 import { Battle } from "./Battle";
 import { MapPick } from "./MapPick";
+import { CampfirePick } from "./CampfirePick";
 import { BoonPick } from "./BoonPick";
 import { RelicPick } from "./RelicPick";
 import { useTutorial } from "./useTutorial";
@@ -42,6 +43,8 @@ import {
   pickBoon,
   pickRelic,
   chooseNode,
+  rest,
+  study,
   claimRewards,
   holdLootSeed,
   releaseLootSeed,
@@ -262,6 +265,14 @@ function Game({ onLanguage }: { onLanguage: (lang: Lang) => void }) {
             onLeave={leave}
           />
         )}
+        {run?.status === "campfire" && !showFaq && (
+          <CampfirePick
+            run={run}
+            onRest={() => updateRun(rest(run))}
+            onStudy={() => updateRun(study(run))}
+            onLeave={leave}
+          />
+        )}
         {run?.status === "relic" && !showFaq && (
           <RelicPick
             run={run}
@@ -278,6 +289,7 @@ function Game({ onLanguage }: { onLanguage: (lang: Lang) => void }) {
         {run &&
           run.status !== "relic" &&
           run.status !== "map" &&
+          run.status !== "campfire" &&
           run.status !== "boon" && (
             // Kept mounted behind the field guide so the selection and previews survive.
             <div style={{ display: showFaq ? "none" : "contents" }}>
