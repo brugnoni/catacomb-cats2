@@ -390,6 +390,21 @@ export const ELITE_GEAR_WEIGHTS: Record<GearRarity, number> = {
   mythic: 25,
 };
 
+/** A won normal fight drops Gear this often (percent), then rolls rarity by these weights. */
+export const FIGHT_GEAR_CHANCE = 30;
+export const FIGHT_GEAR_WEIGHTS: Record<GearRarity, number> = {
+  common: 70,
+  rare: 27,
+  mythic: 3,
+};
+/** The bonus Gear of a Treasure stop is always Rare, Mythic this often (percent). */
+export const TREASURE_MYTHIC_CHANCE = 15;
+export const TREASURE_GEAR_WEIGHTS: Record<GearRarity, number> = {
+  common: 0,
+  rare: 100 - TREASURE_MYTHIC_CHANCE,
+  mythic: TREASURE_MYTHIC_CHANCE,
+};
+
 const COMMON = (bonus: GearBonus): GearDef => ({
   rarity: "common",
   expedition: "catacombs",

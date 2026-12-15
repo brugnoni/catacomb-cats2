@@ -36,6 +36,11 @@ export function RelicPick({
         {t("Choose a Relic")}
       </h2>
       <p>{t("It lasts until this expedition ends.")}</p>
+      {run.treasureGear && (
+        <p className="trinket-drop">
+          {t("Treasure bonus: {1}.", { 1: t(run.treasureGear) })}
+        </p>
+      )}
       <div className="relic-cards">
         {run.offer.map((name) => (
           <button key={name} onClick={() => onPick(name)}>

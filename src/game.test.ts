@@ -19,7 +19,10 @@ import {
   LAMP_BOOST_MAX,
   setSkin,
   initialProgress,
+  GEAR,
   GEAR_IDS,
+  chooseNode,
+  pickRelic,
   nextRoom,
   parseProgress,
   cooldownRemaining,
@@ -1616,17 +1619,82 @@ describe("Gear drops", () => {
       expect(won.gear).toEqual([won.drop]);
     }
   });
-  it("never comes from a normal fight or the boss", () => {
+  it("never comes from the boss", () => {
     for (let seed = 1; seed <= 20; seed++) {
-      for (const [kind, room] of [
-        ["normal", 0],
-        ["normal", 1],
-        ["elite", 2],
-      ] as const) {
-        const won = fight(kind, room, seed);
+      for (const kind of ["normal", "elite"] as const) {
+        const won = fight(kind, 2, seed);
         expect([won.drop, won.gear]).toEqual([undefined, []]);
       }
     }
+  });
+  it("drops from about 30% of won normal fights, mostly Common", () => {
+    const rarity = { common: 0, rare: 0, mythic: 0 };
+    let drops = 0;
+    const n = 2000;
+    for (let seed = 1; seed <= n; seed++) {
+      const won = fight("normal", 0, seed);
+      if (won.drop === undefined) {
+        expect(won.gear).toEqual([]);
+        continue;
+      }
+      drops++;
+      expect(won.gear).toEqual([won.drop]);
+      rarity[GEAR[won.drop]!.rarity]++;
+    }
+    expect(drops / n).toBeGreaterThan(0.26);
+    expect(drops / n).toBeLessThan(0.34);
+    // Only Common Gear exists so far; once Rare and Mythic land they follow 70/27/3.
+    expect(rarity.common / drops).toBeGreaterThan(0.55);
+  });
+  it("only drops Gear from the Run's pool: the starter set plus what the save unlocked", () => {
+    const starters = GEAR_IDS.filter((id) => GEAR[id]!.starter);
+    for (let seed = 1; seed <= 300; seed++) {
+      const run = createRun(initialProgress(), ["miso", "luna", "pip"], seed);
+      expect([...run.gearPool].sort()).toEqual([...starters].sort());
+      const won = fight("normal", 0, seed);
+      if (won.drop) expect(won.gearPool).toContain(won.drop);
+    }
+    const open = { ...initialProgress(), unlockedGear: ["No such Gear"] };
+    const pool = createRun(open, ["miso", "luna", "pip"], 1).gearPool;
+    expect(pool).not.toContain("No such Gear");
+  });
+  it("gives a Treasure stop a bonus Rare or Mythic piece, shown with its Relic", () => {
+    let mythic = 0;
+    const n = 300;
+    for (let seed = 1; seed <= n; seed++) {
+      const made = createRun(initialProgress(), ["miso", "luna", "pip"], 1, {
+        map: true,
+        relics: true,
+        lootSeed: seed,
+      });
+      const run = pickRelic(made, made.offer[0]!);
+      expect(run.status).toBe("map");
+      const at = run.map[0]!.nodes.findIndex(
+        (x) => x.kind === "stop" && x.stop === "treasure",
+      );
+      if (at < 0) continue;
+      const stop = chooseNode(run, at);
+      expect(stop.status).toBe("relic");
+      expect(stop.gear).toEqual([stop.treasureGear]);
+      // Rare or Mythic when the pool has any; only Common exists so far.
+      const kinds = new Set(run.gearPool.map((id) => GEAR[id]!.rarity));
+      const want = ["rare", "mythic"].filter((k) => kinds.has(k as "rare"));
+      if (want.length) expect(want).toContain(GEAR[stop.treasureGear!]!.rarity);
+      if (GEAR[stop.treasureGear!]!.rarity === "mythic") mythic++;
+      expect(pickRelic(stop, stop.offer[0]!).treasureGear).toBeUndefined();
+    }
+    expect(mythic).toBeLessThan(n / 2);
+  });
+  it("cannot be re-rolled by reloading the save", () => {
+    const a = fight("normal", 0, 11);
+    expect(fight("normal", 0, 11).drop).toBe(a.drop);
+    const run = createRun(initialProgress(), ["miso", "luna", "pip"], 4, {
+      map: true,
+      relics: true,
+      lootSeed: 9,
+    });
+    const reloaded = JSON.parse(JSON.stringify(run)) as Run;
+    expect(reloaded.dropRng).toBe(run.dropRng);
   });
   it("is reproducible from the seed and never repeats within a Run", () => {
     expect(fight("elite", 0, 5).drop).toBe(fight("elite", 0, 5).drop);

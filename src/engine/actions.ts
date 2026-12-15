@@ -22,7 +22,7 @@ import {
 import { applyBoon, rollBoons } from "./boons";
 import { CATS, GEAR, GEAR_SLOTS } from "./data";
 import { applyGear, buildCat, enemyTeam, roomEnemies } from "./units";
-import { gearPoolFor, slotsOf } from "./gear";
+import { gearPoolFor, rollTreasureGear, slotsOf } from "./gear";
 import { deliver, healHelps, openShop, rerolled, rerollPrice } from "./vendor";
 import { EVENTS, applyOutcomes, type EventResult } from "./events";
 import {
@@ -188,9 +188,23 @@ export function chooseNode(state: Run, index: number): Run {
       run.status = "campfire";
       run.log.push("You stop at a Campfire.");
       return;
-    } else run.log.push("You stop at a Treasure.");
-    if (!(node.kind === "stop" && run.useRelics && offerRelic(run, "treasure")))
+    } else {
+      run.log.push("You stop at a Treasure.");
+      const bonus = rollTreasureGear(run);
+      if (bonus) {
+        run.gear.push(bonus);
+        run.treasureGear = bonus;
+        run.log.push(`Gear found: ${bonus}.`);
+      }
+    }
+    if (!(
+      node.kind === "stop" &&
+      run.useRelics &&
+      offerRelic(run, "treasure")
+    )) {
+      delete run.treasureGear;
       enterRoom(run);
+    }
   });
 }
 
@@ -351,6 +365,7 @@ export function pickRelic(state: Run, name: string): Run {
     const source = run.relicSource;
     run.relics.push(name);
     run.offer = [];
+    delete run.treasureGear;
     delete run.relicSource;
     RELICS[name]!.apply?.(run);
     run.log.push(`Relic chosen: ${name}.`);

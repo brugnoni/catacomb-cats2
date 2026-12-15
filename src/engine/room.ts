@@ -6,7 +6,7 @@ import {
   roomReward,
 } from "../expeditions";
 import { type Run } from "./model";
-import { rollGear } from "./gear";
+import { rollFightGear, rollGear } from "./gear";
 import { rollBoons } from "./boons";
 import { routeKind } from "./map";
 import { rollOffer } from "./relics";
@@ -14,11 +14,18 @@ import { clearEffects } from "./state";
 import { enterRoom } from "./actions";
 import { roomEnemies } from "./units";
 
-/** A won Elite always drops one Gear into the Run bag; other rooms drop none. */
+/** A won Elite always drops one Gear, a won normal fight 30% of the time; the boss and a Treasure room drop none here. */
 function rollDrop(run: Run, boss: boolean) {
   delete run.drop;
-  if (boss || run.node?.kind !== "elite") return;
-  const item = rollGear(run);
+  if (boss) return;
+  const node = run.node;
+  const treasure = node?.kind === "stop" && node.stop === "treasure";
+  const item =
+    node?.kind === "elite"
+      ? rollGear(run)
+      : treasure
+        ? undefined
+        : rollFightGear(run);
   if (!item) return;
   run.drop = item;
   run.gear.push(item);
