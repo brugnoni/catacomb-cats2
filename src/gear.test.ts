@@ -93,8 +93,8 @@ function changes(item: string) {
 }
 
 describe("every Common Gear", () => {
-  it("is one of the four Trinkets that became Common Gear", () => {
-    expect(Object.keys(TRINKETS)).toEqual(Object.keys(GEAR));
+  it("starts with the four Trinkets that became Common Gear", () => {
+    expect(Object.keys(TRINKETS)).toEqual(Object.keys(GEAR).slice(0, 4));
   });
   it.each(Object.entries(TRINKETS))(
     "%s changes exactly what its label says",
@@ -313,7 +313,7 @@ describe("save version 4", () => {
     expect(parseProgress(JSON.stringify(p2))).toEqual(p2);
   });
   it("refuses unknown Gear instead of keeping it", () => {
-    const bad = JSON.stringify({ ...owned, unlockedGear: ["Lucky coin"] });
+    const bad = JSON.stringify({ ...owned, unlockedGear: ["Lost sock"] });
     expect(parseProgress(bad)).toEqual(initialProgress());
   });
 });

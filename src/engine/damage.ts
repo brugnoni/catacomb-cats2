@@ -85,11 +85,12 @@ export function hurt(
   });
   if (crit)
     run.log.push(`${actor.name} scores a critical hit on ${target.name}!`);
-  if (ability.lifesteal && dealt > 0 && actor.hp > 0) {
+  const steal = (ability.lifesteal ?? 0) + actor.lifestealGear;
+  if (steal > 0 && dealt > 0 && actor.hp > 0) {
     // Only real HP damage drains; critical hits do not raise the percentage.
     const drained = Math.min(
       actor.maxHp - actor.hp,
-      Math.ceil((dealt * ability.lifesteal) / 100),
+      Math.ceil((dealt * steal) / 100),
     );
     if (drained > 0) {
       actor.hp += drained;

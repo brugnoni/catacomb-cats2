@@ -17,6 +17,7 @@ import {
   ENERGY_PER_TURN,
   endTurn,
   isDamaging,
+  slotsOf,
   type Ability,
   type Run,
 } from "./game";
@@ -165,6 +166,7 @@ export function Battle({
                   units={units}
                   taunting={run.tauntId === unit.id}
                   sprite={unit.id}
+                  gear={slotsOf(run, unit.id).filter(Boolean)}
                   showEnergy
                   turn={unit.id === turnId ? "active" : ""}
                   targeted={unit.id === target}
