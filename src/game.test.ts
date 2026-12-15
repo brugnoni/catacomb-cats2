@@ -212,13 +212,15 @@ describe("the camp sells no stats", () => {
       "expeditionWins",
       "fishbones",
       "lampBoosts",
+      "services",
       "skills",
       "skins",
       "unlockedDifficulty",
       "unlockedGear",
+      "unlockedRelics",
       "version",
     ]);
-    expect(initialProgress().version).toBe(5);
+    expect(initialProgress().version).toBe(6);
   });
   it("does not carry over a save from the previous version", () => {
     const old = {

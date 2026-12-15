@@ -1,8 +1,10 @@
 import { DEFEAT_FISHBONES_PCT, EXPEDITIONS, roomReward } from "../expeditions";
 import { DIFFICULTIES } from "../progression";
 import { type Progress, type Run } from "./model";
-import { GEAR_IDS, SKINS, initialProgress } from "./data";
+import { GEAR, GEAR_IDS, SKINS, initialProgress } from "./data";
 import { readSkills } from "./skills";
+import { RELICS } from "./relics";
+import { SERVICE_PRICE } from "./shop";
 
 /**
  * Fishbones a finished Run pays: all it carries on victory, a share of the cleared
@@ -119,14 +121,17 @@ export function readProgress(raw: string | null): Progress | null {
     const fishbones = (x.version as number) < 5 ? x.gold : x.fishbones;
     // Version 4 replaced Trinkets with Gear: the ones owned are unlocked, who wore what is dropped.
     const owned = (x.version as number) >= 4 ? x.unlockedGear : x.inventory;
+    const lockedRelics = Object.keys(RELICS).filter((n) => RELICS[n]!.locked);
+    const relics = Array.isArray(x.unlockedRelics) ? x.unlockedRelics : [];
+    const services = Array.isArray(x.services) ? x.services : [];
     const num = (n: unknown) =>
       typeof n === "number" &&
       Number.isSafeInteger(n) &&
       n >= 0 &&
       n <= 1000000;
     if (
-      // Older saves migrate (see below) and are rewritten as 5.
-      ![2, 3, 4, 5].includes(x.version as number) ||
+      // Older saves migrate (see below) and are rewritten as 6.
+      ![2, 3, 4, 5, 6].includes(x.version as number) ||
       !Array.isArray(x.claimedRuns) ||
       x.claimedRuns.length > 100 ||
       x.claimedRuns.some((id) => typeof id !== "string" || id.length > 100) ||
@@ -144,9 +149,21 @@ export function readProgress(raw: string | null): Progress | null {
     )
       return null;
     return {
-      version: 5,
+      version: 6,
       fishbones: fishbones as number,
       unlockedGear: [...new Set(owned)],
+      // Version 6 added the camp shop; bad entries are dropped, never a reset.
+      unlockedRelics: [
+        ...new Set(relics.filter((n) => lockedRelics.includes(n))),
+      ],
+      services: [
+        ...new Set(services.filter((s) => s in SERVICE_PRICE)),
+      ] as string[],
+      ...(typeof x.satchelGear === "string" &&
+      GEAR[x.satchelGear]?.rarity === "common" &&
+      (GEAR[x.satchelGear]!.starter || owned.includes(x.satchelGear))
+        ? { satchelGear: x.satchelGear }
+        : {}),
       claimedRuns: [...x.claimedRuns],
       expeditionWins: Object.fromEntries(
         Object.entries(x.expeditionWins).filter(([id]) =>

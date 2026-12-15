@@ -46,6 +46,7 @@ import {
   nextRoom,
   pickBoon,
   pickRelic,
+  fortuneReroll,
   chooseNode,
   buyVendorItem,
   rerollVendor,
@@ -315,6 +316,7 @@ function Game({ onLanguage }: { onLanguage: (lang: Lang) => void }) {
           <RelicPick
             run={run}
             onPick={(name) => updateRun(pickRelic(run, name))}
+            onFortune={() => updateRun(fortuneReroll(run))}
             onLeave={leave}
           />
         )}

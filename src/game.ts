@@ -15,6 +15,7 @@ export {
   CATS,
   GEAR,
   GEAR_IDS,
+  GEAR_UNLOCK_PRICE,
   GEAR_SLOTS,
   SKINS,
   SKILL_PRICE,
@@ -55,6 +56,7 @@ export {
   endTurn,
   nextRoom,
   pickRelic,
+  fortuneReroll,
   pickBoon,
   equipGear,
   unequipGear,
@@ -95,6 +97,18 @@ export type { Shop, VendorItem } from "./engine/model";
 export { roomEnemies } from "./engine/units";
 export { RELICS, type Relic } from "./engine/relics";
 export { BOONS, skillBoons, type Boon, type Rarity } from "./engine/boons";
+export {
+  RELIC_UNLOCK_PRICE,
+  SERVICE_PRICE,
+  ownedCommonGear,
+  priceOf,
+  satchelStart,
+  setSatchelGear,
+  spendFishbones,
+  type Purchase,
+  type Service,
+} from "./engine/shop";
+export { relicPoolFor } from "./engine/relics";
 export {
   claimRewards,
   runPayout,

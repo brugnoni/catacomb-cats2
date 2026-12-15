@@ -491,9 +491,11 @@ export const SKINS: Record<string, [string, string]> = {
 
 export function initialProgress(): Progress {
   return {
-    version: 5,
+    version: 6,
     fishbones: 30,
     unlockedGear: [],
+    unlockedRelics: [],
+    services: [],
     claimedRuns: [],
     expeditionWins: {},
     skins: {},
