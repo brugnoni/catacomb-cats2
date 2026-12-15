@@ -277,6 +277,11 @@ export const GAME: Record<string, string> = {
   "You take the Elite node.": "Tomas el nodo Élite.",
   "You stop at a Treasure.": "Te detienes en un Tesoro.",
   "You stop at a Campfire.": "Te detienes en una Hoguera.",
+  "You stop at an Event.": "Te detienes ante un Evento.",
+  "Something stirs. An extra fight begins.":
+    "Algo se agita. Empieza un combate extra.",
+  "The extra fight is won. The Room's own fight begins.":
+    "El combate extra está ganado. Empieza el combate de la sala.",
   "You study by the fire.": "Estudias junto al fuego.",
   "Nothing new to study.": "No hay nada nuevo que estudiar.",
   "{1} rises at 50% HP ({2}/{3}).":

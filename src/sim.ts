@@ -7,6 +7,11 @@ import {
   BOONS,
   pickBoon,
   chooseNode,
+  chooseEventOption,
+  continueEvent,
+  EVENTS,
+  choiceValue,
+  choiceIsSafe,
   rest,
   study,
   pickRelic,
@@ -55,6 +60,8 @@ export interface RunResult {
   maxFightRounds: number;
   /** Fights won while no cat lost any HP. */
   flawlessFights: number;
+  /** Events met, as "event:choice". */
+  events: string[];
 }
 
 export const ALL_TEAMS: string[][] = CATS.flatMap((a, i) =>
@@ -360,6 +367,17 @@ function campChoice(run: Run, bot: BotName): Run {
   return studied !== run ? studied : rest(run);
 }
 
+/** The Event choice a bot takes: casual the first safe one, tryhard the best expected value. */
+export function eventChoice(run: Run, bot: BotName): number {
+  const choices = EVENTS[run.scene!.id]!.choices;
+  if (bot === "casual") {
+    const safe = choices.findIndex(choiceIsSafe);
+    if (safe >= 0) return safe;
+  }
+  const values = choices.map(choiceValue);
+  return values.indexOf(Math.max(...values));
+}
+
 /** Plays one expedition from the first turn to victory or defeat. */
 export function playRun(
   progress: Progress,
@@ -396,6 +414,12 @@ export function playRun(
     fewestAlive = Math.min(fewestAlive, alive(run.party).length);
     if (run.status === "map") {
       run = chooseNode(run, nodeChoice(run, bot, options.route));
+      continue;
+    }
+    if (run.status === "event") {
+      run = run.scene!.result
+        ? continueEvent(run)
+        : chooseEventOption(run, eventChoice(run, bot));
       continue;
     }
     if (run.status === "campfire") {
@@ -471,6 +495,7 @@ export function playRun(
     maxActionsInTurn,
     maxFightRounds,
     flawlessFights,
+    events: run.tales,
   };
 }
 

@@ -55,7 +55,17 @@ export {
   chooseNode,
   rest,
   study,
+  chooseEventOption,
+  continueEvent,
 } from "./engine/actions";
+export { EVENTS, CURSES, choiceValue, choiceIsSafe } from "./engine/events";
+export type {
+  GameEvent,
+  EventChoice,
+  Outcome,
+  Applied,
+  EventResult,
+} from "./engine/events";
 export {
   generateMap,
   routeKind,

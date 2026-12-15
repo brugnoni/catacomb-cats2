@@ -1,7 +1,7 @@
 import { DIFFICULTY_GOLD, type Difficulty } from "./progression";
 
-/** What a stop can be; Campfire, Event and Vendor join later as data. */
-export type StopKind = "treasure" | "campfire";
+/** What a stop can be; the Vendor joins later as data. */
+export type StopKind = "treasure" | "campfire" | "event";
 
 /** A stop kind with its weight in the draw of a step's stop. */
 export interface StopWeight {
@@ -29,6 +29,8 @@ export interface Expedition {
   rooms: readonly (readonly EnemySpec[])[];
   /** Stops a map step can draw. */
   stops: readonly StopWeight[];
+  /** Ids of the Events (see engine/events.ts) an Event stop can draw. */
+  events: readonly string[];
   /** Elite nodes swap one foe (slot) of that room's team. */
   elite?: Readonly<Record<number, readonly [slot: number, EnemySpec]>>;
   /** Hard and Nightmare swap one foe (slot) of a room's team, before the Elite swap. */
@@ -38,6 +40,7 @@ export interface Expedition {
 }
 
 const STOPS: readonly StopWeight[] = [
+  { kind: "event", weight: 2 },
   { kind: "treasure", weight: 1 },
   { kind: "campfire", weight: 1 },
 ];
@@ -53,6 +56,7 @@ export const EXPEDITIONS: readonly Expedition[] = [
     theme: "Rats, slimes and a hollow king.",
     rewardMultiplier: 1,
     stops: STOPS,
+    events: ["saucer", "basket", "whispers"],
     // Hard swaps in a stronger Bone caller (power 20) than the boss one; it is what makes Hard harder than Normal.
     hard: {
       0: [0, ["Bone caller", 43, 8, 22]],
@@ -88,7 +92,8 @@ export const EXPEDITIONS: readonly Expedition[] = [
     name: "Moss Warrens",
     theme: "Slimes, imps and bats led by a royal wisp.",
     rewardMultiplier: 1.5,
-    stops: STOPS,
+    stops: STOPS.filter((s) => s.kind !== "event"),
+    events: [],
     unlock: { from: "catacombs", wins: 3 },
     rooms: [
       [
@@ -113,7 +118,8 @@ export const EXPEDITIONS: readonly Expedition[] = [
     name: "Bone Vault",
     theme: "Sentries and squires guarding a bone captain.",
     rewardMultiplier: 2,
-    stops: STOPS,
+    stops: STOPS.filter((s) => s.kind !== "event"),
+    events: [],
     unlock: { from: "warrens", wins: 5 },
     rooms: [
       [

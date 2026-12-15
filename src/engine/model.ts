@@ -1,3 +1,4 @@
+import { type EventResult, type Outcome } from "./events";
 import { type Difficulty } from "../progression";
 import { type MapNode, type MapStep, type RouteKind } from "./map";
 
@@ -188,6 +189,7 @@ export interface Run {
   status:
     | "map"
     | "campfire"
+    | "event"
     | "relic"
     | "combat"
     | "boon"
@@ -197,13 +199,23 @@ export interface Run {
   /** What the Run chose at each Campfire it reached, in order (the local Run record). */
   camps: ("rest" | "study")[];
   /** Set while a Boon offer comes from studying at a Campfire. */
-  boonFrom?: "campfire";
+  boonFrom?: "campfire" | "event";
+  /** The Event on screen: its id, the result once a choice is made, and what starts after it. */
+  scene?: { id: string; result?: EventResult; next?: Outcome };
+  /** Events met in this Run, as "event:choice" (the local Run record). */
+  tales: string[];
+  /** Curses this Run carries, by name. */
+  curses: string[];
+  /** Separate generator for which Event comes and how rolls fall. */
+  eventRng: number;
+  /** An Event fight is under way; the Room's own fight follows it. */
+  extra?: true;
   /** The Run map, fixed when the Run starts; empty when this Run has none. */
   map: MapStep[];
   /** The node the current Room was reached through. */
   node?: MapNode;
   /** Where the Relic offer on screen comes from. */
-  relicSource?: "start" | "treasure" | "elite";
+  relicSource?: "start" | "treasure" | "elite" | "event";
   /** Relics held in this Run, and the ones on offer. */
   relics: string[];
   offer: string[];

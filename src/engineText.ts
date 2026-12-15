@@ -17,6 +17,15 @@ export const RULES: [RegExp, string][] = [
   [/^You take the Elite node\.$/, "You take the Elite node."],
   [/^You stop at a Treasure\.$/, "You stop at a Treasure."],
   [/^You stop at a Campfire\.$/, "You stop at a Campfire."],
+  [/^You stop at an Event\.$/, "You stop at an Event."],
+  [
+    /^Something stirs\. An extra fight begins\.$/,
+    "Something stirs. An extra fight begins.",
+  ],
+  [
+    /^The extra fight is won\. The Room's own fight begins\.$/,
+    "The extra fight is won. The Room's own fight begins.",
+  ],
   [/^You study by the fire\.$/, "You study by the fire."],
   [/^Nothing new to study\.$/, "Nothing new to study."],
   [

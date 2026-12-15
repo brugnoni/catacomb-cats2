@@ -80,6 +80,8 @@ export interface RunRecord {
   route?: string[];
   /** Per Campfire reached: "rest" or "study". Absent in older records. */
   camps?: string[];
+  /** Per Event met: "event:choice". Absent in older records. */
+  events?: string[];
   /** Per Room played: the rounds it took. */
   rounds?: number[];
 }
@@ -104,6 +106,7 @@ const isRecord = (x: unknown): x is RunRecord => {
       isList(r!.paths, (v) => typeof v === "boolean")) &&
     (r!.route === undefined || isList(r!.route, isText)) &&
     (r!.camps === undefined || isList(r!.camps, isText)) &&
+    (r!.events === undefined || isList(r!.events, isText)) &&
     (r!.rounds === undefined || isList(r!.rounds, Number.isInteger))
   );
 };
@@ -133,6 +136,7 @@ export function recordRun(run: {
   difficulty: Difficulty;
   route: string[];
   camps?: string[];
+  tales?: string[];
   rounds: number[];
 }) {
   if (run.status !== "victory" && run.status !== "defeat") return;
@@ -153,6 +157,7 @@ export function recordRun(run: {
       difficulty: run.difficulty,
       route: run.route,
       camps: run.camps,
+      events: run.tales,
       rounds: run.rounds,
     },
   ]);

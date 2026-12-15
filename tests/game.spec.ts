@@ -1951,8 +1951,8 @@ test("the Run map shows both nodes, keeps them on retreat and reload, and an Eli
     // A fresh random combat seed on every entry, as in the real game.
     delete w.__CATACOMB_SEED__;
   });
-  // Loot seed 1 draws a Treasure for Step 1.
-  await seedSave(page, { lootSeeds: { catacombs: 1 } });
+  // Loot seed 5 draws a Treasure for Step 1.
+  await seedSave(page, { lootSeeds: { catacombs: 5 } });
   await page.goto("/");
   const enter = page.getByRole("button", { name: "Enter the dungeon" });
   const cards = page.locator(".map-cards button");
@@ -2062,6 +2062,11 @@ test("a won run picks a Relic at the start and at each Treasure (never at a Camp
   const boons = page.locator(".boon-cards button");
   const treasure = page.locator(".map-cards button", { hasText: "Treasure" });
   const campfire = page.locator(".map-cards button", { hasText: "Campfire" });
+  const eventNode = page.locator(".map-cards button", { hasText: "Event" });
+  const safeChoice = page
+    .locator(".event-choices button")
+    .filter({ hasNotText: /% chance|loses|extra fight|Curse/ });
+  const goOn = page.getByRole("button", { name: "Continue", exact: true });
   const rest = page.getByRole("button", { name: /^Rest/ });
   const next = page.getByRole("button", { name: "Continue to next room" });
   const won = page.getByRole("heading", { name: "The burrow has its heroes." });
@@ -2074,6 +2079,9 @@ test("a won run picks a Relic at the start and at each Treasure (never at a Camp
         .first()
         .or(treasure)
         .or(campfire)
+        .or(eventNode)
+        .or(safeChoice.first())
+        .or(goOn)
         .or(rest)
         .or(boons.first())
         .or(next)
@@ -2089,6 +2097,18 @@ test("a won run picks a Relic at the start and at each Treasure (never at a Camp
     if (await treasure.isVisible()) {
       await treasure.click();
       treasures++;
+      continue;
+    }
+    if (await goOn.isVisible()) {
+      await goOn.click();
+      continue;
+    }
+    if (await safeChoice.first().isVisible()) {
+      await safeChoice.first().click();
+      continue;
+    }
+    if (await eventNode.isVisible()) {
+      await eventNode.click();
       continue;
     }
     if (await campfire.isVisible()) {
@@ -2116,7 +2136,8 @@ test("a won run picks a Relic at the start and at each Treasure (never at a Camp
     await playBestSkill(page);
   }
   await expect(won).toBeVisible();
-  expect(picks).toBe(1 + treasures);
+  // Events can add a Relic offer of their own.
+  expect(picks).toBeGreaterThanOrEqual(1 + treasures);
   const saved = await page.evaluate(
     (key) => JSON.parse(localStorage.getItem(key)!),
     saveKey,
@@ -2195,8 +2216,8 @@ test("a Campfire shows each Companion's HP, and Rest starts the fight", async ({
     const w = window as unknown as { __CATACOMB_MAP__: boolean };
     w.__CATACOMB_MAP__ = true;
   });
-  // Loot seed 5 draws a Campfire for Step 1.
-  await seedSave(page, { lootSeeds: { catacombs: 5 } });
+  // Loot seed 7 draws a Campfire for Step 1.
+  await seedSave(page, { lootSeeds: { catacombs: 7 } });
   await page.goto("/");
   await page.getByRole("button", { name: "Enter the dungeon" }).click();
   await page
@@ -2207,4 +2228,32 @@ test("a Campfire shows each Companion's HP, and Rest starts the fight", async ({
   await expect(page.locator(".camp-party li").first()).toContainText("HP");
   await page.getByRole("button", { name: /^Rest/ }).click();
   await expect(page.getByTestId("end-turn")).toBeVisible();
+});
+
+test("an Event shows its story and odds, then the result before the fight", async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    const w = window as unknown as { __CATACOMB_MAP__: boolean };
+    w.__CATACOMB_MAP__ = true;
+  });
+  // Loot seed 1 draws an Event for Step 1.
+  await seedSave(page, { lootSeeds: { catacombs: 1 } });
+  await page.goto("/");
+  await page.getByRole("button", { name: "Enter the dungeon" }).click();
+  await page.locator(".map-cards button", { hasText: "Event" }).press("Enter");
+  const heading = page.locator("#event-heading");
+  await expect(heading).toBeFocused();
+  const choices = page.locator(".event-choices button");
+  expect(await choices.count()).toBeGreaterThanOrEqual(2);
+  await expect(page.locator(".event-choices")).toContainText(/\d+% chance/);
+  await choices.last().click();
+  await expect(page.locator(".event-result")).toBeVisible();
+  await expect(heading).toBeFocused();
+  await page.getByRole("button", { name: "Continue", exact: true }).click();
+  await expect(
+    page
+      .getByTestId("end-turn")
+      .or(page.getByRole("heading", { name: /Boon|Relic/ })),
+  ).toBeVisible();
 });
