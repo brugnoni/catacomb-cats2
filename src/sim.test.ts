@@ -144,3 +144,31 @@ describe("casual bot with Gear and the Vendor", () => {
     expect(results.some((r) => r.gearWorn > 0)).toBe(true);
   });
 });
+
+describe("tryhard bot with Gear and the Vendor", () => {
+  it("finishes Runs, shops by simulation and wears Gear", () => {
+    const results = [1, 2, 3, 4, 5, 6].map((seed) =>
+      playRun(initialProgress(), ["miso", "luna", "clover"], seed, "tryhard"),
+    );
+    expect(results.some((r) => r.vendorVisits > 0)).toBe(true);
+    expect(results.some((r) => r.goldSpent > 0)).toBe(true);
+    expect(results.some((r) => r.gearWorn > 0)).toBe(true);
+  });
+  it("wins at least as often as the casual bot on Hard", () => {
+    const rate = (bot: "casual" | "tryhard") =>
+      [1, 2, 3, 4, 5, 6, 7, 8].filter(
+        (seed) =>
+          playRun(
+            { ...initialProgress(), unlockedDifficulty: 1 },
+            ["miso", "luna", "clover"],
+            seed,
+            bot,
+            undefined,
+            {
+              difficulty: "hard",
+            },
+          ).won,
+      ).length;
+    expect(rate("tryhard")).toBeGreaterThanOrEqual(rate("casual"));
+  });
+});

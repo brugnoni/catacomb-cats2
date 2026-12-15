@@ -358,7 +358,7 @@ export function nodeChoice(
   const stop = nodes.findIndex((n) => n.kind === "stop");
   if (route === "elite") return elite;
   if (route === "stop") return stop;
-  // Each bot detours to a Vendor once it carries enough gold (casual 40, tryhard 60).
+  // Each bot detours to a Vendor once it carries enough gold (40 each: Step 2 holds at most 40 gold without Events, so the spec's 60 never fires).
   const vendor = (nodes[stop] as { stop?: string }).stop === "vendor";
   if (vendor && run.gold >= VENDOR_GOLD[bot]) return stop;
   const share = partyPercent(run) / 100;
@@ -368,7 +368,7 @@ export function nodeChoice(
 }
 
 /** Gold each bot needs before it takes a Vendor stop. */
-const VENDOR_GOLD = { casual: 40, tryhard: 60 } as const;
+const VENDOR_GOLD = { casual: 40, tryhard: 40 } as const;
 /** Party HP share below which a bot buys the heal at a Vendor. */
 const VENDOR_HEAL_BELOW = { casual: 0.5, tryhard: 0.8 } as const;
 const GEAR_RANK = { common: 0, rare: 1, mythic: 2 } as const;
@@ -394,6 +394,7 @@ function shop(run: Run, bot: BotName): Run {
     !items().some((i) => i.kind === "gear" && GEAR[i.id]!.rarity !== "common")
   )
     run = rerollVendor(run);
+  if (bot === "tryhard") return leaveVendor(wearAll(simulatedBuys(run)));
   for (;;) {
     const hurt = partyPercent(run) / 100 < VENDOR_HEAL_BELOW[bot];
     const pick =
@@ -406,6 +407,47 @@ function shop(run: Run, bot: BotName): Run {
     run = bought;
   }
   return leaveVendor(wearAll(run));
+}
+
+/** Scores a Run after leaving the Vendor: plays the next fight's first round with a narrow beam. */
+function lookahead(run: Run): number {
+  let state = leaveVendor(wearAll(run));
+  if (state.status === "map") {
+    const nodes = state.map[state.room]!.nodes;
+    const fight = nodes.findIndex((n) => n.kind !== "stop");
+    state = chooseNode(state, fight < 0 ? 0 : fight);
+  }
+  if (state.status !== "combat") return evaluate(state);
+  for (const action of tryhardPlan(state, 4, 8)) {
+    const next = apply(state, action);
+    if (next === state) break;
+    state = next;
+    if (state.status !== "combat") break;
+  }
+  return evaluate(state);
+}
+
+/**
+ * Tryhard shopping: simulates every affordable purchase (and keeping the gold) with
+ * `lookahead`, buys the best one and repeats until nothing beats keeping the gold.
+ */
+function simulatedBuys(run: Run): Run {
+  for (;;) {
+    const hurt = partyPercent(run) < VENDOR_HEAL_BELOW.tryhard * 100;
+    let best: { run: Run; score: number } | undefined;
+    const keep = lookahead(run);
+    for (const [i, item] of run.shop!.items.entries()) {
+      if (item.sold || item.price > run.gold) continue;
+      const bought = buyVendorItem(run, i);
+      if (!bought || bought === run) continue;
+      // A tie goes to the heal when hurt, else to the cheaper item (items are in slot order).
+      const score = lookahead(bought) + (hurt && item.kind === "heal" ? 1 : 0);
+      if (score > keep && (!best || score > best.score))
+        best = { run: bought, score };
+    }
+    if (!best) return run;
+    run = best.run;
+  }
 }
 
 /** Party HP share below which each bot rests at a Campfire instead of studying. */
