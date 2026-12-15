@@ -160,6 +160,7 @@ Permanent progress gives no numbers (`docs/adr/0002-options-instead-of-numeric-p
 - Hits flash red and heals green on the card; a shield keeps a silver border; status icons show tooltips on hover or focus; cooldown badges sit above each cat; "ready", "MISS!" and "EVADED!" are announced.
 - `src/abilityText.ts` writes each skill's type, target and a short sentence; durations are stated in turns.
 - Accessibility (`tests/a11y.spec.ts`): named controls and 4.5 contrast in camp, offer and battle (background images are not measured); targets describe their HP; the latest log line is announced; focus moves to the Relic offer and the result.
+- **Sound (M4, ticket #95):** effects are synthesized with the Web Audio API (`src/audio.ts`), never loaded from files. `soundFor` maps each combat event to a sound (hit, crit, block when a hit is fully absorbed, heal, miss, evade, defeat on a target's last hit when it ends at 0 HP, ready); `useCombatSounds` plays each once when its event becomes visible, in step with its flash. Nothing plays before the first click or under browser automation. Settings (effects 50%, music off, mute) live in `catacomb-cats2.audio`, outside progress; there is no control for them yet (ticket #97).
 
 ## Tutorial and languages
 
