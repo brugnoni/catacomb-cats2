@@ -24,6 +24,16 @@ export function statusFields() {
     lowHpAttack: 0,
     thorns: 0,
     roomHeal: 0,
+    critBonus: 0,
+    gearArmor: 0,
+    healPower: 0,
+    guardPower: 0,
+    firstHit: 0,
+    damageBonus: 0,
+    lifestealGear: 0,
+    energyBonus: 0,
+    roomGuard: 0,
+    cooldownCut: 0,
   };
 }
 
@@ -34,6 +44,16 @@ export function gearBonus(worn: readonly string[]): Required<GearBonus> {
     thorns: 0,
     roomHeal: 0,
     guardTurns: 0,
+    critChance: 0,
+    armor: 0,
+    healPower: 0,
+    guardPower: 0,
+    firstHit: 0,
+    damage: 0,
+    lifesteal: 0,
+    energy: 0,
+    roomGuard: 0,
+    cooldownCut: 0,
   };
   for (const id of worn)
     for (const [key, n] of Object.entries(GEAR[id]?.bonus ?? {}))
@@ -47,6 +67,18 @@ export function applyGear(unit: Unit, worn: readonly string[]) {
   unit.lowHpAttack = gear.lowHpAttack;
   unit.thorns = gear.thorns;
   unit.roomHeal = gear.roomHeal;
+  unit.critBonus = gear.critChance;
+  // Armor from Gear is swapped out on its own, so Relic armor stays.
+  unit.armor += gear.armor - unit.gearArmor;
+  unit.gearArmor = gear.armor;
+  unit.healPower = gear.healPower;
+  unit.guardPower = gear.guardPower;
+  unit.firstHit = gear.firstHit;
+  unit.damageBonus = gear.damage;
+  unit.lifestealGear = gear.lifesteal;
+  unit.energyBonus = gear.energy;
+  unit.roomGuard = gear.roomGuard;
+  unit.cooldownCut = gear.cooldownCut;
   const base = CATS.find((c) => c.id === unit.id)!.abilities;
   unit.abilities = unit.abilities.map((a) => {
     if (a.effect !== "guard" && a.effect !== "taunt") return a;

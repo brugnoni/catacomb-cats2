@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useT } from "./i18n";
 import { slotsOf, type Run } from "./game";
-import { itemBonusText } from "./uiText";
+import { gearSuitsText, itemBonusText } from "./uiText";
 
 /** The Run bag and each Companion's Gear slots: pick a piece, then the slot that wears it. */
 export function GearPanel({
@@ -40,6 +40,7 @@ export function GearPanel({
                   >
                     <strong>{t(id)}</strong>{" "}
                     <small>{itemBonusText(id, t)}</small>
+                    <small>{gearSuitsText(id, t)}</small>
                     {on && (
                       <small>{t("Worn by {name}", { name: on.name })}</small>
                     )}

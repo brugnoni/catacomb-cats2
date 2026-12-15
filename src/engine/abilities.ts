@@ -60,8 +60,8 @@ export function abilityUnavailableReason(
 }
 
 export function abilityPower(run: Run, actor: Unit, ability: Ability): number {
+  if (ability.effect === "taunt") return ability.power + actor.guardPower;
   if (
-    ability.effect === "taunt" ||
     ability.effect === "counter" ||
     ability.effect === "ap" ||
     ability.effect === "revive" ||
@@ -76,8 +76,21 @@ export function abilityPower(run: Run, actor: Unit, ability: Ability): number {
   // Inspiration does not amplify other blessings: avoid recursive power inflation.
   const inspired =
     ability.effect === "fury" || ability.effect === "rally" ? 0 : actor.fury;
-  const bonus =
-    inspired + (damaging && actor.hp * 2 < actor.maxHp ? actor.lowHpAttack : 0);
+  const first = actor.abilities.some(
+    (a) => isDamaging(a) && abilityUses(run, a.id),
+  )
+    ? 0
+    : actor.firstHit;
+  const gear = damaging
+    ? (actor.hp * 2 < actor.maxHp ? actor.lowHpAttack : 0) +
+      actor.damageBonus +
+      first
+    : ability.effect === "heal" || ability.effect === "heal-all"
+      ? actor.healPower
+      : ability.effect === "guard"
+        ? actor.guardPower
+        : 0;
+  const bonus = inspired + gear;
   const roared = run.party.some((u) => u.id === actor.id) ? 0 : (run.roar ?? 0);
   return Math.max(0, ability.power + bonus - actor.curse - roared);
 }

@@ -397,6 +397,7 @@ export function enterRoom(run: Run) {
   for (const cat of run.party) {
     prepareRoom(cat);
     roomSnack(run, cat);
+    if (cat.hp > 0 && cat.roomGuard > 0) guard(run, cat, cat.roomGuard, 2);
   }
   if (run.relics.includes("Reckless torch"))
     for (const e of run.enemies) e.abilities[0]!.power += 2;
@@ -615,9 +616,8 @@ export function act(state: Run, abilityId: string, targetId: string): Run {
     run.uses[ability.id] = abilityUses(run, ability.id) + 1;
     const key = `${a.id}:${ability.id}`;
     run.roomUses[key] = (run.roomUses[key] ?? 0) + 1;
-    if (ability.cooldownTurns)
-      a.cooldowns[ability.cooldownGroup ?? ability.id] =
-        ability.cooldownTurns + 1;
+    const wait = (ability.cooldownTurns ?? 0) - a.cooldownCut;
+    if (wait > 0) a.cooldowns[ability.cooldownGroup ?? ability.id] = wait + 1;
     applyAbility(run, a, ability, t);
     // The turn ends by itself when nothing usable is left (Kindling casts at 0 energy).
     if (!settleRoom(run) && !canAct(run, currentUnit(run)!)) {

@@ -368,6 +368,26 @@ export interface GearBonus {
   roomHeal?: number;
   /** Extra turns on the shields the wearer casts. */
   guardTurns?: number;
+  /** Percent added to the wearer's critical chance. */
+  critChance?: number;
+  /** Armor the wearer carries. */
+  armor?: number;
+  /** Extra HP on the heals the wearer casts. */
+  healPower?: number;
+  /** Extra strength on the shields the wearer casts. */
+  guardPower?: number;
+  /** Extra damage on the first damaging skill the wearer casts each turn. */
+  firstHit?: number;
+  /** Extra damage on every damaging skill the wearer casts. */
+  damage?: number;
+  /** Percent of the damage the wearer deals that comes back as HP. */
+  lifesteal?: number;
+  /** Extra energy at the start of each of the wearer's turns. */
+  energy?: number;
+  /** Shield the wearer opens each room with. */
+  roomGuard?: number;
+  /** Turns off the cooldowns of the wearer's skills. */
+  cooldownCut?: number;
 }
 
 export type GearRarity = "common" | "rare" | "mythic";
@@ -379,6 +399,8 @@ export interface GearDef {
   /** In the loot pool from the first Run; the rest are unlocked later. */
   starter: boolean;
   bonus: GearBonus;
+  /** Companions it suits best (a hint only: any cat may wear any Gear). */
+  suits: string[];
 }
 
 /** Slots each Companion has for Gear. */
@@ -405,18 +427,56 @@ export const TREASURE_GEAR_WEIGHTS: Record<GearRarity, number> = {
   mythic: TREASURE_MYTHIC_CHANCE,
 };
 
-const COMMON = (bonus: GearBonus): GearDef => ({
-  rarity: "common",
-  expedition: "catacombs",
-  starter: true,
-  bonus,
-});
-/** Every Gear. Saves hold these names, so never rename or remove one. The first four were the Trinkets. */
+const piece =
+  (rarity: GearRarity, starter: boolean) =>
+  (suits: string[], bonus: GearBonus): GearDef => ({
+    rarity,
+    expedition: "catacombs",
+    starter,
+    bonus,
+    suits,
+  });
+/** In the loot pool from the first Run. */
+const COMMON = piece("common", true);
+const RARE = piece("rare", true);
+const MYTHIC = piece("mythic", true);
+/** Unlocked in the camp shop with Fishbones. */
+const LOCKED = {
+  common: piece("common", false),
+  rare: piece("rare", false),
+  mythic: piece("mythic", false),
+};
+
+/** Fishbones price of unlocking a locked Gear, by rarity. */
+export const GEAR_UNLOCK_PRICE: Record<GearRarity, number> = {
+  common: 60,
+  rare: 120,
+  mythic: 200,
+};
+
+/**
+ * Every Gear: 8 Common, 6 Rare, 4 Mythic; 10 start in the pool, 8 are locked.
+ * Saves hold these names, so never rename or remove one. The first four were the Trinkets.
+ */
 export const GEAR: Record<string, GearDef> = {
-  "Thorn ring": COMMON({ thorns: 1 }),
-  "Pocket lantern": COMMON({ guardTurns: 1 }),
-  "Snack bag": COMMON({ roomHeal: 4 }),
-  "Brave bell": COMMON({ lowHpAttack: 1 }),
+  "Thorn ring": COMMON(["miso"], { thorns: 1 }),
+  "Pocket lantern": COMMON(["miso"], { guardTurns: 1 }),
+  "Snack bag": COMMON(["clover", "pip"], { roomHeal: 4 }),
+  "Brave bell": COMMON(["ember", "pip"], { lowHpAttack: 1 }),
+  "Padded collar": COMMON(["miso", "clover"], { armor: 1 }),
+  "Lucky coin": COMMON(["luna", "pip"], { critChance: 5 }),
+  "Warm scarf": LOCKED.common(["miso", "ember"], { roomGuard: 3 }),
+  "Fishbone charm": LOCKED.common(["luna", "pip"], { firstHit: 1 }),
+  "Spiked bracers": RARE(["miso", "ember"], { thorns: 3 }),
+  "Healer's satchel": RARE(["clover"], { healPower: 3 }),
+  "Opening claw": RARE(["pip", "luna"], { firstHit: 4 }),
+  "Iron paws": LOCKED.rare(["miso", "ember"], { armor: 2 }),
+  "Hunter's eye": LOCKED.rare(["luna", "pip"], { critChance: 20 }),
+  "Stonebrow band": LOCKED.rare(["miso"], { guardPower: 3 }),
+  "Crown of claws": LOCKED.mythic(["luna", "pip", "ember"], { damage: 2 }),
+  "Hearthfire amulet": LOCKED.mythic(["clover", "luna"], { energy: 1 }),
+  "Vampire fang": LOCKED.mythic(["ember", "pip"], { lifesteal: 40 }),
+  "Pocket hourglass": MYTHIC(["pip", "ember"], { cooldownCut: 1 }),
 };
 export const GEAR_IDS = Object.keys(GEAR);
 
