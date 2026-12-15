@@ -2,6 +2,7 @@
 
 One line per PR, newest first: date, title, PR number, and any deleted branch or file. Dependency, CI, hook, balance and save changes are named here.
 
+- 2026-12-15: M3 casual bot plays Gear and the Vendor (#73): casual takes a Vendor at 40 gold, both bots wear Gear highest rarity first on the hinted Companion, simulator and `pnpm balance` report Gear worn, Vendor stops and gold spent; balance test ceiling per trio re-baselined to 100% (balance change). Save impact: none.
 - 2026-12-15: M3 Gear drops from fights and Treasure (#69): a won normal fight drops Gear 30% (Common 70 / Rare 27 / Mythic 3), a Treasure stop adds a bonus Rare Gear (Mythic 15%) shown on its Relic pick, drops filtered by the Run's pool; English and Spanish text; balance change (more Gear in Runs). Save impact: none.
 - 2026-12-15: M3 Vendor stop (#68): new `vendor` stop kind and `status: "vendor"` with 5 seeded stock slots (Gear, Relic, Boon, heal), `buyVendorItem`, `rerollVendor`, `leaveVendor`, Vendor screen in English and Spanish, bots shop; stop weights now Event 30, Vendor 30, Campfire 20, Treasure 20 (old seeded maps change; balance change); Gear can be worn at a Vendor. Save impact: none.
 - 2026-12-15: M3 Run gold (#67): `Run.gold` earned 25/35/0 per Room, +15 per Elite, times Difficulty (x1, x1.25, x1.5), Event outcome `gold` on 4 Events, shown on the map and battle screens, never paid into the save (lost on win, defeat and retreat); English and Spanish text. Save impact: none.
