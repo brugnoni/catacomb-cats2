@@ -80,6 +80,46 @@ export const GAME: Record<string, string> = {
   "Rolling thunder": "Trueno rodante",
   "War roar weakens enemies by 2 more and has no cooldown.":
     "Rugido de guerra debilita 2 más a los enemigos y no tiene enfriamiento.",
+  "Sharpened claws": "Garras afiladas",
+  "Valiant slash deals 2 more damage.": "Tajo valiente hace 2 de daño más.",
+  "Dense coat": "Pelaje tupido",
+  "Nine lives gives 4 more shield.": "Nueve vidas da 4 de escudo más.",
+  "Ninth life": "Novena vida",
+  "Nine lives gives 5 more shield and can be used once more each turn.":
+    "Nueve vidas da 5 de escudo más y se puede usar una vez más por turno.",
+  "Loud purr": "Ronroneo fuerte",
+  "Stand behind me gives 4 more shield.": "Tras de mí da 4 de escudo más.",
+  Unmoved: "Inamovible",
+  "Stand behind me costs 1 less energy and gives 3 more shield.":
+    "Tras de mí cuesta 1 de energía menos y da 3 de escudo más.",
+  "Tower shield": "Escudo torre",
+  "Shield wall gives 3 more shield to every cat.":
+    "Muro de escudos da 3 de escudo más a cada gato.",
+  "Spiked fur": "Pelaje de púas",
+  "Counter stance hits back for 4 more damage.":
+    "Postura de contraataque devuelve 4 de daño más.",
+  "Heavy bash": "Golpe pesado",
+  "Shield bash deals 5 more damage.": "Golpe de escudo hace 5 de daño más.",
+  "Bright bolt": "Rayo brillante",
+  "Moon bolt deals 2 more damage.": "Rayo lunar hace 2 de daño más.",
+  "Silver glint": "Destello plateado",
+  "Moon bolt deals 3 more damage and heals 25% of it.":
+    "Rayo lunar hace 3 de daño más y cura el 25% de él.",
+  "Gentle glow": "Brillo suave",
+  "Moon blessing gives 1 more damage.": "Bendición lunar da 1 de daño más.",
+  "Brimming moon": "Luna rebosante",
+  "Moon blessing gives 2 more damage and costs 1 less energy.":
+    "Bendición lunar da 2 de daño más y cuesta 1 de energía menos.",
+  "Folded light": "Luz plegada",
+  "Mirage costs 1 less energy.": "Espejismo cuesta 1 de energía menos.",
+  "Overflowing well": "Pozo desbordante",
+  "Moonwell gives 1 more energy.": "Pozo lunar da 1 de energía más.",
+  "Tidal pull": "Marea lunar",
+  "Moonwell can be used twice in a room.":
+    "Pozo lunar se puede usar dos veces por sala.",
+  "Waxing mark": "Marca creciente",
+  "Lunar mark adds 1 more damage per hit.":
+    "Marca lunar suma 1 de daño más por golpe.",
   "{1} overheats: -{2} HP ({3}/{4} HP).":
     "{1} se sobrecalienta: -{2} PV ({3}/{4} PV).",
   "Warm broth": "Caldo caliente",

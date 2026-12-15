@@ -286,6 +286,9 @@ test("a defeat in the second room shows and banks its share of gold", async ({
   page,
 }) => {
   test.slow();
+  await page.addInitScript(() => {
+    window.__CATACOMB_BOONS__ = false;
+  });
   await page.goto("/");
   await enterDungeon(page);
   const next = page.getByRole("button", { name: "Continue to next room" });
@@ -1180,6 +1183,9 @@ test.skip("the field guide is fully available in Spanish", async ({ page }) => {
 });
 
 test("a curse is drawn as a violet thread", async ({ page }) => {
+  await page.addInitScript(() => {
+    window.__CATACOMB_BOONS__ = false;
+  });
   await page.goto("/");
   await enterDungeon(page);
   for (let step = 0; step < 80; step++) {
@@ -2129,7 +2135,7 @@ test("a won fight offers three Boons, the pick is focused and shows on the skill
   await expect(heading).toBeFocused();
   const offers = page.locator(".relic-cards button");
   await expect(offers).toHaveCount(3);
-  await expect(offers.first()).toContainText("Tuntun");
+  await expect(offers.first()).toContainText(/Tuntun|Miso|Luna/);
   await offers.first().press("Enter");
   await expect(
     page.getByRole("button", { name: /Continue to next room/ }),
