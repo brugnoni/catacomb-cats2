@@ -36,7 +36,7 @@ export const CATS: Cat[] = [
         id: "taunt",
         name: "Stand behind me",
         cost: 2,
-        power: 5,
+        power: 8,
         target: "self",
         effect: "taunt",
         turnLimit: 1,
@@ -101,11 +101,12 @@ export const CATS: Cat[] = [
       {
         id: "mirage",
         name: "Mirage",
-        cost: 2,
+        cost: 3,
         power: 0,
         target: "enemy",
         effect: "mirage",
         turnLimit: 1,
+        cooldownTurns: 1,
       },
       {
         id: "surge",

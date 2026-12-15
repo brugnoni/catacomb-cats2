@@ -284,7 +284,7 @@ describe("Miso and Luna Boons", () => {
         a.cost = 1;
       },
     ],
-    ["Folded light", "luna", "mirage", (a) => (a.cost = 1)],
+    ["Folded light", "luna", "mirage", (a) => (a.cost = 2)],
     ["Overflowing well", "luna", "surge", (a) => (a.power += 1)],
     ["Tidal pull", "luna", "surge", (a) => (a.roomLimit = 2)],
     ["Waxing mark", "luna", "mark", (a) => (a.power += 1)],
