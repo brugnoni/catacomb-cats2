@@ -266,68 +266,54 @@ hr {
   gap: 6px;
   margin-top: 14px;
 }
-/* A fixed minimum keeps the five cards aligned whatever each one wears. */
-.trinket-slot {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 2px;
-  min-height: 64px;
-  padding: 4px;
-  text-align: center;
-  font-size: 15px;
-  border: 2px solid #6a5b46;
-  background: #101722;
-}
-.trinket-slot.empty {
-  border-style: dashed;
-  border-color: #4a525e;
-  background: transparent;
-  color: #8f9caa;
-}
-.bag {
+.gear-panel {
   margin-top: 18px;
+  padding: 10px 12px;
+  border: 2px solid #3a4049;
 }
-.bag-grid {
-  display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
+.gear-bag {
+  display: flex;
+  flex-wrap: wrap;
   gap: 8px;
   list-style: none;
   padding: 0;
 }
-.bag-grid button {
+.gear-bag button {
   display: flex;
   flex-direction: column;
-  align-items: center;
-  gap: 3px;
-  width: 100%;
-  height: 100%;
-  min-height: 76px;
+  align-items: flex-start;
+  gap: 2px;
   font-size: 15px;
-  position: relative;
 }
-/* Room on both sides so the wearer's portrait never covers the centered text. */
-.bag-grid button.worn {
-  padding-inline: 40px;
-}
-.bag-grid .sprite {
-  position: absolute;
-  right: 3px;
-  bottom: 3px;
-  width: 36px;
-  height: 36px;
-}
-.bag-grid small {
-  color: #8f9caa;
-}
-.bag-grid button[aria-pressed="true"] {
+.gear-bag button[aria-pressed="true"] {
   outline: 3px solid #e8c46a;
 }
-.bag-actions {
+.gear-bag small {
+  color: #8f9caa;
+}
+.gear-cats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 10px;
+}
+.gear-cat {
   display: flex;
-  flex-wrap: wrap;
+  flex-direction: column;
   gap: 6px;
+}
+.gear-slot {
+  display: flex;
+  gap: 4px;
+}
+.gear-slot > button:first-child {
+  flex: 1;
+  min-height: 40px;
+  font-size: 15px;
+}
+.gear-slot > button:first-child:disabled {
+  border: 2px dashed #4a525e;
+  background: transparent;
+  color: #8f9caa;
 }
 .difficulty-pick {
   margin: 10px 0 0;

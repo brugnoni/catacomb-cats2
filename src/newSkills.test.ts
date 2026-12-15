@@ -124,7 +124,7 @@ describe("idle turns", () => {
     const team = ["miso", "luna", "clover"];
     const results = Array.from({ length: 12 }, (_, i) =>
       playRun(
-        withLoadout(playerAfter(1, team), team, "bought"),
+        withLoadout(playerAfter(1), team, "bought"),
         team,
         i + 1,
         "casual",

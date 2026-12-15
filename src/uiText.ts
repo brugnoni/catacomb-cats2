@@ -1,4 +1,4 @@
-import { ITEM_BONUS } from "./game";
+import { GEAR } from "./game";
 import type { Translate } from "./i18n";
 
 export const ROOM_NAMES = [
@@ -8,9 +8,9 @@ export const ROOM_NAMES = [
 ];
 export const ROOM_PATH = ["Entrance", "Forgotten hall", "Boss chamber"];
 
-/** The short stat label of a trinket, like "(+6 HP)". */
+/** The short stat label of a piece of Gear, like "(+6 HP)". */
 export function itemBonusText(item: string, t: Translate): string {
-  const bonus = ITEM_BONUS[item] ?? {};
+  const bonus = GEAR[item]?.bonus ?? {};
   const parts = [
     bonus.thorns && t("Returns {n} damage to attackers", { n: bonus.thorns }),
     bonus.guardTurns &&

@@ -54,6 +54,6 @@ export const TUTORIAL: Record<string, string> = {
   "Keep attacking and passing the turn until both enemies fall. Critical hits, misses and ready skills are announced over the cats as you play.":
     "Sigue atacando y pasando el turno hasta que caigan los dos enemigos. Los críticos, los fallos y las habilidades listas se anuncian sobre los gatos mientras juegas.",
   "Loot and what comes next": "Botín y lo que sigue",
-  "Clearing a room gives gold and sometimes a Trinket, but they are only banked in full when the boss falls; a defeat pays a small share of the gold. Practice rewards are not kept. You can open this tutorial again any time from the Tutorial button.":
-    "Superar una sala da oro y a veces un amuleto, pero solo se guardan enteros cuando cae el jefe; una derrota paga una pequeña parte del oro. Las recompensas de práctica no se conservan. Puedes abrir este tutorial otra vez cuando quieras desde el botón Tutorial.",
+  "Clearing a room gives gold, banked in full only when the boss falls; a defeat pays a small share of the gold. Practice rewards are not kept. You can open this tutorial again any time from the Tutorial button.":
+    "Superar una sala da oro, que solo se guarda entero cuando cae el jefe; una derrota paga una pequeña parte del oro. Las recompensas de práctica no se conservan. Puedes abrir este tutorial otra vez cuando quieras desde el botón Tutorial.",
 };

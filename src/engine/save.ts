@@ -1,7 +1,7 @@
 import { DEFEAT_GOLD_PCT, EXPEDITIONS, roomReward } from "../expeditions";
 import { DIFFICULTIES } from "../progression";
 import { type Progress, type Run } from "./model";
-import { CATS, ITEMS, SKINS, initialProgress } from "./data";
+import { GEAR_IDS, SKINS, initialProgress } from "./data";
 import { readSkills } from "./skills";
 
 /**
@@ -37,7 +37,6 @@ export function claimRewards(progress: Progress, run: Run): Progress {
         DIFFICULTIES.indexOf(run.difficulty) + 1,
       ),
     ),
-    inventory: [...new Set([...progress.inventory, ...run.items])],
     expeditionWins: {
       ...progress.expeditionWins,
       [run.expedition]: (progress.expeditionWins[run.expedition] ?? 0) + 1,
@@ -96,24 +95,6 @@ export function lampBoost(progress: Progress): Progress {
   };
 }
 
-export function equip(
-  progress: Progress,
-  catId: string,
-  itemId: string,
-): Progress {
-  if (!CATS.some((c) => c.id === catId)) return progress;
-  const equipment = { ...progress.equipment };
-  if (itemId === "") {
-    delete equipment[catId];
-    return { ...progress, equipment };
-  }
-  if (!progress.inventory.includes(itemId)) return progress;
-  for (const id of Object.keys(equipment))
-    if (equipment[id] === itemId) delete equipment[id];
-  equipment[catId] = itemId;
-  return { ...progress, equipment };
-}
-
 /** Wears Skin 1 or 2, or the original with 0; an unknown Companion or Skin changes nothing. */
 export function setSkin(
   progress: Progress,
@@ -132,31 +113,23 @@ export function readProgress(raw: string | null): Progress | null {
   try {
     const parsed: unknown = JSON.parse(raw ?? "null");
     if (!parsed || typeof parsed !== "object") return null;
-    const x = parsed as Progress;
+    const x = parsed as Progress & { inventory?: string[] };
+    // Version 4 replaced Trinkets with Gear: the ones owned are unlocked, who wore what is dropped.
+    const owned = (x.version as number) === 4 ? x.unlockedGear : x.inventory;
     const num = (n: unknown) =>
       typeof n === "number" &&
       Number.isSafeInteger(n) &&
       n >= 0 &&
       n <= 1000000;
     if (
-      // Version 2 saves migrate: nothing in them changes, they are rewritten as 3.
-      ((x.version as number) !== 2 && (x.version as number) !== 3) ||
+      // Older saves migrate (see below) and are rewritten as 4.
+      ![2, 3, 4].includes(x.version as number) ||
       !Array.isArray(x.claimedRuns) ||
       x.claimedRuns.length > 100 ||
       x.claimedRuns.some((id) => typeof id !== "string" || id.length > 100) ||
-      Array.isArray(x.equipment) ||
       !num(x.gold) ||
-      !x.equipment ||
-      typeof x.equipment !== "object" ||
-      !Array.isArray(x.inventory) ||
-      x.inventory.some((i) => !ITEMS.includes(i)) ||
-      Object.keys(x.equipment).some(
-        (id) =>
-          !CATS.some((c) => c.id === id) ||
-          !x.inventory.includes(x.equipment[id]!),
-      ) ||
-      new Set(Object.values(x.equipment)).size !==
-        Object.values(x.equipment).length ||
+      !Array.isArray(owned) ||
+      owned.some((i) => !GEAR_IDS.includes(i)) ||
       !x.expeditionWins ||
       typeof x.expeditionWins !== "object" ||
       Array.isArray(x.expeditionWins) ||
@@ -168,10 +141,9 @@ export function readProgress(raw: string | null): Progress | null {
     )
       return null;
     return {
-      version: 3,
+      version: 4,
       gold: x.gold,
-      equipment: { ...x.equipment },
-      inventory: [...new Set(x.inventory)],
+      unlockedGear: [...new Set(owned)],
       claimedRuns: [...x.claimedRuns],
       expeditionWins: Object.fromEntries(
         Object.entries(x.expeditionWins).filter(([id]) =>

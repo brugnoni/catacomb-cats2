@@ -40,11 +40,9 @@ export const RULES: [RegExp, string][] = [
     /^(.+) overheats: -(\d+) HP \((\d+)\/(\d+) HP\)\.$/,
     "{1} overheats: -{2} HP ({3}/{4} HP).",
   ],
-  [/^Trinket found: (.+)\.$/, "Trinket found: {1}."],
-  [
-    /^No new Trinket to find: \+(\d+) gold\.$/,
-    "No new Trinket to find: +{1} gold.",
-  ],
+  [/^Gear found: (.+)\.$/, "Gear found: {1}."],
+  [/^(.+) wears (.+)\.$/, "{1} wears {2}."],
+  [/^(.+) takes off (.+)\.$/, "{1} takes off {2}."],
   [
     /^(.+) fully recovers after expedition victory \((\d+)\/(\d+) HP\)\.$/,
     "{1} fully recovers after expedition victory ({2}/{3} HP).",

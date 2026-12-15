@@ -13,18 +13,18 @@ export type {
 } from "./engine/model";
 export {
   CATS,
-  ITEMS,
-  ITEM_BONUS,
-  TRINKET_DROP_CHANCE,
-  TRINKET_DROP_GOLD,
+  GEAR,
+  GEAR_IDS,
+  GEAR_SLOTS,
   SKINS,
   SKILL_PRICE,
   RAISE_HP,
   ENEMY_TRAITS,
   initialProgress,
 } from "./engine/data";
-export type { TrinketBonus } from "./engine/data";
-export { buildCat, trinketIdle } from "./engine/units";
+export type { GearBonus, GearDef, GearRarity } from "./engine/data";
+export { buildCat, gearIdle } from "./engine/units";
+export { slotsOf } from "./engine/gear";
 export {
   ownsSkill,
   equippedSkills,
@@ -52,6 +52,8 @@ export {
   nextRoom,
   pickRelic,
   pickBoon,
+  equipGear,
+  unequipGear,
   chooseNode,
   rest,
   study,
@@ -81,7 +83,6 @@ export {
   runPayout,
   holdLootSeed,
   releaseLootSeed,
-  equip,
   lampBoost,
   LAMP_BOOST_MAX,
   setSkin,

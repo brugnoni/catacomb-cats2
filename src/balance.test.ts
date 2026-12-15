@@ -43,7 +43,7 @@ describe("balance targets (casual bot)", () => {
   it("never drops below 60 percent while the player grows", () => {
     for (const wins of [2, 5, 8]) {
       const rates = TEAMS.map(
-        (team) => winRate(playerAfter(wins, team), team).winRate,
+        (team) => winRate(playerAfter(wins), team).winRate,
       );
       expect(average(rates), `stage ${wins}`).toBeGreaterThan(0.6);
     }
@@ -52,7 +52,7 @@ describe("balance targets (casual bot)", () => {
     const team = ["miso", "pip", "ember"];
     for (const wins of [0, 3, 6])
       expect(
-        winRate(wins === 0 ? initialProgress() : playerAfter(wins, team), team)
+        winRate(wins === 0 ? initialProgress() : playerAfter(wins), team)
           .winRate,
         `stage ${wins}`,
       ).toBeGreaterThan(0.5);
@@ -64,7 +64,7 @@ describe("balance targets (casual bot)", () => {
   });
   it("a victory leaves the whole party healed and loot banked only after the boss", () => {
     const won = playRun(
-      playerAfter(3, TEAMS[1]!),
+      playerAfter(3),
       TEAMS[1]!,
       1,
       "tryhard",

@@ -8,7 +8,6 @@ import {
   abilityUnavailableReason,
   abilityTargetUnavailableReason,
   damagePreview,
-  buildCat,
   CATS,
   claimRewards,
   runPayout,
@@ -16,17 +15,17 @@ import {
   currentUnit,
   enemyIntent,
   endTurn,
-  equip,
   lampBoost,
   LAMP_BOOST_MAX,
   setSkin,
   initialProgress,
-  ITEMS,
+  GEAR_IDS,
   nextRoom,
   parseProgress,
   cooldownRemaining,
   type Progress,
   type Run,
+  roomEnemies,
 } from "./game";
 import { GUARD_TURNS, ROOM_HEAL, evadeChance } from "./progression";
 import { EXPEDITION_REWARD } from "./expeditions";
@@ -143,7 +142,7 @@ describe("basic expedition and lobby regression", () => {
     const p = claimRewards(initialProgress(), r);
     expect(runPayout(r)).toBe(paid);
     expect(p.gold).toBe(30 + paid);
-    expect(p.inventory).toEqual(initialProgress().inventory);
+    expect(p.unlockedGear).toEqual(initialProgress().unlockedGear);
     expect(p.expeditionWins).toEqual({});
     expect(claimRewards(p, r)).toBe(p);
   });
@@ -189,22 +188,6 @@ describe("basic expedition and lobby regression", () => {
     const bad = { ...p, skins: { pip: 9, nobody: 1, ember: 2 } };
     expect(parseProgress(JSON.stringify(bad)).skins).toEqual({ ember: 2 });
   });
-  it("unequips same cat and preserves inventory through persistence", () => {
-    const owned = { ...initialProgress(), inventory: ["Thorn ring"] };
-    const p = equip(owned, "pip", "Thorn ring");
-    const q = equip(p, "pip", "");
-    expect(q.equipment.pip).toBeUndefined();
-    expect(q.inventory).toContain("Thorn ring");
-    expect(p.equipment.pip).toBe("Thorn ring");
-    expect(parseProgress(JSON.stringify(q))).toEqual(q);
-  });
-  it("equipment stays unique and modifies bounded stats", () => {
-    const owned = { ...initialProgress(), inventory: ["Thorn ring"] };
-    let p = equip(owned, "pip", "Thorn ring");
-    p = equip(p, "miso", "Thorn ring");
-    expect(p.equipment.pip).toBeUndefined();
-    expect(buildCat(p, "miso").thorns).toBe(1);
-  });
 });
 describe("saved progress validation", () => {
   it("corrupt saves fall back safely", () => {
@@ -212,7 +195,7 @@ describe("saved progress validation", () => {
       "{",
       "null",
       '{"version":2}',
-      JSON.stringify({ ...initialProgress(), inventory: ["bad"] }),
+      JSON.stringify({ ...initialProgress(), unlockedGear: ["bad"] }),
       JSON.stringify({ ...initialProgress(), gold: -1 }),
     ])
       expect(parseProgress(raw)).toEqual(initialProgress());
@@ -223,17 +206,16 @@ describe("the camp sells no stats", () => {
     expect(Object.keys(initialProgress()).sort()).toEqual([
       "boughtSkills",
       "claimedRuns",
-      "equipment",
       "expeditionWins",
       "gold",
-      "inventory",
       "lampBoosts",
       "skills",
       "skins",
       "unlockedDifficulty",
+      "unlockedGear",
       "version",
     ]);
-    expect(initialProgress().version).toBe(3);
+    expect(initialProgress().version).toBe(4);
   });
   it("does not carry over a save from the previous version", () => {
     const old = {
@@ -1609,7 +1591,7 @@ describe("lantern easter egg", () => {
   });
 });
 
-describe("Trinket drops", () => {
+describe("Gear drops", () => {
   /** Settles the current room by felling the last foe. */
   const win = (run: Run) => {
     run.enemies.forEach((e, i) => (e.hp = i === 0 ? 1 : 0));
@@ -1619,35 +1601,46 @@ describe("Trinket drops", () => {
     currentUnit(run)!.energy = 6;
     return act(run, "strike", "e0");
   };
-  const expedition = (progress: Progress, seed: number) => {
-    const rooms: Run[] = [];
-    let run = createRun(progress, ["miso", "luna", "pip"], seed);
-    for (let room = 0; room < 3; room++) {
-      run = win(room ? nextRoom(run) : run);
-      rooms.push(run);
-    }
-    return rooms;
+  const fight = (kind: "elite" | "normal", room: number, seed: number) => {
+    const run = createRun(initialProgress(), ["miso", "luna", "pip"], seed);
+    run.room = room;
+    run.enemies = roomEnemies(room);
+    run.node =
+      kind === "elite" ? { kind: "elite" } : { kind: "stop", stop: "event" };
+    return win(run);
   };
-  it("drops half the time before the boss and always from the boss", () => {
-    let early = 0;
-    for (let seed = 1; seed <= 200; seed++) {
-      const [first, , last] = expedition(initialProgress(), seed);
-      early += first!.items.length;
-      expect(typeof last!.drop).toBe("string");
-      expect(new Set(last!.items).size).toBe(last!.items.length);
+  it("always comes from a won Elite, into the Run bag", () => {
+    for (let seed = 1; seed <= 20; seed++) {
+      const won = fight("elite", 0, seed);
+      expect(GEAR_IDS).toContain(won.drop);
+      expect(won.gear).toEqual([won.drop]);
     }
-    expect(early).toBeGreaterThan(70);
-    expect(early).toBeLessThan(130);
   });
-  it("is reproducible from the seed", () => {
-    const items = () => expedition(initialProgress(), 5)[2]!.items;
-    expect(items()).toEqual(items());
+  it("never comes from a normal fight or the boss", () => {
+    for (let seed = 1; seed <= 20; seed++) {
+      for (const [kind, room] of [
+        ["normal", 0],
+        ["normal", 1],
+        ["elite", 2],
+      ] as const) {
+        const won = fight(kind, room, seed);
+        expect([won.drop, won.gear]).toEqual([undefined, []]);
+      }
+    }
   });
-  it("gives gold instead once every Trinket is owned", () => {
-    const all = { ...initialProgress(), inventory: [...ITEMS] };
-    const last = expedition(all, 5)[2]!;
-    expect(last.items).toEqual([]);
-    expect(last.drop).toBe(20);
-    expect(last.gold).toBeGreaterThanOrEqual(EXPEDITION_REWARD.gold + 20);
+  it("is reproducible from the seed and never repeats within a Run", () => {
+    expect(fight("elite", 0, 5).drop).toBe(fight("elite", 0, 5).drop);
+    let run = fight("elite", 0, 7);
+    for (let i = 0; i < 6; i++) {
+      run = nextRoom(run);
+      run.node = { kind: "elite" };
+      run = win(run);
+    }
+    expect(new Set(run.gear).size).toBe(run.gear.length);
+    expect(run.gear.length).toBeLessThanOrEqual(GEAR_IDS.length);
+  });
+  it("is never banked: the save keeps no Gear from a won Run", () => {
+    const won = { ...fight("elite", 0, 3), status: "victory" as const };
+    expect(claimRewards(initialProgress(), won).unlockedGear).toEqual([]);
   });
 });

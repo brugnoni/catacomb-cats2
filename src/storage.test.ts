@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from "vitest";
-import { initialProgress } from "./game";
+import { initialProgress, type Progress } from "./game";
 import { LANG_KEY } from "./i18n";
 import {
   BACKUP_KEY,
@@ -213,12 +213,24 @@ describe("run record", () => {
       full,
     ]);
   });
-  it("migrates a version 2 save to version 3", () => {
-    const v2 = JSON.stringify({ ...initialProgress(), version: 2, gold: 7 });
-    expect(importSave(v2)?.progress).toMatchObject({ version: 3, gold: 7 });
-    expect(initialProgress().version).toBe(3);
+  it("migrates a version 2 save to version 4", () => {
+    const rest: Partial<Progress> = initialProgress();
+    delete rest.unlockedGear;
+    const v2 = JSON.stringify({
+      ...rest,
+      version: 2,
+      gold: 7,
+      equipment: {},
+      inventory: ["Snack bag"],
+    });
+    expect(importSave(v2)?.progress).toMatchObject({
+      version: 4,
+      gold: 7,
+      unlockedGear: ["Snack bag"],
+    });
+    expect(initialProgress().version).toBe(4);
     expect(
-      importSave(JSON.stringify({ ...initialProgress(), version: 4 })),
+      importSave(JSON.stringify({ ...initialProgress(), version: 5 })),
     ).toBeNull();
   });
   it("travels with the save file", () => {

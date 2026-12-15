@@ -20,8 +20,9 @@ import {
   type RunOptions,
 } from "./model";
 import { applyBoon, rollBoons } from "./boons";
-import { CATS } from "./data";
-import { buildCat, enemyTeam, roomEnemies } from "./units";
+import { CATS, GEAR, GEAR_SLOTS } from "./data";
+import { applyGear, buildCat, enemyTeam, roomEnemies } from "./units";
+import { gearPoolFor, slotsOf } from "./gear";
 import { EVENTS, applyOutcomes, type EventResult } from "./events";
 import {
   clone,
@@ -102,8 +103,9 @@ export function createRun(
     status: "combat",
     log: ["The descent begins."],
     gold: 0,
-    items: [],
-    owned: [...progress.inventory],
+    gear: [...new Set(options.gear ?? [])].filter((id) => id in GEAR),
+    worn: {},
+    gearPool: gearPoolFor(progress.unlockedGear, chosen.id),
     dropRng: ((options.lootSeed ?? seed) ^ 0x5bd1e995) >>> 0,
     boons: [],
     boonOffer: [],
@@ -574,5 +576,80 @@ export function nextRoom(state: Run): Run {
     delete run.node;
     run.log.push(`Entering room ${run.room + 1}.`);
     openRoom(run);
+  });
+}
+
+/** Gear can be changed between fights, from the map or the reward screen. */
+const gearOpen = (run: Run) => run.status === "map" || run.status === "reward";
+
+function setWorn(run: Run, catId: string, slots: string[]) {
+  run.worn[catId] = slots;
+  applyGear(
+    run.party.find((u) => u.id === catId)!,
+    slots.filter(Boolean),
+  );
+}
+
+/**
+ * Puts Gear from the Run bag on a party member, in `slot` (or the first empty one).
+ * Gear worn by another cat moves over; a full pair needs a slot, whose Gear returns
+ * to the bag. Anything invalid returns the same Run.
+ */
+export function equipGear(
+  state: Run,
+  catId: string,
+  gearId: string,
+  slot?: number,
+): Run {
+  if (
+    !gearOpen(state) ||
+    !state.gear.includes(gearId) ||
+    !state.party.some((u) => u.id === catId) ||
+    (slot !== undefined &&
+      (!Number.isInteger(slot) || slot < 0 || slot >= GEAR_SLOTS))
+  )
+    return state;
+  const held = slotsOf(state, catId);
+  // Already worn by this cat and no slot named: nothing to change.
+  const target = slot ?? (held.includes(gearId) ? -1 : held.indexOf(""));
+  if (target < 0 || held[target] === gearId) return state;
+  return transition(state, (run) => {
+    for (const unit of run.party) {
+      const slots = slotsOf(run, unit.id);
+      if (slots.includes(gearId))
+        setWorn(
+          run,
+          unit.id,
+          slots.map((id) => (id === gearId ? "" : id)),
+        );
+    }
+    const slots = slotsOf(run, catId);
+    slots[target] = gearId;
+    setWorn(run, catId, slots);
+    run.log.push(
+      `${run.party.find((u) => u.id === catId)!.name} wears ${gearId}.`,
+    );
+  });
+}
+
+/** Takes the Gear in a slot off, back into the Run bag; an empty slot returns the same Run. */
+export function unequipGear(state: Run, catId: string, slot: number): Run {
+  if (
+    !gearOpen(state) ||
+    !state.party.some((u) => u.id === catId) ||
+    !Number.isInteger(slot) ||
+    slot < 0 ||
+    slot >= GEAR_SLOTS ||
+    !slotsOf(state, catId)[slot]
+  )
+    return state;
+  return transition(state, (run) => {
+    const slots = slotsOf(run, catId);
+    const name = slots[slot]!;
+    slots[slot] = "";
+    setWorn(run, catId, slots);
+    run.log.push(
+      `${run.party.find((u) => u.id === catId)!.name} takes off ${name}.`,
+    );
   });
 }

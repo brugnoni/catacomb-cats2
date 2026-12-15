@@ -10,8 +10,7 @@ import {
   ENEMY_TRAITS,
   RAISE_HP,
   SKILL_PRICE,
-  TRINKET_DROP_CHANCE,
-  TRINKET_DROP_GOLD,
+  GEAR_SLOTS,
 } from "./game";
 import { DEFEAT_GOLD_PCT, EXPEDITION_REWARD, roomReward } from "./expeditions";
 
@@ -114,16 +113,16 @@ export function buildEntries(t: Translate): [string, string][] {
       ),
     ],
     [
-      t("How do I equip or remove a trinket?"),
+      t("How do I equip or remove Gear?"),
       t(
-        "Pick a Trinket in the Bag under the companions, then choose who wears it. Take off removes it and it stays in the Bag. Each Trinket can be worn by only one cat at a time. Trinkets are found at random: each room before the boss has a {pct}% chance to drop one you do not own, and the boss always drops one. Once you own them all, a drop gives {gold} gold instead.",
-        { pct: TRINKET_DROP_CHANCE, gold: TRINKET_DROP_GOLD },
+        "Gear lasts for one Run. A won Elite always drops one piece into the Run bag. On the map screen, open the Gear panel and pick a piece, then the cat and slot that wears it. Each cat has {slots} slots, any Gear fits any slot, and Take off returns it to the bag. A piece can be worn by only one cat at a time, and the same one never drops twice in a Run.",
+        { slots: GEAR_SLOTS },
       ),
     ],
     [
       t("When do I receive loot, and what applies after a room?"),
       t(
-        "Room rewards are provisional, carried loot. Clearing a room DOES NOT add its gold or items to your permanent lobby inventory. Room 1 adds {g1} gold, room 2 adds {g2} gold, and the boss adds {g3} gold to the expedition's carried total. To keep the loot, defeat the final boss: the full {gt} gold and discovered items are banked the moment it falls. A defeat pays only {share}% of the room gold of the rooms you cleared, rounded down, and no items. Retreat or reloading during a run pays nothing; previously banked progress is preserved. Separately, clearing either of the first two rooms immediately restores {pct}% of maximum HP (at least {flat}) to each surviving cat, revives fallen cats at 25% maximum HP (rounded up, minimum 1 HP) and grants +1 damage to all cat attacks for the rest of the run, stacking to +2 after room 2. Defeating the final boss fully heals and revives the whole party.",
+        "Room rewards are provisional, carried loot. Clearing a room DOES NOT add its gold to your permanent lobby inventory. Room 1 adds {g1} gold, room 2 adds {g2} gold, and the boss adds {g3} gold to the expedition's carried total. To keep the loot, defeat the final boss: the full {gt} gold is banked the moment it falls. A defeat pays only {share}% of the room gold of the rooms you cleared, rounded down. Retreat or reloading during a run pays nothing; previously banked progress is preserved. Separately, clearing either of the first two rooms immediately restores {pct}% of maximum HP (at least {flat}) to each surviving cat, revives fallen cats at 25% maximum HP (rounded up, minimum 1 HP) and grants +1 damage to all cat attacks for the rest of the run, stacking to +2 after room 2. Defeating the final boss fully heals and revives the whole party.",
         {
           g1: roomReward(0).gold,
           g2: roomReward(1).gold,

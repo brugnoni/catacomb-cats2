@@ -1,6 +1,5 @@
 import {
   CATS,
-  ITEMS,
   abilityTargetUnavailableReason,
   abilityUnavailableReason,
   act,
@@ -19,7 +18,7 @@ import {
   currentUnit,
   damagePreview,
   endTurn,
-  equip,
+  equipGear,
   initialProgress,
   isDamaging,
   nextRoom,
@@ -413,6 +412,7 @@ export function playRun(
   for (let guard = 0; guard < 4000; guard++) {
     fewestAlive = Math.min(fewestAlive, alive(run.party).length);
     if (run.status === "map") {
+      run = wearAll(run);
       run = chooseNode(run, nodeChoice(run, bot, options.route));
       continue;
     }
@@ -499,18 +499,21 @@ export function playRun(
   };
 }
 
-/** A typical player's save after `wins` expedition victories: only Trinkets grow. */
-export function playerAfter(wins: number, party: string[]): Progress {
-  let p: Progress = {
+/** A typical player's save after `wins` expedition victories: only the win count grows. */
+export function playerAfter(wins: number): Progress {
+  return {
     ...initialProgress(),
     expeditionWins: { [EXPEDITIONS[0]!.id]: wins },
   };
-  if (wins >= 1) p = { ...p, inventory: [...ITEMS] };
-  party.forEach((id, i) => {
-    const item = ITEMS[i]!;
-    if (p.inventory.includes(item)) p = equip(p, id, item);
-  });
-  return p;
+}
+
+/** Wears every Gear in the Run bag, filling the party's empty slots in order. */
+function wearAll(run: Run): Run {
+  for (const id of run.gear)
+    for (const unit of run.party)
+      if (!Object.values(run.worn).flat().includes(id))
+        run = equipGear(run, unit.id, id);
+  return run;
 }
 
 export type Loadout = "free" | "bought" | "mixed";

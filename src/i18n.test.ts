@@ -6,7 +6,7 @@ import { RULES, engineTemplate, translateEngine } from "./engineText";
 import {
   CATS,
   INTENT_LABELS,
-  ITEMS,
+  GEAR_IDS,
   BOONS,
   RELICS,
   abilityTargetUnavailableReason,
@@ -99,7 +99,7 @@ describe("Spanish dictionary", () => {
       wanted.add(cat.role);
       for (const a of cat.abilities) wanted.add(a.name);
     }
-    for (const item of ITEMS) wanted.add(item);
+    for (const item of GEAR_IDS) wanted.add(item);
     for (const [name, relic] of Object.entries(RELICS)) {
       wanted.add(name).add(relic.text);
       if (relic.drawback) wanted.add(relic.drawback);
