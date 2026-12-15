@@ -77,7 +77,7 @@ test("lobby steps highlight what they explain, then a practice battle starts", a
   await page.getByRole("button", { name: "Start tutorial" }).click();
   await expect(page.locator(".roster.tutorial-spot")).toBeVisible();
   await next(page).click();
-  await expect(coach(page)).toContainText("Skills and gold");
+  await expect(coach(page)).toContainText("Skills and Fishbones");
   await expect(page.locator(".skill-pool.tutorial-spot")).toBeVisible();
   await next(page).click();
   await expect(coach(page)).toContainText("Difficulty");
@@ -102,10 +102,9 @@ test("the practice battle teaches by doing and never touches real progress", asy
     localStorage.setItem(
       key,
       JSON.stringify({
-        version: 2,
-        gold: 77,
-        equipment: {},
-        inventory: ["Snack bag"],
+        version: 5,
+        fishbones: 77,
+        unlockedGear: ["Snack bag"],
         claimedRuns: [],
         expeditionWins: {},
       }),
@@ -165,7 +164,7 @@ test("the practice battle teaches by doing and never touches real progress", asy
   await page.getByRole("button", { name: "Finish tutorial" }).first().click();
   await expect(coach(page)).toHaveCount(0);
   await expect(page.locator(".practice-badge")).toHaveCount(0);
-  await expect(page.locator(".currency")).toContainText("77 gold");
+  await expect(page.locator(".currency")).toContainText("77 Fishbones");
   expect(
     await page.evaluate(() => localStorage.getItem("catacomb-cats2.tutorial")),
   ).toBe("done");

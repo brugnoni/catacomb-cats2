@@ -14,7 +14,10 @@ const skillsOf = (p: Progress, id: string) => {
   const run = createRun(p, [id, ...others], 1);
   return run.party[0]!.abilities.map((a) => a.id);
 };
-const rich = (gold: number): Progress => ({ ...initialProgress(), gold });
+const rich = (fishbones: number): Progress => ({
+  ...initialProgress(),
+  fishbones,
+});
 const withRenewal = (replacing = "revive") =>
   equipSkill(buySkill(rich(120), "renewal"), "clover", "renewal", replacing);
 
@@ -27,14 +30,14 @@ describe("skill pool", () => {
     expect(skillsOf(p, "clover")).toEqual(["strike", "heal", "revive"]);
     expect(skillsOf(p, "ember")).toEqual(["strike", "slam", "cleave"]);
   });
-  it("buys a locked skill for 120 gold, once", () => {
+  it("buys a locked skill for 120 Fishbones, once", () => {
     const bought = buySkill(rich(130), "renewal");
-    expect(bought.gold).toBe(10);
+    expect(bought.fishbones).toBe(10);
     expect(bought.boughtSkills).toEqual(["renewal"]);
-    const again = { ...bought, gold: 500 };
+    const again = { ...bought, fishbones: 500 };
     expect(buySkill(again, "renewal")).toBe(again);
   });
-  it("refuses a purchase without enough gold or of a skill not for sale", () => {
+  it("refuses a purchase without enough Fishbones or of a skill not for sale", () => {
     const poor = rich(119);
     expect(buySkill(poor, "renewal")).toBe(poor);
     const p = rich(500);
@@ -74,7 +77,7 @@ describe("skill pool", () => {
         pip: "line",
       },
     });
-    expect(bad.gold).toBe(77);
+    expect(bad.fishbones).toBe(77);
     expect(bad.boughtSkills).toEqual(["renewal"]);
     expect(bad.skills).toEqual({});
     // A skill that was never bought cannot be loaded as equipped.

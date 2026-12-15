@@ -47,7 +47,7 @@ describe("tutorial steps", () => {
       "Normal, Hard and Nightmare",
       "Run map",
       "Elite",
-      "gold",
+      "Fishbones",
       "initiative",
       "ability points",
       "Pass to",

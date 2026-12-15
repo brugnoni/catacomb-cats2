@@ -39,14 +39,14 @@ export function BattleResult({
           <h2>{t("The way opens.")}</h2>
           <div className="reward-details">
             <p>
-              {t("Room reward: +{gold} gold.", {
-                gold: roomReward(run.room, run.expedition).gold,
+              {t("Room reward: +{fishbones} Fishbones.", {
+                fishbones: roomReward(run.room, run.expedition).fishbones,
               })}
             </p>
             <DropLine run={run} />
             <p>
               {t(
-                "Added to expedition loot. Gold and items are banked when the boss is defeated.",
+                "Added to expedition loot. Fishbones and items are banked when the boss is defeated.",
               )}
             </p>
             <p>
@@ -84,8 +84,8 @@ export function BattleResult({
           </h2>
           <p>
             {run.status === "victory"
-              ? t("Bring home {gold} gold and your discoveries.", {
-                  gold: run.gold,
+              ? t("Bring home {fishbones} Fishbones and your discoveries.", {
+                  fishbones: run.fishbones,
                 })
               : t(
                   "Your banked treasures remain. Return home and choose a new team.",
@@ -95,8 +95,8 @@ export function BattleResult({
             <p>
               {practice
                 ? t("Practice rewards are not kept.")
-                : t("Gold paid for the rooms you cleared: {gold}.", {
-                    gold: runPayout(run),
+                : t("Fishbones paid for the rooms you cleared: {fishbones}.", {
+                    fishbones: runPayout(run),
                   })}
             </p>
           )}
@@ -131,7 +131,7 @@ export function FieldNotes({
       <span className="eyebrow">{t("FIELD NOTES")}</span>
       <h2>{t("The descent")}</h2>
       <div className="run-loot">
-        {run.gold} {t("gold")}
+        {run.fishbones} {t("Fishbones")}
         <p>{t("Unbanked expedition loot · secured after boss victory.")}</p>
         <p>
           {t("Gear: {list}", {

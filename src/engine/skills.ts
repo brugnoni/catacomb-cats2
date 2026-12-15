@@ -26,12 +26,12 @@ export function buySkill(progress: Progress, id: string): Progress {
   if (
     !forSale(id) ||
     progress.boughtSkills.includes(id) ||
-    progress.gold < SKILL_PRICE
+    progress.fishbones < SKILL_PRICE
   )
     return progress;
   return {
     ...progress,
-    gold: progress.gold - SKILL_PRICE,
+    fishbones: progress.fishbones - SKILL_PRICE,
     boughtSkills: [...progress.boughtSkills, id],
   };
 }

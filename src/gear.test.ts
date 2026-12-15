@@ -293,17 +293,19 @@ describe("save version 4", () => {
   const v3 = {
     ...owned,
     version: 3,
+    gold: owned.fishbones,
     inventory: ["Snack bag", "Thorn ring"],
     equipment: { miso: "Thorn ring", pip: "Snack bag" },
   } as Record<string, unknown>;
   delete v3.unlockedGear;
+  delete v3.fishbones;
   it("turns owned Trinkets into unlocked Gear and drops who wore what", () => {
     const p = parseProgress(JSON.stringify(v3));
-    expect(p.version).toBe(4);
+    expect(p.version).toBe(5);
     expect(p.unlockedGear).toEqual(["Snack bag", "Thorn ring"]);
     expect(p).not.toHaveProperty("equipment");
     expect(p).not.toHaveProperty("inventory");
-    expect(p.gold).toBe(owned.gold);
+    expect(p.fishbones).toBe(owned.fishbones);
   });
   it("migrates version 2 saves the same way and reads version 4 back unchanged", () => {
     const p2 = parseProgress(JSON.stringify({ ...v3, version: 2 }));

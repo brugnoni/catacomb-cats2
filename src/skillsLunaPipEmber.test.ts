@@ -37,7 +37,7 @@ describe("pools of Luna, Pursian and Tuntun", () => {
     }
   });
   it("can be bought and equipped at camp", () => {
-    let p = { ...initialProgress(), gold: 900 };
+    let p = { ...initialProgress(), fishbones: 900 };
     for (const id of ["starfall", "dart", "dare"]) p = buySkill(p, id);
     p = equipSkill(p, "luna", "starfall", "fury");
     p = equipSkill(p, "pip", "dart", "pierce");

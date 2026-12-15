@@ -25,10 +25,9 @@ async function seedSave(page: Page, unlockedDifficulty?: number) {
     {
       key: saveKey,
       value: {
-        version: 2,
-        gold: 30,
-        equipment: {},
-        inventory: [],
+        version: 5,
+        fishbones: 30,
+        unlockedGear: [],
         claimedRuns: [],
         expeditionWins: {},
         ...(unlockedDifficulty === undefined ? {} : { unlockedDifficulty }),
@@ -64,7 +63,7 @@ test("an unlocked difficulty survives a reload and changes the Room", async ({
   await seedSave(page, 2);
   await page.goto("/");
   await expect(radio(page, "Nightmare")).toBeEnabled();
-  await expect(radio(page, "Nightmare")).toHaveAccessibleName(/Gold x1.5/);
+  await expect(radio(page, "Nightmare")).toHaveAccessibleName(/Fishbones x1.5/);
   await page.reload();
   await radio(page, "Nightmare").check();
   await expect(page.getByText(/changes phase at 75% HP/)).toBeVisible();

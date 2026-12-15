@@ -72,8 +72,8 @@ export interface Cat {
 }
 
 export interface Progress {
-  version: 4;
-  gold: number;
+  version: 5;
+  fishbones: number;
   /** Gear added to the loot pool beyond the starter set. */
   unlockedGear: string[];
   claimedRuns: string[];
@@ -81,7 +81,7 @@ export interface Progress {
   expeditionWins: Record<string, number>;
   /** Chosen Skin per Companion id: 1 or 2; a missing id wears the original. */
   skins: Record<string, number>;
-  /** Locked skills bought with gold. */
+  /** Locked skills bought with Fishbones. */
   boughtSkills: string[];
   /** Equipped pair per Companion id; a missing id has the free pair. */
   skills: Record<string, string[]>;
@@ -224,7 +224,10 @@ export interface Run {
   /** Separate generator for Relic offers. */
   relicRng: number;
   log: string[];
-  gold: number;
+  /** Fishbones the Run carries: Rooms, Elites and Events. Paid by `runPayout`, claimed once. */
+  fishbones: number;
+  /** The part of `fishbones` kept on defeat: Elites won and Event gifts. */
+  keptFishbones: number;
   /** The Run bag: every Gear found in this Run, worn or not. It never outlives the Run. */
   gear: string[];
   /** Gear worn per Companion id, one entry per slot ("" when empty). */

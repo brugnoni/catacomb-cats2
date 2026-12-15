@@ -5,7 +5,7 @@ export const UI: Record<string, string> = {
   "THE HOLLOW BELOW": "EL HUECO SUBTERRÁNEO",
   "DEPTH 0{n}": "PROFUNDIDAD 0{n}",
   "CAMP / THE BURROW": "CAMPAMENTO / LA MADRIGUERA",
-  gold: "oro",
+  Fishbones: "raspas",
   "The Burrow, your underground camp":
     "La Madriguera, tu campamento subterráneo",
   "A fire worth coming home to": "Un fuego al que vale la pena volver",
@@ -27,7 +27,8 @@ export const UI: Record<string, string> = {
   "Entering the dungeon…": "Entrando en la mazmorra…",
   "Enter the dungeon →": "Entrar en la mazmorra →",
   "Your party is ready.": "Tu equipo está listo.",
-  "The lantern flares up. +1000 gold.": "La lámpara se aviva. +1000 de oro.",
+  "The lantern flares up. +1000 Fishbones.":
+    "La lámpara se aviva. +1000 de raspas.",
   "Choose 1 more companion.": "Elige 1 compañero más.",
   "Choose {n} more companions.": "Elige {n} compañeros más.",
   "SAFE HAVEN · NO ENEMIES DETECTED":
@@ -72,7 +73,7 @@ export const UI: Record<string, string> = {
   Normal: "Normal",
   Hard: "Difícil",
   Nightmare: "Pesadilla",
-  "Gold x{n}": "Oro x{n}",
+  "Fishbones x{n}": "Raspas x{n}",
   "Locked: win {name} first": "Bloqueada: gana antes en {name}",
   "The base enemies.": "Los enemigos base.",
   "Enemies combine, and support enemies act more often.":
@@ -105,6 +106,7 @@ export const UI: Record<string, string> = {
     "Cada compañero vivo pierde el {percent}% de sus PV máx., nunca el último punto.",
   "A Boon joins the party: {name}.": "Un don se une al grupo: {name}.",
   "A Boon joins the party.": "Un don se une al grupo.",
+  "The party finds {n} Fishbones.": "El grupo encuentra {n} raspas.",
   "Choose 1 of 3 Relics.": "Elige 1 de 3 reliquias.",
   "Curse: {name}. {text}": "Maldición: {name}. {text}",
   "An extra fight first: {names}.": "Antes, un combate extra: {names}.",
@@ -203,7 +205,7 @@ export const UI: Record<string, string> = {
   "Replace your current progress with this file?":
     "¿Reemplazar tu progreso actual por este archivo?",
   "Progress imported.": "Progreso importado.",
-  "Banked gold stays.": "El oro guardado se queda.",
+  "Banked Fishbones stay.": "Las raspas guardadas se quedan.",
   "Dungeon spoils must make it home.":
     "El botín de la mazmorra debe llegar a casa.",
   // Notices
@@ -253,9 +255,10 @@ export const UI: Record<string, string> = {
   "{name} ready!": "¡{name} lista!",
   "CHAMBER CLEARED": "CÁMARA SUPERADA",
   "The way opens.": "El camino se abre.",
-  "Room reward: +{gold} gold.": "Recompensa de sala: +{gold} de oro.",
-  "Added to expedition loot. Gold and items are banked when the boss is defeated.":
-    "Añadido al botín de la expedición. El oro y los objetos se guardan al derrotar al jefe.",
+  "Room reward: +{fishbones} Fishbones.":
+    "Recompensa de sala: +{fishbones} raspas.",
+  "Added to expedition loot. Fishbones and items are banked when the boss is defeated.":
+    "Añadido al botín de la expedición. Las raspas y los objetos se guardan al derrotar al jefe.",
   "Applied now: surviving cats recovered {pct}% of their max HP (at least {flat}). Fallen cats returned at 25% max HP, rounded up, without extra recovery.":
     "Aplicado ahora: los gatos supervivientes recuperaron el {pct}% de sus PV máx. (al menos {flat}). Los gatos caídos volvieron con el 25% de PV máx., redondeado hacia arriba, sin recuperación extra.",
   "Continue to next room →": "Continuar a la siguiente sala →",
@@ -264,14 +267,14 @@ export const UI: Record<string, string> = {
   "The burrow has its heroes.": "La Madriguera tiene a sus héroes.",
   "Even brave cats need another try.":
     "Hasta los gatos valientes necesitan otro intento.",
-  "Bring home {gold} gold and your discoveries.":
-    "Lleva a casa {gold} de oro y tus hallazgos.",
+  "Bring home {fishbones} Fishbones and your discoveries.":
+    "Lleva a casa {fishbones} raspas y tus hallazgos.",
   "Your banked treasures remain. Return home and choose a new team.":
     "Tus tesoros guardados se conservan. Vuelve a casa y elige un equipo nuevo.",
   "All companions are fully healed and combat effects are cleared. Your next expedition starts at full HP.":
     "Todos los compañeros están completamente curados y los efectos de combate se han limpiado. Tu próxima expedición empieza con la vida completa.",
-  "Gold paid for the rooms you cleared: {gold}.":
-    "Oro pagado por las salas superadas: {gold}.",
+  "Fishbones paid for the rooms you cleared: {fishbones}.":
+    "Raspas pagadas por las salas superadas: {fishbones}.",
   "Return to lobby": "Volver a la Madriguera",
   "FIELD NOTES": "NOTAS DE CAMPO",
   "The descent": "El descenso",
@@ -407,10 +410,10 @@ export const UI: Record<string, string> = {
   Equipped: "Equipada",
   Owned: "Desbloqueada",
   Free: "Gratis",
-  "Locked · {n} gold": "Bloqueada · {n} de oro",
-  "Buy for {n} gold": "Comprar por {n} de oro",
-  "Buy {skill} for {n} gold": "Comprar {skill} por {n} de oro",
-  "{n} more gold needed": "Faltan {n} de oro",
+  "Locked · {n} Fishbones": "Bloqueada · {n} raspas",
+  "Buy for {n} Fishbones": "Comprar por {n} raspas",
+  "Buy {skill} for {n} Fishbones": "Comprar {skill} por {n} raspas",
+  "{n} more Fishbones needed": "Faltan {n} raspas",
   "{skill} unlocked.": "{skill} desbloqueada.",
   "In place of {old}": "En lugar de {old}",
   "Equip {skill} in place of {old}": "Equipar {skill} en lugar de {old}",

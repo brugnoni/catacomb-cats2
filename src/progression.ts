@@ -19,8 +19,8 @@ export const FIGHT_RAISE = 25;
 /** Difficulties in unlock order: winning one opens the next. */
 export const DIFFICULTIES = ["normal", "hard", "nightmare"] as const;
 export type Difficulty = (typeof DIFFICULTIES)[number];
-/** Multiplies the gold of every Room (never the path bonus); fractions round down. */
-export const DIFFICULTY_GOLD: Record<Difficulty, number> = {
+/** Multiplies the Fishbones of every Room (never the path bonus); fractions round down. */
+export const DIFFICULTY_FISHBONES: Record<Difficulty, number> = {
   normal: 1,
   hard: 1.25,
   nightmare: 1.5,

@@ -44,7 +44,7 @@ export function Lobby({
     const next = lampBoost(progress);
     if (next === progress) return;
     onStore(next);
-    onNotice(t("The lantern flares up. +1000 gold."));
+    onNotice(t("The lantern flares up. +1000 Fishbones."));
   };
   return (
     <>
@@ -137,7 +137,7 @@ export function Lobby({
             ♜
           </div>
           <div className="camp-rule">
-            {t("Banked gold stays.")}
+            {t("Banked Fishbones stay.")}
             <br />
             {t("Dungeon spoils must make it home.")}
           </div>

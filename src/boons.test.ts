@@ -19,7 +19,10 @@ import { boonChoice, playRun } from "./sim";
 
 const progress = equipSkill(
   equipSkill(
-    buySkill(buySkill({ ...initialProgress(), gold: 240 }, "scorch"), "roar"),
+    buySkill(
+      buySkill({ ...initialProgress(), fishbones: 240 }, "scorch"),
+      "roar",
+    ),
     "ember",
     "scorch",
     "slam",
@@ -157,7 +160,7 @@ describe("Boons", () => {
 const owned = (cat: string, ids: string[]) =>
   equipSkill(
     equipSkill(
-      ids.reduce(buySkill, { ...initialProgress(), gold: 600 }),
+      ids.reduce(buySkill, { ...initialProgress(), fishbones: 600 }),
       cat,
       ids[0]!,
       CATS.find((c) => c.id === cat)!.free[0]!,

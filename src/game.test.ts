@@ -137,11 +137,11 @@ describe("basic expedition and lobby regression", () => {
     [0, 0],
     [1, 10],
     [2, 25],
-  ])("defeat in room index %i pays %i gold, once", (room, paid) => {
+  ])("defeat in room index %i pays %i Fishbones, once", (room, paid) => {
     const r = fallIn(room);
     const p = claimRewards(initialProgress(), r);
     expect(runPayout(r)).toBe(paid);
-    expect(p.gold).toBe(30 + paid);
+    expect(p.fishbones).toBe(30 + paid);
     expect(p.unlockedGear).toEqual(initialProgress().unlockedGear);
     expect(p.expeditionWins).toEqual({});
     expect(claimRewards(p, r)).toBe(p);
@@ -159,7 +159,7 @@ describe("basic expedition and lobby regression", () => {
     r.party[0]!.hp -= 20;
     r = clear(r);
     expect(r.status).toBe("reward");
-    expect(r.gold).toBe(40);
+    expect(r.fishbones).toBe(40);
     expect(r.party[0]!.hp).toBe(
       r.party[0]!.maxHp - 20 + roomHeal(r.party[0]!.maxHp),
     );
@@ -169,7 +169,7 @@ describe("basic expedition and lobby regression", () => {
     r = clear(nextRoom(r));
     expect(r.status).toBe("victory");
     const p = claimRewards(initialProgress(), r);
-    expect(p.gold).toBe(30 + EXPEDITION_REWARD.gold);
+    expect(p.fishbones).toBe(30 + EXPEDITION_REWARD.fishbones);
     expect(p.expeditionWins).toEqual({ catacombs: 1 });
     expect(claimRewards(p, r)).toBe(p);
   });
@@ -196,7 +196,7 @@ describe("saved progress validation", () => {
       "null",
       '{"version":2}',
       JSON.stringify({ ...initialProgress(), unlockedGear: ["bad"] }),
-      JSON.stringify({ ...initialProgress(), gold: -1 }),
+      JSON.stringify({ ...initialProgress(), fishbones: -1 }),
     ])
       expect(parseProgress(raw)).toEqual(initialProgress());
   });
@@ -207,7 +207,7 @@ describe("the camp sells no stats", () => {
       "boughtSkills",
       "claimedRuns",
       "expeditionWins",
-      "gold",
+      "fishbones",
       "lampBoosts",
       "skills",
       "skins",
@@ -215,13 +215,13 @@ describe("the camp sells no stats", () => {
       "unlockedGear",
       "version",
     ]);
-    expect(initialProgress().version).toBe(4);
+    expect(initialProgress().version).toBe(5);
   });
   it("does not carry over a save from the previous version", () => {
     const old = {
       ...initialProgress(),
       version: 1,
-      gold: 500,
+      fishbones: 500,
       xp: 300,
       generalLevel: 2,
       catLevels: { miso: 3 },
@@ -1576,10 +1576,10 @@ describe("ability reach", () => {
 });
 
 describe("lantern easter egg", () => {
-  it("grants 1000 gold up to the cap, then does nothing", () => {
+  it("grants 1000 Fishbones up to the cap, then does nothing", () => {
     let p = initialProgress();
     for (let i = 0; i < LAMP_BOOST_MAX; i++) p = lampBoost(p);
-    expect([p.gold, p.lampBoosts]).toEqual([5030, 5]);
+    expect([p.fishbones, p.lampBoosts]).toEqual([5030, 5]);
     expect(lampBoost(p)).toBe(p);
   });
   it("is kept by the save, and older saves start at zero", () => {

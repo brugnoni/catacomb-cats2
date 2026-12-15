@@ -190,7 +190,7 @@ function Game({ onLanguage }: { onLanguage: (lang: Lang) => void }) {
                 : t("CAMP / THE BURROW")}
             </span>
             <span className="currency">
-              {progress.gold} {t("gold")}
+              {progress.fishbones} {t("Fishbones")}
             </span>
             <label className="lang-switch">
               <span>{t("Language")}</span>
