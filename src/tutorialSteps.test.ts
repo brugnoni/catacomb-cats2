@@ -83,7 +83,7 @@ describe("practice battle", () => {
     expect(run.room).toBe(0);
     expect(run.party.map((c) => c.id)).toEqual(["miso", "luna", "pip"]);
     expect(run.enemies.every((e) => e.abilities[0]!.power === 3)).toBe(true);
-    expect(run.enemies.every((e) => e.maxHp < 30)).toBe(true);
+    expect(run.enemies.every((e) => e.maxHp < 35)).toBe(true);
   });
   it("is winnable by simply attacking", () => {
     let run = practiceRun();

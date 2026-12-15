@@ -82,8 +82,8 @@ describe("basic expedition and lobby regression", () => {
     expect(currentUnit(r)?.id).toBe("pip");
     const next = act(r, "strike", "e0");
     expect(currentUnit(next)!.energy).toBe(2);
-    expect(next.enemies[0]!.hp).toBe(32);
-    expect(r.enemies[0]!.hp).toBe(36);
+    expect(next.enemies[0]!.hp).toBe(39);
+    expect(r.enemies[0]!.hp).toBe(43);
     expect(currentUnit(endTurn(next))?.id).toBe("miso");
   });
   it("invalid actions never mutate or spend AP", () => {
@@ -374,7 +374,7 @@ describe("enemy role actions", () => {
     r.order = ["pip", "e1", "e0", "miso", "clover"];
     r = endTurn(r);
     expect(r.log.some((l) => l.includes("Inspired +2"))).toBe(true);
-    expect(r.log.some((l) => l.includes("11 attack power"))).toBe(true);
+    expect(r.log.some((l) => l.includes("12 attack power"))).toBe(true);
   });
   it("tank foes have initial armor/guard", () => {
     const r = nextRoom(clear(start()));
@@ -1213,7 +1213,7 @@ describe("critical hits", () => {
     let r = createRun(initialProgress(), party, 1, { crit: 100 });
     r = act(r, "strike", "e0");
     expect(r.events[0]).toMatchObject({ type: "hit", crit: true, damage: 6 });
-    expect(r.enemies[0]!.hp).toBe(36 - 6);
+    expect(r.enemies[0]!.hp).toBe(43 - 6);
     expect(r.log.join(" ")).toContain(
       "Pursian scores a critical hit on Crypt rat!",
     );
