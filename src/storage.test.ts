@@ -7,6 +7,7 @@ import {
   importSave,
   loadRunLog,
   recordRun,
+  storeRunLog,
   RUNS_KEY,
   PARTY_KEY,
   SAVE_KEY,
@@ -194,6 +195,31 @@ describe("run record", () => {
       ]),
     );
     expect(loadRunLog()).toEqual([old, record]);
+  });
+  it("round-trips a record with the whole route, Events and Campfires", () => {
+    const full = {
+      ...record,
+      id: "r",
+      route: ["elite", "event", "campfire"],
+      camps: ["rest"],
+      events: ["saucer:0"],
+    };
+    const file = JSON.stringify({ ...initialProgress(), runs: [old, full] });
+    const loaded = importSave(file)!;
+    expect(loaded.runs).toEqual([old, full]);
+    storeRunLog(loaded.runs!);
+    expect(importSave(exportSave(initialProgress()))!.runs).toEqual([
+      old,
+      full,
+    ]);
+  });
+  it("migrates a version 2 save to version 3", () => {
+    const v2 = JSON.stringify({ ...initialProgress(), version: 2, gold: 7 });
+    expect(importSave(v2)?.progress).toMatchObject({ version: 3, gold: 7 });
+    expect(initialProgress().version).toBe(3);
+    expect(
+      importSave(JSON.stringify({ ...initialProgress(), version: 4 })),
+    ).toBeNull();
   });
   it("travels with the save file", () => {
     recordRun(run);

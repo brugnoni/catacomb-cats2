@@ -139,7 +139,8 @@ export function readProgress(raw: string | null): Progress | null {
       n >= 0 &&
       n <= 1000000;
     if (
-      x.version !== 2 ||
+      // Version 2 saves migrate: nothing in them changes, they are rewritten as 3.
+      ((x.version as number) !== 2 && (x.version as number) !== 3) ||
       !Array.isArray(x.claimedRuns) ||
       x.claimedRuns.length > 100 ||
       x.claimedRuns.some((id) => typeof id !== "string" || id.length > 100) ||
@@ -167,7 +168,7 @@ export function readProgress(raw: string | null): Progress | null {
     )
       return null;
     return {
-      version: 2,
+      version: 3,
       gold: x.gold,
       equipment: { ...x.equipment },
       inventory: [...new Set(x.inventory)],

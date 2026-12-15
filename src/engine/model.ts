@@ -72,7 +72,7 @@ export interface Cat {
 }
 
 export interface Progress {
-  version: 2;
+  version: 3;
   gold: number;
   equipment: Record<string, string>;
   inventory: string[];
