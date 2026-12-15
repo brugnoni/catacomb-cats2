@@ -91,6 +91,158 @@ export const BOONS: Record<string, Boon> = {
       delete a.cooldownTurns;
     },
   },
+
+  // Miso
+  "Sharpened claws": {
+    companion: "miso",
+    skill: "strike",
+    rarity: "common",
+    text: "Valiant slash deals 2 more damage.",
+    change: (a) => {
+      a.power += 2;
+    },
+  },
+  "Dense coat": {
+    companion: "miso",
+    skill: "guard",
+    rarity: "common",
+    text: "Nine lives gives 4 more shield.",
+    change: (a) => {
+      a.power += 4;
+    },
+  },
+  "Ninth life": {
+    companion: "miso",
+    skill: "guard",
+    rarity: "epic",
+    text: "Nine lives gives 5 more shield and can be used once more each turn.",
+    change: (a) => {
+      a.power += 5;
+      a.turnLimit = (a.turnLimit ?? 3) + 1;
+    },
+  },
+  "Loud purr": {
+    companion: "miso",
+    skill: "taunt",
+    rarity: "rare",
+    text: "Stand behind me gives 4 more shield.",
+    change: (a) => {
+      a.power += 4;
+    },
+  },
+  Unmoved: {
+    companion: "miso",
+    skill: "taunt",
+    rarity: "epic",
+    text: "Stand behind me costs 1 less energy and gives 3 more shield.",
+    change: (a) => {
+      a.cost = Math.max(1, a.cost - 1);
+      a.power += 3;
+    },
+  },
+  "Tower shield": {
+    companion: "miso",
+    skill: "wall",
+    rarity: "common",
+    text: "Shield wall gives 3 more shield to every cat.",
+    change: (a) => {
+      a.power += 3;
+    },
+  },
+  "Spiked fur": {
+    companion: "miso",
+    skill: "counter",
+    rarity: "rare",
+    text: "Counter stance hits back for 4 more damage.",
+    change: (a) => {
+      a.power += 4;
+    },
+  },
+  "Heavy bash": {
+    companion: "miso",
+    skill: "bash",
+    rarity: "rare",
+    text: "Shield bash deals 5 more damage.",
+    change: (a) => {
+      a.power += 5;
+    },
+  },
+
+  // Luna
+  "Bright bolt": {
+    companion: "luna",
+    skill: "strike",
+    rarity: "common",
+    text: "Moon bolt deals 2 more damage.",
+    change: (a) => {
+      a.power += 2;
+    },
+  },
+  "Silver glint": {
+    companion: "luna",
+    skill: "strike",
+    rarity: "epic",
+    text: "Moon bolt deals 3 more damage and heals 25% of it.",
+    change: (a) => {
+      a.power += 3;
+      a.lifesteal = (a.lifesteal ?? 0) + 25;
+    },
+  },
+  "Gentle glow": {
+    companion: "luna",
+    skill: "fury",
+    rarity: "common",
+    text: "Moon blessing gives 1 more damage.",
+    change: (a) => {
+      a.power += 1;
+    },
+  },
+  "Brimming moon": {
+    companion: "luna",
+    skill: "fury",
+    rarity: "epic",
+    text: "Moon blessing gives 2 more damage and costs 1 less energy.",
+    change: (a) => {
+      a.power += 2;
+      a.cost = Math.max(1, a.cost - 1);
+    },
+  },
+  "Folded light": {
+    companion: "luna",
+    skill: "mirage",
+    rarity: "rare",
+    text: "Mirage costs 1 less energy.",
+    change: (a) => {
+      a.cost = Math.max(1, a.cost - 1);
+    },
+  },
+  "Overflowing well": {
+    companion: "luna",
+    skill: "surge",
+    rarity: "rare",
+    text: "Moonwell gives 1 more energy.",
+    change: (a) => {
+      a.power += 1;
+    },
+  },
+  "Tidal pull": {
+    companion: "luna",
+    skill: "surge",
+    rarity: "epic",
+    text: "Moonwell can be used twice in a room.",
+    change: (a) => {
+      a.roomLimit = (a.roomLimit ?? 1) + 1;
+    },
+  },
+  "Waxing mark": {
+    companion: "luna",
+    skill: "mark",
+    rarity: "common",
+    text: "Lunar mark adds 1 more damage per hit.",
+    change: (a) => {
+      a.power += 1;
+    },
+  },
 };
 
 /** The Boons the Run has picked for one skill of one cat, in pick order. */

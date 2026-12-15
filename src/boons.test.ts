@@ -3,14 +3,17 @@ import {
   act,
   BOONS,
   buySkill,
+  CATS,
   createRun,
   equipSkill,
   initialProgress,
   nextRoom,
   pickBoon,
   skillBoons,
+  type Progress,
   type Run,
 } from "./game";
+import { type Ability } from "./engine/model";
 import { rollBoons } from "./engine/boons";
 import { boonChoice, playRun } from "./sim";
 
@@ -104,10 +107,16 @@ describe("Boons", () => {
     const w = won(3);
     expect(w.rng).toBe(won(3).rng);
   });
-  it("no Tuntun in the party means no offer", () => {
-    const r = won(1, initialProgress(), ["miso", "luna", "pip"]);
-    expect(r.status).toBe("reward");
-    expect(r.boonOffer).toEqual([]);
+  it("every trio is offered Boons, since only two cats have none", () => {
+    const ids = CATS.map((c) => c.id);
+    for (const trio of ids.flatMap((a, i) =>
+      ids
+        .slice(i + 1)
+        .flatMap((b, j) => ids.slice(i + j + 2).map((c) => [a, b, c])),
+    ))
+      expect(won(1, initialProgress(), trio).boonOffer.length).toBeGreaterThan(
+        0,
+      );
   });
   it("is off unless asked for", () => {
     const r = createRun(initialProgress(), party, 1);
@@ -134,13 +143,36 @@ describe("Boons", () => {
     expect(names.has("Rolling thunder")).toBe(false);
     expect(names.has("Heavy paw")).toBe(true);
   });
-  it("there are about eight Tuntun Boons in all three rarities", () => {
-    expect(Object.keys(BOONS)).toHaveLength(8);
-    const rarities = new Set(Object.values(BOONS).map((b) => b.rarity));
-    expect(rarities).toEqual(new Set(["common", "rare", "epic"]));
+  it("Tuntun, Miso and Luna have eight Boons each in all three rarities", () => {
+    for (const cat of ["ember", "miso", "luna"]) {
+      const own = Object.values(BOONS).filter((b) => b.companion === cat);
+      expect(own).toHaveLength(8);
+      expect(new Set(own.map((b) => b.rarity))).toEqual(
+        new Set(["common", "rare", "epic"]),
+      );
+    }
   });
 });
 
+/** Every skill bought and equipped, to reach the Boon of any of them. */
+const owned = (cat: string, ids: string[]) =>
+  equipSkill(
+    equipSkill(
+      ids.reduce(buySkill, { ...initialProgress(), gold: 600 }),
+      cat,
+      ids[0]!,
+      CATS.find((c) => c.id === cat)!.free[0]!,
+    ),
+    cat,
+    ids[1]!,
+    CATS.find((c) => c.id === cat)!.free[1]!,
+  );
+/** A Run whose first fight is won and whose party carries the Boon's skill. */
+function pickFor(name: string, p: Progress, team = party) {
+  const r = won(1, p, team);
+  r.boonOffer = [name];
+  return pickBoon(r, name);
+}
 /** Runs a Boon on a Tuntun Run that carries every skill. */
 function pick(name: string) {
   const late = ["scorch", "roar"].includes(BOONS[name]!.skill);
@@ -184,6 +216,109 @@ describe("Tuntun Boons", () => {
     const a = skill(pick("Rolling thunder"), "roar");
     expect(a.power).toBe(5);
     expect(a.cooldownTurns).toBeUndefined();
+  });
+});
+
+const sk = (r: Run, cat: string, id: string) =>
+  r.party.find((u) => u.id === cat)!.abilities.find((a) => a.id === id)!;
+const base = (cat: string, id: string) =>
+  CATS.find((c) => c.id === cat)!.abilities.find((a) => a.id === id)!;
+const team = ["miso", "luna", "pip"];
+const misoP = owned("miso", ["wall", "counter"]);
+const misoP2 = owned("miso", ["bash", "rally"]);
+const lunaP = owned("luna", ["surge", "mark"]);
+const pickM = (name: string) => {
+  const b = BOONS[name]!;
+  const p = ["wall", "counter"].includes(b.skill)
+    ? misoP
+    : ["bash"].includes(b.skill)
+      ? misoP2
+      : ["surge", "mark"].includes(b.skill)
+        ? lunaP
+        : initialProgress();
+  return pickFor(name, p, team);
+};
+describe("Miso and Luna Boons", () => {
+  const cases: [string, string, string, (a: Ability) => void][] = [
+    ["Sharpened claws", "miso", "strike", (a) => (a.power += 2)],
+    ["Dense coat", "miso", "guard", (a) => (a.power += 4)],
+    [
+      "Ninth life",
+      "miso",
+      "guard",
+      (a) => {
+        a.power += 5;
+        a.turnLimit = 4;
+      },
+    ],
+    ["Loud purr", "miso", "taunt", (a) => (a.power += 4)],
+    [
+      "Unmoved",
+      "miso",
+      "taunt",
+      (a) => {
+        a.cost = 1;
+        a.power += 3;
+      },
+    ],
+    ["Tower shield", "miso", "wall", (a) => (a.power += 3)],
+    ["Spiked fur", "miso", "counter", (a) => (a.power += 4)],
+    ["Heavy bash", "miso", "bash", (a) => (a.power += 5)],
+    ["Bright bolt", "luna", "strike", (a) => (a.power += 2)],
+    [
+      "Silver glint",
+      "luna",
+      "strike",
+      (a) => {
+        a.power += 3;
+        a.lifesteal = 25;
+      },
+    ],
+    ["Gentle glow", "luna", "fury", (a) => (a.power += 1)],
+    [
+      "Brimming moon",
+      "luna",
+      "fury",
+      (a) => {
+        a.power += 2;
+        a.cost = 1;
+      },
+    ],
+    ["Folded light", "luna", "mirage", (a) => (a.cost = 1)],
+    ["Overflowing well", "luna", "surge", (a) => (a.power += 1)],
+    ["Tidal pull", "luna", "surge", (a) => (a.roomLimit = 2)],
+    ["Waxing mark", "luna", "mark", (a) => (a.power += 1)],
+  ];
+  it.each(cases)("%s rewrites only its skill", (name, cat, id, edit) => {
+    const r = pickM(name);
+    expect(r.boons).toEqual([name]);
+    const expected = structuredClone(base(cat, id));
+    edit(expected);
+    expect(sk(r, cat, id)).toEqual(expected);
+    // No other skill of that cat changed.
+    const fresh = createRun(initialProgress(), team);
+    for (const a of fresh.party.find((u) => u.id === cat)!.abilities)
+      if (
+        a.id !== id &&
+        r.party.find((u) => u.id === cat)!.abilities.some((b) => b.id === a.id)
+      )
+        expect(sk(r, cat, a.id)).toEqual(a);
+  });
+  it("each has a Spanish text and a rarity", async () => {
+    const { GAME: ES } = await import("./es/game");
+    for (const [name] of cases) {
+      expect(ES[name], name).toBeTruthy();
+      expect(ES[BOONS[name]!.text], name).toBeTruthy();
+    }
+  });
+  it("a Miso, Luna and Pursian party is offered their Boons", () => {
+    const names = new Set<string>();
+    for (let seed = 1; seed < 40; seed++)
+      for (const n of won(seed, initialProgress(), team).boonOffer)
+        names.add(n);
+    expect(names.has("Dense coat")).toBe(true);
+    expect(names.has("Bright bolt")).toBe(true);
+    expect(names.has("Tower shield")).toBe(false);
   });
 });
 
