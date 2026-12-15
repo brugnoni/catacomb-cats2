@@ -588,6 +588,9 @@ describe("revival, inspiration and safe targeting regressions", () => {
     r = act(r, "taunt", "miso");
     const miso = () => r.party.find((c) => c.id === "miso")!;
     const weak = miso().guard;
+    // Stand behind me and Nine lives are both 8, so Inspired makes the second one stronger.
+    miso().fury = 2;
+    miso().furyTurns = 3;
     expect(miso().guardTurns).toBe(GUARD_TURNS);
     const guard = miso().abilities.find((a) => a.id === "guard")!;
     expect(abilityPower(r, miso(), guard)).toBeGreaterThan(weak);
@@ -1346,7 +1349,7 @@ describe("lifesteal and Miso's shield", () => {
     foes(r);
     r = act(r, "taunt", "miso");
     expect(r.tauntId).toBe("miso");
-    expect(r.party[0]!.guard).toBe(5);
+    expect(r.party[0]!.guard).toBe(8);
     expect(r.party[0]!.guardTurns).toBe(GUARD_TURNS);
   });
   it("a Guard shield now lasts three turns", () => {

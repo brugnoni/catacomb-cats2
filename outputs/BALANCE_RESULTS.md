@@ -6,11 +6,11 @@ Setup: The Catacombs, luck off, starting save and free skills, normal path, all 
 
 ## Casual bot
 
-| Difficulty | Win rate | Rounds Room 1 / 2 / boss | HP left after Rooms 1 / 2 | Weakest trio               | Strongest trio           |
-| ---------- | -------- | ------------------------ | ------------------------- | -------------------------- | ------------------------ |
-| normal     | 89%      | 3.0 / 4.3 / 5.9          | 93% / 81%                 | Miso + Pursian + Mei 50%   | Luna + Mei + Tuntun 100% |
-| hard       | 78%      | 3.7 / 4.9 / 5.9          | 86% / 77%                 | Miso + Pursian + Mei 25%   | Luna + Mei + Tuntun 100% |
-| nightmare  | 71%      | 5.4 / 6.2 / 6.5          | 71% / 70%                 | Miso + Pursian + Tuntun 0% | Luna + Mei + Tuntun 100% |
+| Difficulty | Win rate | Rounds Room 1 / 2 / boss | HP left after Rooms 1 / 2 | Weakest trio              | Strongest trio               |
+| ---------- | -------- | ------------------------ | ------------------------- | ------------------------- | ---------------------------- |
+| normal     | 86%      | 3.0 / 4.7 / 7.4          | 92% / 76%                 | Miso + Luna + Pursian 67% | Miso + Pursian + Tuntun 100% |
+| hard       | 77%      | 3.9 / 5.3 / 7.3          | 86% / 71%                 | Miso + Pursian + Mei 42%  | Luna + Pursian + Tuntun 100% |
+| nightmare  | 38%      | 6.5 / 7.4 / 7.9          | 56% / 52%                 | Miso + Luna + Pursian 0%  | Luna + Mei + Tuntun 83%      |
 
 ### Idle-turn rate per Companion (casual bot)
 
@@ -26,6 +26,6 @@ Share of a Companion's turns that used no skill.
 
 | Difficulty | Win rate | Rounds Room 1 / 2 / boss |
 | ---------- | -------- | ------------------------ |
-| normal     | 100%     | 2.8 / 3.5 / 5.5          |
-| hard       | 100%     | 3.3 / 3.6 / 5.5          |
-| nightmare  | 95%      | 4.5 / 5.3 / 5.5          |
+| normal     | 100%     | 2.9 / 3.6 / 5.5          |
+| hard       | 100%     | 3.2 / 3.8 / 5.5          |
+| nightmare  | 95%      | 4.7 / 5.5 / 5.9          |

@@ -80,12 +80,12 @@ describe("Blessings", () => {
     cat(r, "miso").fury = 2;
     cat(r, "miso").furyTurns = 3;
     expect(cat(cast(r, "miso", "guard", "luna"), "luna").guard).toBe(10);
-    expect(cat(cast(r, "miso", "taunt"), "miso").guard).toBe(5);
+    expect(cat(cast(r, "miso", "taunt"), "miso").guard).toBe(8);
   });
   it("Stand behind me draws pending attacks and gives its shield", () => {
-    expect(text(run(), "miso", "taunt")).toContain("a 5 shield");
+    expect(text(run(), "miso", "taunt")).toContain("a 8 shield");
     const after = cast(run(), "miso", "taunt");
-    expect(cat(after, "miso")).toMatchObject({ guard: 5, guardTurns: 3 });
+    expect(cat(after, "miso")).toMatchObject({ guard: 8, guardTurns: 3 });
     for (const { plan } of after.enemies)
       if (plan?.kind === "attack") expect(plan.targetId).toBe("miso");
   });
