@@ -208,6 +208,7 @@ describe("saved progress validation", () => {
 describe("the camp sells no stats", () => {
   it("a new save holds no ranks, Hearth, mastery or XP", () => {
     expect(Object.keys(initialProgress()).sort()).toEqual([
+      "achievements",
       "boughtSkills",
       "claimedRuns",
       "decorations",
@@ -224,7 +225,7 @@ describe("the camp sells no stats", () => {
       "unlockedSkins",
       "version",
     ]);
-    expect(initialProgress().version).toBe(7);
+    expect(initialProgress().version).toBe(8);
   });
   it("does not carry over a save from the previous version", () => {
     const old = {
