@@ -84,6 +84,53 @@ export const UI: Record<string, string> = {
   Elite: "Élite",
   Treasure: "Tesoro",
   Campfire: "Hoguera",
+  Event: "Evento",
+  "A strange scene first: an Event with a choice to make, then a normal fight: {names}.":
+    "Primero una escena extraña: un evento con una decisión, y luego un combate normal: {names}.",
+  Continue: "Continuar",
+  Result: "Resultado",
+  "Nothing happens.": "No pasa nada.",
+  "You chose: {choice}": "Elegiste: {choice}",
+  "Luck purrs your way. ({chance}% chance)":
+    "La suerte ronronea a tu favor. ({chance}% de probabilidad)",
+  "Luck looks away. ({chance}% chance)":
+    "La suerte mira hacia otro lado. ({chance}% de probabilidad)",
+  "{chance}% chance: {win}": "{chance}% de probabilidad: {win}",
+  "Otherwise: {lose}": "Si no: {lose}",
+  "Every living Companion heals {percent}% of max HP.":
+    "Cada compañero vivo cura el {percent}% de sus PV máx.",
+  "Every living Companion loses {percent}% of max HP, never the last point.":
+    "Cada compañero vivo pierde el {percent}% de sus PV máx., nunca el último punto.",
+  "A Boon joins the party: {name}.": "Un don se une al grupo: {name}.",
+  "A Boon joins the party.": "Un don se une al grupo.",
+  "Choose 1 of 3 Relics.": "Elige 1 de 3 reliquias.",
+  "Curse: {name}. {text}": "Maldición: {name}. {text}",
+  "An extra fight first: {names}.": "Antes, un combate extra: {names}.",
+  "Hollow chill": "Frío hueco",
+  "Restless paws": "Patas inquietas",
+  "Enemies deal 2 more damage.": "Los enemigos infligen 2 de daño más.",
+  "-3 initiative for every cat.": "-3 de iniciativa para cada gato.",
+  "A saucer of warm milk": "Un platito de leche tibia",
+  "Between two sleeping tombs sits a little saucer of milk, still warm. Nobody is here to say whose it is. The candle beside it purrs.":
+    "Entre dos tumbas dormidas hay un platito de leche, aún tibia. Nadie está aquí para decir de quién es. La vela de al lado ronronea.",
+  "Share it, one lap each": "Compartirla, un lengüetazo cada uno",
+  "Leave it for whoever left it": "Dejarla para quien la dejó",
+  "Lap up every drop": "Lamer hasta la última gota",
+  "The ribboned basket": "La cesta del lazo",
+  "A basket of tiny bones, tied with a faded ribbon and a bell. Something under the bones is breathing, slow and soft, like a cat pretending to sleep.":
+    "Una cesta de huesitos, atada con un lazo desteñido y un cascabel. Algo bajo los huesos respira, lento y suave, como un gato que finge dormir.",
+  "Lift the lid with one careful paw":
+    "Levantar la tapa con una pata cuidadosa",
+  "Take only the ribbon": "Llevarse solo el lazo",
+  "Pad quietly past": "Pasar de puntillas",
+  "Whispers in the wall": "Susurros en la pared",
+  "The stones hum in a voice that sounds almost like yours. It knows your names. It offers a trade, and it offers it kindly.":
+    "Las piedras zumban con una voz casi igual a la tuya. Conoce vuestros nombres. Ofrece un trato, y lo ofrece con ternura.",
+  "Press an ear to the stone and listen":
+    "Pegar la oreja a la piedra y escuchar",
+  "Hiss back": "Bufarle de vuelta",
+  "Curl up and wait for it to tire":
+    "Hacerse un ovillo y esperar a que se canse",
   Rest: "Descansar",
   Study: "Estudiar",
   Fallen: "Caído",

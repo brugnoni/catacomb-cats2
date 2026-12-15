@@ -50,6 +50,13 @@ export function boonRandom(run: Run): number {
   return value;
 }
 
+/** A separate stream for Event draws and rolls. */
+export function eventRandom(run: Run): number {
+  const [next, value] = mulberry32(run.eventRng);
+  run.eventRng = next;
+  return value;
+}
+
 /** A separate stream for Trinket drops. */
 export function dropRandom(run: Run): number {
   const [next, value] = mulberry32(run.dropRng);

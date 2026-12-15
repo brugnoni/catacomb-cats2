@@ -21,7 +21,8 @@ import {
 } from "./model";
 import { applyBoon, rollBoons } from "./boons";
 import { CATS } from "./data";
-import { buildCat, roomEnemies } from "./units";
+import { buildCat, enemyTeam, roomEnemies } from "./units";
+import { EVENTS, applyOutcomes, type EventResult } from "./events";
 import {
   clone,
   units,
@@ -38,6 +39,7 @@ import {
   guard,
   fury,
   ward,
+  eventRandom,
 } from "./state";
 import {
   abilityUses,
@@ -92,6 +94,9 @@ export function createRun(
     difficulty,
     route: [],
     camps: [],
+    tales: [],
+    curses: [],
+    eventRng: ((options.lootSeed ?? seed) ^ 0x1b873593) >>> 0,
     rounds: [],
     expedition: chosen.id,
     status: "combat",
@@ -119,7 +124,10 @@ export function createRun(
 }
 
 /** Puts a Relic offer on screen; nothing happens when no Relic fits. */
-function offerRelic(run: Run, source: "start" | "treasure" | "elite"): boolean {
+function offerRelic(
+  run: Run,
+  source: "start" | "treasure" | "elite" | "event",
+): boolean {
   run.offer = rollOffer(run);
   if (!run.offer.length) return false;
   run.relicSource = source;
@@ -153,6 +161,15 @@ export function chooseNode(state: Run, index: number): Run {
     if (node.kind === "elite") {
       run.enemies = roomEnemies(run.room, run.expedition, true, run.difficulty);
       run.log.push("You take the Elite node.");
+    } else if (node.stop === "event") {
+      const seen = run.tales.map((t) => t.split(":")[0]);
+      const all = expeditionById(run.expedition).events;
+      const fresh = all.filter((id) => !seen.includes(id));
+      const pool = fresh.length ? fresh : all;
+      run.scene = { id: pool[Math.floor(eventRandom(run) * pool.length)]! };
+      run.status = "event";
+      run.log.push("You stop at an Event.");
+      return;
     } else if (node.stop === "campfire") {
       run.status = "campfire";
       run.log.push("You stop at a Campfire.");
@@ -160,6 +177,60 @@ export function chooseNode(state: Run, index: number): Run {
     } else run.log.push("You stop at a Treasure.");
     if (!(node.kind === "stop" && run.useRelics && offerRelic(run, "treasure")))
       enterRoom(run);
+  });
+}
+
+/** An Event choice: odds roll on the Event stream, outcomes apply, and the result waits to be read. */
+export function chooseEventOption(state: Run, index: number): Run {
+  const event = state.scene && EVENTS[state.scene.id];
+  const choice = event?.choices[index];
+  if (state.status !== "event" || !event || !choice || state.scene!.result)
+    return state;
+  return transition(state, (run) => {
+    const scene = run.scene!;
+    let outcomes = choice.fixed ?? [];
+    let roll: EventResult["roll"];
+    if (choice.roll) {
+      const won = eventRandom(run) * 100 < choice.roll.chance;
+      roll = { chance: choice.roll.chance, won };
+      outcomes = won ? choice.roll.win : choice.roll.lose;
+    }
+    const { applied, next } = applyOutcomes(run, outcomes, (r) => {
+      const name = rollBoons(r)[0];
+      if (name) {
+        r.boons.push(name);
+        applyBoon(r, name);
+        r.log.push(`Boon chosen: ${name}.`);
+      }
+      return name;
+    });
+    scene.result = { choice: index, roll, applied };
+    if (next) scene.next = next;
+    run.tales.push(`${event.id}:${choice.id}`);
+  });
+}
+
+/** Closes the Event result: a Boon or Relic offer or an extra fight comes first, else the Room's fight begins. */
+export function continueEvent(state: Run): Run {
+  if (state.status !== "event" || !state.scene?.result) return state;
+  return transition(state, (run) => {
+    const next = run.scene!.next;
+    delete run.scene;
+    if (next?.kind === "boon") {
+      run.boonOffer = rollBoons(run);
+      if (run.boonOffer.length) {
+        run.boonFrom = "event";
+        run.status = "boon";
+        return;
+      }
+    } else if (next?.kind === "relic") {
+      if (offerRelic(run, "event")) return;
+    } else if (next?.kind === "fight") {
+      run.enemies = enemyTeam(next.enemies);
+      run.extra = true;
+      run.log.push("Something stirs. An extra fight begins.");
+    }
+    leaveCamp(run);
   });
 }
 
@@ -222,7 +293,7 @@ export function pickRelic(state: Run, name: string): Run {
     RELICS[name]!.apply?.(run);
     run.log.push(`Relic chosen: ${name}.`);
     if (source === "elite") run.status = "reward";
-    else if (source === "treasure") {
+    else if (source === "treasure" || source === "event") {
       run.status = "combat";
       enterRoom(run);
     } else openRoom(run);
@@ -234,7 +305,7 @@ export function pickBoon(state: Run, name: string): Run {
   return transition(state, (run) => {
     run.boons.push(name);
     run.boonOffer = [];
-    const camp = run.boonFrom === "campfire";
+    const camp = run.boonFrom !== undefined;
     delete run.boonFrom;
     run.status = "reward";
     applyBoon(run, name);
@@ -245,13 +316,16 @@ export function pickBoon(state: Run, name: string): Run {
 }
 
 /** Starts the room already set up in `run`: fresh cats, turn order, marks, then the enemies that act first. */
-function enterRoom(run: Run) {
+export function enterRoom(run: Run) {
   for (const cat of run.party) {
     prepareRoom(cat);
     roomSnack(run, cat);
   }
   if (run.relics.includes("Reckless torch"))
     for (const e of run.enemies) e.abilities[0]!.power += 2;
+  for (const curse of run.curses)
+    if (curse === "Hollow chill")
+      for (const e of run.enemies) e.abilities[0]!.power += 2;
   setOrder(run);
   planRound(run);
   beginTurn(run);

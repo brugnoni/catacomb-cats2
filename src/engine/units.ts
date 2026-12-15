@@ -1,5 +1,5 @@
 import { GUARD_TURNS, type Difficulty } from "../progression";
-import { EXPEDITIONS, expeditionById } from "../expeditions";
+import { EXPEDITIONS, expeditionById, type EnemySpec } from "../expeditions";
 import { type Progress, type Unit } from "./model";
 import { CATS, ENEMY_TRAITS, ITEM_BONUS } from "./data";
 import { equippedSkills } from "./skills";
@@ -112,6 +112,11 @@ export function roomEnemies(
     if (swap) specs[swap[0]] = swap[1];
   const extra = difficulty === "nightmare" ? nightmare?.[room] : undefined;
   if (extra) specs.push(extra);
+  return enemyTeam(specs);
+}
+
+/** Builds a team of foes from their specs, with the traits their names carry. */
+export function enemyTeam(specs: readonly EnemySpec[]): Unit[] {
   const team = specs.map(([name, hp, initiative, power], i) =>
     enemy(`e${i}`, name, hp, initiative, power),
   );

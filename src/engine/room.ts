@@ -6,6 +6,8 @@ import { rollBoons } from "./boons";
 import { routeKind } from "./map";
 import { rollOffer } from "./relics";
 import { clearEffects, dropRandom } from "./state";
+import { enterRoom } from "./actions";
+import { roomEnemies } from "./units";
 
 /** The boss always drops a Trinket and other rooms sometimes; gold once all are owned. */
 function rollDrop(run: Run, boss: boolean) {
@@ -41,6 +43,28 @@ export function afterBoon(run: Run) {
  * Returns true when the room is over.
  */
 export function settleRoom(run: Run): boolean {
+  if (
+    run.extra &&
+    run.enemies.every((u) => u.hp <= 0) &&
+    run.party.some((u) => u.hp > 0)
+  ) {
+    // The Event fight is won: no reward, the Room's own fight follows.
+    delete run.extra;
+    run.round = 1;
+    run.uses = {};
+    run.roomUses = {};
+    delete run.tauntId;
+    delete run.roar;
+    run.enemies = roomEnemies(
+      run.room,
+      run.expedition,
+      run.node?.kind === "elite",
+      run.difficulty,
+    );
+    run.log.push("The extra fight is won. The Room's own fight begins.");
+    enterRoom(run);
+    return true;
+  }
   const roomOver =
     run.party.every((u) => u.hp <= 0) || run.enemies.every((u) => u.hp <= 0);
   if (roomOver) {

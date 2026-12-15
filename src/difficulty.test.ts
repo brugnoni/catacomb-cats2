@@ -9,6 +9,9 @@ import {
   initialProgress,
   nextRoom as nextRoomRaw,
   rest,
+  EVENTS,
+  chooseEventOption,
+  continueEvent,
   parseProgress,
   runPayout,
   type Progress,
@@ -16,8 +19,16 @@ import {
   currentUnit,
 } from "./game";
 
-/** Rests at a Campfire so the tests that follow fights see the Room's combat. */
-const camp = (run: Run): Run => (run.status === "campfire" ? rest(run) : run);
+/** Rests at a Campfire and walks past an Event so the tests that follow fights see the Room's combat. */
+const camp = (run: Run): Run => {
+  if (run.status === "event") {
+    const walk = EVENTS[run.scene!.id]!.choices.findIndex(
+      (c) => !c.roll && !c.fixed!.some((o) => o.kind !== "heal"),
+    );
+    return continueEvent(chooseEventOption(run, walk));
+  }
+  return run.status === "campfire" ? rest(run) : run;
+};
 const chooseNode = (run: Run, index: number) => camp(chooseNodeRaw(run, index));
 const nextRoom = (run: Run) => camp(nextRoomRaw(run));
 

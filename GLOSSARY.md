@@ -104,8 +104,11 @@ A map stop where the party rests or upgrades a Boon.
 _Avoid_: Camp (the Camp is the home screen between Runs), rest stop
 
 **Event**:
-A map stop that offers a choice with a risk and a reward.
+A map stop that tells a short cosy-dark cat story with 2-3 choices. Each choice is fixed or a seeded roll with its odds shown, and can change HP, offer or grant a Boon, offer a Relic, apply a curse or start an extra fight. The result is shown before the Run goes on.
 _Avoid_: Random encounter
+
+**Curse**:
+A lasting penalty a Run carries, usually from a lost Event roll (Hollow chill: enemies deal 2 more damage; Restless paws: -3 initiative). It is not the enemy status effect of the same name.
 
 **Treasure**:
 A map stop that gives loot or a Relic with no fight.
@@ -131,7 +134,7 @@ One Room of the Run map before the boss; the player takes one node of it.
 One choice of a step: an Elite, or a stop followed by a normal fight.
 
 **Stop**:
-What a non-Elite node does before its normal fight. Treasure (a 1-of-3 Relic offer) and Campfire exist so far; the kinds and weights are data on the Expedition.
+What a non-Elite node does before its normal fight. Event (50%), Treasure (a 1-of-3 Relic offer, 25%) and Campfire (25%) exist so far; the kinds and weights are data on the Expedition.
 
 **Elite**:
 A harder fight on a map node: the dangerous enemy swap of its Room, which pays the usual Boon and then a guaranteed 1-of-3 Relic offer. It replaced the dangerous Path.
