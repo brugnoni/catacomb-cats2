@@ -23,10 +23,12 @@ export function RelicText({ name }: { name: string }) {
 export function RelicPick({
   run,
   onPick,
+  onFortune,
   onLeave,
 }: {
   run: Run;
   onPick: (name: string) => void;
+  onFortune: () => void;
   onLeave: () => void;
 }) {
   const { t } = useT();
@@ -48,6 +50,17 @@ export function RelicPick({
           </button>
         ))}
       </div>
+      {run.fortune && run.relicSource === "start" && (
+        <button
+          className="quiet"
+          disabled={run.fortuneUsed}
+          onClick={onFortune}
+        >
+          {run.fortuneUsed
+            ? t("Fortune reading used")
+            : t("Fortune reading: offer again")}
+        </button>
+      )}
       <button className="quiet" onClick={onLeave}>
         {t("Retreat to lobby")}
       </button>

@@ -72,10 +72,16 @@ export interface Cat {
 }
 
 export interface Progress {
-  version: 5;
+  version: 6;
   fishbones: number;
   /** Gear added to the loot pool beyond the starter set. */
   unlockedGear: string[];
+  /** Locked Relics added to the loot pools (offers and Vendors). */
+  unlockedRelics: string[];
+  /** Camp services bought: "fortune" and "satchel". */
+  services: string[];
+  /** The owned Common Gear the Packed satchel starts each Run with. */
+  satchelGear?: string;
   claimedRuns: string[];
   /** Victories per Expedition id; unlocks read this. */
   expeditionWins: Record<string, number>;
@@ -271,6 +277,11 @@ export interface Run {
   treasureGear?: string;
   /** Gear that may drop in this Run: the starter set and what the save unlocked. */
   gearPool: string[];
+  /** Relics that may be offered in this Run: the free ones and what the save unlocked. */
+  relicPool: string[];
+  /** The Fortune reading is owned, and whether this Run has spent it. */
+  fortune: boolean;
+  fortuneUsed: boolean;
   /** Separate generator for Gear drops. */
   dropRng: number;
   /** Boons held in this Run, and the ones on offer after a won fight. */

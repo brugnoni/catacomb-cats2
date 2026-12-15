@@ -2120,7 +2120,7 @@ test("a won run picks a Relic at the start and at each Treasure (never at a Camp
     saveKey,
   );
   // Gear is never banked, and the won Run frees the loot seed.
-  expect(saved.version).toBe(5);
+  expect(saved.version).toBe(6);
   expect(saved.lootSeeds).toEqual({});
 });
 
@@ -2269,6 +2269,39 @@ test("a Vendor purchase spends gold and the Gear is worn on the spot", async ({
   ).toBeVisible();
   await page.getByRole("button", { name: "Leave the Vendor" }).click();
   await expect(page.getByTestId("end-turn")).toBeVisible();
+});
+
+test("an unlock bought in the camp shop shows up in a Run", async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    (window as unknown as Record<string, unknown>).__CATACOMB_RELICS__ = true;
+  });
+  await seedSave(page, { fishbones: 400 });
+  await page.goto("/");
+  const shop = page.getByRole("region", { name: "Camp shop" });
+  await shop
+    .getByRole("button", { name: "Buy Packed satchel for 200 Fishbones" })
+    .press("Enter");
+  await expect(page.locator(".currency")).toHaveText("200 Fishbones");
+  await shop.getByLabel("Gear in the satchel").selectOption("Snack bag");
+  await shop
+    .getByRole("button", { name: "Buy Fortune reading for 150 Fishbones" })
+    .click();
+  await expect(
+    shop
+      .getByRole("list", { name: "Camp services" })
+      .getByText("Unlocked", { exact: true }),
+  ).toHaveCount(2);
+  await page.getByRole("button", { name: "Enter the dungeon" }).click();
+  await page
+    .getByRole("button", { name: "Fortune reading: offer again" })
+    .click();
+  await expect(
+    page.getByRole("button", { name: "Fortune reading used" }),
+  ).toBeDisabled();
+  await page.locator(".relic-cards button").first().click();
+  await expect(page.getByText("Gear: Snack bag")).toBeVisible();
 });
 
 test("Gear in the Run bag is equipped from the map screen and taken off again", async ({

@@ -232,6 +232,26 @@ export const UI: Record<string, string> = {
   "It lasts until this expedition ends.":
     "Dura hasta que termine esta expedición.",
   Relics: "Reliquias",
+  "Camp shop": "Tienda del campamento",
+  "Unlocks add to the loot pools. {n} Fishbones banked.":
+    "Los desbloqueos se suman al botín. {n} raspas guardadas.",
+  "Gear unlocks": "Equipo por desbloquear",
+  "Relic unlocks": "Reliquias por desbloquear",
+  "Camp services": "Servicios del campamento",
+  Services: "Servicios",
+  Gear: "Equipo",
+  Unlocked: "Desbloqueado",
+  None: "Ninguno",
+  "{item} unlocked.": "{item} desbloqueado.",
+  "Fortune reading": "Lectura de la fortuna",
+  "Fortune reading: offer again": "Lectura de la fortuna: otra oferta",
+  "Fortune reading used": "Lectura de la fortuna usada",
+  "Once per Run, offer the starting Relics again.":
+    "Una vez por expedición, vuelve a ofrecer las reliquias iniciales.",
+  "Packed satchel": "Zurrón preparado",
+  "Start each Run with one owned Common Gear of your choice.":
+    "Empieza cada expedición con un equipo Común que tengas, a tu elección.",
+  "Gear in the satchel": "Equipo en el zurrón",
   "Choose a Boon": "Elige un don",
   "It upgrades a skill until this expedition ends.":
     "Mejora una habilidad hasta que termine esta expedición.",

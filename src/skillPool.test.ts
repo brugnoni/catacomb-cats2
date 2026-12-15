@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  RELICS,
   buySkill,
   createRun,
   equipSkill,
@@ -93,7 +94,12 @@ describe("Relic offers follow the equipped skills", () => {
   const offered = (p: Progress, party: string[]) => {
     const seen = new Set<string>();
     for (let seed = 1; seed <= 200; seed++)
-      for (const name of createRun(p, party, seed, { relics: true }).offer)
+      for (const name of createRun(
+        { ...p, unlockedRelics: Object.keys(RELICS) },
+        party,
+        seed,
+        { relics: true },
+      ).offer)
         seen.add(name);
     return seen;
   };

@@ -1,6 +1,7 @@
 import { useRef } from "react";
 import { CatCard } from "./CatCard";
 import { SaveFile } from "./SaveFile";
+import { CampShop } from "./CampShop";
 import { SkillPool } from "./SkillPool";
 import { Sprite } from "./Sprite";
 import { useT } from "./i18n";
@@ -129,6 +130,7 @@ export function Lobby({
             onStore={onStore}
             onNotice={onNotice}
           />
+          <CampShop progress={progress} onStore={onStore} onNotice={onNotice} />
         </section>
         <aside className="camp-upgrades">
           <span className="eyebrow">{t("At the hearth")}</span>

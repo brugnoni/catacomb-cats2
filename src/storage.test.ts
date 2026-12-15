@@ -224,13 +224,13 @@ describe("run record", () => {
       inventory: ["Snack bag"],
     });
     expect(importSave(v2)?.progress).toMatchObject({
-      version: 5,
+      version: 6,
       fishbones: 7,
       unlockedGear: ["Snack bag"],
     });
-    expect(initialProgress().version).toBe(5);
+    expect(initialProgress().version).toBe(6);
     expect(
-      importSave(JSON.stringify({ ...initialProgress(), version: 6 })),
+      importSave(JSON.stringify({ ...initialProgress(), version: 7 })),
     ).toBeNull();
   });
   it("migrates version 4 gold to Fishbones one for one", () => {
@@ -238,7 +238,7 @@ describe("run record", () => {
     delete rest.fishbones;
     const v4 = JSON.stringify({ ...rest, version: 4, gold: 321 });
     const p = importSave(v4)?.progress;
-    expect(p?.version).toBe(5);
+    expect(p?.version).toBe(6);
     expect(p?.fishbones).toBe(321);
     expect(p).not.toHaveProperty("gold");
     // A version 5 save reads back as it is, and a version 4 one without gold is refused.
