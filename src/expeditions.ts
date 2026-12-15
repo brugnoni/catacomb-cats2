@@ -56,7 +56,16 @@ export const EXPEDITIONS: readonly Expedition[] = [
     theme: "Rats, slimes and a hollow king.",
     rewardMultiplier: 1,
     stops: STOPS,
-    events: ["saucer", "basket", "whispers"],
+    events: [
+      "saucer",
+      "basket",
+      "whispers",
+      "yarn",
+      "sunbeam",
+      "bellmouse",
+      "post",
+      "tomcat",
+    ],
     // Hard swaps in a stronger Bone caller (power 20) than the boss one; it is what makes Hard harder than Normal.
     hard: {
       0: [0, ["Bone caller", 43, 8, 22]],

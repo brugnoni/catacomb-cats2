@@ -56,8 +56,8 @@ describe("Event stop", () => {
     expect(EVENTS[run.scene!.id]).toBeDefined();
     expect(open().scene!.id).toBe(run.scene!.id);
   });
-  it("has three Events with 2 to 3 choices and at most one follow-up each", () => {
-    expect(Object.keys(EVENTS)).toHaveLength(3);
+  it("has eight Events with 2 to 3 choices and at most one follow-up each", () => {
+    expect(Object.keys(EVENTS)).toHaveLength(8);
     for (const e of Object.values(EVENTS)) {
       expect(e.choices.length).toBeGreaterThanOrEqual(2);
       expect(e.choices.length).toBeLessThanOrEqual(3);
@@ -221,6 +221,73 @@ describe("Event outcomes", () => {
     ]);
     expect(after.enemies.every((e) => e.hp > 0)).toBe(true);
     expect(after.route).toEqual([]);
+  });
+});
+
+describe("The other five Events", () => {
+  const first = (id: string, key: string, seed = 1) => {
+    const run = scene(id);
+    run.eventRng = seed;
+    return chooseEventOption(run, choice(id, key));
+  };
+  const rollBoth = (id: string, key: string) => {
+    let won: Run | undefined;
+    let lost: Run | undefined;
+    for (let s = 1; s < 200 && !(won && lost); s++) {
+      const r = first(id, key, s);
+      if (r.scene!.result!.roll!.won) won ??= r;
+      else lost ??= r;
+    }
+    return { won: won!, lost: lost! };
+  };
+  it("yarn: pulling pays a Relic or costs 15%; batting trades 10% for a Boon offer", () => {
+    const { won, lost } = rollBoth("yarn", "pull");
+    expect(won.scene!.result!.applied[0]!.kind).toBe("relic");
+    expect(lost.party[0]!.hp).toBe(
+      scene("yarn").party[0]!.hp - Math.ceil(lost.party[0]!.maxHp * 0.15),
+    );
+    const bat = first("yarn", "bat");
+    expect(bat.scene!.result!.applied.map((o) => o.kind)).toEqual([
+      "harm",
+      "boon",
+    ]);
+    expect(continueEvent(bat).status).toBe("boon");
+  });
+  it("sunbeam: basking heals 30%; chasing grants a Boon or costs 20%", () => {
+    const run = scene("sunbeam");
+    run.party.forEach((c) => (c.hp = 1));
+    const r = chooseEventOption(run, choice("sunbeam", "bask"));
+    expect(r.party[0]!.hp).toBe(1 + Math.ceil(run.party[0]!.maxHp * 0.3));
+    const { won, lost } = rollBoth("sunbeam", "chase");
+    expect(won.boons).toHaveLength(1);
+    expect(lost.party[0]!.hp).toBeLessThan(scene("sunbeam").party[0]!.hp);
+  });
+  it("bell-mouse: pouncing wins a Relic or starts a slime fight; befriending grants a Boon", () => {
+    const { won, lost } = rollBoth("bellmouse", "hunt");
+    expect(continueEvent(won).status).toBe("relic");
+    const fight = continueEvent(lost);
+    expect(fight.extra).toBe(true);
+    expect(fight.enemies.map((e) => e.name)).toEqual([
+      "Moss slime",
+      "Moss slime",
+    ]);
+    expect(first("bellmouse", "befriend").boons).toHaveLength(1);
+  });
+  it("post: sharpening trades 10% for a Boon offer; marking grants a Boon or Hollow chill", () => {
+    const sharp = continueEvent(first("post", "sharpen"));
+    expect(sharp.status).toBe("boon");
+    const { won, lost } = rollBoth("post", "mark");
+    expect(won.boons).toHaveLength(1);
+    expect(lost.curses).toEqual(["Hollow chill"]);
+  });
+  it("tomcat: the tribute costs 15% for a Relic; the crown wins a Relic or Restless paws", () => {
+    const bow = first("tomcat", "bow");
+    expect(bow.party[0]!.hp).toBeLessThan(scene("tomcat").party[0]!.hp);
+    expect(continueEvent(bow).status).toBe("relic");
+    const { won, lost } = rollBoth("tomcat", "crown");
+    expect(continueEvent(won).status).toBe("relic");
+    expect(lost.curses).toEqual(["Restless paws"]);
+    expect(first("tomcat", "story").status).toBe("event");
   });
 });
 
