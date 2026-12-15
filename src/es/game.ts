@@ -64,6 +64,9 @@ export const GAME: Record<string, string> = {
   // Items
   "Relic chosen: {1}.": "Reliquia elegida: {1}.",
   "Boon chosen: {1}.": "Don elegido: {1}.",
+  "You stop at a Vendor.": "Te detienes ante un Mercader.",
+  "You buy {1}.": "Compras {1}.",
+  "The Vendor lays out new stock.": "El Mercader despliega mercancía nueva.",
   "Warm coals": "Brasas tibias",
   "Cinder jab deals 2 more damage.": "Jab de brasa hace 2 de daño más.",
   "Fanned flame": "Llama avivada",

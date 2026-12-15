@@ -59,6 +59,9 @@ export {
   equipGear,
   unequipGear,
   chooseNode,
+  buyVendorItem,
+  rerollVendor,
+  leaveVendor,
   rest,
   study,
   chooseEventOption,
@@ -79,6 +82,16 @@ export {
   type MapStep,
   type RouteKind,
 } from "./engine/map";
+export {
+  VENDOR_SLOTS,
+  GEAR_PRICE,
+  VENDOR_PRICE,
+  VENDOR_HEAL_PERCENT,
+  REROLL_START,
+  REROLL_STEP,
+  rerollPrice,
+} from "./engine/vendor";
+export type { Shop, VendorItem } from "./engine/model";
 export { roomEnemies } from "./engine/units";
 export { RELICS, type Relic } from "./engine/relics";
 export { BOONS, skillBoons, type Boon, type Rarity } from "./engine/boons";

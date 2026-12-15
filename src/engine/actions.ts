@@ -23,6 +23,7 @@ import { applyBoon, rollBoons } from "./boons";
 import { CATS, GEAR, GEAR_SLOTS } from "./data";
 import { applyGear, buildCat, enemyTeam, roomEnemies } from "./units";
 import { gearPoolFor, slotsOf } from "./gear";
+import { deliver, healHelps, openShop, rerolled, rerollPrice } from "./vendor";
 import { EVENTS, applyOutcomes, type EventResult } from "./events";
 import {
   clone,
@@ -103,7 +104,11 @@ export function createRun(
     status: "combat",
     log: ["The descent begins."],
     fishbones: 0,
-    gold: 0,
+    gold:
+      Number.isSafeInteger(options.gold) && options.gold! > 0
+        ? options.gold!
+        : 0,
+    vendorSeed: ((options.lootSeed ?? seed) ^ 0x7f4a7c15) >>> 0,
     keptFishbones: 0,
     gear: [...new Set(options.gear ?? [])].filter((id) => id in GEAR),
     worn: {},
@@ -174,6 +179,11 @@ export function chooseNode(state: Run, index: number): Run {
       run.status = "event";
       run.log.push("You stop at an Event.");
       return;
+    } else if (node.stop === "vendor") {
+      run.shop = openShop(run);
+      run.status = "vendor";
+      run.log.push("You stop at a Vendor.");
+      return;
     } else if (node.stop === "campfire") {
       run.status = "campfire";
       run.log.push("You stop at a Campfire.");
@@ -234,6 +244,54 @@ export function continueEvent(state: Run): Run {
       run.extra = true;
       run.log.push("Something stirs. An extra fight begins.");
     }
+    leaveCamp(run);
+  });
+}
+
+/** Buys item `index` of the Vendor's stock; unaffordable, sold or useless purchases change nothing. */
+export function buyVendorItem(state: Run, index: number): Run {
+  const item = state.status === "vendor" ? state.shop?.items[index] : undefined;
+  if (
+    !item ||
+    item.sold ||
+    state.gold < item.price ||
+    (item.kind === "heal" && !healHelps(state))
+  )
+    return state;
+  return transition(state, (run) => {
+    const bought = run.shop!.items[index]!;
+    run.gold -= bought.price;
+    bought.sold = true;
+    deliver(run, bought);
+    run.log.push(
+      `You buy ${bought.kind === "heal" ? "Warm meal" : bought.id}.`,
+    );
+  });
+}
+
+/** Redraws the unsold Gear, Relic and Boon for gold; refused when it cannot pay or nothing would change. */
+export function rerollVendor(state: Run): Run {
+  const shop = state.status === "vendor" ? state.shop : undefined;
+  if (!shop) return state;
+  const price = rerollPrice(shop);
+  const next = rerolled(state, shop);
+  if (
+    state.gold < price ||
+    next.items.every((item, i) => item.id === shop.items[i]!.id)
+  )
+    return state;
+  return transition(state, (run) => {
+    run.gold -= price;
+    run.shop = next;
+    run.log.push("The Vendor lays out new stock.");
+  });
+}
+
+/** Leaves the Vendor: the Room's fight begins. */
+export function leaveVendor(state: Run): Run {
+  if (state.status !== "vendor") return state;
+  return transition(state, (run) => {
+    delete run.shop;
     leaveCamp(run);
   });
 }
@@ -582,7 +640,8 @@ export function nextRoom(state: Run): Run {
 }
 
 /** Gear can be changed between fights, from the map or the reward screen. */
-const gearOpen = (run: Run) => run.status === "map" || run.status === "reward";
+const gearOpen = (run: Run) =>
+  run.status === "map" || run.status === "reward" || run.status === "vendor";
 
 function setWorn(run: Run, catId: string, slots: string[]) {
   run.worn[catId] = slots;

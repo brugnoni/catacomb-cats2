@@ -1922,8 +1922,8 @@ test("the Run map shows both nodes, keeps them on retreat and reload, and an Eli
     // A fresh random combat seed on every entry, as in the real game.
     delete w.__CATACOMB_SEED__;
   });
-  // Loot seed 5 draws a Treasure for Step 1.
-  await seedSave(page, { lootSeeds: { catacombs: 5 } });
+  // Loot seed 7 draws a Treasure for Step 1.
+  await seedSave(page, { lootSeeds: { catacombs: 7 } });
   await page.goto("/");
   const enter = page.getByRole("button", { name: "Enter the dungeon" });
   const cards = page.locator(".map-cards button");
@@ -2034,6 +2034,7 @@ test("a won run picks a Relic at the start and at each Treasure (never at a Camp
   const treasure = page.locator(".map-cards button", { hasText: "Treasure" });
   const campfire = page.locator(".map-cards button", { hasText: "Campfire" });
   const eventNode = page.locator(".map-cards button", { hasText: "Event" });
+  const vendor = page.getByRole("button", { name: "Leave the Vendor" });
   const safeChoice = page
     .locator(".event-choices button")
     .filter({ hasNotText: /% chance|loses|extra fight|Curse/ });
@@ -2051,6 +2052,7 @@ test("a won run picks a Relic at the start and at each Treasure (never at a Camp
         .or(treasure)
         .or(campfire)
         .or(eventNode)
+        .or(vendor)
         .or(safeChoice.first())
         .or(goOn)
         .or(rest)
@@ -2068,6 +2070,10 @@ test("a won run picks a Relic at the start and at each Treasure (never at a Camp
     if (await treasure.isVisible()) {
       await treasure.click();
       treasures++;
+      continue;
+    }
+    if (await vendor.isVisible()) {
+      await vendor.click();
       continue;
     }
     if (await goOn.isVisible()) {
@@ -2169,8 +2175,8 @@ test("a Campfire shows each Companion's HP, and Rest starts the fight", async ({
     const w = window as unknown as { __CATACOMB_MAP__: boolean };
     w.__CATACOMB_MAP__ = true;
   });
-  // Loot seed 7 draws a Campfire for Step 1.
-  await seedSave(page, { lootSeeds: { catacombs: 7 } });
+  // Loot seed 4 draws a Campfire for Step 1.
+  await seedSave(page, { lootSeeds: { catacombs: 4 } });
   await page.goto("/");
   await page.getByRole("button", { name: "Enter the dungeon" }).click();
   await page
@@ -2209,6 +2215,60 @@ test("an Event shows its story and odds, then the result before the fight", asyn
       .getByTestId("end-turn")
       .or(page.getByRole("heading", { name: /Boon|Relic/ })),
   ).toBeVisible();
+});
+
+test("a Vendor shows prices, sells Gear for gold and the Gear can be worn there", async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    const w = window as unknown as Record<string, unknown>;
+    w.__CATACOMB_MAP__ = true;
+    w.__CATACOMB_RELICS__ = false;
+  });
+  // Loot seed 2 draws a Vendor for Step 1.
+  await seedSave(page, { lootSeeds: { catacombs: 2 } });
+  await page.goto("/");
+  await page.getByRole("button", { name: "Enter the dungeon" }).click();
+  await page.locator(".map-cards button", { hasText: "Vendor" }).press("Enter");
+  await expect(page.getByRole("heading", { name: "Vendor" })).toBeFocused();
+  // Broke: every price is shown and nothing can be bought or rerolled.
+  const stock = page.locator(".vendor-stock li");
+  await expect(stock.first()).toContainText("gold");
+  await expect(stock.first().getByRole("button")).toBeDisabled();
+  await expect(
+    page.getByRole("button", { name: /^Reroll the stock for 20 gold/ }),
+  ).toBeDisabled();
+});
+
+test("a Vendor purchase spends gold and the Gear is worn on the spot", async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    const w = window as unknown as Record<string, unknown>;
+    w.__CATACOMB_MAP__ = true;
+    w.__CATACOMB_RELICS__ = false;
+    w.__CATACOMB_GOLD__ = 100;
+  });
+  await seedSave(page, { lootSeeds: { catacombs: 2 } });
+  await page.goto("/");
+  await page.getByRole("button", { name: "Enter the dungeon" }).click();
+  await page.locator(".map-cards button", { hasText: "Vendor" }).press("Enter");
+  await expect(page.getByText("Gold: 100", { exact: true })).toBeVisible();
+  // The first slot sells Common or Rare Gear; its price changes to "Sold" after buying.
+  const gear = page.locator(".vendor-stock li").first();
+  await expect(gear).toContainText(/\d+ gold/);
+  const name = (await gear.locator("strong").textContent())!;
+  await gear.getByRole("button", { name: /^Buy / }).press("Enter");
+  await expect(page.getByText("Gold: 70", { exact: true })).toBeVisible();
+  await expect(gear.getByRole("button")).toBeDisabled();
+  const panel = page.getByRole("region", { name: /Gear/ });
+  await panel.getByRole("button", { name: new RegExp(`^${name}`) }).click();
+  await panel.getByRole("button", { name: /^Miso, slot 1/ }).press("Enter");
+  await expect(
+    panel.getByRole("button", { name: `Miso, slot 1: ${name}` }),
+  ).toBeVisible();
+  await page.getByRole("button", { name: "Leave the Vendor" }).click();
+  await expect(page.getByTestId("end-turn")).toBeVisible();
 });
 
 test("Gear in the Run bag is equipped from the map screen and taken off again", async ({

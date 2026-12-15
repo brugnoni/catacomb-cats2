@@ -186,6 +186,25 @@ export const UI: Record<string, string> = {
   "A campfire first: Rest to heal, or Study for a new Boon, then a normal fight: {names}.":
     "Primero una hoguera: descansa para curarte o estudia para un don nuevo; luego un combate normal: {names}.",
   Boss: "Jefe",
+  Vendor: "Mercader",
+  Mythic: "Mítico",
+  Stock: "Mercancía",
+  Sold: "Vendido",
+  "Warm meal": "Comida caliente",
+  "Nobody is hurt": "Nadie está herido",
+  "Not enough gold": "Oro insuficiente",
+  "{price} gold": "{price} de oro",
+  "Buy {name} for {price} gold": "Comprar {name} por {price} de oro",
+  "Reroll the stock for {price} gold":
+    "Cambiar la mercancía por {price} de oro",
+  "Reroll stock · {price} gold": "Cambiar mercancía · {price} de oro",
+  "Leave the Vendor": "Dejar al Mercader",
+  "Every living Companion heals {n}% of max HP.":
+    "Cada compañero vivo cura el {n}% de sus PV máx.",
+  "A peddler cat unrolls a blanket of curios. No selling; only buying.":
+    "Un gato buhonero extiende una manta de curiosidades. No se vende; solo se compra.",
+  "A Vendor first: spend your gold on Gear, a Relic, a Boon or a heal, then a normal fight: {names}.":
+    "Primero un Mercader: gasta tu oro en equipo, una reliquia, un don o una cura; luego un combate normal: {names}.",
   "A dangerous enemy leads the fight: {names}. Win to pick a Boon and then a Relic.":
     "Un enemigo peligroso lidera el combate: {names}. Si ganas, eliges un don y luego una reliquia.",
   "A treasure first: pick 1 of 3 Relics, then a normal fight: {names}.":

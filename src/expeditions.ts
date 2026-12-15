@@ -4,8 +4,8 @@ import {
   type Difficulty,
 } from "./progression";
 
-/** What a stop can be; the Vendor joins later as data. */
-export type StopKind = "treasure" | "campfire" | "event";
+/** What a stop can be. */
+export type StopKind = "treasure" | "campfire" | "event" | "vendor";
 
 /** A stop kind with its weight in the draw of a step's stop. */
 export interface StopWeight {
@@ -44,9 +44,10 @@ export interface Expedition {
 }
 
 const STOPS: readonly StopWeight[] = [
-  { kind: "event", weight: 2 },
-  { kind: "treasure", weight: 1 },
-  { kind: "campfire", weight: 1 },
+  { kind: "event", weight: 30 },
+  { kind: "vendor", weight: 30 },
+  { kind: "campfire", weight: 20 },
+  { kind: "treasure", weight: 20 },
 ];
 
 /**

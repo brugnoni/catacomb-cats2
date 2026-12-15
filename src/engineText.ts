@@ -19,6 +19,9 @@ export const RULES: [RegExp, string][] = [
   [/^You stop at a Treasure\.$/, "You stop at a Treasure."],
   [/^You stop at a Campfire\.$/, "You stop at a Campfire."],
   [/^You stop at an Event\.$/, "You stop at an Event."],
+  [/^You stop at a Vendor\.$/, "You stop at a Vendor."],
+  [/^You buy (.+)\.$/, "You buy {1}."],
+  [/^The Vendor lays out new stock\.$/, "The Vendor lays out new stock."],
   [
     /^Something stirs\. An extra fight begins\.$/,
     "Something stirs. An extra fight begins.",

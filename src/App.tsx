@@ -9,6 +9,7 @@ import { SkinsContext } from "./Sprite";
 import { Battle } from "./Battle";
 import { MapPick } from "./MapPick";
 import { CampfirePick } from "./CampfirePick";
+import { VendorPick } from "./VendorPick";
 import { EventPick } from "./EventPick";
 import { BoonPick } from "./BoonPick";
 import { RelicPick } from "./RelicPick";
@@ -21,6 +22,7 @@ import {
   recordRun,
   runCrit,
   runGear,
+  runGold,
   runMap,
   runBoons,
   runRelics,
@@ -45,6 +47,9 @@ import {
   pickBoon,
   pickRelic,
   chooseNode,
+  buyVendorItem,
+  rerollVendor,
+  leaveVendor,
   rest,
   study,
   chooseEventOption,
@@ -257,6 +262,7 @@ function Game({ onLanguage }: { onLanguage: (lang: Lang) => void }) {
                   boons: runBoons(),
                   map: runMap(),
                   gear: runGear(),
+                  gold: runGold(),
                   expedition,
                   difficulty: level,
                   lootSeed: held.lootSeeds![expedition],
@@ -281,6 +287,19 @@ function Game({ onLanguage }: { onLanguage: (lang: Lang) => void }) {
             run={run}
             onRest={() => updateRun(rest(run))}
             onStudy={() => updateRun(study(run))}
+            onLeave={leave}
+          />
+        )}
+        {run?.status === "vendor" && !showFaq && (
+          <VendorPick
+            run={run}
+            onBuy={(i) => updateRun(buyVendorItem(run, i))}
+            onReroll={() => updateRun(rerollVendor(run))}
+            onEquip={(cat, gear, slot) =>
+              updateRun(equipGear(run, cat, gear, slot))
+            }
+            onUnequip={(cat, slot) => updateRun(unequipGear(run, cat, slot))}
+            onContinue={() => updateRun(leaveVendor(run))}
             onLeave={leave}
           />
         )}
@@ -309,6 +328,7 @@ function Game({ onLanguage }: { onLanguage: (lang: Lang) => void }) {
           run.status !== "relic" &&
           run.status !== "map" &&
           run.status !== "campfire" &&
+          run.status !== "vendor" &&
           run.status !== "event" &&
           run.status !== "boon" && (
             // Kept mounted behind the field guide so the selection and previews survive.

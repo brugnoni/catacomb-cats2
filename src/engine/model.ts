@@ -165,6 +165,22 @@ export type CombatEvent = (
   lines?: string[];
 };
 
+/** One thing a Vendor sells. `id` is a Gear, Relic or Boon name, or "heal" for the service. */
+export interface VendorItem {
+  /** Position in the stock; kept when a reroll redraws the item. */
+  slot: number;
+  kind: "gear" | "relic" | "boon" | "heal";
+  id: string;
+  price: number;
+  sold: boolean;
+}
+
+export interface Shop {
+  items: VendorItem[];
+  /** Rerolls used at this visit; each costs more than the last. */
+  rerolls: number;
+}
+
 export interface Run {
   id: string;
   /** State of the seeded random generator used for enemy targets. */
@@ -190,6 +206,7 @@ export interface Run {
     | "map"
     | "campfire"
     | "event"
+    | "vendor"
     | "relic"
     | "combat"
     | "boon"
@@ -228,6 +245,10 @@ export interface Run {
   fishbones: number;
   /** The part of `fishbones` kept on defeat: Elites won and Event gifts. */
   keptFishbones: number;
+  /** The Vendor on screen: its stock and rerolls used. */
+  shop?: Shop;
+  /** Seeds every Vendor's stock, apart from every other stream. */
+  vendorSeed: number;
   /** Gold the Run carries, spent at Vendors. It is never paid into the save and ends with the Run. */
   gold: number;
   /** The Run bag: every Gear found in this Run, worn or not. It never outlives the Run. */
@@ -269,6 +290,8 @@ export interface RunOptions {
   boons?: boolean;
   /** Gear already in the Run bag (browser tests); unknown ids are ignored. */
   gear?: string[];
+  /** Gold at the start (browser tests); a bad value is ignored. */
+  gold?: number;
   /** Gives the Run a Run map (a node choice before Room 1 and Room 2); off by default. */
   map?: boolean;
   /** Seeds the Run map, Relic offers and drops apart from the combat seed. */
