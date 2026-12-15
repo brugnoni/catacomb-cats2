@@ -81,3 +81,4 @@ One line per PR, newest first: date, title, PR number, and any deleted branch or
 - 2026-11-25: Keep the page scroll between rooms (#24)
 - 2026-11-25: Curses follow the enemy's mark so the threat preview stays true (#26)
 - 2026-11-25: Delete the lane branch even when Windows keeps the worktree folder (#14)
+- 2026-12-15: M3 tryhard bot plays Gear and the Vendor (#74): tryhard simulates each purchase with a narrow beam search and takes a Vendor at 40 gold (60 is unreachable at Step 2); bot-only change (balance change). Save impact: none.
