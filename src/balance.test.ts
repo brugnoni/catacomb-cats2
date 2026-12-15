@@ -13,7 +13,7 @@ import {
 /** Win rate of the casual bot over several seeds; fully deterministic. */
 function winRate(progress: Progress, team: string[], seeds = 12) {
   const results = Array.from({ length: seeds }, (_, i) =>
-    playRun(progress, team, i + 1, "casual"),
+    playRun(progress, team, i + 1, "casual", undefined, STOPS),
   );
   return summarize(results);
 }
@@ -22,6 +22,11 @@ const TEAMS = [
   ["luna", "pip", "clover"],
   ["miso", "pip", "ember"],
 ];
+/**
+ * The targets below were set before the Run map and measure fights on the stop
+ * route (every normal fight); the HP routing of the bots is checked on its own.
+ */
+const STOPS: PlayOptions = { route: "stop" };
 const average = (values: number[]) =>
   values.reduce((a, b) => a + b, 0) / values.length;
 
@@ -61,7 +66,14 @@ describe("balance targets (casual bot)", () => {
     expect(s.avgHpAtClear[0]).toBeLessThan(95);
   });
   it("a victory leaves the whole party healed and loot banked only after the boss", () => {
-    const won = playRun(playerAfter(3, TEAMS[1]!), TEAMS[1]!, 1, "tryhard");
+    const won = playRun(
+      playerAfter(3, TEAMS[1]!),
+      TEAMS[1]!,
+      1,
+      "tryhard",
+      undefined,
+      STOPS,
+    );
     expect(won.won).toBe(true);
     expect(won.rounds).toHaveLength(3);
   });
@@ -73,7 +85,10 @@ function allTrios(options: PlayOptions, seeds = 8) {
     ALL_TEAMS.flatMap((team) => {
       const progress = withLoadout(initialProgress(), team, "free");
       return Array.from({ length: seeds }, (_, i) =>
-        playRun(progress, team, i + 1, "casual", undefined, options),
+        playRun(progress, team, i + 1, "casual", undefined, {
+          ...STOPS,
+          ...options,
+        }),
       );
     }),
   );
@@ -95,19 +110,20 @@ describe("ticket 17 targets (casual bot, all ten trios)", () => {
         const progress = withLoadout(initialProgress(), team, "free");
         const won = playRun(progress, team, 1, "tryhard", undefined, {
           difficulty,
+          ...STOPS,
         });
         expect(won.won, `${difficulty} ${team.join("+")}`).toBe(true);
       }
   }, 600_000);
-  it("each difficulty and the dangerous path are harder than the one before", () => {
+  it("each difficulty and the Elite route are harder than the one before", () => {
     const normal = allTrios({ difficulty: "normal" }).winRate;
     const hard = allTrios({ difficulty: "hard" }).winRate;
     const nightmare = allTrios({ difficulty: "nightmare" }).winRate;
     expect(hard).toBeLessThan(normal - 0.05);
     expect(nightmare).toBeLessThan(hard - 0.05);
     expect(nightmare).toBeGreaterThan(0.1);
-    const dangerous = allTrios({ difficulty: "normal", path: "dangerous" });
-    expect(dangerous.winRate).toBeLessThan(normal);
+    const elites = allTrios({ difficulty: "normal", route: "elite" });
+    expect(elites.winRate).toBeLessThan(normal);
   });
 });
 
@@ -122,6 +138,7 @@ describe("casual bot targets on Normal (ticket 24)", () => {
         Array.from({ length: 12 }, (_, i) =>
           playRun(progress, team, i + 1, "casual", undefined, {
             difficulty: "normal",
+            ...STOPS,
           }),
         ),
       ).winRate;
@@ -138,7 +155,7 @@ describe("casual bot targets on Normal (ticket 24)", () => {
   it("reports the idle-turn rate per Companion", () => {
     const team = ["miso", "luna", "clover"];
     const results = Array.from({ length: 4 }, (_, i) =>
-      playRun(initialProgress(), team, i + 1, "casual"),
+      playRun(initialProgress(), team, i + 1, "casual", undefined, STOPS),
     );
     const rates = idleRates(results);
     expect(Object.keys(rates).sort()).toEqual([...team].sort());
@@ -164,5 +181,14 @@ describe("casual bot targets on Normal (ticket 24)", () => {
         { ...base, turns: { miso: 4 }, idleTurns: {} },
       ]),
     ).toEqual({ miso: 0.125 });
+  });
+});
+
+describe("Run map routing (casual bot)", () => {
+  it("routing by HP keeps every trio winnable and sits below the stop route", () => {
+    const hp = allTrios({ difficulty: "normal", route: "hp" }, 12);
+    const stops = allTrios({ difficulty: "normal", route: "stop" }, 12);
+    expect(hp.winRate).toBeGreaterThan(0.5);
+    expect(hp.winRate).toBeLessThanOrEqual(stops.winRate);
   });
 });

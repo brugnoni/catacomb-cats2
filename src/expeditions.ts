@@ -1,5 +1,14 @@
 import { DIFFICULTY_GOLD, type Difficulty } from "./progression";
 
+/** What a stop can be; Campfire, Event and Vendor join later as data. */
+export type StopKind = "treasure";
+
+/** A stop kind with its weight in the draw of a step's stop. */
+export interface StopWeight {
+  kind: StopKind;
+  weight: number;
+}
+
 /** A foe in a room: name, HP, initiative and attack power. */
 export type EnemySpec = readonly [
   name: string,
@@ -18,13 +27,17 @@ export interface Expedition {
   unlock?: { from: string; wins: number };
   /** Enemy teams, one per room; the last room holds the boss. */
   rooms: readonly (readonly EnemySpec[])[];
-  /** Rooms with a path choice: the dangerous path swaps one foe (slot) of that room's team. */
-  dangerous?: Readonly<Record<number, readonly [slot: number, EnemySpec]>>;
-  /** Hard and Nightmare swap one foe (slot) of a room's team, on either path, before the dangerous swap. */
+  /** Stops a map step can draw. */
+  stops: readonly StopWeight[];
+  /** Elite nodes swap one foe (slot) of that room's team. */
+  elite?: Readonly<Record<number, readonly [slot: number, EnemySpec]>>;
+  /** Hard and Nightmare swap one foe (slot) of a room's team, before the Elite swap. */
   hard?: Readonly<Record<number, readonly [slot: number, EnemySpec]>>;
   /** Nightmare adds this foe to the room's team. */
   nightmare?: Readonly<Record<number, EnemySpec>>;
 }
+
+const STOPS: readonly StopWeight[] = [{ kind: "treasure", weight: 1 }];
 
 /**
  * Every Expedition, in unlock order. Only the first one is offered; the others
@@ -36,6 +49,7 @@ export const EXPEDITIONS: readonly Expedition[] = [
     name: "The Catacombs",
     theme: "Rats, slimes and a hollow king.",
     rewardMultiplier: 1,
+    stops: STOPS,
     // Hard swaps in a stronger Bone caller (power 20) than the boss one; it is what makes Hard harder than Normal.
     hard: {
       0: [0, ["Bone caller", 43, 8, 22]],
@@ -45,7 +59,7 @@ export const EXPEDITIONS: readonly Expedition[] = [
       0: ["Crypt rat", 43, 14, 10],
       1: ["Moss slime", 53, 7, 10],
     },
-    dangerous: {
+    elite: {
       0: [1, ["Grave charger", 41, 10, 11]],
       1: [2, ["Bone caller", 43, 8, 15]],
     },
@@ -71,6 +85,7 @@ export const EXPEDITIONS: readonly Expedition[] = [
     name: "Moss Warrens",
     theme: "Slimes, imps and bats led by a royal wisp.",
     rewardMultiplier: 1.5,
+    stops: STOPS,
     unlock: { from: "catacombs", wins: 3 },
     rooms: [
       [
@@ -95,6 +110,7 @@ export const EXPEDITIONS: readonly Expedition[] = [
     name: "Bone Vault",
     theme: "Sentries and squires guarding a bone captain.",
     rewardMultiplier: 2,
+    stops: STOPS,
     unlock: { from: "warrens", wins: 5 },
     rooms: [
       [

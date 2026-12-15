@@ -97,12 +97,11 @@ describe("Boons", () => {
   it("leaves enemy targets, crits and loot untouched", () => {
     const a = createRun(initialProgress(), party, 3, { boons: true });
     const b = createRun(initialProgress(), party, 3, { boons: false });
-    expect([a.rng, a.critRng, a.dropRng, a.relicRng, a.pathRng]).toEqual([
+    expect([a.rng, a.critRng, a.dropRng, a.relicRng]).toEqual([
       b.rng,
       b.critRng,
       b.dropRng,
       b.relicRng,
-      b.pathRng,
     ]);
     const w = won(3);
     expect(w.rng).toBe(won(3).rng);

@@ -139,7 +139,7 @@ describe("run record", () => {
     room: 2,
     status: "defeat",
     difficulty: "hard" as const,
-    paths: [true, false, false],
+    route: ["elite", "treasure", "treasure"],
     rounds: [4, 5, 3],
   };
   const record = {
@@ -150,7 +150,7 @@ describe("run record", () => {
     won: false,
     skills: { miso: ["x1", "x2"], luna: ["x1", "x2"], pip: ["x1", "x2"] },
     difficulty: "hard",
-    paths: [true, false, false],
+    route: ["elite", "treasure", "treasure"],
     rounds: [4, 5, 3],
   };
   // What a record kept before the new fields looked like.
@@ -161,6 +161,13 @@ describe("run record", () => {
     room: 1,
     won: true,
   };
+  it("still reads records from before the Run map, which kept `paths`", () => {
+    const legacy = { ...old, paths: [true, false], rounds: [3, 4] };
+    expect(
+      importSave(JSON.stringify({ ...initialProgress(), runs: [legacy] }))!
+        .runs,
+    ).toEqual([legacy]);
+  });
   it("records each finished Run once, apart from the progress", () => {
     recordRun({ ...run, status: "playing" });
     recordRun(run);
@@ -182,7 +189,7 @@ describe("run record", () => {
         record,
         { ...record, id: "b", difficulty: "easy" },
         { ...record, id: "c", rounds: ["x"] },
-        { ...record, id: "d", paths: [1] },
+        { ...record, id: "d", route: [1] },
         { ...record, id: "e", skills: { miso: [3] } },
       ]),
     );

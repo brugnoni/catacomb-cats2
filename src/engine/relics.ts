@@ -8,8 +8,6 @@ export interface Relic {
   skills?: readonly string[];
   text: string;
   drawback?: string;
-  /** Only useful if a room follows, so never offered before the boss. */
-  early?: boolean;
   /** A change made to the party once, when picked. Other effects are checked where they happen. */
   apply?: (run: Run) => void;
 }
@@ -34,7 +32,6 @@ const each = (run: Run, change: (cat: Unit) => void) =>
 export const RELICS: Record<string, Relic> = {
   "Warm broth": {
     text: "Cleared rooms heal 20% more of max HP.",
-    early: true,
   },
   "Lucky whisker": {
     text: "+10% critical chance for your cats.",
@@ -141,7 +138,7 @@ export const RELICS: Record<string, Relic> = {
 };
 
 /** Draws up to three Relics the Run does not hold and the party can use. */
-export function rollOffer(run: Run, bossNext: boolean): string[] {
+export function rollOffer(run: Run): string[] {
   // The whole table is shuffled before filtering, so the order never depends on
   // the party or on earlier picks: a locked seed cannot be re-rolled by them.
   const order = Object.keys(RELICS);
@@ -154,7 +151,6 @@ export function rollOffer(run: Run, bossNext: boolean): string[] {
       const r = RELICS[name]!;
       return (
         !run.relics.includes(name) &&
-        !(r.early && bossNext) &&
         (!r.companion || run.party.some((u) => u.id === r.companion)) &&
         (!r.skills ||
           run.party.some((u) =>

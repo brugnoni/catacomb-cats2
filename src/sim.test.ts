@@ -85,7 +85,7 @@ describe.skipIf(!report)("balance report (BALANCE_REPORT=1)", () => {
     });
 });
 
-/** SIM_CONFIGS="normal:normal:free,hard:dangerous:bought": difficulty:path:loadout (path "none" skips paths). */
+/** SIM_CONFIGS="normal:normal:free,hard:elite:bought": difficulty:route:loadout (route hp, elite or stop; "none" plays without the map). */
 describe.skipIf(!report || !process.env.SIM_CONFIGS)(
   "balance by configuration",
   () => {
@@ -95,7 +95,8 @@ describe.skipIf(!report || !process.env.SIM_CONFIGS)(
         const [difficulty, path, loadout] = config.split(":");
         const options: PlayOptions = {
           difficulty: difficulty as PlayOptions["difficulty"],
-          path: path === "none" ? undefined : (path as PlayOptions["path"]),
+          map: path !== "none",
+          route: path === "none" ? undefined : (path as PlayOptions["route"]),
         };
         const all = [];
         const perTeam: Record<string, number> = {};

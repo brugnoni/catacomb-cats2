@@ -13,7 +13,7 @@ How the code is built. Process rules are in `CLAUDE.md`.
 
 ## Determinism
 
-Enemy targets use the seeded `Run.rng`, crits `Run.critRng` and Relic offers `Run.relicRng` and path rewards `Run.pathRng`, so they never disturb each other. `createRun(progress, party, seed = 1, options)` defaults to seed 1 with crits, misses, evasion, Relics and paths off; the real game passes a random seed and turns them on.
+Enemy targets use the seeded `Run.rng`, crits `Run.critRng` and Relic offers `Run.relicRng`, so they never disturb each other. `createRun(progress, party, seed = 1, options)` defaults to seed 1 with crits, misses, evasion, Relics and the Run map off; the real game passes a random seed and turns them on.
 
 ## UI
 

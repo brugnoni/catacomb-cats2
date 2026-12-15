@@ -14,8 +14,8 @@ declare global {
     /** Browser tests: false skips the Relic offers. */
     __CATACOMB_RELICS__?: boolean;
     __CATACOMB_BOONS__?: boolean;
-    /** Browser tests: false skips the path choices. */
-    __CATACOMB_PATHS__?: boolean;
+    /** Browser tests: false plays without the Run map. */
+    __CATACOMB_MAP__?: boolean;
     /** Browser tests: "off" disables critical hits, a number fixes the chance. */
     __CATACOMB_CRIT__?: "off" | number;
     /** Browser tests: removes the pauses of the battle animations. */
@@ -29,7 +29,7 @@ export const runSeed = () =>
 export const runCrit = () => window.__CATACOMB_CRIT__ ?? "on";
 export const runBoons = () => window.__CATACOMB_BOONS__ ?? true;
 export const runRelics = () => window.__CATACOMB_RELICS__ ?? true;
-export const runPaths = () => window.__CATACOMB_PATHS__ ?? true;
+export const runMap = () => window.__CATACOMB_MAP__ ?? true;
 export const SAVE_KEY = "catacomb-cats2.progress.v1";
 /** The last save the game could not read, kept before a fresh one replaces it. */
 export const BACKUP_KEY = "catacomb-cats2.progress.backup";
@@ -74,8 +74,10 @@ export interface RunRecord {
   /** The two equipped skills of each Companion. Missing in records from before. */
   skills?: Record<string, string[]>;
   difficulty?: Difficulty;
-  /** Per Room played: was it the dangerous path. */
+  /** Records from before the Run map: per Room played, was it the dangerous path. */
   paths?: boolean[];
+  /** Per Room played with a map: the node kind taken ("elite" or a stop). */
+  route?: string[];
   /** Per Room played: the rounds it took. */
   rounds?: number[];
 }
@@ -98,6 +100,7 @@ const isRecord = (x: unknown): x is RunRecord => {
     (r!.difficulty === undefined || DIFFICULTIES.includes(r!.difficulty)) &&
     (r!.paths === undefined ||
       isList(r!.paths, (v) => typeof v === "boolean")) &&
+    (r!.route === undefined || isList(r!.route, isText)) &&
     (r!.rounds === undefined || isList(r!.rounds, Number.isInteger))
   );
 };
@@ -125,7 +128,7 @@ export function recordRun(run: {
   room: number;
   status: string;
   difficulty: Difficulty;
-  paths: boolean[];
+  route: string[];
   rounds: number[];
 }) {
   if (run.status !== "victory" && run.status !== "defeat") return;
@@ -144,7 +147,7 @@ export function recordRun(run: {
         run.party.map((u) => [u.id, u.abilities.slice(1).map((a) => a.id)]),
       ),
       difficulty: run.difficulty,
-      paths: run.paths,
+      route: run.route,
       rounds: run.rounds,
     },
   ]);

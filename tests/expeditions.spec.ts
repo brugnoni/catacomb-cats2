@@ -66,9 +66,9 @@ test.beforeEach(async ({ page }) => {
   await page.addInitScript(() => {
     const w = window as unknown as {
       __CATACOMB_RELICS__?: boolean;
-      __CATACOMB_PATHS__?: boolean;
+      __CATACOMB_MAP__?: boolean;
     };
     w.__CATACOMB_RELICS__ ??= false;
-    w.__CATACOMB_PATHS__ ??= false;
+    w.__CATACOMB_MAP__ ??= false;
   });
 });

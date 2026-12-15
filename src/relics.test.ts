@@ -72,19 +72,13 @@ describe("Relic offers", () => {
       for (const name of start(PARTY, seed).offer)
         expect([undefined, ...PARTY]).toContain(RELICS[name]!.companion);
   });
-  it("offers again before each room, without repeats or useless picks", () => {
-    for (let seed = 1; seed <= 100; seed++) {
-      let run = start(PARTY, seed);
-      for (let room = 0; room < 3; room++) {
-        if (room) {
-          run = nextRoom({ ...run, status: "reward" });
-          expect(run.status).toBe("relic");
-          for (const held of run.relics) expect(run.offer).not.toContain(held);
-          if (room === 2) expect(run.offer).not.toContain("Warm broth");
-        }
-        run = pickRelic(run, run.offer[0]!);
-      }
-      expect(run.relics).toHaveLength(3);
+  it("offers only the starting pick: no Relic before later rooms", () => {
+    for (let seed = 1; seed <= 20; seed++) {
+      let run = pickRelic(start(PARTY, seed), start(PARTY, seed).offer[0]!);
+      expect(run.relics).toHaveLength(1);
+      run = nextRoom({ ...run, status: "reward" });
+      expect(run.status).toBe("combat");
+      expect(run.offer).toEqual([]);
     }
   });
 });

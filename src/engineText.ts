@@ -14,12 +14,8 @@ export const RULES: [RegExp, string][] = [
   ],
   [/^Relic chosen: (.+)\.$/, "Relic chosen: {1}."],
   [/^Boon chosen: (.+)\.$/, "Boon chosen: {1}."],
-  [/^You take the normal path\.$/, "You take the normal path."],
-  [/^You take the dangerous path\.$/, "You take the dangerous path."],
-  [
-    /^Dangerous path bonus: \+(\d+) gold\.$/,
-    "Dangerous path bonus: +{1} gold.",
-  ],
+  [/^You take the Elite node\.$/, "You take the Elite node."],
+  [/^You stop at a Treasure\.$/, "You stop at a Treasure."],
   [
     /^(.+) overheats: -(\d+) HP \((\d+)\/(\d+) HP\)\.$/,
     "{1} overheats: -{2} HP ({3}/{4} HP).",
