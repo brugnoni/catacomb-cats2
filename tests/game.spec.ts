@@ -1932,46 +1932,50 @@ test.beforeEach(async ({ page }) => {
   await page.addInitScript(() => {
     const w = window as unknown as {
       __CATACOMB_RELICS__?: boolean;
-      __CATACOMB_PATHS__?: boolean;
+      __CATACOMB_MAP__?: boolean;
     };
     w.__CATACOMB_RELICS__ ??= false;
-    w.__CATACOMB_PATHS__ ??= false;
+    w.__CATACOMB_MAP__ ??= false;
   });
 });
 
-test("paths show enemies and reward, keep them on retreat and reload, and change the room", async ({
+test("the Run map shows both nodes, keeps them on retreat and reload, and an Elite changes the room", async ({
   page,
 }) => {
   await page.addInitScript(() => {
     const w = window as unknown as {
-      __CATACOMB_PATHS__: boolean;
+      __CATACOMB_MAP__: boolean;
       __CATACOMB_SEED__?: number;
     };
-    w.__CATACOMB_PATHS__ = true;
+    w.__CATACOMB_MAP__ = true;
     // A fresh random combat seed on every entry, as in the real game.
     delete w.__CATACOMB_SEED__;
   });
   await page.goto("/");
   const enter = page.getByRole("button", { name: "Enter the dungeon" });
-  const cards = page.locator(".path-cards button");
+  const cards = page.locator(".map-cards button");
   await enter.click();
-  await expect(
-    page.getByRole("heading", { name: "Choose a path" }),
-  ).toBeFocused();
+  await expect(page.getByRole("heading", { name: "Run map" })).toBeFocused();
   await expect(cards).toHaveCount(2);
-  await expect(cards.first()).toContainText("Crypt rat, Moss slime");
-  await expect(cards.last()).toContainText("Crypt rat, Grave charger");
-  const offer = await cards.allTextContents();
-  expect(offer[1]).toMatch(/\+30 gold|full heal/);
+  await expect(page.locator(".map-step.current")).toHaveAttribute(
+    "aria-current",
+    "step",
+  );
+  await expect(page.locator(".map-steps > li")).toHaveCount(3);
+  const elite = cards.filter({ hasText: "Elite" });
+  const treasure = cards.filter({ hasText: "Treasure" });
+  await expect(elite).toContainText("Crypt rat, Grave charger");
+  await expect(treasure).toContainText("Crypt rat, Moss slime");
+  const offer = (await page.locator(".map-steps").textContent())!;
   for (let i = 0; i < 2; i++) {
     await page.getByRole("button", { name: "Retreat to lobby" }).click();
     await enter.click();
-    await expect(cards).toHaveText(offer);
+    await expect(page.locator(".map-steps")).toHaveText(offer);
   }
   await page.reload();
   await enter.click();
-  await expect(cards).toHaveText(offer);
-  await cards.last().press("Enter");
+  await expect(page.locator(".map-steps")).toHaveText(offer);
+  await elite.press("Enter");
   await expect(page.locator(".enemies .combatant")).toHaveCount(2);
   await expect(page.locator(".enemies")).toContainText("Grave charger");
 });
@@ -2020,7 +2024,7 @@ test("retreating or reloading does not re-roll the Relic offer", async ({
   await expect(names).toHaveText(offer);
 });
 
-test("a won run picks a Relic before every room and banks its Trinkets", async ({
+test("a won run picks a Relic at the start and at each Treasure, and banks its Trinkets", async ({
   page,
 }) => {
   test.slow();
@@ -2034,9 +2038,12 @@ test("a won run picks a Relic before every room and banks its Trinkets", async (
     skills: { luna: ["fury", "surge"] },
   });
   await page.addInitScript(() => {
-    (
-      window as unknown as { __CATACOMB_RELICS__: boolean }
-    ).__CATACOMB_RELICS__ = true;
+    const w = window as unknown as {
+      __CATACOMB_RELICS__: boolean;
+      __CATACOMB_MAP__: boolean;
+    };
+    w.__CATACOMB_RELICS__ = true;
+    w.__CATACOMB_MAP__ = true;
   });
   await page.goto("/");
   // Tuntun's Boons replace the flat damage the rooms used to give.
@@ -2051,15 +2058,27 @@ test("a won run picks a Relic before every room and banks its Trinkets", async (
   await page.getByRole("button", { name: "Enter the dungeon" }).click();
   const cards = page.locator(".relic-cards:not(.boon-cards) button");
   const boons = page.locator(".boon-cards button");
+  const treasure = page.locator(".map-cards button", { hasText: "Treasure" });
   const next = page.getByRole("button", { name: "Continue to next room" });
   const won = page.getByRole("heading", { name: "The burrow has its heroes." });
   const end = page.getByTestId("end-turn");
   let picks = 0;
   for (let action = 0; action < 150 && !(await won.isVisible()); action++) {
     await expect(
-      cards.first().or(boons.first()).or(next).or(won).or(end).first(),
+      cards
+        .first()
+        .or(treasure)
+        .or(boons.first())
+        .or(next)
+        .or(won)
+        .or(end)
+        .first(),
     ).toBeVisible();
     if (await won.isVisible()) break;
+    if (await treasure.isVisible()) {
+      await treasure.click();
+      continue;
+    }
     if (await boons.first().isVisible()) {
       await boons.first().click();
       continue;

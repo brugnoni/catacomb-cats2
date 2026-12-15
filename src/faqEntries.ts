@@ -8,7 +8,6 @@ import {
 import {
   DIFFICULTY_GOLD,
   ENEMY_TRAITS,
-  PATH_GOLD,
   RAISE_HP,
   SKILL_PRICE,
   TRINKET_DROP_CHANCE,
@@ -93,20 +92,19 @@ export function buildEntries(t: Translate): [string, string][] {
     [
       t("What are Relics?"),
       t(
-        "A Relic is a bonus that lasts one expedition. Before each of the three rooms you are offered three and must pick one. Some belong to one companion or skill and only appear when that cat is in the party or that skill is equipped, and some take something in exchange.",
+        "A Relic is a bonus that lasts one expedition. You pick one at the start, and the Run map offers three more chances: an Elite gives one after its Boon, and a Treasure gives one before its fight. Some belong to one companion or skill and only appear when that cat is in the party or that skill is equipped, and some take something in exchange.",
       ),
     ],
     [
-      t("What are the normal and dangerous paths?"),
+      t("What is the Run map?"),
       t(
-        "Before the first and the second room you choose a path, and each one shows its enemies and reward before you pick. The normal path has the usual enemies and no extra reward. The dangerous path swaps one enemy for a harder one (a Grave charger in the first room, a Bone caller in the second) and promises a reward that was drawn for you: {gold} extra gold when the room is cleared, or a full heal for your living cats (fallen cats still rise at 25% HP). The bonus gold is lost if you are defeated. The last room is always the boss. Retreating or reloading never changes the paths or rewards you are shown.",
-        { gold: PATH_GOLD },
+        "Before the first and the second room you choose one of two nodes, and the whole map is visible from the start. An Elite swaps one enemy for a harder one (a Grave charger in the first room, a Bone caller in the second); after you win you pick a Boon and then a Relic. A Treasure stop lets you pick a Relic first and then you fight the normal enemies. The last room is always the boss. Retreating or reloading never changes the map or its offers.",
       ),
     ],
     [
       t("How do the difficulties work?"),
       t(
-        "Before a run you choose Normal, Hard or Nightmare. Only Normal is open at first; winning a run on one difficulty opens the next. Normal uses the base enemies. Hard also swaps in compositions that combine, such as a Grave charger beside a Bone caller, and its support enemies act more often. Nightmare is Hard plus one more enemy in the first and second rooms, and The Hollow King changes phase at {pct}% HP. The gold of every room is multiplied: x{hard} on Hard and x{nightmare} on Nightmare, rounded down; the bonus gold of a dangerous path is not multiplied. A defeat pays {share}% of the multiplied gold of the rooms you cleared. The camp shows each difficulty's multiplier, and the local run record keeps the difficulty, skills, paths and rounds of every run.",
+        "Before a run you choose Normal, Hard or Nightmare. Only Normal is open at first; winning a run on one difficulty opens the next. Normal uses the base enemies. Hard also swaps in compositions that combine, such as a Grave charger beside a Bone caller, and its support enemies act more often. Nightmare is Hard plus one more enemy in the first and second rooms, and The Hollow King changes phase at {pct}% HP. The gold of every room is multiplied: x{hard} on Hard and x{nightmare} on Nightmare, rounded down. A defeat pays {share}% of the multiplied gold of the rooms you cleared. The camp shows each difficulty's multiplier, and the local run record keeps the difficulty, skills, route and rounds of every run.",
         {
           pct: NIGHTMARE_PHASE_PCT,
           hard: DIFFICULTY_GOLD.hard,

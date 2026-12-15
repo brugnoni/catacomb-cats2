@@ -1,13 +1,10 @@
 import { ROOM_HEAL } from "../progression";
 import { expeditionById, roomReward } from "../expeditions";
 import { type Run } from "./model";
-import {
-  ITEMS,
-  PATH_GOLD,
-  TRINKET_DROP_CHANCE,
-  TRINKET_DROP_GOLD,
-} from "./data";
+import { ITEMS, TRINKET_DROP_CHANCE, TRINKET_DROP_GOLD } from "./data";
 import { rollBoons } from "./boons";
+import { routeKind } from "./map";
+import { rollOffer } from "./relics";
 import { clearEffects, dropRandom } from "./state";
 
 /** The boss always drops a Trinket and other rooms sometimes; gold once all are owned. */
@@ -29,6 +26,15 @@ function rollDrop(run: Run, boss: boolean) {
   run.log.push(`Trinket found: ${item}.`);
 }
 
+/** An Elite also pays a Relic offer once its Boon is settled. */
+export function afterBoon(run: Run) {
+  if (run.node?.kind !== "elite" || !run.useRelics) return;
+  run.offer = rollOffer(run);
+  if (!run.offer.length) return;
+  run.relicSource = "elite";
+  run.status = "relic";
+}
+
 /**
  * Ends the room when a side has fallen: marks defeat, or banks the room reward,
  * heals and revives the cats and moves to "reward" (or "victory" after the boss).
@@ -38,7 +44,7 @@ export function settleRoom(run: Run): boolean {
   const roomOver =
     run.party.every((u) => u.hp <= 0) || run.enemies.every((u) => u.hp <= 0);
   if (roomOver) {
-    run.paths.push(Boolean(run.dangerous));
+    if (run.node) run.route.push(routeKind(run.node));
     run.rounds.push(run.round);
   }
   if (run.party.every((u) => u.hp <= 0)) {
@@ -54,11 +60,6 @@ export function settleRoom(run: Run): boolean {
     run.log.push(
       `Room rewards: +${reward.gold} gold. Spoils are banked when the boss is defeated.`,
     );
-    const fullHeal = run.dangerous && run.pathReward === "heal";
-    if (run.dangerous && run.pathReward === "gold") {
-      run.gold += PATH_GOLD;
-      run.log.push(`Dangerous path bonus: +${PATH_GOLD} gold.`);
-    }
     rollDrop(run, boss);
     for (const c of run.party) {
       if (run.status === "victory") {
@@ -77,17 +78,15 @@ export function settleRoom(run: Run): boolean {
         );
       } else if (!boss) {
         const healed = Math.min(
-          fullHeal
-            ? c.maxHp
-            : Math.max(
-                ROOM_HEAL.flat,
-                Math.ceil(
-                  (c.maxHp *
-                    (ROOM_HEAL.percent +
-                      (run.relics.includes("Warm broth") ? 20 : 0))) /
-                    100,
-                ),
-              ),
+          Math.max(
+            ROOM_HEAL.flat,
+            Math.ceil(
+              (c.maxHp *
+                (ROOM_HEAL.percent +
+                  (run.relics.includes("Warm broth") ? 20 : 0))) /
+                100,
+            ),
+          ),
           c.maxHp - c.hp,
         );
         c.hp += healed;
@@ -99,6 +98,7 @@ export function settleRoom(run: Run): boolean {
       run.boonOffer = rollBoons(run);
       if (run.boonOffer.length) run.status = "boon";
     }
+    if (run.status === "reward") afterBoon(run);
     run.log.push(
       run.status === "victory"
         ? "The Hollow King is defeated!"

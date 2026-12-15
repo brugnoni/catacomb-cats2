@@ -1,4 +1,5 @@
 import { type Difficulty } from "../progression";
+import { type MapNode, type MapStep, type RouteKind } from "./map";
 
 export interface Ability {
   id: string;
@@ -178,14 +179,19 @@ export interface Run {
   room: number;
   /** Chosen difficulty of this Run. */
   difficulty: Difficulty;
-  /** For each Room finished: was it the dangerous path, and the rounds it took (the local Run record). */
-  paths: boolean[];
+  /** For each Room finished: the node kind taken to reach it, and the rounds it took (the local Run record). */
+  route: RouteKind[];
   rounds: number[];
   /** Id of the Expedition this Run belongs to. */
   expedition: string;
-  /** "path": a path must be chosen, then "relic": a Relic must be picked, before the room starts. */
-  status:
-    "path" | "relic" | "combat" | "boon" | "reward" | "victory" | "defeat";
+  /** "map": a node must be chosen; "relic": a Relic must be picked (see relicSource). */
+  status: "map" | "relic" | "combat" | "boon" | "reward" | "victory" | "defeat";
+  /** The Run map, fixed when the Run starts; empty when this Run has none. */
+  map: MapStep[];
+  /** The node the current Room was reached through. */
+  node?: MapNode;
+  /** Where the Relic offer on screen comes from. */
+  relicSource?: "start" | "treasure" | "elite";
   /** Relics held in this Run, and the ones on offer. */
   relics: string[];
   offer: string[];
@@ -193,14 +199,6 @@ export interface Run {
   useRelics: boolean;
   /** Separate generator for Relic offers. */
   relicRng: number;
-  /** Paths are offered before Room 1 and Room 2 in this Run. */
-  usePaths: boolean;
-  /** Separate generator for path rewards. */
-  pathRng: number;
-  /** The reward the dangerous path of the pending or current Room gives. */
-  pathReward?: "gold" | "heal";
-  /** The current Room is on the dangerous path. */
-  dangerous?: true;
   log: string[];
   gold: number;
   /** Trinkets found in this Run, banked with the loot. */
@@ -234,13 +232,13 @@ export interface Run {
 }
 
 export interface RunOptions {
-  /** Offers a Relic before every room; off by default. */
+  /** Offers the starting Relic, and Relics at Elites and Treasure stops; off by default. */
   relics?: boolean;
   /** Offers 1 of 3 Boons after each won fight that is not the boss; off by default. */
   boons?: boolean;
-  /** Offers a normal or dangerous path before Room 1 and Room 2; off by default. */
-  paths?: boolean;
-  /** Seeds Relic offers and drops apart from the combat seed. */
+  /** Gives the Run a Run map (a node choice before Room 1 and Room 2); off by default. */
+  map?: boolean;
+  /** Seeds the Run map, Relic offers and drops apart from the combat seed. */
   lootSeed?: number;
   /** "off" (default) disables critical hits; "on" uses the base chance; a number fixes the chance. */
   crit?: "off" | "on" | number;

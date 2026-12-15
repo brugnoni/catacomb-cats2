@@ -274,7 +274,8 @@ export const GAME: Record<string, string> = {
     "Recompensas de sala: +{1} de oro. El botín se guarda al derrotar al jefe.",
   "You take the normal path.": "Tomas el camino normal.",
   "You take the dangerous path.": "Tomas el camino peligroso.",
-  "Dangerous path bonus: +{1} gold.": "Bono del camino peligroso: +{1} de oro.",
+  "You take the Elite node.": "Tomas el nodo Élite.",
+  "You stop at a Treasure.": "Te detienes en un Tesoro.",
   "Trinket found: {1}.": "Amuleto encontrado: {1}.",
   "No new Trinket to find: +{1} gold.":
     "No quedan amuletos nuevos: +{1} de oro.",

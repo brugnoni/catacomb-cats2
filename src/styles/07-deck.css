@@ -277,3 +277,39 @@
   font-size: 11px;
   color: var(--gold);
 }
+.map-steps {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.map-step h3 {
+  margin: 12px 0 0;
+  font-size: 14px;
+}
+.map-step.current h3::after {
+  content: " ◂";
+}
+.map-node {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 12px;
+  border: 1px dashed currentColor;
+  border-radius: 8px;
+}
+.map-node.chosen {
+  border-style: solid;
+}
+.map-cards {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  margin: 10px 0 20px;
+}
+.map-cards button {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 18px 12px;
+  align-items: center;
+}

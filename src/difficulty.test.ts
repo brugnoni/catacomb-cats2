@@ -1,7 +1,7 @@
 import { describe, it, expect } from "vitest";
 import {
   act,
-  choosePath,
+  chooseNode,
   claimRewards,
   createRun,
   endTurn,
@@ -37,14 +37,15 @@ function clearRoom(run: Run): Run {
   return act(run, "strike", "e0");
 }
 const names = (run: Run) => run.enemies.map((e) => e.name);
-/** A Run standing in Room `index` (from 0) on the given path, before any Relic. */
-function room(difficulty: Level, index: number, dangerous = false): Run {
-  let run = createRun(unlocked(2), party, 1, { difficulty, paths: true });
+/** The index of the Elite (or of the stop) in the open step of the map. */
+const nodeOf = (run: Run, elite: boolean) =>
+  run.map[run.room]!.nodes.findIndex((n) => (n.kind === "elite") === elite);
+/** A Run standing in Room `index` (from 0) through an Elite or a stop, before any Relic. */
+function room(difficulty: Level, index: number, elite = false): Run {
+  let run = createRun(unlocked(2), party, 1, { difficulty, map: true });
   for (let i = 0; i < index + 1; i++) {
-    if (run.status === "path") {
-      run.pathReward = "gold";
-      run = choosePath(run, i === index && dangerous);
-    }
+    if (run.status === "map")
+      run = chooseNode(run, nodeOf(run, i === index && elite));
     if (i < index) run = nextRoom(clearRoom(run));
   }
   return run;
@@ -126,10 +127,14 @@ describe("gold by difficulty", () => {
     expect([0, 1, 2].map((r) => lost("nightmare", r))).toEqual([0, 15, 37]);
   });
 
-  it("the path bonus is not multiplied", () => {
-    const run = room("hard", 0, true);
-    const before = run.gold;
-    expect(clearRoom(run).gold - before).toBe(50 + 30);
+  it("an Elite pays the same multiplied gold as a stop", () => {
+    const gold = (elite: boolean) => {
+      const run = room("hard", 0, elite);
+      const before = run.gold;
+      return clearRoom(run).gold - before;
+    };
+    expect(gold(true)).toBe(50);
+    expect(gold(false)).toBe(50);
   });
 });
 
@@ -161,13 +166,13 @@ describe("enemies by difficulty", () => {
     expect(room("hard", 0).enemies).toHaveLength(2);
   });
 
-  it("the path preview shows the same team the path then gives", () => {
+  it("the map shows the same Elite team the node then gives", () => {
     const run = createRun(unlocked(2), party, 1, {
       difficulty: "nightmare",
-      paths: true,
+      map: true,
     });
-    expect(run.status).toBe("path");
-    expect(names(choosePath(run, true))).toEqual(
+    expect(run.status).toBe("map");
+    expect(names(chooseNode(run, nodeOf(run, true)))).toEqual(
       names(room("nightmare", 0, true)),
     );
   });
@@ -205,11 +210,11 @@ describe("enemies by difficulty", () => {
 });
 
 describe("the Run's own history", () => {
-  it("keeps the path and rounds of every Room it left", () => {
+  it("keeps the node kind and rounds of every Room it left", () => {
     let run = room("normal", 0, true);
     run.round = 4;
     run = nextRoom(clearRoom(run));
-    expect(run.paths).toEqual([true]);
+    expect(run.route).toEqual(["elite"]);
     expect(run.rounds).toEqual([4]);
   });
 });

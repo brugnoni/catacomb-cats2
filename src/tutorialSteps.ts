@@ -61,8 +61,8 @@ export const TUTORIAL_STEPS: TutorialStep[] = [
     id: "paths",
     phase: "lobby",
     spot: ".expedition-gate",
-    title: "Rooms and paths",
-    body: "An expedition has three chambers: two rooms and then the boss. Before each room you choose a path: Normal is the usual enemy team. Dangerous swaps in a harder enemy, but pays a reward, either 30 extra gold or a full heal. You will meet this choice in a real expedition, not in the practice battle.",
+    title: "Rooms and the map",
+    body: "An expedition has three chambers: two rooms and then the boss. Before each room you choose a node on the Run map: an Elite swaps in a harder enemy and pays a Boon and then a Relic, while a Treasure gives a Relic before a normal fight. You will meet this choice in a real expedition, not in the practice battle.",
   },
   {
     id: "rooms",

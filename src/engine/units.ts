@@ -100,19 +100,14 @@ export function enemy(
 export function roomEnemies(
   room: number,
   expedition = EXPEDITIONS[0]!.id,
-  dangerous = false,
+  elite = false,
   difficulty: Difficulty = "normal",
 ): Unit[] {
-  const {
-    rooms,
-    dangerous: swaps,
-    hard,
-    nightmare,
-  } = expeditionById(expedition);
+  const { rooms, elite: swaps, hard, nightmare } = expeditionById(expedition);
   const specs = [...rooms[Math.min(room, rooms.length - 1)]!];
   for (const swap of [
     difficulty !== "normal" ? hard?.[room] : undefined,
-    dangerous ? swaps?.[room] : undefined,
+    elite ? swaps?.[room] : undefined,
   ])
     if (swap) specs[swap[0]] = swap[1];
   const extra = difficulty === "nightmare" ? nightmare?.[room] : undefined;

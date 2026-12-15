@@ -27,9 +27,9 @@ export const TUTORIAL: Record<string, string> = {
     "Cada gato lleva siempre su ataque básico, la primera habilidad. Además equipa 2 habilidades más de su reserva de habilidades: compra nuevas con oro y equípalas en lugar de otra. Ganas oro al superar salas. Se guarda entero al derrotar al jefe; una derrota paga solo una pequeña parte.",
   "Choose the difficulty before you enter: Normal, Hard and Nightmare. Only Normal is open at first; winning on one opens the next. Harder difficulties bring tougher enemies and pay more gold.":
     "Elige la dificultad antes de entrar: Normal, Difícil y Pesadilla. Al principio solo está abierta Normal; ganar en una abre la siguiente. Las dificultades mayores traen enemigos más duros y pagan más oro.",
-  "Rooms and paths": "Salas y caminos",
-  "An expedition has three chambers: two rooms and then the boss. Before each room you choose a path: Normal is the usual enemy team. Dangerous swaps in a harder enemy, but pays a reward, either 30 extra gold or a full heal. You will meet this choice in a real expedition, not in the practice battle.":
-    "Una expedición tiene tres cámaras: dos salas y luego el jefe. Antes de cada sala eliges un camino: el normal es el equipo enemigo de siempre. El peligroso cambia a un enemigo por otro más duro, pero da una recompensa: 30 de oro extra o una curación completa. Esta elección aparece en una expedición real, no en la batalla de práctica.",
+  "Rooms and the map": "Salas y mapa",
+  "An expedition has three chambers: two rooms and then the boss. Before each room you choose a node on the Run map: an Elite swaps in a harder enemy and pays a Boon and then a Relic, while a Treasure gives a Relic before a normal fight. You will meet this choice in a real expedition, not in the practice battle.":
+    "Una expedición tiene tres cámaras: dos salas y luego el jefe. Antes de cada sala eliges un nodo del mapa: un Élite cambia a un enemigo por otro más duro y paga un don y luego una reliquia, mientras que un Tesoro da una reliquia antes de un combate normal. Esta elección la verás en una expedición real, no en la batalla de práctica.",
   "Try combat first": "Prueba el combate primero",
   "Press Start practice battle to try combat; nothing in it is saved.":
     "Pulsa Empezar batalla de práctica para probar el combate; nada de lo que pase se guarda.",

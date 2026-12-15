@@ -7,7 +7,7 @@ import { LanguageScreen } from "./LanguageScreen";
 import { Lobby } from "./Lobby";
 import { SkinsContext } from "./Sprite";
 import { Battle } from "./Battle";
-import { PathPick } from "./PathPick";
+import { MapPick } from "./MapPick";
 import { BoonPick } from "./BoonPick";
 import { RelicPick } from "./RelicPick";
 import { useTutorial } from "./useTutorial";
@@ -18,7 +18,7 @@ import {
   loadProgress,
   recordRun,
   runCrit,
-  runPaths,
+  runMap,
   runBoons,
   runRelics,
   runSeed,
@@ -41,7 +41,7 @@ import {
   nextRoom,
   pickBoon,
   pickRelic,
-  choosePath,
+  chooseNode,
   claimRewards,
   holdLootSeed,
   releaseLootSeed,
@@ -246,7 +246,7 @@ function Game({ onLanguage }: { onLanguage: (lang: Lang) => void }) {
                   crit: runCrit(),
                   relics: runRelics(),
                   boons: runBoons(),
-                  paths: runPaths(),
+                  map: runMap(),
                   expedition,
                   difficulty: level,
                   lootSeed: held.lootSeeds![expedition],
@@ -255,10 +255,10 @@ function Game({ onLanguage }: { onLanguage: (lang: Lang) => void }) {
             }}
           />
         )}
-        {run?.status === "path" && !showFaq && (
-          <PathPick
+        {run?.status === "map" && !showFaq && (
+          <MapPick
             run={run}
-            onPick={(dangerous) => updateRun(choosePath(run, dangerous))}
+            onPick={(index) => updateRun(chooseNode(run, index))}
             onLeave={leave}
           />
         )}
@@ -277,7 +277,7 @@ function Game({ onLanguage }: { onLanguage: (lang: Lang) => void }) {
         )}
         {run &&
           run.status !== "relic" &&
-          run.status !== "path" &&
+          run.status !== "map" &&
           run.status !== "boon" && (
             // Kept mounted behind the field guide so the selection and previews survive.
             <div style={{ display: showFaq ? "none" : "contents" }}>

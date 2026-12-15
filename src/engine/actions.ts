@@ -22,7 +22,6 @@ import { CATS } from "./data";
 import { buildCat, roomEnemies } from "./units";
 import {
   clone,
-  pathRandom,
   units,
   healUnit,
   planRound,
@@ -48,7 +47,8 @@ import {
 } from "./abilities";
 import { hurt } from "./damage";
 import { canAct, resolveEnemies } from "./enemyAI";
-import { settleRoom } from "./room";
+import { afterBoon, settleRoom } from "./room";
+import { generateMap } from "./map";
 import { RELICS, rollOffer } from "./relics";
 
 export function createRun(
@@ -88,7 +88,7 @@ export function createRun(
     round: 1,
     room: 0,
     difficulty,
-    paths: [],
+    route: [],
     rounds: [],
     expedition: chosen.id,
     status: "combat",
@@ -107,52 +107,66 @@ export function createRun(
     offer: [],
     useRelics: options.relics ?? false,
     relicRng: ((options.lootSeed ?? seed) ^ 0x2545f491) >>> 0,
-    usePaths: options.paths ?? false,
-    pathRng: ((options.lootSeed ?? seed) ^ 0x6a09e667) >>> 0,
+    map: options.map
+      ? generateMap(chosen.id, (options.lootSeed ?? seed) ^ 0x6a09e667)
+      : [],
   };
-  offerOrEnter(run);
+  if (!(run.useRelics && offerRelic(run, "start"))) openRoom(run);
   return run;
 }
 
-/** Holds the room until a path is chosen, then until a Relic is picked, when there is one to offer. */
-function offerOrEnter(run: Run) {
-  if (run.usePaths && expeditionById(run.expedition).dangerous?.[run.room]) {
-    run.pathReward = pathRandom(run) < 0.5 ? "gold" : "heal";
-    run.status = "path";
-  } else offerRelicOrEnter(run);
+/** Puts a Relic offer on screen; nothing happens when no Relic fits. */
+function offerRelic(run: Run, source: "start" | "treasure" | "elite"): boolean {
+  run.offer = rollOffer(run);
+  if (!run.offer.length) return false;
+  run.relicSource = source;
+  run.status = "relic";
+  return true;
 }
 
-export function choosePath(state: Run, dangerous: boolean): Run {
-  if (state.status !== "path") return state;
-  return transition(state, (run) => {
-    if (dangerous) {
-      run.dangerous = true;
-      run.enemies = roomEnemies(run.room, run.expedition, true, run.difficulty);
-    }
-    run.log.push(
-      dangerous ? "You take the dangerous path." : "You take the normal path.",
-    );
+/** Starts the Room: after a node choice when the Run has a map and the Room is not the boss. */
+function openRoom(run: Run) {
+  const boss = run.room === expeditionById(run.expedition).rooms.length - 1;
+  if (run.map.length && !boss) {
+    run.status = "map";
+    delete run.node;
+  } else {
     run.status = "combat";
-    offerRelicOrEnter(run);
-  });
+    enterRoom(run);
+  }
 }
 
-function offerRelicOrEnter(run: Run) {
-  const last = expeditionById(run.expedition).rooms.length - 1;
-  if (run.useRelics) run.offer = rollOffer(run, run.room === last);
-  if (run.offer.length) run.status = "relic";
-  else enterRoom(run);
+/** Takes node `index` (0 or 1) of the current step: an Elite swaps its enemies, a Treasure stop offers a Relic first. */
+export function chooseNode(state: Run, index: number): Run {
+  const node =
+    state.status === "map" ? state.map[state.room]?.nodes[index] : undefined;
+  if (!node) return state;
+  return transition(state, (run) => {
+    run.node = node;
+    run.status = "combat";
+    if (node.kind === "elite") {
+      run.enemies = roomEnemies(run.room, run.expedition, true, run.difficulty);
+      run.log.push("You take the Elite node.");
+    } else run.log.push("You stop at a Treasure.");
+    if (!(node.kind === "stop" && run.useRelics && offerRelic(run, "treasure")))
+      enterRoom(run);
+  });
 }
 
 export function pickRelic(state: Run, name: string): Run {
   if (state.status !== "relic" || !state.offer.includes(name)) return state;
   return transition(state, (run) => {
+    const source = run.relicSource;
     run.relics.push(name);
     run.offer = [];
-    run.status = "combat";
+    delete run.relicSource;
     RELICS[name]!.apply?.(run);
     run.log.push(`Relic chosen: ${name}.`);
-    enterRoom(run);
+    if (source === "elite") run.status = "reward";
+    else if (source === "treasure") {
+      run.status = "combat";
+      enterRoom(run);
+    } else openRoom(run);
   });
 }
 
@@ -164,6 +178,7 @@ export function pickBoon(state: Run, name: string): Run {
     run.status = "reward";
     applyBoon(run, name);
     run.log.push(`Boon chosen: ${name}.`);
+    afterBoon(run);
   });
 }
 
@@ -420,9 +435,8 @@ export function nextRoom(state: Run): Run {
     run.roomUses = {};
     delete run.tauntId;
     delete run.roar;
-    delete run.dangerous;
-    delete run.pathReward;
+    delete run.node;
     run.log.push(`Entering room ${run.room + 1}.`);
-    offerOrEnter(run);
+    openRoom(run);
   });
 }

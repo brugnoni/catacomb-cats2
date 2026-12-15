@@ -6,7 +6,8 @@ import {
   act,
   BOONS,
   pickBoon,
-  choosePath,
+  chooseNode,
+  pickRelic,
   createRun,
   currentUnit,
   damagePreview,
@@ -312,8 +313,11 @@ export function boonChoice(run: Run, bot: BotName): string {
 
 export interface PlayOptions {
   difficulty?: Difficulty;
-  /** Offers the path choice and always takes this one ("mixed": dangerous only in Room 2). */
-  path?: "normal" | "dangerous" | "mixed";
+  /** The Run map is on unless false; the bot routes by party HP. "elite" and "stop" fix the node kind instead. */
+  route?: "hp" | "elite" | "stop";
+  map?: boolean;
+  /** Offers Relics (the bots take the first one); off by default until the M2 re-tune models them. */
+  relics?: boolean;
   /** Takes this Boon whenever it is offered (to measure it); otherwise the bot's usual pick. */
   boon?: string;
 }
@@ -323,6 +327,26 @@ const partyPercent = (run: Run) =>
     (100 * run.party.reduce((s, u) => s + u.hp, 0)) /
       run.party.reduce((s, u) => s + u.maxHp, 0),
   );
+
+/** Party HP share (0-1) above which each bot takes an Elite instead of a stop. */
+const ELITE_HP = { casual: 0.8, tryhard: 0.6 } as const;
+
+/** Which node of the open step a bot takes: Elite when healthy enough (casual only above 80%, tryhard from 60%). */
+export function nodeChoice(
+  run: Run,
+  bot: BotName,
+  route: PlayOptions["route"] = "hp",
+): number {
+  const nodes = run.map[run.room]!.nodes;
+  const elite = nodes.findIndex((n) => n.kind === "elite");
+  const stop = nodes.findIndex((n) => n.kind === "stop");
+  if (route === "elite") return elite;
+  if (route === "stop") return stop;
+  const share = partyPercent(run) / 100;
+  const healthy =
+    bot === "casual" ? share > ELITE_HP.casual : share >= ELITE_HP.tryhard;
+  return healthy ? elite : stop;
+}
 
 /** Plays one expedition from the first turn to victory or defeat. */
 export function playRun(
@@ -336,7 +360,8 @@ export function playRun(
   let run = createRun(progress, party, seed, {
     expedition,
     difficulty: options.difficulty,
-    paths: options.path !== undefined,
+    map: options.map ?? true,
+    relics: options.relics ?? false,
     boons: true,
   });
   const rounds: number[] = [];
@@ -357,11 +382,12 @@ export function playRun(
   let lowestHp = fightStartHp;
   for (let guard = 0; guard < 4000; guard++) {
     fewestAlive = Math.min(fewestAlive, alive(run.party).length);
-    if (run.status === "path") {
-      const dangerous =
-        options.path === "dangerous" ||
-        (options.path === "mixed" && run.room === 1);
-      run = choosePath(run, dangerous);
+    if (run.status === "map") {
+      run = chooseNode(run, nodeChoice(run, bot, options.route));
+      continue;
+    }
+    if (run.status === "relic") {
+      run = pickRelic(run, run.offer[0]!);
       continue;
     }
     if (run.status === "boon") {

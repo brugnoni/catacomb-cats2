@@ -74,17 +74,17 @@ test.beforeEach(async ({ page }) => {
 const ready = (page: Page) =>
   page.locator('.battlefield[data-previewing="false"]').waitFor();
 
-test("camp, Relic offer and battle have named controls and readable text", async ({
+test("camp, Relic offer, Run map and battle have named controls and readable text", async ({
   page,
 }) => {
   expect(await problems(page)).toEqual([]);
   await page.getByRole("button", { name: "Enter the dungeon →" }).click();
-  await page.locator(".path-cards").waitFor();
-  expect(await problems(page)).toEqual([]);
-  await page.locator(".path-cards button").first().click();
   await page.locator(".relic-cards button").first().waitFor();
   expect(await problems(page)).toEqual([]);
   await page.locator(".relic-cards button").first().click();
+  await page.locator(".map-cards").first().waitFor();
+  expect(await problems(page)).toEqual([]);
+  await page.locator(".map-cards button", { hasText: "Elite" }).click();
   await ready(page);
   expect(await problems(page)).toEqual([]);
 });
@@ -96,13 +96,11 @@ test("a run can be started and fought with the keyboard, and is announced", asyn
     .getByRole("button", { name: "Enter the dungeon →" })
     .press("Enter");
   await expect(
-    page.getByRole("heading", { name: "Choose a path" }),
-  ).toBeFocused();
-  await page.locator(".path-cards button").last().press("Enter");
-  await expect(
     page.getByRole("heading", { name: "Choose a Relic" }),
   ).toBeFocused();
   await page.locator(".relic-cards button").first().press("Enter");
+  await expect(page.getByRole("heading", { name: "Run map" })).toBeFocused();
+  await page.locator(".map-cards button", { hasText: "Elite" }).press("Enter");
   await ready(page);
   const target = page.locator('[data-unit="e0"] .unit-target');
   await expect(target).toHaveAccessibleDescription(

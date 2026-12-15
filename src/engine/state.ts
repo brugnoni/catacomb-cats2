@@ -50,13 +50,6 @@ export function boonRandom(run: Run): number {
   return value;
 }
 
-/** A separate stream for path rewards. */
-export function pathRandom(run: Run): number {
-  const [next, value] = mulberry32(run.pathRng);
-  run.pathRng = next;
-  return value;
-}
-
 /** A separate stream for Trinket drops. */
 export function dropRandom(run: Run): number {
   const [next, value] = mulberry32(run.dropRng);

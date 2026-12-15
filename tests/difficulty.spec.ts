@@ -9,7 +9,7 @@ test.beforeEach(async ({ page }) => {
     w.__CATACOMB_SEED__ = 1;
     w.__CATACOMB_CRIT__ = "off";
     w.__CATACOMB_RELICS__ = false;
-    w.__CATACOMB_PATHS__ = false;
+    w.__CATACOMB_MAP__ = false;
     localStorage.setItem("catacomb-cats2.lang", "en");
     localStorage.setItem("catacomb-cats2.tutorial", "skipped");
   });

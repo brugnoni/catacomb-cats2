@@ -77,15 +77,21 @@ export const UI: Record<string, string> = {
     "Los enemigos se combinan y los de apoyo actúan más a menudo.",
   "Hard, plus one more enemy in Rooms 1 and 2, and the boss changes phase at {pct}% HP.":
     "Difícil, más un enemigo extra en las salas 1 y 2, y el jefe cambia de fase al {pct}% de PV.",
-  "Choose a path": "Elige un camino",
-  "Both paths lead to the same room.": "Ambos caminos llevan a la misma sala.",
-  "Normal path": "Camino normal",
-  "Dangerous path": "Camino peligroso",
-  "Enemies: {names}": "Enemigos: {names}",
-  "No extra reward": "Sin recompensa extra",
-  "Reward: +{gold} gold": "Recompensa: +{gold} de oro",
-  "Reward: full heal for the living cats":
-    "Recompensa: curación total para los gatos vivos",
+  "Run map": "Mapa de la expedición",
+  "Choose your route for step {n} of {total}.":
+    "Elige tu ruta para el paso {n} de {total}.",
+  "Step {n}": "Paso {n}",
+  Elite: "Élite",
+  Treasure: "Tesoro",
+  Boss: "Jefe",
+  "A dangerous enemy leads the fight: {names}. Win to pick a Boon and then a Relic.":
+    "Un enemigo peligroso lidera el combate: {names}. Si ganas, eliges un don y luego una reliquia.",
+  "A treasure first: pick 1 of 3 Relics, then a normal fight: {names}.":
+    "Primero un tesoro: elige 1 de 3 reliquias; luego un combate normal: {names}.",
+  "You took this node.": "Tomaste este nodo.",
+  "Not taken.": "No tomado.",
+  "Ahead.": "Más adelante.",
+  "The last fight of the expedition.": "El último combate de la expedición.",
   "Choose a Relic": "Elige una reliquia",
   "It lasts until this expedition ends.":
     "Dura hasta que termine esta expedición.",

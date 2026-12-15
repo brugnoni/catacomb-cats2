@@ -83,8 +83,8 @@ test("lobby steps highlight what they explain, then a practice battle starts", a
   await expect(coach(page)).toContainText("Difficulty");
   await expect(page.locator(".difficulty-pick.tutorial-spot")).toBeVisible();
   await next(page).click();
-  await expect(coach(page)).toContainText("Rooms and paths");
-  await expect(coach(page)).toContainText("Dangerous");
+  await expect(coach(page)).toContainText("Rooms and the map");
+  await expect(coach(page)).toContainText("Run map");
   await expect(page.locator(".expedition-gate.tutorial-spot")).toBeVisible();
   await next(page).click();
   await expect(coach(page)).toContainText("Try combat first");
@@ -228,9 +228,9 @@ test.beforeEach(async ({ page }) => {
   await page.addInitScript(() => {
     const w = window as unknown as {
       __CATACOMB_RELICS__?: boolean;
-      __CATACOMB_PATHS__?: boolean;
+      __CATACOMB_MAP__?: boolean;
     };
     w.__CATACOMB_RELICS__ ??= false;
-    w.__CATACOMB_PATHS__ ??= false;
+    w.__CATACOMB_MAP__ ??= false;
   });
 });

@@ -17,11 +17,11 @@ The grid in the camp, under the Companions, that shows every Trinket (the ones n
 _Avoid_: Inventory screen, backpack
 
 **Relic**:
-A temporary bonus the player picks, one out of three on offer, at the start of a Run and after each Room before the boss (from milestone M2, after Elites and the boss, at Treasure and at Vendors). It lasts only for that Run, and some Relics trade a drawback for their bonus.
+A temporary bonus the player picks, one out of three on offer, at the start of a Run, after an Elite (following its Boon) and at a Treasure stop (at Vendors from milestone M3). It lasts only for that Run, and some Relics trade a drawback for their bonus.
 _Avoid_: Trinket, perk, upgrade, buff
 
-**Path**:
-_Being replaced by the Run map and the Elite branch (milestone M2)._ The choice before Room 1 and Room 2 between a normal path (the usual enemies, no extra reward) and a dangerous path (a harder enemy and a drawn reward: +30 gold or a full heal). The reward is shown before choosing and never re-rolls.
+**Path** (retired):
+_Retired in milestone M2: the Run map and the Elite node replaced it._ It was the choice before Room 1 and Room 2 between a normal and a dangerous path with a drawn reward.
 _Avoid_: Route, branch
 
 **Difficulty**:
@@ -111,6 +111,19 @@ _Avoid_: Random encounter
 A map stop that gives loot or a Relic with no fight.
 _Avoid_: Chest
 
+**Run map**:
+The Expedition's route, generated from the Run's saved loot seed and visible from the start: Step 1 and Step 2 each offer two nodes, and Step 3 leads to the boss. Retreating or reloading never changes it.
+_Avoid_: Path, route (the route is what the player took)
+
+**Step**:
+One Room of the Run map before the boss; the player takes one node of it.
+
+**Node**:
+One choice of a step: an Elite, or a stop followed by a normal fight.
+
+**Stop**:
+What a non-Elite node does before its normal fight. Only Treasure exists so far (a 1-of-3 Relic offer); the kinds and weights are data on the Expedition.
+
 **Elite**:
-A harder fight on a map branch that guarantees a Relic; it is today's dangerous Path under its new name.
-_Avoid_: Mini-boss, dangerous path (once the map lands)
+A harder fight on a map node: the dangerous enemy swap of its Room, which pays the usual Boon and then a guaranteed 1-of-3 Relic offer. It replaced the dangerous Path.
+_Avoid_: Mini-boss, dangerous path
