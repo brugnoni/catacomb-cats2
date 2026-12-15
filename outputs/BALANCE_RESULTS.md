@@ -26,6 +26,6 @@ Share of a Companion's turns that used no skill.
 
 | Difficulty | Win rate | Rounds Room 1 / 2 / boss |
 | ---------- | -------- | ------------------------ |
-| normal     | 100%     | 2.8 / 3.5 / 5.5          |
-| hard       | 100%     | 3.3 / 3.6 / 5.5          |
-| nightmare  | 95%      | 4.5 / 5.3 / 5.5          |
+| normal     | 100%     | 2.9 / 3.5 / 5.3          |
+| hard       | 100%     | 3.2 / 3.7 / 5.5          |
+| nightmare  | 90%      | 4.5 / 5.3 / 5.4          |
