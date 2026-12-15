@@ -74,7 +74,9 @@ export function BattleResult({
           </div>
           {practice && <p>{t("Practice rewards are not kept.")}</p>}
           <button className="primary" ref={focusOnShow} onClick={onContinue}>
-            {practice ? t("Finish tutorial") : t("Continue to next room →")}
+            {practice
+              ? t("Continue to practice map")
+              : t("Continue to next room →")}
           </button>
         </section>
       )}
