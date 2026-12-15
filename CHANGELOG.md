@@ -2,6 +2,7 @@
 
 One line per PR, newest first: date, title, PR number, and any deleted branch or file. Dependency, CI, hook, balance and save changes are named here.
 
+- 2026-12-15: Exploit checks in CI: action cap per turn, round cap per fight, flawless-fight check (`it.fails` until ticket 13), dominant-combination detector fed by loadouts and Boons; `playRun` reports the extra stats and can force a Boon (#25). Balance impact: none (tests and simulator only).
 - 2026-12-14: New skills for Miso (Shield bash, Rallying cry) and Mei (Thorn bloom, Clover charm): pools reach 6, bots play them, casual-bot idle turns for both stay under 35% (#29). Balance impact: more proactive options for both; `pnpm balance` not rerun.
 - 2026-12-14: Boons framework with Tuntun's 8 Boons: pick 1 of 3 after won fights, own seeded stream, shown on the skill, both bots pick; the flat +1 damage ("Expedition Strength", its banner and `Run.bonus`) is removed (#26). Balance impact: trios lose the +1 damage, so the perfect-play-wins-everything test is `it.fails` until ticket 13. Save impact: none (runs are not saved).
 - 2026-12-14: Casual and tryhard bots: simulator bots renamed (medium→casual, optimal→tryhard), idle-turn rate per Companion, Normal target tests, `pnpm balance` regenerates `outputs/BALANCE_RESULTS.md` (#24). Balance impact: none (names and reporting only).

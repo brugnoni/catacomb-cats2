@@ -46,6 +46,12 @@ export interface RunResult {
   /** Turns each Companion took, and how many of them used no skill at all. */
   turns: Record<string, number>;
   idleTurns: Record<string, number>;
+  /** Most skills one Companion used in a single turn. */
+  maxActionsInTurn: number;
+  /** Most rounds any one fight lasted. */
+  maxFightRounds: number;
+  /** Fights won while no cat lost any HP. */
+  flawlessFights: number;
 }
 
 export const ALL_TEAMS: string[][] = CATS.flatMap((a, i) =>
@@ -289,6 +295,8 @@ export interface PlayOptions {
   difficulty?: Difficulty;
   /** Offers the path choice and always takes this one ("mixed": dangerous only in Room 2). */
   path?: "normal" | "dangerous" | "mixed";
+  /** Takes this Boon whenever it is offered (to measure it); otherwise the bot's usual pick. */
+  boon?: string;
 }
 
 const partyPercent = (run: Run) =>
@@ -321,6 +329,13 @@ export function playRun(
   let used = false;
   // The last state of a fight: the Room recovery is applied when it ends, so measure before it.
   let lastFight = run;
+  let actionsInTurn = 0;
+  let maxActionsInTurn = 0;
+  let maxFightRounds = 0;
+  let flawlessFights = 0;
+  const hpTotal = (r: Run) => r.party.reduce((s, u) => s + u.hp, 0);
+  let fightStartHp = hpTotal(run);
+  let lowestHp = fightStartHp;
   for (let guard = 0; guard < 4000; guard++) {
     fewestAlive = Math.min(fewestAlive, alive(run.party).length);
     if (run.status === "path") {
@@ -331,13 +346,22 @@ export function playRun(
       continue;
     }
     if (run.status === "boon") {
-      run = pickBoon(run, boonChoice(run, bot));
+      run = pickBoon(
+        run,
+        options.boon && run.boonOffer.includes(options.boon)
+          ? options.boon
+          : boonChoice(run, bot),
+      );
       continue;
     }
     if (run.status === "reward") {
       rounds.push(run.round);
       hpAtClear.push(partyPercent(lastFight));
+      maxFightRounds = Math.max(maxFightRounds, run.round);
+      if (lowestHp >= fightStartHp) flawlessFights++;
       run = nextRoom(run);
+      fightStartHp = hpTotal(run);
+      lowestHp = fightStartHp;
       continue;
     }
     if (run.status !== "combat") break;
@@ -348,7 +372,12 @@ export function playRun(
       lastFight = run;
       run = apply(run, action);
       if (run === before) run = endTurn(run);
-      if (action.abilityId && run !== before) used = true;
+      if (action.abilityId && run !== before) {
+        used = true;
+        actionsInTurn++;
+        maxActionsInTurn = Math.max(maxActionsInTurn, actionsInTurn);
+      }
+      lowestHp = Math.min(lowestHp, hpTotal(run));
       const passed =
         run.status !== "combat" ||
         run.room !== before.room ||
@@ -358,11 +387,18 @@ export function playRun(
         turns[actor.id] = (turns[actor.id] ?? 0) + 1;
         if (!used) idleTurns[actor.id] = (idleTurns[actor.id] ?? 0) + 1;
         used = false;
+        actionsInTurn = 0;
       }
       if (run.status !== "combat") break;
     }
   }
-  if (run.status === "victory") rounds.push(run.round);
+  if (run.status === "victory") {
+    rounds.push(run.round);
+    maxFightRounds = Math.max(maxFightRounds, run.round);
+    if (lowestHp >= fightStartHp) flawlessFights++;
+  }
+  if (run.status === "combat")
+    maxFightRounds = Math.max(maxFightRounds, run.round);
   return {
     won: run.status === "victory",
     endRoom: run.status === "victory" ? 3 : run.room,
@@ -371,6 +407,9 @@ export function playRun(
     hpAtClear,
     turns,
     idleTurns,
+    maxActionsInTurn,
+    maxFightRounds,
+    flawlessFights,
   };
 }
 
@@ -473,4 +512,25 @@ export function idleRates(results: RunResult[]): Record<string, number> {
   return Object.fromEntries(
     Object.keys(turns).map((id) => [id, idle[id]! / turns[id]!]),
   );
+}
+
+/**
+ * Dominant-combination detector. Feed it a win rate per named combination (a loadout, a Boon,
+ * later a Gear or Relic); it returns the names whose rate beats the median of the others by
+ * more than `margin`. Ticket authors add a new axis by building one more record.
+ */
+export function dominantEntries(
+  rates: Record<string, number>,
+  margin = 0.25,
+): string[] {
+  const names = Object.keys(rates);
+  return names.filter((name) => {
+    const rest = names
+      .filter((n) => n !== name)
+      .map((n) => rates[n]!)
+      .sort((a, b) => a - b);
+    if (!rest.length) return false;
+    const median = rest[Math.floor(rest.length / 2)]!;
+    return rates[name]! - median > margin;
+  });
 }
