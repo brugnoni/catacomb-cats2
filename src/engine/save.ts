@@ -4,7 +4,7 @@ import { type Progress, type Run } from "./model";
 import { GEAR, GEAR_IDS, SKINS, initialProgress } from "./data";
 import { readSkills } from "./skills";
 import { RELICS } from "./relics";
-import { SERVICE_PRICE } from "./shop";
+import { DECORATION_PRICE, SERVICE_PRICE, skinKey, skinOwned } from "./shop";
 
 /**
  * Fishbones a finished Run pays: all it carries on victory, a share of the cleared
@@ -98,13 +98,18 @@ export function lampBoost(progress: Progress): Progress {
   };
 }
 
-/** Wears Skin 1 or 2, or the original with 0; an unknown Companion or Skin changes nothing. */
+/** Wears Skin 1 or 2 once bought, or the original with 0; an unknown Companion or a Skin not owned changes nothing. */
 export function setSkin(
   progress: Progress,
   catId: string,
   skin: number,
 ): Progress {
-  if (!(catId in SKINS) || ![0, 1, 2].includes(skin)) return progress;
+  if (
+    !(catId in SKINS) ||
+    ![0, 1, 2].includes(skin) ||
+    !skinOwned(progress, catId, skin)
+  )
+    return progress;
   const skins = { ...progress.skins };
   if (skin === 0) delete skins[catId];
   else skins[catId] = skin;
@@ -130,8 +135,8 @@ export function readProgress(raw: string | null): Progress | null {
       n >= 0 &&
       n <= 1000000;
     if (
-      // Older saves migrate (see below) and are rewritten as 6.
-      ![2, 3, 4, 5, 6].includes(x.version as number) ||
+      // Older saves migrate (see below) and are rewritten as 7.
+      ![2, 3, 4, 5, 6, 7].includes(x.version as number) ||
       !Array.isArray(x.claimedRuns) ||
       x.claimedRuns.length > 100 ||
       x.claimedRuns.some((id) => typeof id !== "string" || id.length > 100) ||
@@ -148,8 +153,28 @@ export function readProgress(raw: string | null): Progress | null {
       (x.lampBoosts !== undefined && !num(x.lampBoosts))
     )
       return null;
+    const skins = Object.fromEntries(
+      Object.entries(
+        x.skins && typeof x.skins === "object" && !Array.isArray(x.skins)
+          ? x.skins
+          : {},
+      ).filter(([id, n]) => id in SKINS && (n === 1 || n === 2)),
+    ) as Record<string, number>;
+    const strings = (v: unknown): string[] =>
+      Array.isArray(v) ? v.filter((s) => typeof s === "string") : [];
+    // Version 7 made Skins a purchase: the ones already worn stay unlocked.
+    const unlockedSkins = new Set([
+      ...Object.entries(skins).map(([id, n]) => skinKey(id, n)),
+      ...strings(x.unlockedSkins).filter((k) => {
+        const [id, n] = k.split(":");
+        return id! in SKINS && (n === "1" || n === "2");
+      }),
+    ]);
+    const decorations = [
+      ...new Set(strings(x.decorations).filter((d) => d in DECORATION_PRICE)),
+    ];
     return {
-      version: 6,
+      version: 7,
       fishbones: fishbones as number,
       unlockedGear: [...new Set(owned)],
       // Version 6 added the camp shop; bad entries are dropped, never a reset.
@@ -180,12 +205,11 @@ export function readProgress(raw: string | null): Progress | null {
       ...readLootSeeds(x.lootSeeds),
       ...readSkills(x),
       // Older saves have no Skins; bad entries are dropped instead of resetting the save.
-      skins: Object.fromEntries(
-        Object.entries(
-          x.skins && typeof x.skins === "object" && !Array.isArray(x.skins)
-            ? x.skins
-            : {},
-        ).filter(([id, n]) => id in SKINS && (n === 1 || n === 2)),
+      skins,
+      unlockedSkins: [...unlockedSkins],
+      decorations,
+      decorationsOn: strings(x.decorationsOn).filter((d) =>
+        decorations.includes(d),
       ),
     };
   } catch {

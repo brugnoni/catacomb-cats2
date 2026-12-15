@@ -11,6 +11,10 @@ import {
   parseProgress,
   pickRelic,
   setSatchelGear,
+  setSkin,
+  toggleDecoration,
+  SKIN_PRICE,
+  DECORATION_PRICE,
   spendFishbones,
   type Progress,
 } from "./game";
@@ -111,7 +115,7 @@ describe("saves with the shop", () => {
     delete v5.unlockedRelics;
     delete v5.services;
     const p = parseProgress(JSON.stringify(v5));
-    expect(p.version).toBe(6);
+    expect(p.version).toBe(7);
     expect(p.unlockedRelics).toEqual([]);
     expect(p.services).toEqual([]);
   });
@@ -129,5 +133,52 @@ describe("saves with the shop", () => {
     );
     expect(bad.services).toEqual([]);
     expect(bad.satchelGear).toBeUndefined();
+  });
+});
+
+describe("cosmetics", () => {
+  it("a Skin is bought once and only then worn", () => {
+    const p = rich();
+    expect(setSkin(p, "pip", 1)).toBe(p);
+    const bought = spendFishbones(p, { kind: "skin", id: "pip:1" });
+    expect(bought.fishbones).toBe(5000 - SKIN_PRICE);
+    expect(setSkin(bought, "pip", 1).skins).toEqual({ pip: 1 });
+    expect(spendFishbones(bought, { kind: "skin", id: "pip:1" })).toBe(bought);
+    for (const id of ["pip:3", "nobody:1", "pip", "pip:1:1"])
+      expect(spendFishbones(p, { kind: "skin", id: id })).toBe(p);
+    expect(
+      spendFishbones(rich({ fishbones: 79 }), { kind: "skin", id: "pip:1" })
+        .fishbones,
+    ).toBe(79);
+  });
+  it("Skins already worn stay unlocked when an older save migrates", () => {
+    const old = {
+      ...initialProgress(),
+      version: 6,
+      skins: { pip: 1, ember: 2 },
+    } as Record<string, unknown>;
+    delete old.unlockedSkins;
+    const p = parseProgress(JSON.stringify(old));
+    expect(p.unlockedSkins.sort()).toEqual(["ember:2", "pip:1"]);
+    expect(setSkin(p, "ember", 2).skins).toEqual({ pip: 1, ember: 2 });
+  });
+  it("decorations are bought, shown, hidden and kept in the save", () => {
+    const p = rich();
+    const bought = spendFishbones(p, { kind: "decoration", id: "rug" });
+    expect(bought.fishbones).toBe(5000 - DECORATION_PRICE.rug);
+    expect(bought.decorationsOn).toEqual(["rug"]);
+    expect(spendFishbones(bought, { kind: "decoration", id: "rug" })).toBe(
+      bought,
+    );
+    expect(toggleDecoration(p, "rug")).toBe(p);
+    const hidden = toggleDecoration(bought, "rug");
+    expect(hidden.decorationsOn).toEqual([]);
+    const back = parseProgress(JSON.stringify(hidden));
+    expect(back.decorations).toEqual(["rug"]);
+    expect(back.decorationsOn).toEqual([]);
+    expect(toggleDecoration(back, "rug").decorationsOn).toEqual(["rug"]);
+    expect(spendFishbones(p, { kind: "decoration", id: "sofa" as never })).toBe(
+      p,
+    );
   });
 });

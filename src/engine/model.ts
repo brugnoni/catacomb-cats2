@@ -72,7 +72,7 @@ export interface Cat {
 }
 
 export interface Progress {
-  version: 6;
+  version: 7;
   fishbones: number;
   /** Gear added to the loot pool beyond the starter set. */
   unlockedGear: string[];
@@ -87,6 +87,12 @@ export interface Progress {
   expeditionWins: Record<string, number>;
   /** Chosen Skin per Companion id: 1 or 2; a missing id wears the original. */
   skins: Record<string, number>;
+  /** Skins bought or already worn, as "catId:n"; the original look is always free. */
+  unlockedSkins: string[];
+  /** Camp decorations bought. */
+  decorations: string[];
+  /** Bought decorations currently shown in the camp. */
+  decorationsOn: string[];
   /** Locked skills bought with Fishbones. */
   boughtSkills: string[];
   /** Equipped pair per Companion id; a missing id has the free pair. */

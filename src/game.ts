@@ -98,13 +98,19 @@ export { roomEnemies } from "./engine/units";
 export { RELICS, type Relic } from "./engine/relics";
 export { BOONS, skillBoons, type Boon, type Rarity } from "./engine/boons";
 export {
+  DECORATION_PRICE,
   RELIC_UNLOCK_PRICE,
   SERVICE_PRICE,
+  SKIN_PRICE,
+  skinKey,
+  skinOwned,
+  toggleDecoration,
   ownedCommonGear,
   priceOf,
   satchelStart,
   setSatchelGear,
   spendFishbones,
+  type Decoration,
   type Purchase,
   type Service,
 } from "./engine/shop";

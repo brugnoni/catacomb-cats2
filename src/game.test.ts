@@ -177,7 +177,8 @@ describe("basic expedition and lobby regression", () => {
     expect(claimRewards(p, r)).toBe(p);
   });
   it("a Skin is stored per Companion, survives parsing and old saves wear the original", () => {
-    const p = setSkin(setSkin(initialProgress(), "pip", 1), "ember", 2);
+    const own = { ...initialProgress(), unlockedSkins: ["pip:1", "ember:2"] };
+    const p = setSkin(setSkin(own, "pip", 1), "ember", 2);
     expect(parseProgress(JSON.stringify(p)).skins).toEqual({
       pip: 1,
       ember: 2,
@@ -209,6 +210,8 @@ describe("the camp sells no stats", () => {
     expect(Object.keys(initialProgress()).sort()).toEqual([
       "boughtSkills",
       "claimedRuns",
+      "decorations",
+      "decorationsOn",
       "expeditionWins",
       "fishbones",
       "lampBoosts",
@@ -218,9 +221,10 @@ describe("the camp sells no stats", () => {
       "unlockedDifficulty",
       "unlockedGear",
       "unlockedRelics",
+      "unlockedSkins",
       "version",
     ]);
-    expect(initialProgress().version).toBe(6);
+    expect(initialProgress().version).toBe(7);
   });
   it("does not carry over a save from the previous version", () => {
     const old = {

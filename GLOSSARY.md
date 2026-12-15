@@ -76,7 +76,10 @@ The yellow outline on every unit the skill under the mouse or keyboard focus can
 _Avoid_: Target selector, highlight
 
 **Skin**:
-A color variant of a Companion, chosen at the camp; each Companion has its original look and two more, and a Skin changes only how the cat looks.
+A color variant of a Companion, chosen at the camp; each Companion has its original look and two more, and a Skin changes only how the cat looks. Each costs Fishbones, except those a save already wore before they became a purchase.
+
+**Camp decoration**:
+A purely visual item bought in the camp shop with Fishbones (cushion, lantern string, fish banner, plant, rug, window), one slot each, drawn in CSS and togglable.
 _Avoid_: Costume, outfit, palette
 
 **Energy**:
