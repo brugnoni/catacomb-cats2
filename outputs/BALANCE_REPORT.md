@@ -17,6 +17,10 @@ Regenerate the current numbers with one command, `pnpm balance`: it writes `BALA
 - **Tryhard** (called optimal before ticket 24): beam search over the rest of each round using the deterministic engine (crits off). Target: **92-97%**.
 - `playerAfter(wins, team)` builds a typical save: after the first victory the team wears Trinkets. Before December 2026 it also spent gold on training and the Hearth; the sections below that mention ranks, Hearth, mastery, XP or Ascension describe removed rules.
 
+## Trio spread (#45, December 2026)
+
+Casual bot, Normal, free skills, 30 seeds. Before: 87% overall, Luna trios 100%, Miso + Pursian + Mei 37%, Miso + Pursian + Tuntun 63%, Miso + Mei + Tuntun 70%. Cause: Mirage (disabling it dropped Luna trios to 3-73%; disabling Moon blessing changed nothing). Changes: Mirage costs 3 and has a 1-turn cooldown; Stand behind me's shield 5 to 8. After: 86% overall, every trio 60-97% (Miso + Pursian + Mei 60%, Miso + Luna + Pursian 73%, Miso + Luna + Mei, Luna + Pursian + Mei, Luna + Mei + Tuntun and Pursian + Mei + Tuntun 97%). Rounds per Room 3.1 / 4.7 / 7.3: the boss is longer than the old 6 target.
+
 ## Current: balance pass of ticket 17 (December 2026)
 
 Setup: The Catacombs, luck off, starting save (no Trinkets), all ten trios. The simulator now plays equipped skills (the bot has a rule for each new skill), the path choice and all three difficulties. It measures HP **before** the room recovery: the old figure was read after the 33% recovery, so "Room 1 costs almost no HP" was a measurement artifact, not a balance fact (Room 1 ended at about 80% HP with the numbers it already had).

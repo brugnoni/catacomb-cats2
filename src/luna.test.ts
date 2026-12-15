@@ -54,7 +54,7 @@ describe("Luna's skills", () => {
     };
     it("sends an announced attack to another enemy and shows it", () => {
       const r = act(planned(), "mirage", "e0");
-      expect(currentUnit(r)!.energy).toBe(4);
+      expect(currentUnit(r)!.energy).toBe(3);
       const intent = enemyIntent(r, foe(r, 0))!;
       expect(intent.mirageId).toBe("e1");
       expect(intent.targetId).toBeUndefined();
