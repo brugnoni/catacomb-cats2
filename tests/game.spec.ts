@@ -1761,7 +1761,19 @@ test("the skills deck keeps the same height for every cat, in both languages", a
 test("a chosen skin changes the sprite sheet and persists", async ({
   page,
 }) => {
+  await seedSave(page, { fishbones: 100 });
   await page.goto("/");
+  await expect(
+    page.getByLabel("Skin for Pursian").locator("option"),
+  ).toHaveCount(1);
+  const shop = page.getByRole("region", { name: "Camp shop" });
+  await shop
+    .getByRole("button", { name: /^Buy .*Pursian.* for 80 Fishbones/ })
+    .first()
+    .click();
+  await expect(
+    page.getByLabel("Skin for Pursian").locator("option"),
+  ).toHaveCount(2);
   await page.getByLabel("Skin for Pursian").selectOption("1");
   const sprite = page
     .locator(".cat-card", { hasText: "Pursian" })
@@ -2120,7 +2132,7 @@ test("a won run picks a Relic at the start and at each Treasure (never at a Camp
     saveKey,
   );
   // Gear is never banked, and the won Run frees the loot seed.
-  expect(saved.version).toBe(6);
+  expect(saved.version).toBe(7);
   expect(saved.lootSeeds).toEqual({});
 });
 
@@ -2337,4 +2349,18 @@ test("Gear in the Run bag is equipped from the map screen and taken off again", 
   await expect(
     panel.getByRole("button", { name: "Miso, slot 1: empty" }),
   ).toBeVisible();
+});
+
+test("a bought decoration shows in the camp, can be hidden and persists", async ({
+  page,
+}) => {
+  await seedSave(page, { fishbones: 500 });
+  await page.goto("/");
+  const shop = page.getByRole("region", { name: "Camp shop" });
+  await shop.getByRole("button", { name: /^Buy Rug for/ }).click();
+  await expect(page.locator(".decor-rug")).toHaveCount(1);
+  await page.reload();
+  await expect(page.locator(".decor-rug")).toHaveCount(1);
+  await shop.getByRole("checkbox", { name: "Show in camp" }).first().uncheck();
+  await expect(page.locator(".decor-rug")).toHaveCount(0);
 });

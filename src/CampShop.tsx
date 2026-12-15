@@ -3,9 +3,16 @@ import { RelicText } from "./RelicPick";
 import {
   GEAR,
   GEAR_UNLOCK_PRICE,
+  DECORATION_PRICE,
   RELICS,
   RELIC_UNLOCK_PRICE,
+  SKINS,
+  CATS,
+  skinKey,
+  toggleDecoration,
+  type Decoration,
   SERVICE_PRICE,
+  SKIN_PRICE,
   ownedCommonGear,
   priceOf,
   setSatchelGear,
@@ -14,6 +21,16 @@ import {
   type Purchase,
 } from "./game";
 import { gearSuitsText, itemBonusText } from "./uiText";
+
+/** English names of the camp decorations (translated at the point of use). */
+export const DECOR_NAME: Record<Decoration, string> = {
+  cushion: "Cushion",
+  lanterns: "Lantern string",
+  banner: "Fish banner",
+  plant: "Potted plant",
+  rug: "Rug",
+  window: "Window",
+};
 
 /** The camp shop: what Fishbones unlock beyond skills. Everything locked is listed with its price. */
 export function CampShop({
@@ -57,6 +74,8 @@ export function CampShop({
       </>
     );
   };
+  const decorations = Object.keys(DECORATION_PRICE) as Decoration[];
+  const decorName = (id: string) => t(DECOR_NAME[id as Decoration]);
   const lockedGear = Object.keys(GEAR).filter((id) => !GEAR[id]!.starter);
   const lockedRelics = Object.keys(RELICS).filter((n) => RELICS[n]!.locked);
   const owns = (service: "fortune" | "satchel") =>
@@ -121,6 +140,58 @@ export function CampShop({
             </li>
           );
         })}
+      </ul>
+      <h4>{t("Skins")}</h4>
+      <ul className="shop-list" aria-label={t("Skin unlocks")}>
+        {CATS.flatMap((cat) =>
+          SKINS[cat.id]!.map((name, i) => {
+            const key = skinKey(cat.id, i + 1);
+            const label = t("{skin}, {name}", {
+              skin: t(name),
+              name: cat.name,
+            });
+            return (
+              <li key={key}>
+                <strong>{label}</strong>
+                {progress.unlockedSkins.includes(key) ? (
+                  <strong>{t("Unlocked")}</strong>
+                ) : (
+                  <>
+                    <span>
+                      {t("Locked · {n} Fishbones", { n: SKIN_PRICE })}
+                    </span>
+                    {button({ kind: "skin", id: key }, label)}
+                  </>
+                )}
+              </li>
+            );
+          }),
+        )}
+      </ul>
+      <h4>{t("Camp decorations")}</h4>
+      <ul className="shop-list" aria-label={t("Camp decorations")}>
+        {decorations.map((id) => (
+          <li key={id}>
+            <strong>{decorName(id)}</strong>
+            {progress.decorations.includes(id) ? (
+              <label>
+                <input
+                  type="checkbox"
+                  checked={progress.decorationsOn.includes(id)}
+                  onChange={() => onStore(toggleDecoration(progress, id))}
+                />{" "}
+                {t("Show in camp")}
+              </label>
+            ) : (
+              <>
+                <span>
+                  {t("Locked · {n} Fishbones", { n: DECORATION_PRICE[id] })}
+                </span>
+                {button({ kind: "decoration", id }, decorName(id))}
+              </>
+            )}
+          </li>
+        ))}
       </ul>
       <h4>{t("Services")}</h4>
       <ul className="shop-list" aria-label={t("Camp services")}>

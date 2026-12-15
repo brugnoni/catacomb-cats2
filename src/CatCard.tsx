@@ -1,6 +1,13 @@
 import { Sprite } from "./Sprite";
 import { useT } from "./i18n";
-import { buildCat, setSkin, SKINS, type Cat, type Progress } from "./game";
+import {
+  buildCat,
+  setSkin,
+  skinOwned,
+  SKINS,
+  type Cat,
+  type Progress,
+} from "./game";
 
 /** One companion in the camp: party toggle and Skin. */
 export function CatCard({
@@ -65,11 +72,13 @@ export function CatCard({
               }
             >
               <option value={0}>{t("Original look")}</option>
-              {SKINS[cat.id]!.map((name, i) => (
-                <option value={i + 1} key={name}>
-                  {t(name)}
-                </option>
-              ))}
+              {SKINS[cat.id]!.map((name, i) =>
+                skinOwned(progress, cat.id, i + 1) ? (
+                  <option value={i + 1} key={name}>
+                    {t(name)}
+                  </option>
+                ) : null,
+              )}
             </select>
           </label>
         </div>
