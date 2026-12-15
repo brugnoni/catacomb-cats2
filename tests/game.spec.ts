@@ -499,7 +499,7 @@ test("attacks retain a living enemy target while ending a turn clears it", async
   await rat.click();
   const strike = page.getByRole("button", { name: /^Claw strike/ });
   await expect(strike.locator(".damage-preview")).toContainText(
-    "Deals 4 · 39 HP left",
+    "Deals 4 · 43 HP left",
   );
   await strike.click();
   await expect(page.locator('[data-unit="e0"] .unit-target')).toHaveAttribute(
@@ -632,6 +632,9 @@ test("an attack clears a defeated target even when the same cat still has energy
   );
   await bolt.click();
   await bolt.click();
+  // The rat has 3 HP left; Miso's slash finishes it and Miso keeps energy.
+  await pickTarget(page, "e0");
+  await page.getByRole("button", { name: /^Valiant slash/ }).click();
   await expect(page.locator('.unit-target[aria-pressed="true"]')).toHaveCount(
     0,
   );
@@ -1231,10 +1234,10 @@ test("Dagger line hits the target and the enemy behind it", async ({
   );
   await line.click();
   await expect(page.locator('[data-unit="e0"] .health-value')).toHaveText(
-    "38 / 43 HP",
+    "42 / 47 HP",
   );
   await expect(page.locator('[data-unit="e1"] .health-value')).toHaveText(
-    "50 / 53 HP",
+    "54 / 57 HP",
   );
   await expect(line).toBeDisabled();
 });
@@ -1256,7 +1259,7 @@ test("a critical hit is announced over its target", async ({ page }) => {
     "Pursian scores a critical hit on Crypt rat!",
   );
   await expect(page.locator('[data-unit="e0"] .health-value')).toHaveText(
-    "37 / 43 HP",
+    "41 / 47 HP",
   );
 });
 

@@ -77,8 +77,8 @@ export const EXPEDITIONS: readonly Expedition[] = [
       1: [1, ["Bone caller", 43, 8, 22]],
     },
     nightmare: {
-      0: ["Crypt rat", 43, 14, 10],
-      1: ["Moss slime", 53, 7, 10],
+      0: ["Crypt rat", 47, 14, 10],
+      1: ["Moss slime", 57, 7, 10],
     },
     elite: {
       0: [1, ["Grave charger", 45, 10, 11]],
@@ -86,13 +86,13 @@ export const EXPEDITIONS: readonly Expedition[] = [
     },
     rooms: [
       [
-        ["Crypt rat", 43, 14, 10],
-        ["Moss slime", 53, 7, 10],
+        ["Crypt rat", 47, 14, 10],
+        ["Moss slime", 57, 7, 10],
       ],
       [
-        ["Bone sentry", 38, 13, 13],
-        ["Grave charger", 37, 10, 11],
-        ["Spore imp", 34, 9, 12],
+        ["Bone sentry", 41, 13, 14],
+        ["Grave charger", 40, 10, 12],
+        ["Spore imp", 37, 9, 13],
       ],
       [
         ["The Hollow King", 70, 11, 25],

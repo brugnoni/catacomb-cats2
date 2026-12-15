@@ -84,8 +84,8 @@ describe("basic expedition and lobby regression", () => {
     expect(currentUnit(r)?.id).toBe("pip");
     const next = act(r, "strike", "e0");
     expect(currentUnit(next)!.energy).toBe(2);
-    expect(next.enemies[0]!.hp).toBe(39);
-    expect(r.enemies[0]!.hp).toBe(43);
+    expect(next.enemies[0]!.hp).toBe(43);
+    expect(r.enemies[0]!.hp).toBe(47);
     expect(currentUnit(endTurn(next))?.id).toBe("miso");
   });
   it("invalid actions never mutate or spend AP", () => {
@@ -1207,7 +1207,7 @@ describe("critical hits", () => {
     let r = createRun(initialProgress(), party, 1, { crit: 100 });
     r = act(r, "strike", "e0");
     expect(r.events[0]).toMatchObject({ type: "hit", crit: true, damage: 6 });
-    expect(r.enemies[0]!.hp).toBe(43 - 6);
+    expect(r.enemies[0]!.hp).toBe(47 - 6);
     expect(r.log.join(" ")).toContain(
       "Pursian scores a critical hit on Crypt rat!",
     );

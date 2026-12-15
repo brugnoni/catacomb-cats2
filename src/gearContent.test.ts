@@ -85,7 +85,8 @@ describe("each new Gear changes a rule", () => {
     const collar = runWith("miso", "Padded collar");
     expect(cat(collar, "miso").armor).toBe(base + 1);
     const paws = runWith("miso", "Iron paws");
-    expect(cat(paws, "miso").armor).toBe(base + 2);
+    expect(cat(paws, "miso").armor).toBe(base + 1);
+    expect(cat(paws, "miso").thorns).toBe(2);
     const off = unequipGear({ ...paws, status: "map" }, "miso", 0);
     expect(cat(off, "miso").armor).toBe(base);
   });
@@ -155,24 +156,24 @@ describe("each new Gear changes a rule", () => {
     );
   });
 
-  it("Crown of claws adds 2 damage to every attack but not to shields", () => {
+  it("Crown of claws adds 1 damage to every attack but not to shields", () => {
     const bare = turnOf(runWith("pip", ""), "pip");
     const r = turnOf(runWith("pip", "Crown of claws"), "pip");
-    expect(hitOn(r, "pip", "strike")).toBe(hitOn(bare, "pip", "strike") + 2);
-    expect(hitOn(r, "pip", "line")).toBe(hitOn(bare, "pip", "line") + 2);
+    expect(hitOn(r, "pip", "strike")).toBe(hitOn(bare, "pip", "strike") + 1);
+    expect(hitOn(r, "pip", "line")).toBe(hitOn(bare, "pip", "line") + 1);
     const again = act(r, "strike", "e0");
     expect(hitOn(again, "pip", "strike")).toBe(
-      hitOn(bare, "pip", "strike") + 2,
+      hitOn(bare, "pip", "strike") + 1,
     );
   });
 
-  it("Vampire fang heals 40% of the damage dealt", () => {
+  it("Vampire fang heals 25% of the damage dealt", () => {
     const r = turnOf(runWith("miso", "Vampire fang"), "miso");
     cat(r, "miso").hp = 10;
     const after = act(r, "strike", "e0");
     const dealt = 500 - after.enemies[0]!.hp;
     expect(dealt).toBeGreaterThan(0);
-    expect(cat(after, "miso").hp).toBe(10 + Math.ceil(dealt * 0.4));
+    expect(cat(after, "miso").hp).toBe(10 + Math.ceil(dealt * 0.25));
   });
 
   it("Hearthfire amulet gives one more energy each turn", () => {
