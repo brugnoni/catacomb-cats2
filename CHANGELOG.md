@@ -2,6 +2,7 @@
 
 One line per PR, newest first: date, title, PR number, and any deleted branch or file. Dependency, CI, hook, balance and save changes are named here.
 
+- 2026-12-15: Exploit check for routes (#53): the tryhard bot plays the fixed routes `hp`, `elite` and `stop` per trio through `dominantEntries`; none dominates. Test only. Save impact: none.
 - 2026-12-15: Routes in Run records (#52): the save version goes 2 to 3 (`readProgress` accepts 2 and rewrites it as 3; keys unchanged), run records keep `route`, `camps` and `events` and still read without them, and the whole route travels in the export; storage tests for round trip and migration. Save impact: version bumped 2 to 3 with migration.
 - 2026-12-15: The other 5 Catacombs Events (#51): yarn, sunbeam, bellmouse, post, tomcat (8 in total), data only, English and Spanish text; casual and tryhard bots handle them through the existing framework. Save impact: none.
 - 2026-12-15: Event stop with 3 Catacombs Events (#50): stop table is Event 2, Treasure 1, Campfire 1; `chooseEventOption`, `continueEvent`, `EVENTS`, `Run.curses`, `Run.tales`, `Run.eventRng`, extra fights, `EventPick`; casual bot takes the first safe choice, tryhard the best expected value; English and Spanish text. Balance impact: Events soften Runs on the stop route, so the Hard-below-Normal gap in `src/balance.test.ts` is relaxed to `<=` until the M2 re-tune. Browser test seeds change (Treasure seed 5, Campfire seed 7, Event seed 1). Save impact: run records gain `events`; version not bumped.
