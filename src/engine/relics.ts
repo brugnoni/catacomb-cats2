@@ -80,7 +80,7 @@ export const RELICS: Record<string, Relic> = {
   },
   "Hurried remedy": {
     companion: "clover",
-    text: "Healing purr costs 1 AP.",
+    text: "Healing purr costs 1 energy.",
     drawback: "Healing purr heals 3 less.",
     skills: ["heal"],
     apply: (run) =>
@@ -107,7 +107,7 @@ export const RELICS: Record<string, Relic> = {
   },
   Kindling: {
     companion: "ember",
-    text: "The first Cinder jab of each turn costs no AP.",
+    text: "The first Cinder jab of each turn costs no energy.",
   },
   Overheat: {
     companion: "ember",

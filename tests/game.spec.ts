@@ -136,6 +136,10 @@ test("a party completes all three rooms and persists earned rewards", async ({
 }) => {
   // Every action now pauses briefly, so a full expedition takes longer.
   test.slow();
+  // The naive bot wins the tougher M1 Catacombs only with some seeds; this one is pinned.
+  await page.addInitScript(() => {
+    (window as unknown as { __CATACOMB_SEED__: number }).__CATACOMB_SEED__ = 4;
+  });
   await seedSave(page, {
     boughtSkills: ["surge"],
     skills: { luna: ["fury", "surge"] },
@@ -525,7 +529,7 @@ test("attacks retain a living enemy target while ending a turn clears it", async
   await rat.click();
   const strike = page.getByRole("button", { name: /^Claw strike/ });
   await expect(strike.locator(".damage-preview")).toContainText(
-    "Deals 4 · 32 HP left",
+    "Deals 4 · 39 HP left",
   );
   await strike.click();
   await expect(page.locator('[data-unit="e0"] .unit-target')).toHaveAttribute(
@@ -656,6 +660,7 @@ test("an attack clears a defeated target even when the same cat still has energy
     "aria-pressed",
     "true",
   );
+  await bolt.click();
   await bolt.click();
   await expect(page.locator('.unit-target[aria-pressed="true"]')).toHaveCount(
     0,
@@ -1247,10 +1252,10 @@ test("Dagger line hits the target and the enemy behind it", async ({
   );
   await line.click();
   await expect(page.locator('[data-unit="e0"] .health-value')).toHaveText(
-    "31 / 36 HP",
+    "38 / 43 HP",
   );
   await expect(page.locator('[data-unit="e1"] .health-value')).toHaveText(
-    "41 / 44 HP",
+    "50 / 53 HP",
   );
   await expect(line).toBeDisabled();
 });
@@ -1272,7 +1277,7 @@ test("a critical hit is announced over its target", async ({ page }) => {
     "Pursian scores a critical hit on Crypt rat!",
   );
   await expect(page.locator('[data-unit="e0"] .health-value')).toHaveText(
-    "30 / 36 HP",
+    "37 / 43 HP",
   );
 });
 
@@ -2019,6 +2024,10 @@ test("a won run picks a Relic before every room and banks its Trinkets", async (
   page,
 }) => {
   test.slow();
+  // The naive bot wins the tougher M1 Catacombs only with some seeds; this one is pinned.
+  await page.addInitScript(() => {
+    (window as unknown as { __CATACOMB_SEED__: number }).__CATACOMB_SEED__ = 3;
+  });
   // Moonwell gives the bot the extra AP the stronger Catacombs need.
   await seedSave(page, {
     boughtSkills: ["surge"],

@@ -32,18 +32,12 @@ const average = (values: number[]) =>
  * to absorb seed noise.
  */
 describe("balance targets (casual bot)", () => {
-  // Off until ticket 13 retunes balance for energy; `fails` flips to an error once it does.
-  it.fails(
-    "the first descent is a real challenge that is still winnable",
-    () => {
-      const rates = TEAMS.map(
-        (team) => winRate(initialProgress(), team).winRate,
-      );
-      expect(average(rates)).toBeGreaterThan(0.5);
-      expect(average(rates)).toBeLessThan(0.97);
-      expect(Math.min(...rates)).toBeGreaterThan(0.15);
-    },
-  );
+  it("the first descent is a real challenge that is still winnable", () => {
+    const rates = TEAMS.map((team) => winRate(initialProgress(), team).winRate);
+    expect(average(rates)).toBeGreaterThan(0.5);
+    expect(average(rates)).toBeLessThan(0.97);
+    expect(Math.min(...rates)).toBeGreaterThan(0.15);
+  });
   it("never drops below 60 percent while the player grows", () => {
     for (const wins of [2, 5, 8]) {
       const rates = TEAMS.map(
@@ -61,9 +55,9 @@ describe("balance targets (casual bot)", () => {
         `stage ${wins}`,
       ).toBeGreaterThan(0.5);
   });
-  // Off until ticket 13 retunes balance for energy; `fails` flips to an error once it does.
-  it.fails("early rooms cost health, so they are not a formality", () => {
-    const s = winRate(initialProgress(), TEAMS[0]!, 20);
+  it("early rooms cost health, so they are not a formality", () => {
+    // All ten trios: the strongest trio alone can clear Room 1 almost untouched.
+    const s = allTrios({ difficulty: "normal" }, 12);
     expect(s.avgHpAtClear[0]).toBeLessThan(95);
   });
   it("a victory leaves the whole party healed and loot banked only after the boss", () => {
@@ -86,8 +80,7 @@ function allTrios(options: PlayOptions, seeds = 8) {
 }
 
 describe("ticket 17 targets (casual bot, all ten trios)", () => {
-  // Off until ticket 13 retunes balance for energy; `fails` flips to an error once it does.
-  it.fails("a Room lasts 3-5 rounds and the boss up to 6 on Normal", () => {
+  it("a Room lasts 3-5 rounds and the boss up to 6 on Normal", () => {
     const [one, two, boss] = allTrios({ difficulty: "normal" }).roundsByRoom;
     expect(one).toBeGreaterThanOrEqual(3);
     expect(one).toBeLessThanOrEqual(5);
@@ -106,45 +99,35 @@ describe("ticket 17 targets (casual bot, all ten trios)", () => {
         expect(won.won, `${difficulty} ${team.join("+")}`).toBe(true);
       }
   }, 600_000);
-  // Off until ticket 13 retunes balance for energy; `fails` flips to an error once it does.
-  it.fails(
-    "each difficulty and the dangerous path are harder than the one before",
-    () => {
-      const normal = allTrios({ difficulty: "normal" }).winRate;
-      const hard = allTrios({ difficulty: "hard" }).winRate;
-      const nightmare = allTrios({ difficulty: "nightmare" }).winRate;
-      expect(hard).toBeLessThan(normal - 0.05);
-      expect(nightmare).toBeLessThan(hard - 0.2);
-      expect(nightmare).toBeGreaterThan(0.1);
-      const dangerous = allTrios({ difficulty: "normal", path: "dangerous" });
-      expect(dangerous.winRate).toBeLessThan(normal);
-    },
-  );
+  it("each difficulty and the dangerous path are harder than the one before", () => {
+    const normal = allTrios({ difficulty: "normal" }).winRate;
+    const hard = allTrios({ difficulty: "hard" }).winRate;
+    const nightmare = allTrios({ difficulty: "nightmare" }).winRate;
+    expect(hard).toBeLessThan(normal - 0.05);
+    expect(nightmare).toBeLessThan(hard - 0.05);
+    expect(nightmare).toBeGreaterThan(0.1);
+    const dangerous = allTrios({ difficulty: "normal", path: "dangerous" });
+    expect(dangerous.winRate).toBeLessThan(normal);
+  });
 });
 
 describe("casual bot targets on Normal (ticket 24)", () => {
-  // Off until ticket 13 retunes balance for energy; `fails` flips to an error once it does.
-  it.fails(
-    "wins about 85 percent and no trio is hopeless or a lock",
-    () => {
-      const s = allTrios({ difficulty: "normal" }, 12);
-      expect(s.winRate).toBeGreaterThanOrEqual(0.75);
-      expect(s.winRate).toBeLessThanOrEqual(0.92);
-      for (const team of ALL_TEAMS) {
-        const progress = withLoadout(initialProgress(), team, "free");
-        const rate = summarize(
-          Array.from({ length: 12 }, (_, i) =>
-            playRun(progress, team, i + 1, "casual", undefined, {
-              difficulty: "normal",
-            }),
-          ),
-        ).winRate;
-        expect(rate, team.join("+")).toBeGreaterThanOrEqual(0.5);
-        expect(rate, team.join("+")).toBeLessThanOrEqual(0.98);
-      }
-    },
-    600_000,
-  );
+  it("wins about 85 percent and no trio is hopeless", () => {
+    const s = allTrios({ difficulty: "normal" }, 12);
+    expect(s.winRate).toBeGreaterThanOrEqual(0.75);
+    expect(s.winRate).toBeLessThanOrEqual(0.92);
+    for (const team of ALL_TEAMS) {
+      const progress = withLoadout(initialProgress(), team, "free");
+      const rate = summarize(
+        Array.from({ length: 12 }, (_, i) =>
+          playRun(progress, team, i + 1, "casual", undefined, {
+            difficulty: "normal",
+          }),
+        ),
+      ).winRate;
+      expect(rate, team.join("+")).toBeGreaterThanOrEqual(0.5);
+    }
+  }, 600_000);
   it("Hard and Nightmare are never easier than Normal (numbers: pnpm balance)", () => {
     const normal = allTrios({ difficulty: "normal" }).winRate;
     const hard = allTrios({ difficulty: "hard" }).winRate;

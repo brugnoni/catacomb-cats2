@@ -38,31 +38,31 @@ export const EXPEDITIONS: readonly Expedition[] = [
     rewardMultiplier: 1,
     // Hard swaps in a stronger Bone caller (power 20) than the boss one; it is what makes Hard harder than Normal.
     hard: {
-      0: [0, ["Bone caller", 36, 8, 20]],
-      1: [0, ["Bone caller", 36, 8, 20]],
+      0: [0, ["Bone caller", 43, 8, 22]],
+      1: [0, ["Bone caller", 43, 8, 22]],
     },
     nightmare: {
-      0: ["Crypt rat", 36, 14, 9],
-      1: ["Moss slime", 44, 7, 9],
+      0: ["Crypt rat", 43, 14, 10],
+      1: ["Moss slime", 53, 7, 10],
     },
     dangerous: {
-      0: [1, ["Grave charger", 34, 10, 10]],
-      1: [2, ["Bone caller", 36, 8, 14]],
+      0: [1, ["Grave charger", 41, 10, 11]],
+      1: [2, ["Bone caller", 43, 8, 15]],
     },
     rooms: [
       [
-        ["Crypt rat", 36, 14, 9],
-        ["Moss slime", 44, 7, 9],
+        ["Crypt rat", 43, 14, 10],
+        ["Moss slime", 53, 7, 10],
       ],
       [
-        ["Bone sentry", 36, 13, 12],
-        ["Grave charger", 34, 10, 10],
-        ["Spore imp", 32, 9, 11],
+        ["Bone sentry", 43, 13, 13],
+        ["Grave charger", 41, 10, 11],
+        ["Spore imp", 38, 9, 12],
       ],
       [
-        ["The Hollow King", 64, 11, 23],
-        ["Royal wisp", 32, 17, 13],
-        ["Bone caller", 36, 8, 14],
+        ["The Hollow King", 77, 11, 25],
+        ["Royal wisp", 38, 17, 14],
+        ["Bone caller", 43, 8, 15],
       ],
     ],
   },

@@ -6,11 +6,11 @@ Setup: The Catacombs, luck off, starting save and free skills, normal path, all 
 
 ## Casual bot
 
-| Difficulty | Win rate | Rounds Room 1 / 2 / boss | HP left after Rooms 1 / 2 | Weakest trio               | Strongest trio              |
-| ---------- | -------- | ------------------------ | ------------------------- | -------------------------- | --------------------------- |
-| normal     | 100%     | 2.4 / 3.2 / 4.7          | 97% / 84%                 | Miso + Luna + Pursian 100% | Pursian + Mei + Tuntun 100% |
-| hard       | 98%      | 3.3 / 3.2 / 4.6          | 93% / 89%                 | Miso + Pursian + Mei 83%   | Pursian + Mei + Tuntun 100% |
-| nightmare  | 94%      | 4.6 / 4.8 / 4.9          | 79% / 81%                 | Miso + Pursian + Mei 50%   | Pursian + Mei + Tuntun 100% |
+| Difficulty | Win rate | Rounds Room 1 / 2 / boss | HP left after Rooms 1 / 2 | Weakest trio               | Strongest trio           |
+| ---------- | -------- | ------------------------ | ------------------------- | -------------------------- | ------------------------ |
+| normal     | 89%      | 3.0 / 4.3 / 5.9          | 93% / 81%                 | Miso + Pursian + Mei 50%   | Luna + Mei + Tuntun 100% |
+| hard       | 78%      | 3.7 / 4.9 / 5.9          | 86% / 77%                 | Miso + Pursian + Mei 25%   | Luna + Mei + Tuntun 100% |
+| nightmare  | 71%      | 5.4 / 6.2 / 6.5          | 71% / 70%                 | Miso + Pursian + Tuntun 0% | Luna + Mei + Tuntun 100% |
 
 ### Idle-turn rate per Companion (casual bot)
 
@@ -26,6 +26,6 @@ Share of a Companion's turns that used no skill.
 
 | Difficulty | Win rate | Rounds Room 1 / 2 / boss |
 | ---------- | -------- | ------------------------ |
-| normal     | 100%     | 2.1 / 3.0 / 3.5          |
-| hard       | 100%     | 2.5 / 2.8 / 3.5          |
-| nightmare  | 100%     | 3.7 / 3.5 / 3.8          |
+| normal     | 100%     | 2.8 / 3.5 / 5.5          |
+| hard       | 100%     | 3.3 / 3.6 / 5.5          |
+| nightmare  | 95%      | 4.5 / 5.3 / 5.5          |

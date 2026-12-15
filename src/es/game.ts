@@ -189,7 +189,7 @@ export const GAME: Record<string, string> = {
   "Thorn swipe also heals the most wounded ally for 3.":
     "Zarpazo de espina también cura 3 al aliado más herido.",
   "Hurried remedy": "Remedio apurado",
-  "Healing purr costs 1 AP.": "Ronroneo sanador cuesta 1 PA.",
+  "Healing purr costs 1 energy.": "Ronroneo sanador cuesta 1 PA.",
   "Healing purr heals 3 less.": "Ronroneo sanador cura 3 menos.",
   "Shield stance": "Postura de escudo",
   "Valiant slash also gives Miso a 3 shield.":
@@ -198,7 +198,7 @@ export const GAME: Record<string, string> = {
   "+2 armor for Miso.": "+2 de armadura para Miso.",
   "-6 initiative for Miso.": "-6 de iniciativa para Miso.",
   Kindling: "Yesca",
-  "The first Cinder jab of each turn costs no AP.":
+  "The first Cinder jab of each turn costs no energy.":
     "El primer Jab de brasa de cada turno no cuesta PA.",
   Overheat: "Sobrecalentamiento",
   "Flame paw has no cooldown.": "Garra de fuego no tiene enfriamiento.",
