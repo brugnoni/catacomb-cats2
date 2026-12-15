@@ -340,3 +340,116 @@ describe("Bots", () => {
     expect(boonChoice(r, "tryhard")).toBe("Fanned flame");
   });
 });
+
+const duo = ["pip", "clover", "miso"];
+const pursianP = owned("pip", ["finish", "smoke"]);
+const meiP = owned("clover", ["renewal", "bloom"]);
+const meiP2 = owned("clover", ["charm", "bramble"]);
+const pickPM = (name: string) => {
+  const b = BOONS[name]!;
+  const p = ["finish", "smoke"].includes(b.skill)
+    ? pursianP
+    : ["renewal", "bloom"].includes(b.skill)
+      ? meiP
+      : b.skill === "charm"
+        ? meiP2
+        : initialProgress();
+  return pickFor(name, p, duo);
+};
+describe("Pursian and Mei Boons", () => {
+  const cases: [string, string, string, (a: Ability) => void][] = [
+    ["Quick knives", "pip", "strike", (a) => (a.power += 2)],
+    [
+      "Keen edge",
+      "pip",
+      "strike",
+      (a) => {
+        a.power += 3;
+        a.lifesteal = 25;
+      },
+    ],
+    ["Long dagger", "pip", "line", (a) => (a.power += 2)],
+    ["Hungry blade", "pip", "line", (a) => (a.lifesteal = 50)],
+    ["Needle point", "pip", "pierce", (a) => (a.power += 3)],
+    [
+      "Hollow needle",
+      "pip",
+      "pierce",
+      (a) => {
+        a.power += 4;
+        a.cost = 1;
+      },
+    ],
+    ["Killing edge", "pip", "finish", (a) => (a.power += 6)],
+    ["Thick smoke", "pip", "smoke", (a) => delete a.cooldownTurns],
+    ["Sharper thorns", "clover", "strike", (a) => (a.power += 2)],
+    ["Warm purr", "clover", "heal", (a) => (a.power += 3)],
+    ["Brimming purr", "clover", "heal", (a) => (a.overflowShield = true)],
+    ["Wide circle", "clover", "renewal", (a) => (a.power += 2)],
+    ["Easy circle", "clover", "renewal", (a) => (a.cost = 2)],
+    ["Warm hearth", "clover", "revive", (a) => (a.power += 20)],
+    ["Deep bloom", "clover", "bloom", (a) => (a.power += 3)],
+    [
+      "Four-leaf charm",
+      "clover",
+      "charm",
+      (a) => {
+        a.power += 1;
+        a.turnLimit = 2;
+      },
+    ],
+  ];
+  it.each(cases)("%s rewrites only its skill", (name, cat, id, edit) => {
+    const r = pickPM(name);
+    expect(r.boons).toEqual([name]);
+    const expected = structuredClone(base(cat, id));
+    edit(expected);
+    expect(sk(r, cat, id)).toEqual(expected);
+  });
+  it("each has a Spanish text and its own Companion", async () => {
+    const { GAME: ES } = await import("./es/game");
+    for (const [name, cat] of cases) {
+      expect(ES[name], name).toBeTruthy();
+      expect(ES[BOONS[name]!.text], name).toBeTruthy();
+      expect(BOONS[name]!.companion).toBe(cat);
+    }
+    for (const cat of ["pip", "clover"])
+      expect(
+        new Set(
+          Object.values(BOONS)
+            .filter((b) => b.companion === cat)
+            .map((b) => b.rarity),
+        ),
+      ).toEqual(new Set(["common", "rare", "epic"]));
+  });
+  it("Brimming purr turns healing past full HP into a shield, Healing purr alone does not", () => {
+    const run = (name?: string) => {
+      const r = createRun(initialProgress(), ["clover", "pip", "miso"], 1);
+      const mei = r.party.find((u) => u.id === "clover")!;
+      if (name)
+        BOONS[name]!.change(mei.abilities.find((a) => a.id === "heal")!);
+      const ally = r.party.find((u) => u.id === "miso")!;
+      ally.hp = ally.maxHp - 3;
+      mei.energy = 6;
+      r.order = [
+        "clover",
+        ...r.party.filter((u) => u.id !== "clover").map((u) => u.id),
+        ...r.enemies.map((u) => u.id),
+      ];
+      r.turn = 0;
+      return act(r, "heal", "miso").party.find((u) => u.id === "miso")!;
+    };
+    expect(run().guard).toBe(0);
+    const boosted = run("Brimming purr");
+    expect(boosted.hp).toBe(boosted.maxHp);
+    expect(boosted.guard).toBe(7 - 3);
+  });
+  it("a Pursian and Mei party is offered their Boons", () => {
+    const names = new Set<string>();
+    for (let seed = 1; seed < 40; seed++)
+      for (const n of won(seed, initialProgress(), duo).boonOffer) names.add(n);
+    expect(names.has("Long dagger")).toBe(true);
+    expect(names.has("Warm purr")).toBe(true);
+    expect(names.has("Wide embers")).toBe(false);
+  });
+});

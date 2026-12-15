@@ -39,6 +39,8 @@ export interface Ability {
   duration?: number;
   /** Percent of the HP damage this skill deals that heals the caster. */
   lifesteal?: number;
+  /** Healing beyond the target's missing HP becomes its shield. */
+  overflowShield?: boolean;
 }
 
 /** Attacks that hurt enemies: every skill without a support effect. */

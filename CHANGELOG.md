@@ -2,6 +2,7 @@
 
 One line per PR, newest first: date, title, PR number, and any deleted branch or file. Dependency, CI, hook, balance and save changes are named here.
 
+- 2026-12-15: 16 Boons for Pursian and Mei (8 each, common, rare and epic), new `Ability.overflowShield` (Brimming purr: Healing purr's overflow becomes a shield), Spanish text, rules tests; the dominant-Boon check now compares each Boon within a trio that carries its Companion (#28). Balance impact: Pursian and Mei trios get Boons; `pnpm balance` not rerun. Save impact: none.
 - 2026-12-15: New skills for Luna (Starfall, Moon mend), Pursian (Poison dart, Flurry) and Tuntun (Bonfire dare, Cinder brand): every pool reaches 6, built on existing effects so both bots already play them (#30). Balance impact: more options for three Companions; `pnpm balance` not rerun. The Boon exploit test gets a 120 s timeout, since 24 Boons exceeded the default 30 s on `main`.
 - 2026-12-15: Exploit checks in CI: action cap per turn, round cap per fight, flawless-fight check (`it.fails` until ticket 13), dominant-combination detector fed by loadouts and Boons; `playRun` reports the extra stats and can force a Boon (#25). Balance impact: none (tests and simulator only).
 - 2026-12-14: New skills for Miso (Shield bash, Rallying cry) and Mei (Thorn bloom, Clover charm): pools reach 6, bots play them, casual-bot idle turns for both stay under 35% (#29). Balance impact: more proactive options for both; `pnpm balance` not rerun.
