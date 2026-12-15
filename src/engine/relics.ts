@@ -6,6 +6,8 @@ export interface Relic {
   companion?: string;
   /** Skills it changes; it is only offered while the party has one equipped. */
   skills?: readonly string[];
+  /** Locked until bought in the camp shop; never offered before. */
+  locked?: boolean;
   text: string;
   drawback?: string;
   /** A change made to the party once, when picked. Other effects are checked where they happen. */
@@ -53,6 +55,7 @@ export const RELICS: Record<string, Relic> = {
       }),
   },
   "Reckless torch": {
+    locked: true,
     text: "Your cats deal 3 more damage.",
     drawback: "Enemies deal 2 more damage.",
     apply: (run) =>
@@ -61,6 +64,7 @@ export const RELICS: Record<string, Relic> = {
       }),
   },
   "Heavy collars": {
+    locked: true,
     text: "+25% max HP for every cat.",
     drawback: "-4 initiative for every cat.",
     apply: (run) =>
@@ -76,6 +80,7 @@ export const RELICS: Record<string, Relic> = {
     text: "Thorn swipe also heals the most wounded ally for 3.",
   },
   "Hurried remedy": {
+    locked: true,
     companion: "clover",
     text: "Healing purr costs 1 energy.",
     drawback: "Healing purr heals 3 less.",
@@ -92,6 +97,7 @@ export const RELICS: Record<string, Relic> = {
     text: "Valiant slash also gives Miso a 3 shield.",
   },
   "Iron coat": {
+    locked: true,
     companion: "miso",
     text: "+2 armor for Miso.",
     drawback: "-6 initiative for Miso.",
@@ -107,6 +113,7 @@ export const RELICS: Record<string, Relic> = {
     text: "The first Cinder jab of each turn costs no energy.",
   },
   Overheat: {
+    locked: true,
     companion: "ember",
     text: "Flame paw has no cooldown.",
     drawback: "Each Flame paw costs Tuntun 5 HP, never the last one.",
@@ -118,6 +125,7 @@ export const RELICS: Record<string, Relic> = {
       }),
   },
   "Full moon": {
+    locked: true,
     companion: "luna",
     text: "Moon bolt also hits the next foe for half.",
     apply: (run) =>
@@ -149,10 +157,15 @@ export function rollOffer(run: Run): string[] {
   return order.filter((name) => relicFits(run, name)).slice(0, 3);
 }
 
-/** A Relic the Run does not hold and the party can use. */
+/** Relics in the loot pools from the first Run; the locked ones come from the camp shop. */
+export const relicPoolFor = (unlocked: readonly string[]): string[] =>
+  Object.keys(RELICS).filter((n) => !RELICS[n]!.locked || unlocked.includes(n));
+
+/** A Relic the Run does not hold, may drop in it and the party can use. */
 export function relicFits(run: Run, name: string): boolean {
   const r = RELICS[name]!;
   return (
+    run.relicPool.includes(name) &&
     !run.relics.includes(name) &&
     (!r.companion || run.party.some((u) => u.id === r.companion)) &&
     (!r.skills ||

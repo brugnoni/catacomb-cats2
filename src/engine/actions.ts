@@ -55,7 +55,8 @@ import { hurt } from "./damage";
 import { canAct, resolveEnemies } from "./enemyAI";
 import { afterBoon, settleRoom } from "./room";
 import { generateMap } from "./map";
-import { RELICS, rollOffer } from "./relics";
+import { RELICS, relicPoolFor, rollOffer } from "./relics";
+import { satchelStart } from "./shop";
 
 export function createRun(
   progress: Progress,
@@ -110,9 +111,14 @@ export function createRun(
         : 0,
     vendorSeed: ((options.lootSeed ?? seed) ^ 0x7f4a7c15) >>> 0,
     keptFishbones: 0,
-    gear: [...new Set(options.gear ?? [])].filter((id) => id in GEAR),
+    gear: [
+      ...new Set([...satchelStart(progress), ...(options.gear ?? [])]),
+    ].filter((id) => id in GEAR),
     worn: {},
     gearPool: gearPoolFor(progress.unlockedGear, chosen.id),
+    relicPool: relicPoolFor(progress.unlockedRelics),
+    fortune: progress.services.includes("fortune"),
+    fortuneUsed: false,
     dropRng: ((options.lootSeed ?? seed) ^ 0x5bd1e995) >>> 0,
     boons: [],
     boonOffer: [],
@@ -356,6 +362,23 @@ export function study(state: Run): Run {
       run.log.push("Nothing new to study.");
       leaveCamp(run);
     }
+  });
+}
+
+/** Fortune reading: once per Run, draws the starting Relic offer again from the Run's own stream. */
+export function fortuneReroll(state: Run): Run {
+  if (
+    state.status !== "relic" ||
+    state.relicSource !== "start" ||
+    !state.fortune ||
+    state.fortuneUsed
+  )
+    return state;
+  return transition(state, (run) => {
+    const next = rollOffer(run);
+    run.fortuneUsed = true;
+    if (next.length) run.offer = next;
+    run.log.push("Fortune reading: a new offer.");
   });
 }
 

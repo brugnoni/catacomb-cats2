@@ -336,3 +336,30 @@
 .vendor-price {
   font-weight: 700;
 }
+.camp-shop h4 {
+  margin: 16px 0 8px;
+  font: inherit;
+  font-size: 18px;
+  color: #d7d8c9;
+}
+.shop-list {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 18px;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+  gap: 8px;
+}
+.shop-list li {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  text-align: center;
+  padding: 8px 12px;
+  color: #d9d1ba;
+  background: #293039;
+  border: 2px solid #69615b;
+  border-bottom: 4px solid #0b1018;
+  border-right: 4px solid #0b1018;
+}

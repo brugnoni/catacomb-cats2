@@ -95,6 +95,16 @@ _Avoid_: Trinket, item, equipment
 The permanent currency, earned every Run (more the deeper the party gets, some even on defeat) and spent in the camp on skills, Gear and Relics for the loot pools, camp services and cosmetics. Gold, by contrast, is earned and spent inside a Run and lost when it ends.
 _Avoid_: Coins, gems
 
+**Camp shop**:
+The camp section where Fishbones unlock the locked Gear and Relics (they enter the loot pools; locked ones never drop), the Fortune reading and the Packed satchel, next to the skills. Everything locked is listed with its price. Not to be confused with the Vendor.
+_Avoid_: Store, Bag screen
+
+**Fortune reading**:
+A camp service (150 Fishbones): once per Run, the starting Relic offer can be rerolled.
+
+**Packed satchel**:
+A camp service (200 Fishbones): each Run starts with one owned Common Gear of the player's choice already in the Run bag.
+
 **Vendor**:
 A map stop that sells seeded stock for gold: Gear, a Relic, a Boon and a heal service, with one rising-price reroll per visit and no selling.
 _Avoid_: Shop, merchant

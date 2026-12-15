@@ -301,7 +301,7 @@ describe("save version 4", () => {
   delete v3.fishbones;
   it("turns owned Trinkets into unlocked Gear and drops who wore what", () => {
     const p = parseProgress(JSON.stringify(v3));
-    expect(p.version).toBe(5);
+    expect(p.version).toBe(6);
     expect(p.unlockedGear).toEqual(["Snack bag", "Thorn ring"]);
     expect(p).not.toHaveProperty("equipment");
     expect(p).not.toHaveProperty("inventory");
