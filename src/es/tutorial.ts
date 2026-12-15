@@ -4,14 +4,16 @@ export const TUTORIAL: Record<string, string> = {
   "Finish or retreat from the expedition first.":
     "Termina o retírate de la expedición primero.",
   "New here?": "¿Eres nuevo?",
-  "Learn the basics in a few minutes: your cats, skills, Fishbones, paths and a short practice battle.":
-    "Aprende lo básico en pocos minutos: tus gatos, las habilidades, las raspas, los caminos y una breve batalla de práctica.",
+  "Learn the basics in a few minutes: your cats, skills, the Fishbones shop, a practice battle and a practice map.":
+    "Aprende lo básico en pocos minutos: tus gatos, las habilidades, la tienda de raspas, una batalla de práctica y un mapa de práctica.",
   "Start tutorial": "Empezar tutorial",
   "Not now": "Ahora no",
   "You can open it again from the Tutorial button.":
     "Puedes abrirlo de nuevo desde el botón Tutorial.",
   "Step {n} of {total}": "Paso {n} de {total}",
   "Skip tutorial": "Saltar tutorial",
+  "Start practice map": "Empezar mapa de práctica",
+  "Continue to practice map": "Continuar al mapa de práctica",
   "Do it to continue": "Hazlo para continuar",
   Next: "Siguiente",
   "Start practice battle": "Empezar batalla de práctica",
@@ -22,38 +24,37 @@ export const TUTORIAL: Record<string, string> = {
   "Welcome to the Burrow": "Bienvenido a la Madriguera",
   "This is your camp. You lead a company of five cats, and every expedition takes three of them underground. Choose who goes with Add to party or Remove from party. HP is a cat's health and INIT decides who acts first.":
     "Este es tu campamento. Lideras una compañía de cinco gatos y cada expedición lleva a tres de ellos bajo tierra. Elige quién va con Añadir al equipo o Quitar del equipo. Los PV son la salud del gato y la INIC decide quién actúa primero.",
-  "Skills and Fishbones": "Habilidades y raspas",
-  "Every cat always carries its basic attack, the first skill. It also equips 2 more skills from its skill pool: buy new ones with Fishbones and equip them in place of another. You earn Fishbones by clearing rooms. It is banked in full when you beat the boss; a defeat pays only a small share.":
-    "Cada gato lleva siempre su ataque básico, la primera habilidad. Además equipa 2 habilidades más de su reserva de habilidades: compra nuevas con raspas y equípalas en lugar de otra. Ganas raspas al superar salas. Se guarda entero al derrotar al jefe; una derrota paga solo una pequeña parte.",
-  "Choose the difficulty before you enter: Normal, Hard and Nightmare. Only Normal is open at first; winning on one opens the next. Harder difficulties bring tougher enemies and pay more Fishbones.":
-    "Elige la dificultad antes de entrar: Normal, Difícil y Pesadilla. Al principio solo está abierta Normal; ganar en una abre la siguiente. Las dificultades mayores traen enemigos más duros y pagan más raspas.",
-  "Rooms and the map": "Salas y mapa",
-  "An expedition has three chambers: two rooms and then the boss. Before each room you choose a node on the Run map: an Elite swaps in a harder enemy and pays a Boon and then a Relic, while a Treasure gives a Relic before a normal fight. You will meet this choice in a real expedition, not in the practice battle.":
-    "Una expedición tiene tres cámaras: dos salas y luego el jefe. Antes de cada sala eliges un nodo del mapa: un Élite cambia a un enemigo por otro más duro y paga un don y luego una reliquia, mientras que un Tesoro da una reliquia antes de un combate normal. Esta elección la verás en una expedición real, no en la batalla de práctica.",
-  "Try combat first": "Prueba el combate primero",
-  "Press Start practice battle to try combat; nothing in it is saved.":
-    "Pulsa Empezar batalla de práctica para probar el combate; nada de lo que pase se guarda.",
-  "Turn order": "Orden de turnos",
-  "Cats and enemies act one at a time, by initiative. The arrow over a unit marks whose turn it is, and the TURN ORDER bar shows who comes next.":
-    "Gatos y enemigos actúan uno a uno, por iniciativa. La flecha sobre una unidad marca de quién es el turno y la barra ORDEN DE TURNOS muestra quién sigue.",
-  "Shared ability points": "Puntos de habilidad compartidos",
-  "Your whole team shares 6 ability points (AP) each round. Any cat can spend them on its turn, and every skill shows its cost. When they run out, the turn ends by itself.":
-    "Todo tu equipo comparte 6 puntos de habilidad (PA) por ronda. Cualquier gato puede gastarlos en su turno y cada habilidad muestra su coste. Cuando se acaban, el turno termina solo.",
+  Skills: "Habilidades",
+  "Every cat always carries its basic attack, the first skill. It also equips 2 more skills from its skill pool: equip them in place of another, and unlock new ones in the Fishbones shop.":
+    "Cada gato lleva siempre su ataque básico, la primera habilidad. Además equipa 2 habilidades más de su reserva de habilidades: equípalas en lugar de otra y desbloquea nuevas en la tienda de raspas.",
+  "The Fishbones shop": "La tienda de raspas",
+  "Fishbones are permanent: every Run pays some, more the deeper you get. Spend them here on skills, Gear and Relics that can turn up in later Runs, services and cosmetics. Gold is different: you earn and spend it inside a Run, and lose it when the Run ends. Press Start practice battle to try combat; nothing in it is saved.":
+    "Las raspas son permanentes: cada Expedición paga algunas, más cuanto más profundo llegues. Gástalas aquí en habilidades, equipamiento y reliquias que podrán aparecer en futuras Expediciones, servicios y cosméticos. El oro es distinto: se gana y se gasta dentro de una Expedición y se pierde al terminar. Pulsa Empezar batalla de práctica para probar el combate; nada de lo que pase se guarda.",
+  Energy: "Energía",
+  "Each cat gets 3 energy when its turn begins, and every skill shows its cost. Unspent energy is lost when the turn ends, so use it. Cats and enemies act one at a time, by initiative.":
+    "Cada gato recibe 3 de energía al empezar su turno y cada habilidad muestra su coste. La energía sin gastar se pierde al acabar el turno, así que úsala. Gatos y enemigos actúan uno a uno, por iniciativa.",
   "Pick a target and attack": "Elige un objetivo y ataca",
   "Click an enemy to choose it, then press the basic attack, the first skill, such as Claw strike. Try it now.":
     "Haz clic en un enemigo para elegirlo y pulsa el ataque básico, la primera habilidad, como Zarpazo. Pruébalo ahora.",
-  "Each cat shows its basic attack and its 2 equipped skills. Each skill says what it does (Damage, Heal, Shield, Buff or Utility) and who it reaches. Hover a skill to outline its targets in yellow. Skills have uses per turn, and a skill on cooldown shows a badge above its cat.":
-    "Cada gato muestra su ataque básico y sus 2 habilidades equipadas. Cada habilidad dice qué hace (Daño, Curar, Escudo, Mejora o Utilidad) y a quién alcanza. Pasa el mouse sobre una habilidad para contornear sus objetivos en amarillo. Las habilidades tienen usos por turno y una habilidad en enfriamiento muestra una insignia sobre su gato.",
-  "Passing the turn": "Pasar el turno",
-  "When a cat is done, press the turn button. It says Pass to the next cat, and End turn for the last one, when the enemies act. Unspent AP stay for the next cat. Pass the turn now.":
-    "Cuando un gato termina, pulsa el botón de turno. Dice Pasar al siguiente gato y Terminar turno con el último, cuando actúan los enemigos. Los PA sin gastar quedan para el siguiente gato. Pasa el turno ahora.",
-  "Enemy threats": "Amenazas enemigas",
+  "Threat threads": "Hilos de amenaza",
   "When a round starts, every enemy chooses its target: red threads attack a cat, green help an ally, violet curse. Hover an enemy or a cat to see them again. Shields, healing and Taunt change what hurts.":
-    "Al empezar una ronda, cada enemigo elige su objetivo: los hilos rojos atacan a un gato, los verdes ayudan a un aliado y los violetas maldicen. Pasa el mouse sobre un enemigo o un gato para verlos de nuevo. Los escudos, la curación y la Provocación cambian lo que duele.",
+    "Al empezar una ronda, cada enemigo elige su objetivo: los hilos rojos atacan a un gato, los verdes ayudan a un aliado y los violetas maldicen. Pasa el cursor sobre un enemigo o un gato para verlos de nuevo. Los escudos, la curación y la Provocación cambian lo que duele.",
+  "Shield or heal": "Escudo o curación",
+  "Not every skill hurts: a shield absorbs damage and a heal restores HP. Use a Shield or Heal skill when a cat that has one acts, such as Miso's Guard. Press the turn button to pass to the next cat.":
+    "No todas las habilidades hacen daño: un escudo absorbe daño y una curación recupera PV. Usa una habilidad de escudo o curación cuando actúe un gato que la tenga, como la Guardia de Miso. Pulsa el botón de turno para pasar al siguiente gato.",
   "Defeat the enemies": "Derrota a los enemigos",
   "Keep attacking and passing the turn until both enemies fall. Critical hits, misses and ready skills are announced over the cats as you play.":
     "Sigue atacando y pasando el turno hasta que caigan los dos enemigos. Los críticos, los fallos y las habilidades listas se anuncian sobre los gatos mientras juegas.",
-  "Loot and what comes next": "Botín y lo que sigue",
-  "Clearing a room gives Fishbones, banked in full only when the boss falls; a defeat pays a small share of the Fishbones. Practice rewards are not kept. You can open this tutorial again any time from the Tutorial button.":
-    "Superar una sala da raspas, que solo se guarda entero cuando cae el jefe; una derrota paga una pequeña parte de las raspas. Las recompensas de práctica no se conservan. Puedes abrir este tutorial otra vez cuando quieras desde el botón Tutorial.",
+  "Pick a Boon": "Elige un don",
+  "Winning a room offers a Boon: pick 1 of 3. A Boon is a bonus that lasts the whole Run. Press Start practice map to see what comes between fights.":
+    "Ganar una sala ofrece un don: elige 1 de 3. Un don es una bonificación que dura toda la Expedición. Pulsa Empezar mapa de práctica para ver qué hay entre combates.",
+  "Choose a node": "Elige un nodo",
+  "Before each room you choose a node on the Run map: an Elite, an Event, a Campfire, a Vendor or a Treasure. Take the Vendor here.":
+    "Antes de cada sala eliges un nodo del mapa: un Élite, un Evento, una Hoguera, un Mercader o un Tesoro. Aquí toma el Mercader.",
+  "The Vendor": "El Mercader",
+  "A Vendor sells Gear, Relics, Boons and a heal for gold, with the price on each item. You have 100 practice gold: buy anything.":
+    "Un Mercader vende equipamiento, reliquias, dones y una curación por oro, con el precio en cada artículo. Tienes 100 de oro de práctica: compra lo que quieras.",
+  "Equip Gear": "Equipa el equipamiento",
+  "Gear lasts one Run. Pick a piece from the Run bag, then the slot that wears it; each cat has 2 slots. Equip your practice Gear now.":
+    "El equipamiento dura una Expedición. Elige una pieza de la bolsa de la partida y luego la ranura que la lleva; cada gato tiene 2 ranuras. Equipa ahora tu equipamiento de práctica.",
 };

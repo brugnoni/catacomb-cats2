@@ -13,7 +13,7 @@ test.beforeEach(async ({ page }) => {
   await page.addInitScript(() => {
     localStorage.setItem("catacomb-cats2.lang", "en");
     // The tutorial question has its own tests (tests/tutorial.spec.ts).
-    localStorage.setItem("catacomb-cats2.tutorial", "skipped");
+    localStorage.setItem("catacomb-cats2.tutorial-seen", "1");
   });
   await page.addInitScript(() => {
     const w = window as unknown as {

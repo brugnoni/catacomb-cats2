@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import { initialProgress, type Progress } from "./game";
-import { LANG_KEY } from "./i18n";
+import { LANG_KEY, TUTORIAL_SEEN_KEY } from "./i18n";
 import {
   BACKUP_KEY,
   exportSave,
@@ -14,7 +14,6 @@ import {
   loadParty,
   loadProgress,
 } from "./storage";
-import { TUTORIAL_KEY } from "./tutorialSteps";
 
 const memory = new Map<string, string>();
 beforeEach(() => {
@@ -37,7 +36,7 @@ describe("storage keys", () => {
       RUNS_KEY,
       PARTY_KEY,
       LANG_KEY,
-      TUTORIAL_KEY,
+      TUTORIAL_SEEN_KEY,
     ])
       expect(key).toMatch(/^catacomb-cats2\./);
   });

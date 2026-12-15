@@ -61,7 +61,7 @@ async function problems(page: Page) {
 test.beforeEach(async ({ page }) => {
   await page.addInitScript(() => {
     localStorage.setItem("catacomb-cats2.lang", "en");
-    localStorage.setItem("catacomb-cats2.tutorial", "skipped");
+    localStorage.setItem("catacomb-cats2.tutorial-seen", "1");
     Object.assign(window, {
       __CATACOMB_FAST__: true,
       __CATACOMB_SEED__: 1,

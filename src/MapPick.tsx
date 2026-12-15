@@ -28,12 +28,15 @@ export function MapPick({
   onEquip,
   onUnequip,
   onLeave,
+  only,
 }: {
   run: Run;
   onPick: (index: number) => void;
   onEquip: (catId: string, gearId: string, slot: number) => void;
   onUnequip: (catId: string, slot: number) => void;
   onLeave: () => void;
+  /** The tutorial's guided map allows this node only. */
+  only?: number;
 }) {
   const { t } = useT();
   const team = (elite: boolean) =>
@@ -97,7 +100,11 @@ export function MapPick({
                   const label = `${ICONS[routeKind(node)]} ${t(kindName(node))}`;
                   if (current)
                     return (
-                      <button key={i} onClick={() => onPick(i)}>
+                      <button
+                        key={i}
+                        onClick={() => onPick(i)}
+                        disabled={only !== undefined && only !== i}
+                      >
                         <strong>{label}</strong>
                         <span>{describe(node)}</span>
                       </button>

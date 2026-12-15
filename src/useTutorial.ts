@@ -1,16 +1,18 @@
-import { GUIDES_ENABLED } from "./guides";
 import { useEffect, useState } from "react";
+import { loadTutorialSeen, saveTutorialSeen } from "./i18n";
 import type { Run } from "./game";
 import {
   TUTORIAL_STEPS,
-  loadTutorialFlag,
+  gateDone,
+  practiceMapRun,
   practiceRun,
-  saveTutorialFlag,
 } from "./tutorialSteps";
 
+const MAP_STEP = TUTORIAL_STEPS.findIndex((s) => s.phase === "map");
+
 /**
- * The tutorial: the first-visit question, the step the player is on, the practice
- * battle and the highlighted spot. The practice battle is an ordinary run that the
+ * The tutorial: the one-time offer, the step the player is on, the practice battle and
+ * practice map, and the highlighted spot. Both practice parts are ordinary Runs that the
  * parent starts and drops through the callbacks, so progress is never touched.
  */
 export function useTutorial({
@@ -24,22 +26,18 @@ export function useTutorial({
   showFaq: boolean;
   onCloseFaq: () => void;
   startRun: (make: () => Run, after?: () => void) => Promise<void>;
-  /** Drops the practice battle and returns to the lobby. */
+  /** Drops the practice Run and returns to the lobby. */
   onLeavePractice: () => void;
 }) {
-  // Asked once on the first visit, always reachable from the top bar.
-  const [offer, setOffer] = useState(
-    () => GUIDES_ENABLED && loadTutorialFlag() === null,
-  );
-  const [tutorial, setTutorial] = useState<{
-    step: number;
-    mark: string;
-  } | null>(null);
+  // Offered once to everyone; the seen flag lives with the language setting.
+  const [offer, setOffer] = useState(() => !loadTutorialSeen());
+  const [step, setStep] = useState<number | null>(null);
   const [practice, setPractice] = useState(false);
-  const endTutorial = (flag: "done" | "skipped") => {
-    saveTutorialFlag(flag);
+  const tutorial = step !== null;
+  const endTutorial = () => {
+    saveTutorialSeen();
     setOffer(false);
-    setTutorial(null);
+    setStep(null);
     if (practice) {
       setPractice(false);
       onLeavePractice();
@@ -47,50 +45,48 @@ export function useTutorial({
   };
   const startTutorial = () => {
     onCloseFaq();
+    saveTutorialSeen();
     setOffer(false);
     if (practice) {
-      endTutorial("skipped");
+      endTutorial();
       return;
     }
-    setTutorial({ step: 0, mark: "" });
+    setStep(0);
   };
-  const turnMark = run ? `${run.round}:${run.order[run.turn]}` : "";
-  // A step that asks the player to act is skipped as soon as they have done it.
-  const gateDone = (step: (typeof TUTORIAL_STEPS)[number]) =>
-    !!run &&
-    (step.gate === "attack"
-      ? (run.party.find((u) => u.id === run.order[run.turn])?.energy ?? 0) < 3
-      : step.gate === "pass"
-        ? turnMark !== tutorial?.mark
-        : step.gate === "reward"
-          ? run.status === "reward"
-          : false);
-  let stepIndex = tutorial?.step ?? 0;
+  // A step that asks the player to act is skipped once they have done it,
+  // unless it has a button of its own to press afterwards.
+  const done = (index: number) => {
+    const gate = TUTORIAL_STEPS[index]?.gate;
+    return !!gate && !!run && gateDone(gate, run);
+  };
+  let stepIndex = step ?? 0;
   while (
     tutorial &&
-    TUTORIAL_STEPS[stepIndex]?.gate &&
     stepIndex < TUTORIAL_STEPS.length - 1 &&
-    gateDone(TUTORIAL_STEPS[stepIndex]!)
+    TUTORIAL_STEPS[stepIndex]!.gate &&
+    !TUTORIAL_STEPS[stepIndex]!.next &&
+    done(stepIndex)
   )
     stepIndex++;
-  const tutorialStep = tutorial ? TUTORIAL_STEPS[stepIndex] : undefined;
+  // Kept, so a gate that stops being true later does not bring the step back.
+  if (tutorial && stepIndex !== step) setStep(stepIndex);
+  const current = tutorial ? TUTORIAL_STEPS[stepIndex] : undefined;
+  const waiting = !!current?.gate && !done(stepIndex);
+  const startPracticeMap = () =>
+    void startRun(practiceMapRun, () => setStep(MAP_STEP));
   const nextTutorialStep = () => {
-    if (!tutorial || !tutorialStep) return;
-    if (tutorialStep.next === "finish") {
-      endTutorial("done");
-      return;
-    }
-    if (tutorialStep.next === "practice") {
+    if (!current) return;
+    if (current.next === "finish") endTutorial();
+    else if (current.next === "map") startPracticeMap();
+    else if (current.next === "practice")
       void startRun(practiceRun, () => {
         setPractice(true);
-        setTutorial({ step: stepIndex + 1, mark: "" });
+        setStep(stepIndex + 1);
       });
-      return;
-    }
-    setTutorial({ step: stepIndex + 1, mark: turnMark });
+    else setStep(stepIndex + 1);
   };
   // Outline what the current step is about.
-  const spot = showFaq ? undefined : tutorialStep?.spot;
+  const spot = showFaq ? undefined : current?.spot;
   useEffect(() => {
     if (!spot) return;
     const found = [...document.querySelectorAll(spot)];
@@ -99,13 +95,15 @@ export function useTutorial({
     return () => found.forEach((el) => el.classList.remove("tutorial-spot"));
   }, [spot, run?.status, run?.room, stepIndex]);
   // Skills only work on the steps that ask for them, so the room cannot be won
-  // before the last step; the turn button also works on the "pass" step.
-  const inBattleStep = !!run && tutorialStep?.phase === "battle";
-  const locked =
-    inBattleStep &&
-    tutorialStep?.gate !== "attack" &&
-    tutorialStep?.gate !== "reward";
-  const turnLocked = inBattleStep && !tutorialStep?.gate;
+  // early; the turn button also works on those steps.
+  const inBattleStep =
+    !!run && run.status === "combat" && current?.phase === "battle";
+  const acts =
+    current?.gate === "attack" ||
+    current?.gate === "support" ||
+    current?.gate === "reward";
+  const locked = inBattleStep && !acts;
+  const turnLocked = inBattleStep && !current?.gate;
   return {
     offer,
     locked,
@@ -113,8 +111,10 @@ export function useTutorial({
     tutorial,
     practice,
     stepIndex,
+    waiting,
     startTutorial,
     endTutorial,
     nextTutorialStep,
+    startPracticeMap,
   };
 }
