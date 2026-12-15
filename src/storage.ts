@@ -16,6 +16,8 @@ declare global {
     __CATACOMB_BOONS__?: boolean;
     /** Browser tests: Gear already in the Run bag. */
     __CATACOMB_GEAR__?: string[];
+    /** Browser tests: Run gold at the start. */
+    __CATACOMB_GOLD__?: number;
     /** Browser tests: false plays without the Run map. */
     __CATACOMB_MAP__?: boolean;
     /** Browser tests: "off" disables critical hits, a number fixes the chance. */
@@ -31,6 +33,7 @@ export const runSeed = () =>
 export const runCrit = () => window.__CATACOMB_CRIT__ ?? "on";
 export const runBoons = () => window.__CATACOMB_BOONS__ ?? true;
 export const runRelics = () => window.__CATACOMB_RELICS__ ?? true;
+export const runGold = () => window.__CATACOMB_GOLD__ ?? 0;
 export const runGear = () => window.__CATACOMB_GEAR__ ?? [];
 export const runMap = () => window.__CATACOMB_MAP__ ?? true;
 export const SAVE_KEY = "catacomb-cats2.progress.v1";

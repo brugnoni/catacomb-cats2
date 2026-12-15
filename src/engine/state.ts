@@ -21,7 +21,7 @@ export function units(run: Run): Unit[] {
 }
 
 /** Seeded mulberry32 step: advances `seed` and returns a number in [0, 1). */
-function mulberry32(seed: number): [next: number, value: number] {
+export function mulberry32(seed: number): [next: number, value: number] {
   const next = (seed + 0x6d2b79f5) >>> 0;
   let t = next;
   t = Math.imul(t ^ (t >>> 15), t | 1);

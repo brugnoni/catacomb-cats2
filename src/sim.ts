@@ -6,6 +6,10 @@ import {
   BOONS,
   pickBoon,
   chooseNode,
+  buyVendorItem,
+  rerollVendor,
+  leaveVendor,
+  GEAR,
   chooseEventOption,
   continueEvent,
   EVENTS,
@@ -350,10 +354,56 @@ export function nodeChoice(
   const stop = nodes.findIndex((n) => n.kind === "stop");
   if (route === "elite") return elite;
   if (route === "stop") return stop;
+  // Tryhard detours to a Vendor once it carries enough gold; casual meets one when hurt
+  // (its Elite rule comes first: with it taking every Vendor the casual win rate passes 98%).
+  const vendor = (nodes[stop] as { stop?: string }).stop === "vendor";
+  if (vendor && bot === "tryhard" && run.gold >= VENDOR_GOLD.tryhard)
+    return stop;
   const share = partyPercent(run) / 100;
   const healthy =
     bot === "casual" ? share > ELITE_HP.casual : share >= ELITE_HP.tryhard;
   return healthy ? elite : stop;
+}
+
+/** Gold the tryhard bot needs before it takes a Vendor stop. */
+const VENDOR_GOLD = { tryhard: 60 } as const;
+/** Party HP share below which a bot buys the heal at a Vendor. */
+const VENDOR_HEAL_BELOW = { casual: 0.5, tryhard: 0.8 } as const;
+const GEAR_RANK = { common: 0, rare: 1, mythic: 2 } as const;
+
+/**
+ * Shops at a Vendor. Casual buys the cheapest Gear first, then a Relic, then a Boon, heals
+ * when the party is under half HP and never rerolls. Tryhard buys the best Gear first, then
+ * Relic and Boon, and rerolls once when no Rare or Mythic Gear is on offer.
+ */
+function shop(run: Run, bot: BotName): Run {
+  const items = () => run.shop!.items.filter((i) => !i.sold);
+  const order = (kind: string) =>
+    items()
+      .filter((i) => i.kind === kind && i.price <= run.gold)
+      .sort((a, b) =>
+        kind === "gear" && bot === "tryhard"
+          ? GEAR_RANK[GEAR[b.id]!.rarity] - GEAR_RANK[GEAR[a.id]!.rarity]
+          : a.price - b.price,
+      );
+  if (
+    bot === "tryhard" &&
+    run.shop!.rerolls === 0 &&
+    !items().some((i) => i.kind === "gear" && GEAR[i.id]!.rarity !== "common")
+  )
+    run = rerollVendor(run);
+  for (;;) {
+    const hurt = partyPercent(run) / 100 < VENDOR_HEAL_BELOW[bot];
+    const pick =
+      (hurt ? order("heal")[0] : undefined) ??
+      order("gear")[0] ??
+      order("relic")[0] ??
+      order("boon")[0];
+    const bought = pick && buyVendorItem(run, run.shop!.items.indexOf(pick));
+    if (!bought || bought === run) break;
+    run = bought;
+  }
+  return leaveVendor(wearAll(run));
 }
 
 /** Party HP share below which each bot rests at a Campfire instead of studying. */
@@ -420,6 +470,10 @@ export function playRun(
       run = run.scene!.result
         ? continueEvent(run)
         : chooseEventOption(run, eventChoice(run, bot));
+      continue;
+    }
+    if (run.status === "vendor") {
+      run = shop(run, bot);
       continue;
     }
     if (run.status === "campfire") {

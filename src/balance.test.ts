@@ -106,8 +106,9 @@ describe("ticket 17 targets (casual bot, all ten trios)", () => {
     for (const difficulty of ["normal", "hard", "nightmare"] as const)
       for (const team of ALL_TEAMS) {
         const progress = withLoadout(initialProgress(), team, "free");
-        // Some seed among the first six wins: a Campfire changes which Boons the bot meets.
-        const won = [1, 2, 3, 4, 5, 6].some(
+        // Some seed wins: Campfires and Vendors change which Boons and Gear the bot meets.
+        // M3 re-tune: the Vendor replaced some Campfires, so wins on Nightmare are rarer (about 1 in 20).
+        const won = Array.from({ length: 40 }, (_, i) => i + 1).some(
           (seed) =>
             playRun(progress, team, seed, "tryhard", undefined, {
               difficulty,

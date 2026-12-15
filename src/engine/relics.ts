@@ -146,17 +146,16 @@ export function rollOffer(run: Run): string[] {
     const j = Math.floor(relicRandom(run) * (i + 1));
     [order[i], order[j]] = [order[j]!, order[i]!];
   }
-  return order
-    .filter((name) => {
-      const r = RELICS[name]!;
-      return (
-        !run.relics.includes(name) &&
-        (!r.companion || run.party.some((u) => u.id === r.companion)) &&
-        (!r.skills ||
-          run.party.some((u) =>
-            u.abilities.some((a) => r.skills!.includes(a.id)),
-          ))
-      );
-    })
-    .slice(0, 3);
+  return order.filter((name) => relicFits(run, name)).slice(0, 3);
+}
+
+/** A Relic the Run does not hold and the party can use. */
+export function relicFits(run: Run, name: string): boolean {
+  const r = RELICS[name]!;
+  return (
+    !run.relics.includes(name) &&
+    (!r.companion || run.party.some((u) => u.id === r.companion)) &&
+    (!r.skills ||
+      run.party.some((u) => u.abilities.some((a) => r.skills!.includes(a.id))))
+  );
 }

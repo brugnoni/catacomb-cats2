@@ -8,14 +8,20 @@ import {
   initialProgress,
   nextRoom as nextRoomRaw,
   rest,
+  leaveVendor,
   pickBoon,
   pickRelic,
   type Run,
 } from "./game";
 import { nodeChoice, playRun } from "./sim";
 
-/** Rests at a Campfire so the tests that follow fights see the Room's combat. */
-const camp = (run: Run): Run => (run.status === "campfire" ? rest(run) : run);
+/** Rests at a Campfire and leaves a Vendor so the tests that follow fights see the Room's combat. */
+const camp = (run: Run): Run =>
+  run.status === "campfire"
+    ? rest(run)
+    : run.status === "vendor"
+      ? leaveVendor(run)
+      : run;
 const chooseNode = (run: Run, index: number) => camp(chooseNodeRaw(run, index));
 const nextRoom = (run: Run) => camp(nextRoomRaw(run));
 
@@ -118,7 +124,7 @@ describe("choosing a node", () => {
     run = clear(chooseNode(run, stop(run)));
     expect(run.route).toEqual([
       "elite",
-      expect.stringMatching(/^(treasure|campfire)$/),
+      expect.stringMatching(/^(treasure|campfire|vendor)$/),
     ]);
   });
   it("never re-rolls: the same loot seed gives the same map after a new Run", () => {

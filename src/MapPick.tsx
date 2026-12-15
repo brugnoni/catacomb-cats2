@@ -3,7 +3,13 @@ import { GearPanel } from "./GearPanel";
 import { useT } from "./i18n";
 import { roomEnemies, routeKind, type MapNode, type Run } from "./game";
 
-const ICONS = { elite: "☠", treasure: "◆", campfire: "♨", event: "✦" } as const;
+const ICONS = {
+  elite: "☠",
+  treasure: "◆",
+  campfire: "♨",
+  event: "✦",
+  vendor: "⚖",
+} as const;
 const kindName = (node: MapNode) =>
   node.kind === "elite"
     ? "Elite"
@@ -11,7 +17,9 @@ const kindName = (node: MapNode) =>
       ? "Campfire"
       : node.stop === "event"
         ? "Event"
-        : "Treasure";
+        : node.stop === "vendor"
+          ? "Vendor"
+          : "Treasure";
 
 /** The Run map: every step from the start, with the current one open for a choice. */
 export function MapPick({
@@ -45,17 +53,22 @@ export function MapPick({
             "A strange scene first: an Event with a choice to make, then a normal fight: {names}.",
             { names: team(false) },
           )
-        : node.stop === "campfire"
+        : node.stop === "vendor"
           ? t(
-              "A campfire first: Rest to heal, or Study for a new Boon, then a normal fight: {names}.",
+              "A Vendor first: spend your gold on Gear, a Relic, a Boon or a heal, then a normal fight: {names}.",
               { names: team(false) },
             )
-          : t(
-              "A treasure first: pick 1 of 3 Relics, then a normal fight: {names}.",
-              {
-                names: team(false),
-              },
-            );
+          : node.stop === "campfire"
+            ? t(
+                "A campfire first: Rest to heal, or Study for a new Boon, then a normal fight: {names}.",
+                { names: team(false) },
+              )
+            : t(
+                "A treasure first: pick 1 of 3 Relics, then a normal fight: {names}.",
+                {
+                  names: team(false),
+                },
+              );
   return (
     <section className="relic-pick run-map" aria-labelledby="map-heading">
       <h2 id="map-heading" tabIndex={-1} ref={focusOnShow}>

@@ -412,19 +412,19 @@ export function rollBoons(run: Run): string[] {
     const j = Math.floor(boonRandom(run) * (i + 1));
     [order[i], order[j]] = [order[j]!, order[i]!];
   }
-  return order
-    .filter((name) => {
-      const boon = BOONS[name]!;
-      return (
-        !run.boons.includes(name) &&
-        run.party.some(
-          (u) =>
-            u.id === boon.companion &&
-            u.abilities.some((a) => a.id === boon.skill),
-        )
-      );
-    })
-    .slice(0, 3);
+  return order.filter((name) => boonFits(run, name)).slice(0, 3);
+}
+
+/** A Boon the Run does not hold, for a skill a Companion has equipped. */
+export function boonFits(run: Run, name: string): boolean {
+  const boon = BOONS[name]!;
+  return (
+    !run.boons.includes(name) &&
+    run.party.some(
+      (u) =>
+        u.id === boon.companion && u.abilities.some((a) => a.id === boon.skill),
+    )
+  );
 }
 
 /** Applies a picked Boon to its Companion's skill in the Run. */

@@ -96,7 +96,7 @@ The permanent currency, earned every Run (more the deeper the party gets, some e
 _Avoid_: Coins, gems
 
 **Vendor**:
-A map stop that sells random stock for gold: Gear, Boons, Relics and services.
+A map stop that sells seeded stock for gold: Gear, a Relic, a Boon and a heal service, with one rising-price reroll per visit and no selling.
 _Avoid_: Shop, merchant
 
 **Campfire**:
