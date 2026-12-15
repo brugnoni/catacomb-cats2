@@ -357,3 +357,76 @@ hr {
   display: block;
   opacity: 0.8;
 }
+
+/* Camp decorations: pure CSS shapes, one slot each, over the Burrow scene. */
+.camp-decor {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+}
+.decor {
+  position: absolute;
+  display: block;
+}
+.decor-cushion {
+  left: 6%;
+  bottom: 6%;
+  width: 70px;
+  height: 26px;
+  background: #b3475a;
+  border: 3px solid #4a1d28;
+  border-radius: 14px 14px 6px 6px;
+}
+.decor-rug {
+  left: 30%;
+  bottom: 2%;
+  width: 40%;
+  height: 16px;
+  background: repeating-linear-gradient(
+    90deg,
+    #7a3b3b 0 18px,
+    #d9b45a 18px 26px
+  );
+  border: 3px solid #3b1c1c;
+}
+.decor-plant {
+  right: 6%;
+  bottom: 8%;
+  width: 34px;
+  height: 52px;
+  background:
+    radial-gradient(circle at 50% 30%, #4f9a55 0 16px, transparent 17px),
+    linear-gradient(#8a5a3a, #8a5a3a) bottom / 26px 20px no-repeat;
+}
+.decor-lanterns {
+  left: 0;
+  right: 0;
+  top: 8%;
+  height: 18px;
+  background: radial-gradient(
+      circle at 12px 12px,
+      #ffd36a 0 6px,
+      transparent 7px
+    )
+    0 0 / 60px 18px repeat-x;
+  border-top: 2px solid #2b2218;
+}
+.decor-banner {
+  left: 10%;
+  top: 14%;
+  width: 90px;
+  height: 36px;
+  background: #3f7fa8;
+  border: 3px solid #17324a;
+  clip-path: polygon(0 0, 100% 0, 88% 50%, 100% 100%, 0 100%);
+}
+.decor-window {
+  right: 12%;
+  top: 12%;
+  width: 54px;
+  height: 64px;
+  background: linear-gradient(#27406b, #5c7fb0);
+  border: 4px solid #4a3a2a;
+  box-shadow: inset 0 0 0 2px #1a2433;
+}

@@ -96,6 +96,11 @@ export function Lobby({
                 )}
           </span>
         </div>
+        <div className="camp-decor" aria-hidden="true">
+          {progress.decorationsOn.map((id) => (
+            <span key={id} className={`decor decor-${id}`} />
+          ))}
+        </div>
         <div className="lamp-hotspot" aria-hidden="true" onClick={clickLamp} />
         <div className="scene-coordinate" aria-hidden="true">
           {t("SAFE HAVEN · NO ENEMIES DETECTED")}

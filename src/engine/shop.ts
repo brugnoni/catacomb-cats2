@@ -1,5 +1,5 @@
 import { type Progress } from "./model";
-import { GEAR, GEAR_UNLOCK_PRICE } from "./data";
+import { GEAR, GEAR_UNLOCK_PRICE, SKINS } from "./data";
 import { RELICS } from "./relics";
 import { buySkill } from "./skills";
 
@@ -7,13 +7,44 @@ import { buySkill } from "./skills";
 export const RELIC_UNLOCK_PRICE = 100;
 /** Camp services: permanent unlocks with their Fishbones price. */
 export const SERVICE_PRICE = { fortune: 150, satchel: 200 } as const;
+/** Fishbones price of one Skin. */
+export const SKIN_PRICE = 80;
+/** Camp decorations, one slot each, with their Fishbones price. Drawn in CSS, purely visual. */
+export const DECORATION_PRICE = {
+  cushion: 100,
+  lanterns: 120,
+  banner: 120,
+  plant: 100,
+  rug: 130,
+  window: 150,
+} as const;
+export type Decoration = keyof typeof DECORATION_PRICE;
 export type Service = keyof typeof SERVICE_PRICE;
 
 export type Purchase =
   | { kind: "skill"; id: string }
   | { kind: "gear"; id: string }
   | { kind: "relic"; id: string }
-  | { kind: "service"; id: Service };
+  | { kind: "service"; id: Service }
+  | { kind: "skin"; id: string }
+  | { kind: "decoration"; id: Decoration };
+
+/** The id of a Skin in `Progress.unlockedSkins`. */
+export const skinKey = (catId: string, skin: number): string =>
+  `${catId}:${skin}`;
+
+/** Whether the Skin can be worn: the original always, the others once bought. */
+export const skinOwned = (
+  progress: Progress,
+  catId: string,
+  skin: number,
+): boolean =>
+  skin === 0 || progress.unlockedSkins.includes(skinKey(catId, skin));
+
+const validSkin = (id: string): boolean => {
+  const [cat, n, ...rest] = id.split(":");
+  return rest.length === 0 && !!cat && cat in SKINS && (n === "1" || n === "2");
+};
 
 /** Common Gear the save owns: the starter set and what it unlocked. */
 export const ownedCommonGear = (progress: Progress): string[] =>
@@ -47,6 +78,14 @@ export function priceOf(
     return RELICS[id]?.locked && !progress.unlockedRelics.includes(id)
       ? RELIC_UNLOCK_PRICE
       : undefined;
+  if (kind === "skin")
+    return validSkin(id) && !progress.unlockedSkins.includes(id)
+      ? SKIN_PRICE
+      : undefined;
+  if (kind === "decoration")
+    return id in DECORATION_PRICE && !progress.decorations.includes(id)
+      ? DECORATION_PRICE[id]
+      : undefined;
   if (kind === "service")
     return id in SERVICE_PRICE && !progress.services.includes(id)
       ? SERVICE_PRICE[id]
@@ -70,6 +109,17 @@ export function spendFishbones(
       ...paid,
       unlockedRelics: [...progress.unlockedRelics, purchase.id],
     };
+  if (purchase.kind === "skin")
+    return {
+      ...paid,
+      unlockedSkins: [...progress.unlockedSkins, purchase.id],
+    };
+  if (purchase.kind === "decoration")
+    return {
+      ...paid,
+      decorations: [...progress.decorations, purchase.id],
+      decorationsOn: [...progress.decorationsOn, purchase.id],
+    };
   return { ...paid, services: [...progress.services, purchase.id] };
 }
 
@@ -78,4 +128,15 @@ export function setSatchelGear(progress: Progress, id: string): Progress {
   if (!ownedCommonGear(progress).includes(id) || progress.satchelGear === id)
     return progress;
   return { ...progress, satchelGear: id };
+}
+
+/** Shows or hides a bought decoration; one that is not owned changes nothing. */
+export function toggleDecoration(progress: Progress, id: string): Progress {
+  if (!progress.decorations.includes(id)) return progress;
+  return {
+    ...progress,
+    decorationsOn: progress.decorationsOn.includes(id)
+      ? progress.decorationsOn.filter((d) => d !== id)
+      : [...progress.decorationsOn, id],
+  };
 }
