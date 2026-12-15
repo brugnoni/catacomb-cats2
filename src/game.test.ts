@@ -233,7 +233,7 @@ describe("the camp sells no stats", () => {
       "unlockedDifficulty",
       "version",
     ]);
-    expect(initialProgress().version).toBe(2);
+    expect(initialProgress().version).toBe(3);
   });
   it("does not carry over a save from the previous version", () => {
     const old = {

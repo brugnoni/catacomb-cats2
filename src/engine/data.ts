@@ -393,7 +393,7 @@ export const SKINS: Record<string, [string, string]> = {
 
 export function initialProgress(): Progress {
   return {
-    version: 2,
+    version: 3,
     gold: 30,
     equipment: {},
     inventory: [],
