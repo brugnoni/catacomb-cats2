@@ -25,6 +25,12 @@ export const DIFFICULTY_FISHBONES: Record<Difficulty, number> = {
   hard: 1.25,
   nightmare: 1.5,
 };
+/** Multiplies the Run gold of a Room and an Elite (never Event gold); fractions round down. */
+export const DIFFICULTY_GOLD: Record<Difficulty, number> = {
+  normal: 1,
+  hard: 1.25,
+  nightmare: 1.5,
+};
 /** Miso's Shield bash: the shield he gains after the blow, and how long it lasts. */
 export const BASH_SHIELD = 4;
 /** Mei's Thorn bloom: HP given to the most wounded ally after the blow. */

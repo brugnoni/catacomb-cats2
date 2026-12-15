@@ -103,6 +103,7 @@ export function createRun(
     status: "combat",
     log: ["The descent begins."],
     fishbones: 0,
+    gold: 0,
     keptFishbones: 0,
     gear: [...new Set(options.gear ?? [])].filter((id) => id in GEAR),
     worn: {},

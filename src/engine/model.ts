@@ -228,6 +228,8 @@ export interface Run {
   fishbones: number;
   /** The part of `fishbones` kept on defeat: Elites won and Event gifts. */
   keptFishbones: number;
+  /** Gold the Run carries, spent at Vendors. It is never paid into the save and ends with the Run. */
+  gold: number;
   /** The Run bag: every Gear found in this Run, worn or not. It never outlives the Run. */
   gear: string[];
   /** Gear worn per Companion id, one entry per slot ("" when empty). */

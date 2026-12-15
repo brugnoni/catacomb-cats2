@@ -272,6 +272,7 @@ export const GAME: Record<string, string> = {
   "The descent begins.": "El descenso comienza.",
   "Room rewards: +{1} Fishbones. Spoils are banked when the boss is defeated.":
     "Recompensas de sala: +{1} raspas. El botín se guarda al derrotar al jefe.",
+  "Room gold: +{1}.": "Oro de sala: +{1}.",
   "You take the normal path.": "Tomas el camino normal.",
   "You take the dangerous path.": "Tomas el camino peligroso.",
   "You take the Elite node.": "Tomas el nodo Élite.",
