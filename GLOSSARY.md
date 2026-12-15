@@ -9,12 +9,12 @@ A playable cat of the camp; three of them make the party of a Run. The five are 
 _Avoid_: Cat (in visible text), hero, character
 
 **Trinket**:
-_Being replaced by Gear (milestone M3)._ A single piece of permanent gear a Companion can wear, dropped at random by the Rooms of an Expedition; it changes one rule for its wearer, each Companion wears one, and each one can be worn by only one Companion at a time. You never own the same Trinket twice.
+_Replaced by Gear (milestone M3); kept only for history._ The four Trinkets keep their ids and are now Common Gear.
 _Avoid_: Item, equipment
 
-**Bag**:
-The grid in the camp, under the Companions, that shows every Trinket (the ones not found yet appear hidden) and where a Trinket is picked to equip it.
-_Avoid_: Inventory screen, backpack
+**Run bag**:
+Where the Gear found in a Run waits until it is worn, on the map screen between fights. It is shared by the whole party and disappears when the Run ends.
+_Avoid_: Bag (the old camp grid of Trinkets), inventory, backpack
 
 **Relic**:
 A temporary bonus the player picks, one out of three on offer, at the start of a Run, after an Elite (following its Boon) and at a Treasure stop (at Vendors from milestone M3). It lasts only for that Run, and some Relics trade a drawback for their bonus.
@@ -88,7 +88,7 @@ An upgrade to a skill an equipped Companion carries, in Common, Rare or Epic rar
 _Avoid_: Perk, buff, Relic
 
 **Gear**:
-Loot a Companion wears in one of its two slots, in Common, Rare or Mythic rarity, found in fights, Treasure and Vendors; it lasts only for the Run. It replaces the Trinket.
+Loot a Companion wears in one of its two slots, in Common, Rare or Mythic rarity, found in fights, Treasure and Vendors; it lasts only for the Run and sits in the Run bag until worn. It replaces the Trinket.
 _Avoid_: Trinket, item, equipment
 
 **Fishbones**:

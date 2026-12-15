@@ -72,10 +72,10 @@ export interface Cat {
 }
 
 export interface Progress {
-  version: 3;
+  version: 4;
   gold: number;
-  equipment: Record<string, string>;
-  inventory: string[];
+  /** Gear added to the loot pool beyond the starter set. */
+  unlockedGear: string[];
   claimedRuns: string[];
   /** Victories per Expedition id; unlocks read this. */
   expeditionWins: Record<string, number>;
@@ -122,7 +122,7 @@ export interface Unit {
   bonusEnergy: number;
   color: string;
   cooldowns: Record<string, number>;
-  /** From the Trinket worn; 0 without one (see TrinketBonus). */
+  /** From the Gear worn; 0 without any (see GearBonus). */
   lowHpAttack: number;
   thorns: number;
   roomHeal: number;
@@ -225,13 +225,15 @@ export interface Run {
   relicRng: number;
   log: string[];
   gold: number;
-  /** Trinkets found in this Run, banked with the loot. */
-  items: string[];
-  /** What the last cleared room dropped: a Trinket name, or gold. */
-  drop?: string | number;
-  /** Trinkets owned when the Run started, which never drop again. */
-  owned: string[];
-  /** Separate generator for Trinket drops. */
+  /** The Run bag: every Gear found in this Run, worn or not. It never outlives the Run. */
+  gear: string[];
+  /** Gear worn per Companion id, one entry per slot ("" when empty). */
+  worn: Record<string, string[]>;
+  /** What the last cleared room dropped, a Gear name, if anything. */
+  drop?: string;
+  /** Gear that may drop in this Run: the starter set and what the save unlocked. */
+  gearPool: string[];
+  /** Separate generator for Gear drops. */
   dropRng: number;
   /** Boons held in this Run, and the ones on offer after a won fight. */
   boons: string[];
@@ -260,6 +262,8 @@ export interface RunOptions {
   relics?: boolean;
   /** Offers 1 of 3 Boons after each won fight that is not the boss; off by default. */
   boons?: boolean;
+  /** Gear already in the Run bag (browser tests); unknown ids are ignored. */
+  gear?: string[];
   /** Gives the Run a Run map (a node choice before Room 1 and Room 2); off by default. */
   map?: boolean;
   /** Seeds the Run map, Relic offers and drops apart from the combat seed. */

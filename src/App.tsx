@@ -20,6 +20,7 @@ import {
   loadProgress,
   recordRun,
   runCrit,
+  runGear,
   runMap,
   runBoons,
   runRelics,
@@ -49,6 +50,8 @@ import {
   chooseEventOption,
   continueEvent,
   claimRewards,
+  equipGear,
+  unequipGear,
   holdLootSeed,
   releaseLootSeed,
   DIFFICULTIES,
@@ -253,6 +256,7 @@ function Game({ onLanguage }: { onLanguage: (lang: Lang) => void }) {
                   relics: runRelics(),
                   boons: runBoons(),
                   map: runMap(),
+                  gear: runGear(),
                   expedition,
                   difficulty: level,
                   lootSeed: held.lootSeeds![expedition],
@@ -265,6 +269,10 @@ function Game({ onLanguage }: { onLanguage: (lang: Lang) => void }) {
           <MapPick
             run={run}
             onPick={(index) => updateRun(chooseNode(run, index))}
+            onEquip={(cat, gear, slot) =>
+              updateRun(equipGear(run, cat, gear, slot))
+            }
+            onUnequip={(cat, slot) => updateRun(unequipGear(run, cat, slot))}
             onLeave={leave}
           />
         )}

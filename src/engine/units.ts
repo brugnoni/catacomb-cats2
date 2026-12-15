@@ -1,7 +1,7 @@
 import { GUARD_TURNS, type Difficulty } from "../progression";
 import { EXPEDITIONS, expeditionById, type EnemySpec } from "../expeditions";
 import { type Progress, type Unit } from "./model";
-import { CATS, ENEMY_TRAITS, ITEM_BONUS } from "./data";
+import { CATS, ENEMY_TRAITS, GEAR, type GearBonus } from "./data";
 import { equippedSkills } from "./skills";
 
 export function statusFields() {
@@ -27,53 +27,69 @@ export function statusFields() {
   };
 }
 
-export function buildCat(progress: Progress, id: string): Unit {
+/** The sum of what the given Gear adds. */
+export function gearBonus(worn: readonly string[]): Required<GearBonus> {
+  const total: Required<GearBonus> = {
+    lowHpAttack: 0,
+    thorns: 0,
+    roomHeal: 0,
+    guardTurns: 0,
+  };
+  for (const id of worn)
+    for (const [key, n] of Object.entries(GEAR[id]?.bonus ?? {}))
+      total[key as keyof GearBonus] += n;
+  return total;
+}
+
+/** Sets the fields Gear changes on a cat, from the Gear it wears. */
+export function applyGear(unit: Unit, worn: readonly string[]) {
+  const gear = gearBonus(worn);
+  unit.lowHpAttack = gear.lowHpAttack;
+  unit.thorns = gear.thorns;
+  unit.roomHeal = gear.roomHeal;
+  const base = CATS.find((c) => c.id === unit.id)!.abilities;
+  unit.abilities = unit.abilities.map((a) => {
+    if (a.effect !== "guard" && a.effect !== "taunt") return a;
+    const rest = { ...a };
+    delete rest.duration;
+    const plain = base.find((b) => b.id === a.id)?.duration;
+    const turns = gear.guardTurns ? GUARD_TURNS + gear.guardTurns : plain;
+    return turns === undefined ? rest : { ...rest, duration: turns };
+  });
+}
+
+/** A cat as the Run starts it; `worn` is Gear it already wears. */
+export function buildCat(
+  progress: Progress,
+  id: string,
+  worn: readonly string[] = [],
+): Unit {
   const c = CATS.find((c) => c.id === id);
   if (!c) throw new Error("Unknown companion.");
-  const gear = ITEM_BONUS[progress.equipment[id] ?? ""];
   const equipped = equippedSkills(progress, c);
   // Only the basic attack and the equipped skills go underground.
   const carried = c.abilities.filter(
     (a, i) => i === 0 || equipped.includes(a.id),
   );
-  const abilities = carried.map((a) => {
-    const shields = a.effect === "guard" || a.effect === "taunt";
-    return {
-      ...a,
-      ...(shields && gear?.guardTurns
-        ? { duration: GUARD_TURNS + gear.guardTurns }
-        : {}),
-    };
-  });
-  return {
+  const unit: Unit = {
     id,
     name: c.name,
     hp: c.hp,
     maxHp: c.hp,
     initiative: c.initiative,
-    abilities,
+    abilities: carried.map((a) => ({ ...a })),
     ...statusFields(),
-    lowHpAttack: gear?.lowHpAttack ?? 0,
-    thorns: gear?.thorns ?? 0,
-    roomHeal: gear?.roomHeal ?? 0,
     color: c.color,
   };
+  applyGear(unit, worn);
+  return unit;
 }
 
-/** True when wearing the Trinket would leave this cat exactly as it is. */
-export function trinketIdle(
-  progress: Progress,
-  id: string,
-  item: string,
-): boolean {
-  const built = (worn: string) =>
-    JSON.stringify(
-      buildCat(
-        { ...progress, equipment: { ...progress.equipment, [id]: worn } },
-        id,
-      ),
-    );
-  return item !== "" && built(item) === built("");
+/** True when wearing the Gear would leave this cat exactly as it is. */
+export function gearIdle(progress: Progress, id: string, item: string) {
+  const built = (worn: string[]) =>
+    JSON.stringify(buildCat(progress, id, worn));
+  return item !== "" && built([item]) === built([]);
 }
 
 export function enemy(

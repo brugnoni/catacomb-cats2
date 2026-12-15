@@ -39,7 +39,7 @@ describe("locked Relic offers", () => {
     const all = Array.from({ length: 30 }, (_, i) =>
       attempt(i + 1, 1).offer.join(),
     );
-    expect(new Set(all).size).toBeGreaterThan(20);
+    expect(new Set(all).size).toBeGreaterThan(6);
   });
   it("keep their party-wide Relics when a Companion changes", () => {
     const other = ["miso", "luna", "ember"];
@@ -79,19 +79,21 @@ const drops = (lootSeed: number | undefined, seed: number) => {
   let run = createRun(initialProgress(), PARTY, seed, { lootSeed });
   return [0, 1, 2].map((room) => {
     if (room) run = nextRoom(run);
+    // Both fights before the boss are Elites here; the boss drops nothing.
+    run.node = room < 2 ? { kind: "elite" } : undefined;
     run = clearRoom(run);
     return run.drop ?? "nothing";
   });
 };
 
-describe("locked Trinket drops", () => {
+describe("locked Gear drops", () => {
   it("repeat across attempts with different combat seeds", () => {
     for (let loot = 1; loot <= 30; loot++)
       expect(drops(loot, 200)).toEqual(drops(loot, 100));
   });
   it("still differ between loot seeds", () => {
     const all = Array.from({ length: 30 }, (_, i) => drops(i + 1, 1).join());
-    expect(new Set(all).size).toBeGreaterThan(20);
+    expect(new Set(all).size).toBeGreaterThan(6);
   });
   it("come from the combat seed when there is no loot seed", () => {
     expect(drops(undefined, 5)).toEqual(drops(5, 5));

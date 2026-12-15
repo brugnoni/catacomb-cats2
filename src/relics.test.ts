@@ -1,19 +1,18 @@
 import { describe, expect, it } from "vitest";
 import {
-  ITEMS,
   RELICS,
   abilityCost,
   act,
   createRun,
   damagePreview,
   endTurn,
-  equip,
   initialProgress,
   nextRoom,
   pickRelic,
   type Run,
   currentUnit,
 } from "./game";
+import { wearing } from "./gearTestHelpers";
 
 const PARTY = ["miso", "luna", "pip"];
 const MEI = ["miso", "luna", "clover"];
@@ -24,13 +23,12 @@ const start = (party = PARTY, seed = 1) =>
 const holding = (name: string, party = PARTY) =>
   pickRelic({ ...start(party), offer: [name] }, name);
 const base = (party = PARTY) => createRun(initialProgress(), party);
-/** The party with one cat wearing one Trinket, holding the given Relics. */
+/** The party with one cat wearing one Gear, holding the given Relics. */
 const geared = (id: string, item: string, relics: string[], party = PARTY) => {
-  const owned = { ...initialProgress(), inventory: [...ITEMS] };
-  let run = createRun(equip(owned, id, item), party, 1, { relics: true });
+  let run = createRun(initialProgress(), party, 1, { relics: true });
   for (const name of relics)
     run = pickRelic({ ...run, status: "relic", offer: [name] }, name);
-  return run;
+  return wearing(run, id, item);
 };
 const cat = (run: Run, id: string) => run.party.find((u) => u.id === id)!;
 const skill = (run: Run, id: string, ability: string) =>

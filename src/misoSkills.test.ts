@@ -1,28 +1,27 @@
 import { describe, expect, it } from "vitest";
 import {
-  ITEMS,
   act,
   buySkill,
   createRun,
   currentUnit,
   endTurn,
-  equip,
   initialProgress,
   pickRelic,
   type Run,
 } from "./game";
+import { wearing } from "./gearTestHelpers";
 
 /** Miso carrying Shield wall and Counter stance, holding the given Relics. */
 const wallRun = (relics: string[] = [], item = "") => {
-  let p = { ...initialProgress(), gold: 500, inventory: [...ITEMS] };
+  let p = { ...initialProgress(), gold: 500 };
   p = buySkill(buySkill(p, "wall"), "counter");
   p = { ...p, skills: { miso: ["wall", "counter"] } };
-  if (item) p = equip(p, "miso", item);
   let run = createRun(p, ["miso", "luna", "pip"], 1, {
     relics: relics.length > 0,
   });
   for (const name of relics)
     run = pickRelic({ ...run, status: "relic", offer: [name] }, name);
+  run = wearing(run, "miso", item);
   run.order = ["miso", "luna", "pip", ...run.enemies.map((e) => e.id)];
   run.turn = 0;
   currentUnit(run)!.energy = 6;

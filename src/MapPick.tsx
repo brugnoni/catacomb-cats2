@@ -1,4 +1,5 @@
 import { focusOnShow } from "./BattleParts";
+import { GearPanel } from "./GearPanel";
 import { useT } from "./i18n";
 import { roomEnemies, routeKind, type MapNode, type Run } from "./game";
 
@@ -16,10 +17,14 @@ const kindName = (node: MapNode) =>
 export function MapPick({
   run,
   onPick,
+  onEquip,
+  onUnequip,
   onLeave,
 }: {
   run: Run;
   onPick: (index: number) => void;
+  onEquip: (catId: string, gearId: string, slot: number) => void;
+  onUnequip: (catId: string, slot: number) => void;
   onLeave: () => void;
 }) {
   const { t } = useT();
@@ -112,6 +117,7 @@ export function MapPick({
           </div>
         </li>
       </ol>
+      <GearPanel run={run} onEquip={onEquip} onUnequip={onUnequip} />
       <button className="quiet" onClick={onLeave}>
         {t("Retreat to lobby")}
       </button>

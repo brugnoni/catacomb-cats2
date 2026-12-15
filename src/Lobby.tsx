@@ -1,5 +1,4 @@
 import { useRef } from "react";
-import { Bag } from "./Bag";
 import { CatCard } from "./CatCard";
 import { SaveFile } from "./SaveFile";
 import { SkillPool } from "./SkillPool";
@@ -130,7 +129,6 @@ export function Lobby({
             onStore={onStore}
             onNotice={onNotice}
           />
-          <Bag progress={progress} onStore={onStore} />
         </section>
         <aside className="camp-upgrades">
           <span className="eyebrow">{t("At the hearth")}</span>

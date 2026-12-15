@@ -121,11 +121,6 @@ async function pickTarget(page: Page, id: string) {
   await page.locator(`[data-unit="${id}"] .unit-target`).click();
 }
 
-async function giveToMiso(page: Page, trinket: string) {
-  await page.getByRole("button", { name: new RegExp(`^${trinket}`) }).click();
-  await page.getByRole("button", { name: "Give to Miso" }).click();
-}
-
 async function enterDungeon(page: Page) {
   await page.getByRole("button", { name: "Enter the dungeon" }).click();
   await expect(page.locator(".command-deck")).toBeVisible();
@@ -253,7 +248,6 @@ test("defeat resets the expedition while preserving the camp", async ({
 }) => {
   await seedSave(page);
   await page.goto("/");
-  await giveToMiso(page, "Snack bag");
   await enterDungeon(page);
   const end = page.getByTestId("end-turn");
   const lost = page.getByRole("heading", {
@@ -276,10 +270,9 @@ test("defeat resets the expedition while preserving the camp", async ({
   await page
     .getByRole("button", { name: "Return to lobby", exact: true })
     .click();
-  const worn = page.locator('[data-worn="miso"]');
-  await expect(worn).toContainText("Snack bag");
+  await expect(page.getByRole("heading", { name: "The Burrow" })).toBeVisible();
   await page.reload();
-  await expect(worn).toContainText("Snack bag");
+  await expect(page.getByRole("heading", { name: "The Burrow" })).toBeVisible();
   await enterDungeon(page);
   await expect(
     page.getByRole("heading", { name: "Whispering entrance" }),
@@ -330,11 +323,9 @@ test("reloading abandons the active dungeon and keeps only lobby progress", asyn
 }) => {
   await seedSave(page);
   await page.goto("/");
-  await giveToMiso(page, "Snack bag");
   await enterDungeon(page);
   await page.reload();
   await expect(page.getByRole("heading", { name: "The Burrow" })).toBeVisible();
-  await expect(page.locator('[data-worn="miso"]')).toContainText("Snack bag");
 });
 
 test("malformed saved data recovers to a playable lobby", async ({ page }) => {
@@ -346,26 +337,6 @@ test("malformed saved data recovers to a playable lobby", async ({ page }) => {
   await expect(page.getByRole("heading", { name: "The Burrow" })).toBeVisible();
   await expect(page.locator(".currency")).toContainText("30 gold");
   await enterDungeon(page);
-});
-
-test("equipping and unequipping the same cat persists an empty slot", async ({
-  page,
-}) => {
-  await seedSave(page);
-  await page.goto("/");
-  const worn = page.locator('[data-worn="miso"]');
-  await giveToMiso(page, "Snack bag");
-  await expect(worn).toContainText("Snack bag");
-  await page.getByRole("button", { name: /^Snack bag/ }).press("Enter");
-  await page.getByRole("button", { name: "Take off" }).press("Enter");
-  await expect(worn).toContainText("Nothing equipped");
-  await page.reload();
-  await expect(worn).toContainText("Nothing equipped");
-  await expect(
-    page.getByRole("button", { name: "Undiscovered Trinket" }),
-  ).toHaveCount(3);
-  await giveToMiso(page, "Snack bag");
-  await expect(worn).toContainText("Snack bag");
 });
 
 test("1 energy skills stop after three uses, which end the turn, and the next actor starts full", async ({
@@ -1028,7 +999,7 @@ test("lobby cat cards line up row by row", async ({ page }) => {
   const rows = await page
     .locator(".cat-card")
     .evaluateAll((cards) =>
-      [".party-toggle", ".trinket-worn"].map((selector) =>
+      [".party-toggle", "label.equipment-label"].map((selector) =>
         cards.map((card) =>
           Math.round(card.querySelector(selector)!.getBoundingClientRect().top),
         ),
@@ -1819,7 +1790,6 @@ test("every camp card shows all its rows without overlap, in both languages", as
       ".role",
       ".stats",
       ".party-toggle",
-      ".trinket-worn",
       "label.equipment-label",
     ];
     const layout = await cards.evaluateAll((els, selectors) => {
@@ -2026,7 +1996,7 @@ test("retreating or reloading does not re-roll the Relic offer", async ({
   await expect(names).toHaveText(offer);
 });
 
-test("a won run picks a Relic at the start and at each Treasure (never at a Campfire), and banks its Trinkets", async ({
+test("a won run picks a Relic at the start and at each Treasure (never at a Campfire), and frees the loot seed", async ({
   page,
 }) => {
   test.slow();
@@ -2142,27 +2112,9 @@ test("a won run picks a Relic at the start and at each Treasure (never at a Camp
     (key) => JSON.parse(localStorage.getItem(key)!),
     saveKey,
   );
-  // The boss always drops one, and the won Run frees the loot seed.
-  expect(saved.inventory.length).toBeGreaterThan(0);
+  // Gear is never banked, and the won Run frees the loot seed.
+  expect(saved.version).toBe(4);
   expect(saved.lootSeeds).toEqual({});
-  await page.reload();
-  await expect(
-    page.getByRole("button", { name: "Undiscovered Trinket" }),
-  ).toHaveCount(4 - saved.inventory.length);
-});
-
-test("a Trinket given to another Companion leaves the first one", async ({
-  page,
-}) => {
-  await seedSave(page);
-  await page.goto("/");
-  await giveToMiso(page, "Snack bag");
-  await page.getByRole("button", { name: /^Snack bag/ }).click();
-  await page.getByRole("button", { name: "Give to Luna" }).click();
-  await expect(page.locator('[data-worn="luna"]')).toContainText("Snack bag");
-  await expect(page.locator('[data-worn="miso"]')).toContainText(
-    "Nothing equipped",
-  );
 });
 
 test("a won fight offers three Boons, the pick is focused and shows on the skill", async ({
@@ -2255,5 +2207,39 @@ test("an Event shows its story and odds, then the result before the fight", asyn
     page
       .getByTestId("end-turn")
       .or(page.getByRole("heading", { name: /Boon|Relic/ })),
+  ).toBeVisible();
+});
+
+test("Gear in the Run bag is equipped from the map screen and taken off again", async ({
+  page,
+}) => {
+  await seedSave(page);
+  await page.addInitScript(() => {
+    const w = window as unknown as Record<string, unknown>;
+    w.__CATACOMB_GEAR__ = ["Snack bag", "Thorn ring", "Brave bell"];
+    w.__CATACOMB_RELICS__ = false;
+    w.__CATACOMB_MAP__ = true;
+  });
+  await page.goto("/");
+  await page.getByRole("button", { name: "Enter the dungeon" }).click();
+  const panel = page.getByRole("region", { name: /Gear/ });
+  await expect(panel).toBeVisible();
+  // Slots wait for a piece to be picked.
+  await expect(
+    panel.getByRole("button", { name: /^Miso, slot 1/ }),
+  ).toBeDisabled();
+  await panel.getByRole("button", { name: /^Snack bag/ }).click();
+  await panel.getByRole("button", { name: /^Miso, slot 1/ }).press("Enter");
+  await expect(
+    panel.getByRole("button", { name: "Miso, slot 1: Snack bag" }),
+  ).toBeVisible();
+  await expect(panel.getByRole("button", { name: /^Snack bag/ })).toContainText(
+    "Worn by Miso",
+  );
+  await panel
+    .getByRole("button", { name: "Take off Snack bag from Miso" })
+    .press("Enter");
+  await expect(
+    panel.getByRole("button", { name: "Miso, slot 1: empty" }),
   ).toBeVisible();
 });

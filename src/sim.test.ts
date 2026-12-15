@@ -44,9 +44,9 @@ describe("simulator", () => {
     expect(o.rounds.length).toBeGreaterThan(0);
   });
   it("builds a plausible save after some wins", () => {
-    const p = playerAfter(3, ["miso", "luna", "clover"]);
+    const p = playerAfter(3);
     expect(p.expeditionWins).toEqual({ catacombs: 3 });
-    expect(Object.keys(p.equipment)).toHaveLength(3);
+    expect(p.unlockedGear).toEqual([]);
   });
 });
 
@@ -64,7 +64,7 @@ describe.skipIf(!report)("balance report (BALANCE_REPORT=1)", () => {
         const all = [];
         const perTeam: Record<string, number> = {};
         for (const team of ALL_TEAMS) {
-          const progress = playerAfter(wins, team);
+          const progress = playerAfter(wins);
           const results = Array.from({ length: seeds }, (_, i) =>
             playRun(progress, team, i + 1, bot),
           );
@@ -102,7 +102,7 @@ describe.skipIf(!report || !process.env.SIM_CONFIGS)(
         const perTeam: Record<string, number> = {};
         for (const team of ALL_TEAMS) {
           const progress = withLoadout(
-            playerAfter(0, team),
+            playerAfter(0),
             team,
             loadout as Loadout,
           );

@@ -288,9 +288,9 @@ export const GAME: Record<string, string> = {
     "{1} se levanta con el 50% de PV ({2}/{3}).",
   "{1} rests and recovers {2} HP ({3}/{4}).":
     "{1} descansa y recupera {2} PV ({3}/{4}).",
-  "Trinket found: {1}.": "Amuleto encontrado: {1}.",
-  "No new Trinket to find: +{1} gold.":
-    "No quedan amuletos nuevos: +{1} de oro.",
+  "Gear found: {1}.": "Equipamiento encontrado: {1}.",
+  "{1} wears {2}.": "{1} lleva {2}.",
+  "{1} takes off {2}.": "{1} se quita {2}.",
   "{1} fully recovers after expedition victory ({2}/{3} HP).":
     "{1} se recupera por completo tras la victoria de la expedición ({2}/{3} PV).",
   "{1} resurrects at 25% HP ({2}/{3}); no additional room recovery.":

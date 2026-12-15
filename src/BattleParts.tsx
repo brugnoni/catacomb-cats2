@@ -9,16 +9,12 @@ import { runPayout, type Run } from "./game";
 export const focusOnShow = (element: HTMLElement | null) =>
   element?.focus({ preventScroll: true });
 
-/** The Trinket the room just dropped, if any. */
+/** The Gear the room just dropped, if any. */
 function DropLine({ run }: { run: Run }) {
   const { t } = useT();
   if (run.drop === undefined) return null;
   return (
-    <p className="trinket-drop">
-      {typeof run.drop === "number"
-        ? t("No new Trinket to find: +{1} gold.", { 1: run.drop })
-        : t("Trinket found: {1}.", { 1: t(run.drop) })}
-    </p>
+    <p className="trinket-drop">{t("Gear found: {1}.", { 1: t(run.drop) })}</p>
   );
 }
 
@@ -138,8 +134,8 @@ export function FieldNotes({
         {run.gold} {t("gold")}
         <p>{t("Unbanked expedition loot · secured after boss victory.")}</p>
         <p>
-          {t("Items: {list}", {
-            list: run.items.map((item) => t(item)).join(", ") || t("None yet"),
+          {t("Gear: {list}", {
+            list: run.gear.map((item) => t(item)).join(", ") || t("None yet"),
           })}
         </p>
       </div>

@@ -1,31 +1,23 @@
 import { FIGHT_RAISE, ROOM_HEAL } from "../progression";
 import { expeditionById, roomReward } from "../expeditions";
 import { type Run } from "./model";
-import { ITEMS, TRINKET_DROP_CHANCE, TRINKET_DROP_GOLD } from "./data";
+import { rollGear } from "./gear";
 import { rollBoons } from "./boons";
 import { routeKind } from "./map";
 import { rollOffer } from "./relics";
-import { clearEffects, dropRandom } from "./state";
+import { clearEffects } from "./state";
 import { enterRoom } from "./actions";
 import { roomEnemies } from "./units";
 
-/** The boss always drops a Trinket and other rooms sometimes; gold once all are owned. */
+/** A won Elite always drops one Gear into the Run bag; other rooms drop none. */
 function rollDrop(run: Run, boss: boolean) {
   delete run.drop;
-  if (!boss && dropRandom(run) * 100 >= TRINKET_DROP_CHANCE) return;
-  const pool = ITEMS.filter(
-    (item) => !run.owned.includes(item) && !run.items.includes(item),
-  );
-  if (!pool.length) {
-    run.drop = TRINKET_DROP_GOLD;
-    run.gold += TRINKET_DROP_GOLD;
-    run.log.push(`No new Trinket to find: +${TRINKET_DROP_GOLD} gold.`);
-    return;
-  }
-  const item = pool[Math.floor(dropRandom(run) * pool.length)]!;
+  if (boss || run.node?.kind !== "elite") return;
+  const item = rollGear(run);
+  if (!item) return;
   run.drop = item;
-  run.items.push(item);
-  run.log.push(`Trinket found: ${item}.`);
+  run.gear.push(item);
+  run.log.push(`Gear found: ${item}.`);
 }
 
 /** An Elite also pays a Relic offer once its Boon is settled. */

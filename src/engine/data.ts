@@ -358,8 +358,8 @@ export const CATS: Cat[] = [
 /** Gold to unlock a skill of a pool. */
 export const SKILL_PRICE = 120;
 
-/** What a Trinket adds to the cat wearing it; a missing field adds nothing. */
-export interface TrinketBonus {
+/** What a piece of Gear adds to the cat wearing it; a missing field adds nothing. */
+export interface GearBonus {
   /** Attack while below half HP. */
   lowHpAttack?: number;
   /** Damage returned to an attacker. */
@@ -369,18 +369,41 @@ export interface TrinketBonus {
   /** Extra turns on the shields the wearer casts. */
   guardTurns?: number;
 }
-/** Every Trinket. Saves hold these names, so never rename or remove one. */
-export const ITEM_BONUS: Record<string, TrinketBonus> = {
-  "Thorn ring": { thorns: 1 },
-  "Pocket lantern": { guardTurns: 1 },
-  "Snack bag": { roomHeal: 4 },
-  "Brave bell": { lowHpAttack: 1 },
+
+export type GearRarity = "common" | "rare" | "mythic";
+
+export interface GearDef {
+  rarity: GearRarity;
+  /** Expedition whose loot pool holds it. */
+  expedition: string;
+  /** In the loot pool from the first Run; the rest are unlocked later. */
+  starter: boolean;
+  bonus: GearBonus;
+}
+
+/** Slots each Companion has for Gear. */
+export const GEAR_SLOTS = 2;
+/** Weights of what a won Elite drops; a rarity with no Gear left is skipped. */
+export const ELITE_GEAR_WEIGHTS: Record<GearRarity, number> = {
+  common: 0,
+  rare: 75,
+  mythic: 25,
 };
-export const ITEMS = Object.keys(ITEM_BONUS);
-/** Percent chance that a cleared room before the boss drops a Trinket. */
-export const TRINKET_DROP_CHANCE = 50;
-/** Gold a drop gives once every Trinket is owned. */
-export const TRINKET_DROP_GOLD = 20;
+
+const COMMON = (bonus: GearBonus): GearDef => ({
+  rarity: "common",
+  expedition: "catacombs",
+  starter: true,
+  bonus,
+});
+/** Every Gear. Saves hold these names, so never rename or remove one. The first four were the Trinkets. */
+export const GEAR: Record<string, GearDef> = {
+  "Thorn ring": COMMON({ thorns: 1 }),
+  "Pocket lantern": COMMON({ guardTurns: 1 }),
+  "Snack bag": COMMON({ roomHeal: 4 }),
+  "Brave bell": COMMON({ lowHpAttack: 1 }),
+};
+export const GEAR_IDS = Object.keys(GEAR);
 
 /** Names of the two extra Skins of each Companion; Skin 0 is the original. */
 export const SKINS: Record<string, [string, string]> = {
@@ -393,10 +416,9 @@ export const SKINS: Record<string, [string, string]> = {
 
 export function initialProgress(): Progress {
   return {
-    version: 3,
+    version: 4,
     gold: 30,
-    equipment: {},
-    inventory: [],
+    unlockedGear: [],
     claimedRuns: [],
     expeditionWins: {},
     skins: {},

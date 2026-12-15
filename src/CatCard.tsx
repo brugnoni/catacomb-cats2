@@ -1,15 +1,8 @@
 import { Sprite } from "./Sprite";
 import { useT } from "./i18n";
-import {
-  buildCat,
-  setSkin,
-  SKINS,
-  trinketIdle,
-  type Cat,
-  type Progress,
-} from "./game";
+import { buildCat, setSkin, SKINS, type Cat, type Progress } from "./game";
 
-/** One companion in the camp: party toggle, trinket and Skin. */
+/** One companion in the camp: party toggle and Skin. */
 export function CatCard({
   cat,
   progress,
@@ -25,7 +18,6 @@ export function CatCard({
 }) {
   const { t } = useT();
   const unit = buildCat(progress, cat.id);
-  const worn = progress.equipment[cat.id];
   return (
     <article
       className={`cat-card ${party.includes(cat.id) ? "selected" : "reserve"}`}
@@ -63,22 +55,6 @@ export function CatCard({
               ? t("Remove from party")
               : t("Add to party")}
           </button>
-          <div className="equipment-label trinket-worn" data-worn={cat.id}>
-            <span>{t("TRINKET")}</span>
-            <div className={worn ? "trinket-slot" : "trinket-slot empty"}>
-              {worn ? (
-                <strong>{t(worn)}</strong>
-              ) : (
-                <>
-                  <strong>{t("Nothing equipped")}</strong>
-                  <small>{t("Pick one in the Bag")}</small>
-                </>
-              )}
-              {worn && trinketIdle(progress, cat.id, worn) && (
-                <small>{t("No effect on {name}", { name: cat.name })}</small>
-              )}
-            </div>
-          </div>
           <label className="equipment-label">
             <span>{t("SKIN")}</span>
             <select
