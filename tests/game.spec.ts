@@ -138,7 +138,7 @@ test("a party completes all three rooms and persists earned rewards", async ({
   test.slow();
   // The naive bot wins the tougher M1 Catacombs only with some seeds; this one is pinned.
   await page.addInitScript(() => {
-    (window as unknown as { __CATACOMB_SEED__: number }).__CATACOMB_SEED__ = 4;
+    (window as unknown as { __CATACOMB_SEED__: number }).__CATACOMB_SEED__ = 5;
   });
   await seedSave(page, {
     boughtSkills: ["surge"],

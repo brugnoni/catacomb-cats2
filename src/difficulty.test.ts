@@ -168,11 +168,15 @@ describe("enemies by difficulty", () => {
       "Grave charger",
     ]);
     expect(names(room("hard", 1))).toEqual([
+      "Bone sentry",
       "Bone caller",
-      "Grave charger",
       "Spore imp",
     ]);
-    expect(names(room("hard", 1, true))).toContain("Grave charger");
+    expect(names(room("hard", 1, true))).toEqual([
+      "Bone sentry",
+      "Bone caller",
+      "Bone caller",
+    ]);
     expect(names(room("hard", 2))).toEqual(names(room("normal", 2)));
   });
 
