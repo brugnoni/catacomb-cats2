@@ -1,4 +1,8 @@
-import { DIFFICULTY_FISHBONES, type Difficulty } from "./progression";
+import {
+  DIFFICULTY_FISHBONES,
+  DIFFICULTY_GOLD,
+  type Difficulty,
+} from "./progression";
 
 /** What a stop can be; the Vendor joins later as data. */
 export type StopKind = "treasure" | "campfire" | "event";
@@ -178,6 +182,20 @@ export const roomReward = (
   );
   return { fishbones: Math.floor(base * DIFFICULTY_FISHBONES[difficulty]) };
 };
+/** Run gold a cleared Room pays (0-2); the boss pays none. Lost when the Run ends. */
+export const ROOM_GOLD = [25, 35, 0] as const;
+/** Run gold a won Elite pays on top of its Room. */
+export const ELITE_GOLD = 15;
+/** Run gold for winning a Room: the Room, plus an Elite, times the Difficulty, rounded down. */
+export const roomGold = (
+  room: number,
+  elite: boolean,
+  difficulty: Difficulty = "normal",
+) =>
+  Math.floor(
+    ((ROOM_GOLD[room] ?? 0) + (elite ? ELITE_GOLD : 0)) *
+      DIFFICULTY_GOLD[difficulty],
+  );
 /** Fishbones for clearing all three rooms of an Expedition. */
 export const expeditionReward = (expedition: string) => ({
   fishbones: [0, 1, 2].reduce(

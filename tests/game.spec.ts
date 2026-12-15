@@ -2223,6 +2223,7 @@ test("Gear in the Run bag is equipped from the map screen and taken off again", 
   });
   await page.goto("/");
   await page.getByRole("button", { name: "Enter the dungeon" }).click();
+  await expect(page.getByText("Gold: 0", { exact: true })).toBeVisible();
   const panel = page.getByRole("region", { name: /Gear/ });
   await expect(panel).toBeVisible();
   // Slots wait for a piece to be picked.

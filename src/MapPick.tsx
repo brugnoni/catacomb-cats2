@@ -67,6 +67,7 @@ export function MapPick({
           total: run.map.length + 1,
         })}
       </p>
+      <p className="run-gold">{t("Gold: {gold}", { gold: run.gold })}</p>
       <ol className="map-steps" aria-label={t("Run map")}>
         {run.map.map((step, index) => {
           const taken = run.route[index];

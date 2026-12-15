@@ -8,6 +8,8 @@ export type Outcome =
   | { kind: "boon"; mode: "offer" | "grant" }
   | { kind: "relic" }
   | { kind: "fishbones"; amount: number }
+  /** Run gold; negative takes, never below 0. */
+  | { kind: "gold"; amount: number }
   | { kind: "curse"; curse: string }
   | { kind: "fight"; enemies: readonly EnemySpec[] };
 
@@ -106,7 +108,11 @@ export const EVENTS: Record<string, GameEvent> = {
         label: "Take only the ribbon",
         fixed: [{ kind: "boon", mode: "grant" }],
       },
-      { id: "walk", label: "Pad quietly past", fixed: [] },
+      {
+        id: "walk",
+        label: "Pad quietly past",
+        fixed: [{ kind: "gold", amount: 15 }],
+      },
     ],
   },
   whispers: {
@@ -129,7 +135,10 @@ export const EVENTS: Record<string, GameEvent> = {
         roll: {
           chance: 50,
           win: [{ kind: "boon", mode: "grant" }],
-          lose: [{ kind: "curse", curse: "Restless paws" }],
+          lose: [
+            { kind: "curse", curse: "Restless paws" },
+            { kind: "gold", amount: -20 },
+          ],
         },
       },
       {
@@ -189,7 +198,11 @@ export const EVENTS: Record<string, GameEvent> = {
           lose: [{ kind: "harm", percent: 20 }],
         },
       },
-      { id: "shade", label: "Stay in the shadows", fixed: [] },
+      {
+        id: "shade",
+        label: "Stay in the shadows",
+        fixed: [{ kind: "gold", amount: 20 }],
+      },
     ],
   },
   bellmouse: {
@@ -271,7 +284,10 @@ export const EVENTS: Record<string, GameEvent> = {
         roll: {
           chance: 40,
           win: [{ kind: "relic" }],
-          lose: [{ kind: "curse", curse: "Restless paws" }],
+          lose: [
+            { kind: "curse", curse: "Restless paws" },
+            { kind: "gold", amount: -25 },
+          ],
         },
       },
     ],
@@ -285,6 +301,7 @@ const WORTH: Record<Outcome["kind"], number> = {
   boon: 25,
   relic: 30,
   fishbones: 10,
+  gold: 0,
   curse: -25,
   fight: -15,
 };
@@ -293,7 +310,9 @@ const worth = (o: Outcome) =>
     ? o.percent
     : o.kind === "harm"
       ? -o.percent
-      : WORTH[o.kind];
+      : o.kind === "gold"
+        ? o.amount / 3
+        : WORTH[o.kind];
 const sum = (list: readonly Outcome[]) =>
   list.reduce((total, o) => total + worth(o), 0);
 
@@ -339,6 +358,9 @@ export function applyOutcomes(
       const amount = Math.max(0, Math.floor(o.amount));
       run.fishbones += amount;
       run.keptFishbones += amount;
+      applied.push(o);
+    } else if (o.kind === "gold") {
+      run.gold = Math.max(0, run.gold + Math.trunc(o.amount));
       applied.push(o);
     } else if (o.kind === "curse") {
       run.curses.push(o.curse);

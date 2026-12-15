@@ -1,5 +1,10 @@
 import { FIGHT_RAISE, ROOM_HEAL } from "../progression";
-import { ELITE_FISHBONES, expeditionById, roomReward } from "../expeditions";
+import {
+  ELITE_FISHBONES,
+  expeditionById,
+  roomGold,
+  roomReward,
+} from "../expeditions";
 import { type Run } from "./model";
 import { rollGear } from "./gear";
 import { rollBoons } from "./boons";
@@ -76,7 +81,10 @@ export function settleRoom(run: Run): boolean {
       run.fishbones += ELITE_FISHBONES;
       run.keptFishbones += ELITE_FISHBONES;
     }
+    const gold = roomGold(run.room, run.node?.kind === "elite", run.difficulty);
+    run.gold += gold;
     run.status = boss ? "victory" : "reward";
+    if (gold) run.log.push(`Room gold: +${gold}.`);
     run.log.push(
       `Room rewards: +${reward.fishbones} Fishbones. Spoils are banked when the boss is defeated.`,
     );

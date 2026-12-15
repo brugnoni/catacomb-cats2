@@ -130,10 +130,11 @@ describe("Event outcomes", () => {
     expect(r.scene!.result!.applied).toEqual([]);
     expect(continueEvent(r).status).toBe("combat");
   });
-  it("an empty choice is a valid choice that changes nothing", () => {
+  it("a quiet choice only moves gold and leaves the party alone", () => {
     const run = scene("basket");
     const r = chooseEventOption(run, choice("basket", "walk"));
-    expect(r.scene!.result!.applied).toEqual([]);
+    expect(r.scene!.result!.applied).toEqual([{ kind: "gold", amount: 15 }]);
+    expect(r.gold).toBe(run.gold + 15);
     expect(r.party.map((c) => c.hp)).toEqual(run.party.map((c) => c.hp));
     expect(continueEvent(r).status).toBe("combat");
   });

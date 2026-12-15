@@ -43,6 +43,14 @@ export function BattleResult({
                 fishbones: roomReward(run.room, run.expedition).fishbones,
               })}
             </p>
+            <p>
+              {t(
+                "Run gold: {gold} (spend it at a Vendor; lost when the Run ends).",
+                {
+                  gold: run.gold,
+                },
+              )}
+            </p>
             <DropLine run={run} />
             <p>
               {t(
@@ -100,6 +108,13 @@ export function BattleResult({
                   })}
             </p>
           )}
+          {!practice && run.gold > 0 && (
+            <p>
+              {t("{gold} gold is lost: gold never leaves a Run.", {
+                gold: run.gold,
+              })}
+            </p>
+          )}
           {run.status === "victory" && <DropLine run={run} />}
           {run.status === "victory" && (
             <p>
@@ -132,6 +147,10 @@ export function FieldNotes({
       <h2>{t("The descent")}</h2>
       <div className="run-loot">
         {run.fishbones} {t("Fishbones")}
+        <p>
+          {t("Gold: {gold}", { gold: run.gold })} ·{" "}
+          {t("lost when the Run ends")}
+        </p>
         <p>{t("Unbanked expedition loot · secured after boss victory.")}</p>
         <p>
           {t("Gear: {list}", {

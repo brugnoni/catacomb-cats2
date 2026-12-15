@@ -12,6 +12,7 @@ export const RULES: [RegExp, string][] = [
     /^Room rewards: \+(\d+) Fishbones\. Spoils are banked when the boss is defeated\.$/,
     "Room rewards: +{1} Fishbones. Spoils are banked when the boss is defeated.",
   ],
+  [/^Room gold: \+(\d+)\.$/, "Room gold: +{1}."],
   [/^Relic chosen: (.+)\.$/, "Relic chosen: {1}."],
   [/^Boon chosen: (.+)\.$/, "Boon chosen: {1}."],
   [/^You take the Elite node\.$/, "You take the Elite node."],

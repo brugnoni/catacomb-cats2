@@ -106,6 +106,15 @@ export const UI: Record<string, string> = {
     "Cada compañero vivo pierde el {percent}% de sus PV máx., nunca el último punto.",
   "A Boon joins the party: {name}.": "Un don se une al grupo: {name}.",
   "A Boon joins the party.": "Un don se une al grupo.",
+  "Run gold: {gold} (spend it at a Vendor; lost when the Run ends).":
+    "Oro de la expedición: {gold} (se gasta en un Vendedor; se pierde al acabar).",
+  "{gold} gold is lost: gold never leaves a Run.":
+    "Se pierden {gold} de oro: el oro nunca sale de una expedición.",
+  "Gold: {gold}": "Oro: {gold}",
+  "lost when the Run ends": "se pierde al acabar la expedición",
+  "The party finds {n} gold.": "El grupo encuentra {n} de oro.",
+  "The party loses {n} gold, never below zero.":
+    "El grupo pierde {n} de oro, sin bajar de cero.",
   "The party finds {n} Fishbones.": "El grupo encuentra {n} raspas.",
   "Choose 1 of 3 Relics.": "Elige 1 de 3 reliquias.",
   "Curse: {name}. {text}": "Maldición: {name}. {text}",

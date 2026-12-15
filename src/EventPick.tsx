@@ -24,6 +24,12 @@ function useOutcomeText() {
             : t("A Boon joins the party.");
       case "fishbones":
         return t("The party finds {n} Fishbones.", { n: o.amount });
+      case "gold":
+        return o.amount >= 0
+          ? t("The party finds {n} gold.", { n: o.amount })
+          : t("The party loses {n} gold, never below zero.", {
+              n: -o.amount,
+            });
       case "relic":
         return t("Choose 1 of 3 Relics.");
       case "curse":
