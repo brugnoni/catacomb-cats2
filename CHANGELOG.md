@@ -3,6 +3,7 @@
 One line per PR, newest first: date, title, PR number, and any deleted branch or file. Dependency, CI, hook, balance and save changes are named here.
 
 - 2026-12-16: M4 Run and interface sounds (#98): `runSound` for round start, Room won, Run won or lost and Vendor purchases, purchase and equip sounds in the camp and Run, a soft click on every enabled button. Save impact: none.
+- 2026-12-16: M4 sound panel (#97): top-bar `SoundPanel` with Mute all and effects and music volume, saved in `catacomb-cats2.audio`; English and Spanish text, browser and accessibility tests. Save impact: none.
 - 2026-12-15: M4 Achievements data, earned check and camp list (#96): `src/achievements.ts` (22 goals), `CampAchievements` in the camp, English and Spanish text. Save impact: version 8 adds `achievements` (older saves migrate to an empty list; storage key unchanged).
 - 2026-12-15: M4 audio core and combat sounds (#95): `src/audio.ts` (synthesized sounds, event-to-sound mapping, settings), `useCombatSounds` in the battle, new storage key `catacomb-cats2.audio` (not progress). Save impact: none.
 - 2026-12-15: M3 playtest script (`docs/PLAYTEST_M3.md`); tags v0.1, v0.2 and v0.3 pushed on the M1, M2 and M3 review commits; M1-M3 milestones and specs #47, #64 closed. No code, balance or save impact.
