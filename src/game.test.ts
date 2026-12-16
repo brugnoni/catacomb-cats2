@@ -1654,7 +1654,9 @@ describe("Gear drops", () => {
     expect(rarity.common / drops).toBeGreaterThan(0.55);
   });
   it("only drops Gear from the Run's pool: the starter set plus what the save unlocked", () => {
-    const starters = GEAR_IDS.filter((id) => GEAR[id]!.starter);
+    const starters = GEAR_IDS.filter(
+      (id) => GEAR[id]!.starter && GEAR[id]!.expedition === "catacombs",
+    );
     for (let seed = 1; seed <= 300; seed++) {
       const run = createRun(initialProgress(), ["miso", "luna", "pip"], seed);
       expect([...run.gearPool].sort()).toEqual([...starters].sort());

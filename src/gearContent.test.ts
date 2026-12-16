@@ -8,6 +8,7 @@ import {
   endTurn,
   initialProgress,
   nextRoom,
+  ownedCommonGear,
   unequipGear,
   type Run,
 } from "./game";
@@ -46,7 +47,9 @@ const hitOn = (r: Run, id: string, ability: string) =>
   ).power;
 
 describe("the Catacombs Gear pool", () => {
-  const all = Object.entries(GEAR);
+  const all = Object.entries(GEAR).filter(
+    ([, g]) => g.expedition === "catacombs",
+  );
   const count = (rarity: string, starter?: boolean) =>
     all.filter(
       ([, g]) =>
@@ -76,6 +79,66 @@ describe("the Catacombs Gear pool", () => {
   it.each(all)("%s has a label and a 'suits best' hint", (id) => {
     expect(itemBonusText(id, identityT)).not.toBe("()");
     expect(gearSuitsText(id, identityT)).toMatch(/^Suits best: \w/);
+  });
+});
+
+describe("the Warrens Gear set", () => {
+  const set = Object.entries(GEAR).filter(
+    ([, g]) => g.expedition === "warrens",
+  );
+  const ids = set.map(([id]) => id);
+  const won = {
+    ...owned,
+    expeditionWins: { catacombs: 3 },
+    services: ["satchel"],
+  };
+  const pool = (expedition: string) =>
+    createRun(won, PARTY, 1, { expedition }).gearPool;
+
+  it("holds 2 pieces of each rarity, in the pool from the first Run", () => {
+    expect(set.map(([, g]) => g.rarity).sort()).toEqual(
+      ["common", "common", "mythic", "mythic", "rare", "rare"].sort(),
+    );
+    expect(set.every(([, g]) => g.starter)).toBe(true);
+  });
+
+  it("adds them to the Catacombs pool in the Warrens only", () => {
+    const base = pool("catacombs");
+    expect(base).toHaveLength(10);
+    expect(base.filter((id) => ids.includes(id))).toEqual([]);
+    expect(pool("warrens").sort()).toEqual([...base, ...ids].sort());
+  });
+
+  it("never starts a Catacombs Run through the Packed satchel", () => {
+    const item = set.find(([, g]) => g.rarity === "common")![0];
+    expect(ownedCommonGear(won)).not.toContain(item);
+    expect(createRun({ ...won, satchelGear: item }, PARTY, 1).gear).toEqual([]);
+  });
+
+  it.each([
+    [
+      "Mossy cloak",
+      "(Heals 2 HP at each room start, Opens each room with a 2 shield)",
+    ],
+    [
+      "Toadstool cap",
+      "(Their heals are 1 stronger, Their shields are 1 stronger)",
+    ],
+    ["Snail shell", "(Their shields last 1 more turn, +1 armor)"],
+    [
+      "Bramble claws",
+      "(Returns 2 damage to attackers, +2 damage on the first attack of each turn)",
+    ],
+    ["Pond pearl", "(+10% critical chance, Heals 15% of the damage dealt)"],
+    [
+      "Royal jelly",
+      "(Heals 6 HP at each room start, Their heals are 2 stronger)",
+    ],
+  ])("%s says what it does", (id, label) => {
+    const text = itemBonusText(id, (s, p) =>
+      s.replace("{n}", String(p?.["n"])),
+    );
+    expect(text).toBe(label);
   });
 });
 

@@ -10,14 +10,14 @@ import {
 } from "./data";
 import { dropRandom } from "./state";
 
-/** Gear that may drop in a Run: the starter set of the Expedition plus what the save unlocked. */
+/** Gear that may drop in a Run: the Catacombs pool plus the Expedition's own, starters and unlocked. */
 export function gearPoolFor(
   unlocked: readonly string[],
   expedition: string,
 ): string[] {
   return Object.keys(GEAR).filter(
     (id) =>
-      GEAR[id]!.expedition === expedition &&
+      ["catacombs", expedition].includes(GEAR[id]!.expedition) &&
       (GEAR[id]!.starter || unlocked.includes(id)),
   );
 }

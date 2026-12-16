@@ -198,6 +198,7 @@ export function readProgress(raw: string | null): Progress | null {
       ] as string[],
       ...(typeof x.satchelGear === "string" &&
       GEAR[x.satchelGear]?.rarity === "common" &&
+      GEAR[x.satchelGear]!.expedition === "catacombs" &&
       (GEAR[x.satchelGear]!.starter || owned.includes(x.satchelGear))
         ? { satchelGear: x.satchelGear }
         : {}),

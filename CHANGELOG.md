@@ -2,6 +2,7 @@
 
 One line per PR, newest first: date, title, PR number, and any deleted branch or file. Dependency, CI, hook, balance and save changes are named here.
 
+- 2026-12-16: M5 Warrens Gear set (#117): six Gear pieces that drop only in Moss Warrens (2 per rarity), on top of the Catacombs pool; the Packed satchel stays Catacombs-only; Field Guide and Spanish text. Balance and game-rule change (old Warrens seeds now drop Gear). Save impact: none.
 - 2026-12-16: M5 Warrens Events (#116): four Events of its own (toadstools, pond, roost, snail) and the Warrens map draws Event stops again, English and Spanish. Game-rule and balance change (old Warrens seeds draw different stops). Save impact: none.
 - 2026-12-16: M5 Warrens boss call (#115): in Moss Warrens the Royal wisp at half HP or below calls one Moss slime, once per Room; Catacombs unchanged. Game-rule and balance change. Save impact: none.
 - 2026-12-16: Exploit simulations run only in CI (or with `SIM=1`), split into parallel files (#126). Save impact: none.
