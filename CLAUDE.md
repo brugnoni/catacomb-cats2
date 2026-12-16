@@ -76,7 +76,7 @@ npm exec --yes --package=pnpm@11.25.0 -- pnpm <script>
 
 - `pnpm install --frozen-lockfile`, then `pnpm exec playwright install chromium` once
 - `pnpm dev`: Vite on http://127.0.0.1:5173
-- `pnpm format`, then `pnpm check` (format, lint, types, unit tests, build, browser tests)
+- `pnpm format`, then `pnpm check` (format, lint, types, unit tests, build, browser tests). Local runs skip the exploit simulations (`*.sim.test.ts`); CI runs them, `SIM=1` runs them locally
 - One unit file: `pnpm exec vitest run src/game.test.ts` (one test: `-t "name"`)
 - One browser test: `pnpm exec playwright test -g "name"` (run `pnpm build` first)
 

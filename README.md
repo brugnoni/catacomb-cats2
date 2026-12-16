@@ -5,7 +5,7 @@ Personal browser roguelite. React + TypeScript + Vite. No company data or integr
 ## Development
 
 Use Node 24 LTS and pnpm. Run `pnpm install`, `pnpm exec playwright install chromium`, then `pnpm dev`.
-`pnpm check` runs formatting, lint, types, unit/integration tests, production build and browser E2E. Git pre-commit runs the same command. Never bypass failing checks.
+`pnpm check` runs formatting, lint, types, unit/integration tests, production build and browser E2E. Git pre-commit runs the same command. The slow exploit simulations (`*.sim.test.ts`) run only in CI, or locally with `SIM=1`. Never bypass failing checks.
 
 If dependencies are already installed, you can also start the game with `npm run dev`; this does not require pnpm on your terminal PATH. Open the local URL printed by Vite and keep the terminal running. Stop it with Ctrl+C.
 

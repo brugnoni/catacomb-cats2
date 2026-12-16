@@ -2,6 +2,7 @@
 
 One line per PR, newest first: date, title, PR number, and any deleted branch or file. Dependency, CI, hook, balance and save changes are named here.
 
+- 2026-12-16: Exploit simulations run only in CI (or with `SIM=1`), split into parallel files (#126). Save impact: none.
 - 2026-12-16: M5 Warrens art (#113): own battle background and enemy atlas from owner-generated images (instead of script-derived placeholders), cut by `scripts/make-warrens-atlas.py`. Save impact: none.
 - 2026-12-16: M5 Warrens poison (#114): in Moss Warrens the Spore imp poisons a Companion (4 damage at the start of its next 3 turns, through armor and Guard) instead of cursing; Catacombs unchanged. Game-rule and balance change. Save impact: none.
 - 2026-12-16: M5 Expedition selector (#112): the camp chooses between the Catacombs and Moss Warrens (opens after 3 Catacombs wins), remembered under the storage key `catacomb-cats2.expedition` (used before the routes were hidden). Save impact: none.
