@@ -3,6 +3,7 @@ import { BattleResult, FieldNotes } from "./BattleParts";
 import { Combatant } from "./Combatant";
 import { shortLine, turnView } from "./battleView";
 import { useCombatFeedback } from "./useCombatFeedback";
+import { useCombatSounds } from "./useCombatSounds";
 import { useThreatPreview } from "./useThreatPreview";
 import { useEffect, useRef, useState } from "react";
 import { IntentArrows } from "./IntentArrows";
@@ -78,6 +79,7 @@ export function Battle({
   const turnId = phasing ? actingId : currentId;
   const energyNow = run.party.find((u) => u.id === currentId)?.energy ?? 0;
   const feedback = useCombatFeedback(run, phase);
+  useCombatSounds(run, phase);
   // A short pause after each action so its animations can be followed.
   const [busy, setBusy] = useState(false);
   useEffect(() => {
