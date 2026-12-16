@@ -149,6 +149,10 @@
 .sprite.skin-2 {
   background-image: url("/art/characters-skin2.png");
 }
+.sprite.warrens {
+  background-image: url("/art/characters-warrens.png");
+  background-size: 500% 100%;
+}
 .selected-badge {
   position: absolute;
   top: 5px;

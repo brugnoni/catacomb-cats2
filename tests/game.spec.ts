@@ -2491,3 +2491,21 @@ test("Moss Warrens opens after three Catacombs wins and the choice is kept", asy
     page.getByRole("heading", { name: "Moss Warrens" }),
   ).toBeVisible();
 });
+
+test("a Warrens fight uses its own background and enemy art", async ({
+  page,
+}) => {
+  await seedSave(page, { expeditionWins: { catacombs: 3 } });
+  await page.goto("/");
+  await page.getByRole("radio", { name: /Moss Warrens/ }).check();
+  await page.getByRole("button", { name: "Enter the dungeon" }).click();
+  await expect(page.locator(".battlefield")).toHaveCSS(
+    "background-image",
+    /warrens\.webp/,
+  );
+  await expect(page.locator(".enemies .sprite").first()).toHaveCSS(
+    "background-image",
+    /characters-warrens\.png/,
+  );
+  await page.locator(".battlefield").screenshot({ path: "shot.png" });
+});
