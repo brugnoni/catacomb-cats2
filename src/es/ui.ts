@@ -141,6 +141,30 @@ export const UI: Record<string, string> = {
   "Restless paws": "Patas inquietas",
   "Enemies deal 2 more damage.": "Los enemigos infligen 2 de daño más.",
   "-3 initiative for every cat.": "-3 de iniciativa para cada gato.",
+  "A ring of glowing toadstools": "Un corro de setas brillantes",
+  "Soft green toadstools grow in a perfect ring, humming to themselves. The air inside smells of rain and something sweet.":
+    "Unas setas verdes y blanditas crecen en un corro perfecto, tarareando. El aire de dentro huele a lluvia y a algo dulce.",
+  "Nibble the biggest cap": "Mordisquear el sombrero más grande",
+  "Dance inside the ring": "Bailar dentro del corro",
+  "Skirt the ring, nose held high": "Rodear el corro con la nariz bien alta",
+  "The still green pond": "El estanque verde en calma",
+  "A pond as round as a saucer lies under a curtain of moss. Something silver turns lazily below the lily pads.":
+    "Un estanque redondo como un platito descansa bajo una cortina de musgo. Algo plateado gira perezoso bajo los nenúfares.",
+  "Lap a little water": "Beber un poco de agua",
+  "Fish for the silver thing": "Pescar esa cosa plateada",
+  "Gaze at your reflections": "Contemplar vuestros reflejos",
+  "A roost of sleeping bats": "Una percha de murciélagos dormidos",
+  "Little bats hang in a row above a mossy ledge, snoring softly. On the ledge, something glints.":
+    "Unos murcielaguitos cuelgan en fila sobre una repisa musgosa, roncando bajito. En la repisa, algo brilla.",
+  "Creep up to the glint": "Acercarse con sigilo al brillo",
+  "Purr them a lullaby": "Ronronearles una nana",
+  "Tiptoe past and breathe easy": "Pasar de puntillas y respirar tranquilos",
+  "The very old snail": "El caracol muy viejo",
+  "A snail the size of a footstool inches across the path, carrying a shell full of trinkets. It does not seem to be in a hurry.":
+    "Un caracol del tamaño de un taburete cruza el camino poco a poco, con la concha llena de baratijas. No parece tener prisa.",
+  "Share a quiet snack with it": "Compartir con él un tentempié tranquilo",
+  "Hop on for a ride": "Subirse a dar un paseo",
+  "Rummage in the shell": "Hurgar en la concha",
   "A saucer of warm milk": "Un platito de leche tibia",
   "Between two sleeping tombs sits a little saucer of milk, still warm. Nobody is here to say whose it is. The candle beside it purrs.":
     "Entre dos tumbas dormidas hay un platito de leche, aún tibia. Nadie está aquí para decir de quién es. La vela de al lado ronronea.",

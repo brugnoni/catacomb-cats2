@@ -59,7 +59,17 @@ const SLIMES: readonly EnemySpec[] = [
   ["Moss slime", 53, 7, 10],
 ];
 
-/** The Events of the Catacombs. Ids and choice ids never change; the texts are translated. */
+const POND_SLIMES: readonly EnemySpec[] = [
+  ["Moss slime", 55, 7, 10],
+  ["Spore imp", 45, 9, 10],
+];
+
+const BATS: readonly EnemySpec[] = [
+  ["Cave bat", 40, 22, 9],
+  ["Cave bat", 40, 22, 9],
+];
+
+/** Every Event; `Expedition.events` says where each is met. Ids and choice ids never change; the texts are translated. */
 export const EVENTS: Record<string, GameEvent> = {
   saucer: {
     id: "saucer",
@@ -289,6 +299,121 @@ export const EVENTS: Record<string, GameEvent> = {
             { kind: "gold", amount: -25 },
           ],
         },
+      },
+    ],
+  },
+  toadstools: {
+    id: "toadstools",
+    title: "A ring of glowing toadstools",
+    story:
+      "Soft green toadstools grow in a perfect ring, humming to themselves. The air inside smells of rain and something sweet.",
+    choices: [
+      {
+        id: "taste",
+        label: "Nibble the biggest cap",
+        roll: {
+          chance: 50,
+          win: [{ kind: "heal", percent: 40 }],
+          lose: [{ kind: "harm", percent: 20 }],
+        },
+      },
+      {
+        id: "dance",
+        label: "Dance inside the ring",
+        fixed: [
+          { kind: "harm", percent: 10 },
+          { kind: "boon", mode: "offer" },
+        ],
+      },
+      {
+        id: "skirt",
+        label: "Skirt the ring, nose held high",
+        fixed: [{ kind: "gold", amount: 15 }],
+      },
+    ],
+  },
+  pond: {
+    id: "pond",
+    title: "The still green pond",
+    story:
+      "A pond as round as a saucer lies under a curtain of moss. Something silver turns lazily below the lily pads.",
+    choices: [
+      {
+        id: "drink",
+        label: "Lap a little water",
+        fixed: [{ kind: "heal", percent: 20 }],
+      },
+      {
+        id: "fish",
+        label: "Fish for the silver thing",
+        roll: {
+          chance: 55,
+          win: [{ kind: "relic" }],
+          lose: [{ kind: "fight", enemies: POND_SLIMES }],
+        },
+      },
+      {
+        id: "gaze",
+        label: "Gaze at your reflections",
+        fixed: [{ kind: "boon", mode: "grant" }],
+      },
+    ],
+  },
+  roost: {
+    id: "roost",
+    title: "A roost of sleeping bats",
+    story:
+      "Little bats hang in a row above a mossy ledge, snoring softly. On the ledge, something glints.",
+    choices: [
+      {
+        id: "sneak",
+        label: "Creep up to the glint",
+        roll: {
+          chance: 60,
+          win: [{ kind: "relic" }],
+          lose: [{ kind: "fight", enemies: BATS }],
+        },
+      },
+      {
+        id: "lullaby",
+        label: "Purr them a lullaby",
+        roll: {
+          chance: 50,
+          win: [{ kind: "boon", mode: "grant" }],
+          lose: [{ kind: "curse", curse: "Restless paws" }],
+        },
+      },
+      {
+        id: "tiptoe",
+        label: "Tiptoe past and breathe easy",
+        fixed: [{ kind: "heal", percent: 10 }],
+      },
+    ],
+  },
+  snail: {
+    id: "snail",
+    title: "The very old snail",
+    story:
+      "A snail the size of a footstool inches across the path, carrying a shell full of trinkets. It does not seem to be in a hurry.",
+    choices: [
+      {
+        id: "share",
+        label: "Share a quiet snack with it",
+        fixed: [{ kind: "heal", percent: 25 }],
+      },
+      {
+        id: "ride",
+        label: "Hop on for a ride",
+        roll: {
+          chance: 50,
+          win: [{ kind: "gold", amount: 30 }],
+          lose: [{ kind: "curse", curse: "Hollow chill" }],
+        },
+      },
+      {
+        id: "shell",
+        label: "Rummage in the shell",
+        fixed: [{ kind: "harm", percent: 15 }, { kind: "relic" }],
       },
     ],
   },
