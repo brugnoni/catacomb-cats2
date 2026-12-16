@@ -37,7 +37,10 @@ const wonOn =
   (f) =>
     won(f).filter((r) => r.difficulty === difficulty).length;
 
-/** The Catacombs Achievements: data only, so a new one needs no engine change. */
+const wonWarrens = (f: Facts) =>
+  won(f).filter((r) => r.expedition === "warrens");
+
+/** The Achievements: data only, so a new one needs no engine change. */
 export const ACHIEVEMENTS: readonly Achievement[] = [
   {
     id: "first-win",
@@ -170,6 +173,29 @@ export const ACHIEVEMENTS: readonly Achievement[] = [
     progressOf: ({ progress }) =>
       progress.expeditionWins[EXPEDITIONS[0]!.id] ?? 0,
   },
+  {
+    id: "warrens-win",
+    reward: "mushroom",
+    name: "Into the moss",
+    description: "Win a Run in Moss Warrens.",
+    goal: 1,
+    progressOf: ({ progress }) => progress.expeditionWins["warrens"] ?? 0,
+  },
+  {
+    id: "warrens-hard-win",
+    name: "Deep roots",
+    description: "Win a Run in Moss Warrens on Hard.",
+    goal: 1,
+    progressOf: (f) =>
+      wonWarrens(f).filter((r) => r.difficulty === "hard").length,
+  },
+  {
+    id: "warrens-no-fall",
+    name: "Everyone home",
+    description: "Win a Run in Moss Warrens with no Companion falling.",
+    goal: 1,
+    progressOf: (f) => wonWarrens(f).filter((r) => r.fell === false).length,
+  },
 ];
 
 /** What an Achievement stands at: done count capped at its goal. */
@@ -211,6 +237,7 @@ export const REWARD_NAME: Record<RewardDecoration, string> = {
   shield: "Wall shield",
   moon: "Moon",
   pennant: "Pennant",
+  mushroom: "Mushroom",
 };
 
 /** Marks everything earned as seen and gives its reward decoration (shown at once); returns the same object when nothing is new. */

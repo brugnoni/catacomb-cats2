@@ -248,6 +248,8 @@ export interface Run {
   scene?: { id: string; result?: EventResult; next?: Outcome };
   /** Events met in this Run, as "event:choice" (the local Run record). */
   tales: string[];
+  /** A Companion has fallen at some point in this Run (the local Run record). */
+  fell?: true;
   /** Curses this Run carries, by name. */
   curses: string[];
   /** Separate generator for which Event comes and how rolls fall. */

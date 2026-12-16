@@ -501,6 +501,18 @@ describe("revival, inspiration and safe targeting regressions", () => {
       );
     },
   );
+  it("remembers a fall after the Room's end has revived the Companion", () => {
+    expect(clear(start()).fell).toBeUndefined();
+    const r = start();
+    r.party[1]!.hp = 0;
+    expect(clear(r).fell).toBe(true);
+  });
+  it("remembers a fall that a revive undid mid-fight", () => {
+    const r = turnOf("clover");
+    const fallen = r.party.find((c) => c.id !== "clover")!;
+    fallen.hp = 0;
+    expect(act(r, "revive", fallen.id).fell).toBe(true);
+  });
   it("fully heals after the final boss but never resurrects a full party wipe", () => {
     let r = start();
     r.room = 2;

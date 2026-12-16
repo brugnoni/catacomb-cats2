@@ -64,6 +64,26 @@ describe("Achievements", () => {
     expect(earnedAchievements(p, [])).toEqual(["camp-services"]);
   });
 
+  it("earns the Warrens goals from wins there, the no-fall one only when recorded", () => {
+    const warrens = (extra: Partial<RunRecord>) =>
+      earnedAchievements(
+        { ...initialProgress(), expeditionWins: { warrens: 1 } },
+        [run({ expedition: "warrens", ...extra })],
+      ).filter((id) => id.startsWith("warrens"));
+    expect(warrens({})).toEqual(["warrens-win"]);
+    expect(warrens({ difficulty: "hard", fell: true })).toEqual([
+      "warrens-win",
+      "warrens-hard-win",
+    ]);
+    expect(warrens({ fell: false })).toEqual([
+      "warrens-win",
+      "warrens-no-fall",
+    ]);
+    expect(
+      earnedAchievements(initialProgress(), [run({ fell: false })]),
+    ).not.toContain("warrens-no-fall");
+  });
+
   it("claims what is earned once and returns the same object when nothing is new", () => {
     const runs = [run()];
     const claimed = claimAchievements(initialProgress(), runs);

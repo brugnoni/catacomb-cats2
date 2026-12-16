@@ -488,3 +488,14 @@ hr {
   background: #4f9a55;
   clip-path: polygon(0 0, 100% 50%, 0 100%);
 }
+.decor-mushroom {
+  left: 14%;
+  bottom: 8%;
+  width: 34px;
+  height: 32px;
+  background:
+    radial-gradient(circle at 10px 8px, #f3efd2 0 3px, transparent 4px),
+    linear-gradient(#b5483a, #b5483a) top / 34px 18px no-repeat,
+    linear-gradient(#efe3c0, #efe3c0) bottom / 12px 14px no-repeat;
+  border-radius: 17px 17px 4px 4px;
+}
