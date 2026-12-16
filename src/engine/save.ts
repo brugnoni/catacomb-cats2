@@ -135,8 +135,8 @@ export function readProgress(raw: string | null): Progress | null {
       n >= 0 &&
       n <= 1000000;
     if (
-      // Older saves migrate (see below) and are rewritten as 7.
-      ![2, 3, 4, 5, 6, 7].includes(x.version as number) ||
+      // Older saves migrate (see below) and are rewritten as 8.
+      ![2, 3, 4, 5, 6, 7, 8].includes(x.version as number) ||
       !Array.isArray(x.claimedRuns) ||
       x.claimedRuns.length > 100 ||
       x.claimedRuns.some((id) => typeof id !== "string" || id.length > 100) ||
@@ -174,7 +174,7 @@ export function readProgress(raw: string | null): Progress | null {
       ...new Set(strings(x.decorations).filter((d) => d in DECORATION_PRICE)),
     ];
     return {
-      version: 7,
+      version: 8,
       fishbones: fishbones as number,
       unlockedGear: [...new Set(owned)],
       // Version 6 added the camp shop; bad entries are dropped, never a reset.
@@ -211,6 +211,8 @@ export function readProgress(raw: string | null): Progress | null {
       decorationsOn: strings(x.decorationsOn).filter((d) =>
         decorations.includes(d),
       ),
+      // Version 8 added Achievements; ids from a newer build are kept out, never a reset.
+      achievements: [...new Set(strings(x.achievements))].slice(0, 200),
     };
   } catch {
     return null;

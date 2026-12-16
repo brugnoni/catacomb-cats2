@@ -2142,7 +2142,7 @@ test("a won run picks a Relic at the start and at each Treasure (never at a Camp
     saveKey,
   );
   // Gear is never banked, and the won Run frees the loot seed.
-  expect(saved.version).toBe(7);
+  expect(saved.version).toBe(8);
   expect(saved.lootSeeds).toEqual({});
 });
 
@@ -2373,4 +2373,40 @@ test("a bought decoration shows in the camp, can be hidden and persists", async 
   await expect(page.locator(".decor-rug")).toHaveCount(1);
   await shop.getByRole("checkbox", { name: "Show in camp" }).first().uncheck();
   await expect(page.locator(".decor-rug")).toHaveCount(0);
+});
+
+test("the camp lists Achievements earned from past Runs and remembers them", async ({
+  page,
+}) => {
+  await seedSave(page);
+  await page.addInitScript(() => {
+    localStorage.setItem(
+      "catacomb-cats2.runs",
+      JSON.stringify([
+        {
+          id: "a",
+          expedition: "catacombs",
+          party: ["miso", "luna", "pip"],
+          room: 2,
+          won: true,
+          difficulty: "normal",
+        },
+      ]),
+    );
+  });
+  await page.goto("/");
+  const list = page.getByRole("region", { name: "Achievements" });
+  const first = list.getByRole("listitem").filter({ hasText: "First victory" });
+  await expect(first.getByText("Earned")).toBeVisible();
+  const five = list
+    .getByRole("listitem")
+    .filter({ hasText: "Seasoned explorers" });
+  await expect(five.getByText("1 / 5")).toBeVisible();
+  await expect(list.getByText("Win 5 Runs.")).toBeVisible();
+  const saved = await page.evaluate(
+    (key) =>
+      JSON.parse(localStorage.getItem(key)!) as { achievements: string[] },
+    saveKey,
+  );
+  expect(saved.achievements).toContain("first-win");
 });

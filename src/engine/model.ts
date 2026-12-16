@@ -72,7 +72,7 @@ export interface Cat {
 }
 
 export interface Progress {
-  version: 7;
+  version: 8;
   fishbones: number;
   /** Gear added to the loot pool beyond the starter set. */
   unlockedGear: string[];
@@ -93,6 +93,8 @@ export interface Progress {
   decorations: string[];
   /** Bought decorations currently shown in the camp. */
   decorationsOn: string[];
+  /** Achievements the player has seen unlocked (the earned ones are computed, see `src/achievements.ts`). */
+  achievements: string[];
   /** Locked skills bought with Fishbones. */
   boughtSkills: string[];
   /** Equipped pair per Companion id; a missing id has the free pair. */
