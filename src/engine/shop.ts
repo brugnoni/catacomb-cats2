@@ -57,11 +57,12 @@ const validSkin = (id: string): boolean => {
   return rest.length === 0 && !!cat && cat in SKINS && (n === "1" || n === "2");
 };
 
-/** Common Gear the save owns: the starter set and what it unlocked. */
+/** Common Gear the save owns: the Catacombs starters and what it unlocked. Expedition-only pieces never travel. */
 export const ownedCommonGear = (progress: Progress): string[] =>
   Object.keys(GEAR).filter(
     (id) =>
       GEAR[id]!.rarity === "common" &&
+      GEAR[id]!.expedition === "catacombs" &&
       (GEAR[id]!.starter || progress.unlockedGear.includes(id)),
   );
 

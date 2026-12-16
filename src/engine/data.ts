@@ -429,10 +429,10 @@ export const TREASURE_GEAR_WEIGHTS: Record<GearRarity, number> = {
 };
 
 const piece =
-  (rarity: GearRarity, starter: boolean) =>
+  (rarity: GearRarity, starter: boolean, expedition = "catacombs") =>
   (suits: string[], bonus: GearBonus): GearDef => ({
     rarity,
-    expedition: "catacombs",
+    expedition,
     starter,
     bonus,
     suits,
@@ -448,6 +448,13 @@ const LOCKED = {
   mythic: piece("mythic", false),
 };
 
+/** Found only in Moss Warrens, from the first Run there. */
+const WARRENS = {
+  common: piece("common", true, "warrens"),
+  rare: piece("rare", true, "warrens"),
+  mythic: piece("mythic", true, "warrens"),
+};
+
 /** Fishbones price of unlocking a locked Gear, by rarity. */
 export const GEAR_UNLOCK_PRICE: Record<GearRarity, number> = {
   common: 60,
@@ -456,7 +463,8 @@ export const GEAR_UNLOCK_PRICE: Record<GearRarity, number> = {
 };
 
 /**
- * Every Gear: 8 Common, 6 Rare, 4 Mythic; 10 start in the pool, 8 are locked.
+ * The Catacombs pool: 8 Common, 6 Rare, 4 Mythic; 10 start in it, 8 are locked.
+ * Moss Warrens adds 2 of each rarity of its own.
  * Saves hold these names, so never rename or remove one. The first four were the Trinkets.
  */
 export const GEAR: Record<string, GearDef> = {
@@ -478,6 +486,24 @@ export const GEAR: Record<string, GearDef> = {
   "Hearthfire amulet": LOCKED.mythic(["clover", "luna"], { energy: 1 }),
   "Vampire fang": LOCKED.mythic(["ember", "pip"], { lifesteal: 25 }),
   "Pocket hourglass": MYTHIC(["pip", "ember"], { cooldownCut: 1 }),
+  "Mossy cloak": WARRENS.common(["miso", "ember"], {
+    roomGuard: 2,
+    roomHeal: 2,
+  }),
+  "Toadstool cap": WARRENS.common(["clover", "miso"], {
+    healPower: 1,
+    guardPower: 1,
+  }),
+  "Snail shell": WARRENS.rare(["miso"], { armor: 1, guardTurns: 1 }),
+  "Bramble claws": WARRENS.rare(["ember", "pip"], { thorns: 2, firstHit: 2 }),
+  "Pond pearl": WARRENS.mythic(["luna", "pip"], {
+    lifesteal: 15,
+    critChance: 10,
+  }),
+  "Royal jelly": WARRENS.mythic(["clover", "luna"], {
+    healPower: 2,
+    roomHeal: 6,
+  }),
 };
 export const GEAR_IDS = Object.keys(GEAR);
 

@@ -240,6 +240,12 @@ export const GAME: Record<string, string> = {
   "Hearthfire amulet": "Amuleto del hogar",
   "Vampire fang": "Colmillo vampiro",
   "Pocket hourglass": "Reloj de arena de bolsillo",
+  "Mossy cloak": "Capa de musgo",
+  "Toadstool cap": "Sombrero de seta",
+  "Snail shell": "Caparazón de caracol",
+  "Bramble claws": "Zarpas de zarza",
+  "Pond pearl": "Perla del estanque",
+  "Royal jelly": "Jalea real",
   // Enemies
   "Crypt rat": "Rata de cripta",
   "Moss slime": "Limo musgoso",
