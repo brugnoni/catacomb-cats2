@@ -208,3 +208,53 @@ describe("Run map routing (casual bot)", () => {
     expect(hp.winRate).toBeLessThanOrEqual(stops.winRate);
   });
 });
+
+/** All ten trios in Moss Warrens on a save that just opened it (3 Catacombs wins). */
+function warrens(options: PlayOptions, seeds = 30) {
+  return ALL_TEAMS.map((team) => {
+    const progress = withLoadout(playerAfter(3), team, "free");
+    return summarize(
+      Array.from({ length: seeds }, (_, i) =>
+        playRun(progress, team, i + 1, "casual", "warrens", options),
+      ),
+    ).winRate;
+  });
+}
+
+describe("Moss Warrens targets (M5, #119)", () => {
+  it("the casual bot wins about 75 percent on Normal, below the Catacombs", () => {
+    const rates = warrens({ difficulty: "normal" });
+    expect(average(rates)).toBeGreaterThanOrEqual(0.7);
+    expect(average(rates)).toBeLessThanOrEqual(0.82);
+    // Miso + Luna + Pip, with no healer, is the weakest trio (about 10%); every other trio wins half or more.
+    expect(Math.min(...rates)).toBeGreaterThanOrEqual(0.1);
+    expect([...rates].sort((x, y) => x - y)[1]).toBeGreaterThanOrEqual(0.5);
+    expect(average(rates)).toBeLessThan(
+      allTrios({ difficulty: "normal" }, 30).winRate,
+    );
+  });
+  it("Hard, Nightmare and the Elite route are harder than Normal", () => {
+    const normal = average(warrens({ difficulty: "normal" }));
+    const hard = average(warrens({ difficulty: "hard" }));
+    const nightmare = average(warrens({ difficulty: "nightmare" }));
+    expect(hard).toBeLessThan(normal);
+    expect(nightmare).toBeLessThan(hard - 0.05);
+    expect(nightmare).toBeGreaterThan(0.1);
+    const elite = average(warrens({ difficulty: "normal", route: "elite" }));
+    const stop = average(warrens({ difficulty: "normal", route: "stop" }));
+    expect(elite).toBeLessThan(stop);
+  });
+  it("every trio can win on every difficulty with perfect play", () => {
+    for (const difficulty of ["normal", "hard", "nightmare"] as const)
+      for (const team of ALL_TEAMS) {
+        const progress = withLoadout(playerAfter(3), team, "free");
+        const won = Array.from({ length: 10 }, (_, i) => i + 1).some(
+          (seed) =>
+            playRun(progress, team, seed, "tryhard", "warrens", {
+              difficulty,
+            }).won,
+        );
+        expect(won, `${difficulty} ${team.join("+")}`).toBe(true);
+      }
+  }, 600_000);
+});

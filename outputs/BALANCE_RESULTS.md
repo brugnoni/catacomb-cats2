@@ -29,3 +29,13 @@ Share of a Companion's turns that used no skill.
 | normal     | 100%     | 2.6 / 3.5 / 4.3          | 2.0       | 0.0          | 0.0        |
 | hard       | 85%      | 3.2 / 4.7 / 4.1          | 2.0       | 0.0          | 0.0        |
 | nightmare  | 45%      | 4.4 / 5.5 / 4.4          | 2.0       | 0.0          | 0.0        |
+
+## Moss Warrens
+
+Setup: Moss Warrens on a save with 3 Catacombs wins, otherwise as above. Casual bot: 12 seeds per trio. Tryhard bot: 2 seeds per trio. The Normal target (about 75%) is a test in `src/balance.test.ts`.
+
+| Difficulty | Casual win rate | Rounds Room 1 / 2 / boss | Weakest trio              | Strongest trio              | Tryhard win rate |
+| ---------- | --------------- | ------------------------ | ------------------------- | --------------------------- | ---------------- |
+| normal     | 75%             | 5.0 / 5.7 / 8.2          | Miso + Luna + Pursian 8%  | Luna + Mei + Tuntun 100%    | 95%              |
+| hard       | 70%             | 4.9 / 5.9 / 8.8          | Miso + Luna + Pursian 17% | Pursian + Mei + Tuntun 100% | 90%              |
+| nightmare  | 23%             | 4.9 / 7.3 / 9.4          | Miso + Luna + Pursian 0%  | Pursian + Mei + Tuntun 42%  | 80%              |
