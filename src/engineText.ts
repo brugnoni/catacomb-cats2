@@ -70,6 +70,14 @@ export const RULES: [RegExp, string][] = [
   ],
   [/^(.+)'s Guard fades\.$/, "{1}'s Guard fades."],
   [/^(.+) is no longer cursed\.$/, "{1} is no longer cursed."],
+  [
+    /^(.+) poisons (.+): (\d+) damage at the start of each of its next (\d+) turns\.$/,
+    "{1} poisons {2}: {3} damage at the start of each of its next {4} turns.",
+  ],
+  [
+    /^(.+) suffers poison: (\d+) damage \((\d+)\/(\d+) HP\)\.$/,
+    "{1} suffers poison: {2} damage ({3}/{4} HP).",
+  ],
   [/^(.+) lifts the curse on (.+)\.$/, "{1} lifts the curse on {2}."],
   [
     /^(.+) is warded: recovers (\d+) HP and returns (\d+) damage for (\d+) turns\.$/,

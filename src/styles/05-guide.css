@@ -237,6 +237,9 @@
 .effect-burn {
   color: #e98e60;
 }
+.effect-poison {
+  color: #9fcf6a;
+}
 .effect-tooltip {
   display: none;
   position: absolute;

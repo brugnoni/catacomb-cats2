@@ -115,7 +115,7 @@ export function planEnemyAction(run: Run, actor: Unit): EnemyPlan {
   const cycle =
     run.difficulty !== "normal" && traits?.hardCycle
       ? traits.hardCycle
-      : traits?.cycle;
+      : (traits?.expeditionCycle?.[run.expedition] ?? traits?.cycle);
   const kind = cycle?.[(run.round % 3) as 0 | 1 | 2];
   if (
     kind === "heal" &&
@@ -138,7 +138,7 @@ export function planEnemyAction(run: Run, actor: Unit): EnemyPlan {
     return { kind, allyId: fallen.id };
   if (kind === "mirror" || kind === "rally") return { kind };
   // Taunt draws attacks, never curses or a wound-up blow.
-  if (kind === "curse" || kind === "charge")
+  if (kind === "curse" || kind === "poison" || kind === "charge")
     return { kind, targetId: pickLiving(run, run.party)?.id };
   if (kind === "slam" && actor.mark)
     return {
@@ -206,6 +206,8 @@ export function clearEffects(unit: Unit) {
     unit.wardTurns =
     unit.burn =
     unit.burnTurns =
+    unit.poison =
+    unit.poisonTurns =
       0;
   delete unit.smoke;
   delete unit.marked;
@@ -261,6 +263,24 @@ export function beginTurn(run: Run) {
     delete run.tauntId;
     run.log.push(`${actor.name}'s taunt ends at the start of their turn.`);
   }
+  if (actor.poisonTurns > 0) poisonTick(run, actor);
+}
+
+/** Poison goes straight to HP (armor and Guard do not stop it) and can knock a cat out. */
+function poisonTick(run: Run, actor: Unit) {
+  actor.poisonTurns--;
+  const lost = Math.min(actor.hp, actor.poison);
+  actor.hp -= lost;
+  if (actor.hp <= 0) actor.energy = 0;
+  run.events.push({
+    type: "hit",
+    targetId: actor.id,
+    damage: lost,
+    absorbed: 0,
+  });
+  run.log.push(
+    `${actor.name} suffers poison: ${lost} damage (${actor.hp}/${actor.maxHp} HP).`,
+  );
 }
 
 /** Bramble ward: its recovery, lowered by a curse; healing lifts the curse. */

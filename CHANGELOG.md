@@ -2,7 +2,8 @@
 
 One line per PR, newest first: date, title, PR number, and any deleted branch or file. Dependency, CI, hook, balance and save changes are named here.
 
-- 2026-12-16: M5 Warrens art (#113): own battle background and enemy atlas from owner-generated images; Bone Vault originals kept in `assets/source/`. Save impact: none.
+- 2026-12-16: M5 Warrens art (#113): own battle background and enemy atlas from owner-generated images (instead of script-derived placeholders), cut by `scripts/make-warrens-atlas.py`. Save impact: none.
+- 2026-12-16: M5 Warrens poison (#114): in Moss Warrens the Spore imp poisons a Companion (4 damage at the start of its next 3 turns, through armor and Guard) instead of cursing; Catacombs unchanged. Game-rule and balance change. Save impact: none.
 - 2026-12-16: M5 Expedition selector (#112): the camp chooses between the Catacombs and Moss Warrens (opens after 3 Catacombs wins), remembered under the storage key `catacomb-cats2.expedition` (used before the routes were hidden). Save impact: none.
 - 2026-12-16: M4 music player (#101): `src/music.ts` and `useMusic` (looped track per camp, Run and boss room, volume and mute from the Sound panel), empty `TRACKS`, `public/music/LICENSES.md`; settings changes now notify listeners. Save impact: none.
 - 2026-12-16: M4 milestone review (#103): fixes from the review: audio unlock listeners now start with the app (the first click used to be lost), a Vendor reroll no longer plays the purchase sound, a seen Achievement stays earned if the Run log is cleared, a remounted Battle no longer replays sounds, Achievement count corrected to 21; Field Guide entry for Achievements and the sound panel (15 entries, English and Spanish), `docs/PLAYTEST_M4.md`; balance unchanged (audio and Achievements do not touch the rules; balance and exploit tests unchanged). Save impact: none.
