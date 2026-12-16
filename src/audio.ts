@@ -196,9 +196,23 @@ function arm() {
   });
 }
 
+const listeners = new Set<(next: AudioSettings) => void>();
+
+/** The settings in force: what was last applied, or the saved ones. */
+export function getAudio(): AudioSettings {
+  return (settings ??= loadAudio());
+}
+
+/** Calls `fn` whenever new settings are applied; returns how to stop. */
+export function onAudioChange(fn: (next: AudioSettings) => void) {
+  listeners.add(fn);
+  return () => void listeners.delete(fn);
+}
+
 /** Applies new settings to what plays from now on. */
 export function setAudio(next: AudioSettings) {
   settings = next;
+  listeners.forEach((fn) => fn(next));
 }
 
 /** Plays a sound after `delay` seconds; does nothing before the first click, when muted, or under test. */

@@ -3,6 +3,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Faq } from "./Faq";
 import { playSound, runSound } from "./audio";
 import { SoundPanel } from "./SoundPanel";
+import { useMusic } from "./useMusic";
 import { claimAchievements, unlockMessage } from "./achievements";
 
 import { LanguageScreen } from "./LanguageScreen";
@@ -110,6 +111,7 @@ function Game({ onLanguage }: { onLanguage: (lang: Lang) => void }) {
     window.scrollTo(0, keptScroll.current);
     keptScroll.current = null;
   }, [run?.room]);
+  useMusic(run);
   const [notice, setNotice] = useState("");
   const [showFaq, setShowFaq] = useState(false);
   // True while the battle art loads before a run begins.

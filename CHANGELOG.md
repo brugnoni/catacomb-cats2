@@ -2,6 +2,7 @@
 
 One line per PR, newest first: date, title, PR number, and any deleted branch or file. Dependency, CI, hook, balance and save changes are named here.
 
+- 2026-12-16: M4 music player (#101): `src/music.ts` and `useMusic` (looped track per camp, Run and boss room, volume and mute from the Sound panel), empty `TRACKS`, `public/music/LICENSES.md`; settings changes now notify listeners. Save impact: none.
 - 2026-12-16: M4 Run and interface sounds (#98): `runSound` for round start, Room won, Run won or lost and Vendor purchases, purchase and equip sounds in the camp and Run, a soft click on every enabled button. Save impact: none.
 - 2026-12-16: M4 sound panel (#97): top-bar `SoundPanel` with Mute all and effects and music volume, saved in `catacomb-cats2.audio`; English and Spanish text, browser and accessibility tests. Save impact: none.
 - 2026-12-16: M4 Achievement notice and reward decorations (#99, #100): a notice when Achievements unlock (Run end, camp), 6 Achievements give CSS camp decorations (`REWARD_DECORATIONS`, never sold, kept by the save loader). Save impact: none (decoration ids join the existing list; version 8).
