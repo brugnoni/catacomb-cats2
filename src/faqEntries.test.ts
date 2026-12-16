@@ -3,13 +3,14 @@ import { GEAR_IDS, GEAR_PRICE, REROLL_START, REROLL_STEP } from "./game";
 import { EXPEDITIONS, ROOM_GOLD, roomReward } from "./expeditions";
 import { buildEntries } from "./faqEntries";
 import { identityT } from "./i18n";
+import { POISON_DAMAGE, POISON_TURNS } from "./progression";
 
 describe("Field Guide numbers come from data", () => {
   const entry = (start: string) =>
     buildEntries(identityT).find(([q]) => q.startsWith(start))![1];
-  it("has 15 entries, none with an unfilled placeholder", () => {
+  it("has 16 entries, none with an unfilled placeholder", () => {
     const all = buildEntries(identityT);
-    expect(all.length).toBe(15);
+    expect(all.length).toBe(16);
     for (const [q, a] of all) expect(`${q} ${a}`).not.toMatch(/\{\w+\}/);
   });
   it("quotes the Vendor, Gear and stop numbers the engine uses", () => {
@@ -33,6 +34,17 @@ describe("Field Guide numbers come from data", () => {
     );
     expect(entry("What is the difference")).toContain(
       `Rooms pay ${roomReward(0).fishbones}, ${roomReward(1).fishbones} and ${roomReward(2).fishbones}`,
+    );
+  });
+  it("quotes the Warrens poison, boss and content counts", () => {
+    expect(entry("What is new in Moss Warrens")).toContain(
+      `${POISON_DAMAGE} damage at the start of each of its next ${POISON_TURNS} turns`,
+    );
+    expect(entry("What is new in Moss Warrens")).toContain(
+      "opens after 3 wins",
+    );
+    expect(entry("What is new in Moss Warrens")).toContain(
+      "own 4 Events, 6 Gear pieces found nowhere else, and 3 Achievements",
     );
   });
 });

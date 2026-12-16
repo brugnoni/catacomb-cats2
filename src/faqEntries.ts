@@ -1,4 +1,5 @@
 import { ACHIEVEMENTS } from "./achievements";
+import { POISON_DAMAGE, POISON_TURNS } from "./progression";
 import type { Translate } from "./i18n";
 import {
   BASE_CRIT_CHANCE,
@@ -39,6 +40,7 @@ import {
   ELITE_FISHBONES,
   ELITE_GOLD,
   EXPEDITIONS,
+  expeditionById,
   ROOM_GOLD,
   roomReward,
 } from "./expeditions";
@@ -55,6 +57,7 @@ const stopShare = (kind: string) => {
     ((stops.find((s) => s.kind === kind)?.weight ?? 0) / total) * 100,
   );
 };
+const WARRENS = expeditionById("warrens");
 const decorationPrices = Object.values(DECORATION_PRICE);
 
 /** The Field Guide's entries, as [question, answer] pairs. Every number comes from game data. */
@@ -228,6 +231,25 @@ export function buildEntries(t: Translate): [string, string][] {
       t(
         "The camp lists {n} Achievements with your progress on each; a locked one shows what it asks for, and {rewards} of them give a camp decoration. They count the Runs you already played. The Sound button in the top bar sets the effects volume, the music volume and a mute; effects start at 50% and music starts off.",
         { n: ACHIEVEMENTS.length, rewards: REWARD_DECORATIONS.length },
+      ),
+    ],
+    [
+      t("What is new in Moss Warrens?"),
+      t(
+        "Moss Warrens opens after {wins} wins in The Catacombs; choose it in the camp beside the Difficulty, and the choice is kept. Its Rooms pay x{mult} Fishbones. There the Spore imp poisons a cat: {dmg} damage at the start of each of its next {turns} turns, straight to HP past armor and Guard. Poisoning again renews it, never stacks, and it ends with the Room. The boss, a Royal wisp, calls a Moss slime once when it drops to {pct}% HP. The Warrens have their own {events} Events, {gear} Gear pieces found nowhere else, and {ach} Achievements.",
+        {
+          wins: WARRENS.unlock!.wins,
+          mult: WARRENS.rewardMultiplier,
+          dmg: POISON_DAMAGE,
+          turns: POISON_TURNS,
+          pct: Math.round(
+            ENEMY_TRAITS["Royal wisp"]!.summon!.warrens!.at * 100,
+          ),
+          events: WARRENS.events?.length ?? 0,
+          gear: GEAR_IDS.filter((id) => GEAR[id]!.expedition === "warrens")
+            .length,
+          ach: ACHIEVEMENTS.filter((a) => a.id.startsWith("warrens-")).length,
+        },
       ),
     ],
   ];
