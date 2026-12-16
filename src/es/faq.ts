@@ -44,4 +44,8 @@ export const FAQ: Record<string, string> = {
     "¿Cómo funcionan los críticos, los fallos y la evasión?",
   "Every hit and every heal has a {base}% chance to be critical and deal 50% more (rounded up). Every hit also has a {miss}% chance to miss, and fast units evade 1% for each point of initiative above 12, at most {max}%. A miss or an evasion deals no damage and its skill still costs energy; healing and shields never miss. CRITICAL!, MISS! and EVADED! show over the target and in Field Notes.":
     "Cada golpe y cada curación tienen un {base}% de ser críticos y hacer un 50% más (redondeando hacia arriba). Cada golpe también tiene un {miss}% de fallar, y las unidades rápidas evaden un 1% por cada punto de iniciativa por encima de 12, como máximo {max}%. Un fallo o una evasión no hace daño y la habilidad cuesta igual su energía; las curaciones y los escudos nunca fallan. ¡CRÍTICO!, ¡FALLO! y ¡ESQUIVADO! aparecen sobre el objetivo y en las Notas de campo.",
+  "What are Achievements, and how do I change the sound?":
+    "¿Qué son los Logros y cómo cambio el sonido?",
+  "The camp lists {n} Achievements with your progress on each; a locked one shows what it asks for, and {rewards} of them give a camp decoration. They count the Runs you already played. The Sound button in the top bar sets the effects volume, the music volume and a mute; effects start at 50% and music starts off.":
+    "El campamento muestra {n} Logros con tu progreso en cada uno; uno bloqueado indica qué pide, y {rewards} de ellos dan una decoración del campamento. Cuentan las partidas que ya jugaste. El botón Sonido de la barra superior ajusta el volumen de efectos, el de música y un silencio; los efectos empiezan al 50 % y la música apagada.",
 };

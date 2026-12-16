@@ -1,3 +1,4 @@
+import { ACHIEVEMENTS } from "./achievements";
 import type { Translate } from "./i18n";
 import {
   BASE_CRIT_CHANCE,
@@ -21,6 +22,7 @@ import {
   GEAR_PRICE,
   GEAR_SLOTS,
   RELICS,
+  REWARD_DECORATIONS,
   RELIC_UNLOCK_PRICE,
   REROLL_START,
   REROLL_STEP,
@@ -217,6 +219,13 @@ export function buildEntries(t: Translate): [string, string][] {
       t(
         "Every hit and every heal has a {base}% chance to be critical and deal 50% more (rounded up). Every hit also has a {miss}% chance to miss, and fast units evade 1% for each point of initiative above 12, at most {max}%. A miss or an evasion deals no damage and its skill still costs energy; healing and shields never miss. CRITICAL!, MISS! and EVADED! show over the target and in Field Notes.",
         { base: BASE_CRIT_CHANCE, miss: MISS_CHANCE, max: evadeChance(99) },
+      ),
+    ],
+    [
+      t("What are Achievements, and how do I change the sound?"),
+      t(
+        "The camp lists {n} Achievements with your progress on each; a locked one shows what it asks for, and {rewards} of them give a camp decoration. They count the Runs you already played. The Sound button in the top bar sets the effects volume, the music volume and a mute; effects start at 50% and music starts off.",
+        { n: ACHIEVEMENTS.length, rewards: REWARD_DECORATIONS.length },
       ),
     ],
   ];

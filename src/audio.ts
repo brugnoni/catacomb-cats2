@@ -59,7 +59,12 @@ export function runSound(prev: Run, next: Run): SoundId | null {
     next.round > prev.round
   )
     return "round";
-  if (prev.status === "vendor" && next.gold < prev.gold) return "buy";
+  if (
+    prev.status === "vendor" &&
+    next.gold < prev.gold &&
+    (next.shop?.rerolls ?? 0) === (prev.shop?.rerolls ?? 0)
+  )
+    return "buy";
   return null;
 }
 
@@ -179,7 +184,7 @@ let settings: AudioSettings | null = null;
 let armed = false;
 
 /** Browsers refuse sound before a click: the first gesture creates the context. */
-function arm() {
+export function armAudio() {
   if (armed || typeof window === "undefined") return;
   armed = true;
   const open = () => {
@@ -217,7 +222,7 @@ export function setAudio(next: AudioSettings) {
 
 /** Plays a sound after `delay` seconds; does nothing before the first click, when muted, or under test. */
 export function playSound(id: SoundId, delay = 0) {
-  arm();
+  armAudio();
   settings ??= loadAudio();
   if (!context || settings.muted || settings.effects <= 0) return;
   const ctx = context;
