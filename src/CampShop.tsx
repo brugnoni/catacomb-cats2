@@ -1,3 +1,4 @@
+import { playSound } from "./audio";
 import { useT } from "./i18n";
 import { RelicText } from "./RelicPick";
 import {
@@ -46,6 +47,7 @@ export function CampShop({
   const buy = (purchase: Purchase, name: string) => {
     const next = spendFishbones(progress, purchase);
     if (next === progress) return;
+    playSound("buy");
     onStore(next);
     onNotice(t("{item} unlocked.", { item: name }));
   };
