@@ -5,6 +5,7 @@ import {
   ALL_TEAMS,
   idleRates,
   playRun,
+  playerAfter,
   summarize,
   withLoadout,
   type BotName,
@@ -24,12 +25,15 @@ function play(
   bot: BotName,
   difficulty: (typeof DIFFICULTIES)[number],
   n: number,
+  expedition?: string,
 ) {
   const perTeam: Record<string, RunResult[]> = {};
   for (const team of ALL_TEAMS) {
-    const progress = withLoadout(initialProgress(), team, "free");
+    // Moss Warrens opens after 3 Catacombs wins; nothing else in the save grows.
+    const save = expedition ? playerAfter(3) : initialProgress();
+    const progress = withLoadout(save, team, "free");
     perTeam[team.map(name).join(" + ")] = Array.from({ length: n }, (_, i) =>
-      playRun(progress, team, i + 1, bot, undefined, { difficulty }),
+      playRun(progress, team, i + 1, bot, expedition, { difficulty }),
     );
   }
   return perTeam;
@@ -91,6 +95,30 @@ describe.skipIf(!outFile)("balance report (pnpm balance)", () => {
       );
       lines.push(
         `| ${difficulty} | ${pct(s.winRate)} | ${s.roundsByRoom.map(one).join(" / ")} | ${one(s.avgGearWorn)} | ${one(s.avgVendorVisits)} | ${one(s.avgGoldSpent)} |`,
+      );
+    }
+    lines.push(
+      "",
+      "## Moss Warrens",
+      "",
+      `Setup: Moss Warrens on a save with 3 Catacombs wins, otherwise as above. Casual bot: ${seeds} seeds per trio. Tryhard bot: ${tryhardSeeds} seeds per trio. The Normal target (about 75%) is a test in \`src/balance.test.ts\`.`,
+      "",
+      "| Difficulty | Casual win rate | Rounds Room 1 / 2 / boss | Weakest trio | Strongest trio | Tryhard win rate |",
+      "| --- | --- | --- | --- | --- | --- |",
+    );
+    for (const difficulty of DIFFICULTIES) {
+      const perTeam = play("casual", difficulty, seeds, "warrens");
+      const s = summarize(Object.values(perTeam).flat());
+      const rates = Object.entries(perTeam)
+        .map(([team, r]) => [team, summarize(r).winRate] as const)
+        .sort((a, b) => a[1] - b[1]);
+      const tryhard = summarize(
+        Object.values(
+          play("tryhard", difficulty, tryhardSeeds, "warrens"),
+        ).flat(),
+      );
+      lines.push(
+        `| ${difficulty} | ${pct(s.winRate)} | ${s.roundsByRoom.map(one).join(" / ")} | ${rates[0]![0]} ${pct(rates[0]![1])} | ${rates.at(-1)![0]} ${pct(rates.at(-1)![1])} | ${pct(tryhard.winRate)} |`,
       );
     }
     writeFileSync(outFile!, lines.join("\n") + "\n");

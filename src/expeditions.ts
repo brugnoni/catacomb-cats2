@@ -109,21 +109,36 @@ export const EXPEDITIONS: readonly Expedition[] = [
     stops: STOPS,
     events: ["toadstools", "pond", "roost", "snail"],
     unlock: { from: "catacombs", wins: 3 },
+    // M5 tune (#119): fewer HP and harder hits than the first draft keep fights near 5 rounds;
+    // the Royal wisp's power is the main lever on the win rate.
+    // Hard swaps in Bone callers: without them Hard is easier, as the wisp and slimes heal and inspire more there.
+    hard: {
+      1: [2, ["Bone caller", 43, 8, 22]],
+      2: [2, ["Bone caller", 40, 8, 17]],
+    },
+    nightmare: {
+      1: ["Spore imp", 42, 9, 16],
+      2: ["Cave bat", 30, 22, 12],
+    },
+    elite: {
+      0: [1, ["Grave charger", 40, 10, 12]],
+      1: [2, ["Bone caller", 30, 8, 15]],
+    },
     rooms: [
       [
-        ["Moss slime", 67, 7, 11],
-        ["Spore imp", 55, 9, 11],
-        ["Cave bat", 47, 22, 11],
+        ["Moss slime", 45, 7, 15],
+        ["Spore imp", 38, 9, 15],
+        ["Cave bat", 33, 22, 16],
       ],
       [
-        ["Spore imp", 61, 9, 12],
-        ["Moss slime", 75, 7, 12],
-        ["Bone squire", 63, 8, 12],
+        ["Spore imp", 46, 9, 18],
+        ["Moss slime", 56, 7, 18],
+        ["Bone squire", 48, 8, 18],
       ],
       [
-        ["Royal wisp", 132, 17, 13],
-        ["Spore imp", 63, 9, 12],
-        ["Moss slime", 81, 7, 12],
+        ["Royal wisp", 100, 17, 18],
+        ["Spore imp", 40, 9, 17],
+        ["Moss slime", 48, 7, 17],
       ],
     ],
   },
