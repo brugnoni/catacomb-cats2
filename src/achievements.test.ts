@@ -3,6 +3,7 @@ import {
   ACHIEVEMENTS,
   claimAchievements,
   earnedAchievements,
+  isEarned,
   unlockMessage,
 } from "./achievements";
 import { initialProgress, readProgress } from "./game";
@@ -94,5 +95,12 @@ describe("Achievements", () => {
     );
     const many = { ...before, achievements: ["first-win", "five-wins"] };
     expect(unlockMessage(before, many, t)).toBe("2 Achievements unlocked.");
+  });
+
+  it("keeps an Achievement earned once it was seen, even if the Run log is gone", () => {
+    const seen = { ...initialProgress(), achievements: ["first-win"] };
+    const first = ACHIEVEMENTS.find((a) => a.id === "first-win")!;
+    expect(isEarned(first, seen, [])).toBe(true);
+    expect(isEarned(first, initialProgress(), [])).toBe(false);
   });
 });

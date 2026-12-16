@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   DEFAULT_AUDIO,
+  armAudio,
   TONES,
   loadAudio,
   parseAudio,
@@ -109,5 +110,33 @@ describe("runSound", () => {
     const shop = at({ status: "vendor", gold: 50 });
     expect(runSound(shop, at({ status: "vendor", gold: 20 }))).toBe("buy");
     expect(runSound(shop, at({ status: "vendor", gold: 50 }))).toBeNull();
+  });
+});
+
+describe("armAudio", () => {
+  it("listens for the first click or key press as soon as it is called, before any sound plays", () => {
+    const heard: string[] = [];
+    const real = globalThis.window;
+    globalThis.window = {
+      addEventListener: (type: string) => heard.push(type),
+    } as unknown as Window & typeof globalThis;
+    try {
+      armAudio();
+    } finally {
+      globalThis.window = real;
+    }
+    expect(heard).toEqual(
+      expect.arrayContaining(["pointerdown", "keydown", "click"]),
+    );
+  });
+});
+
+describe("runSound at a Vendor", () => {
+  it("stays silent for a reroll, which also spends gold", () => {
+    const base = createRun(initialProgress(), ["miso", "luna", "pip"], 1);
+    const shop = (rerolls: number) => ({ items: [], rerolls });
+    const before: Run = { ...base, status: "vendor", gold: 50, shop: shop(0) };
+    const after: Run = { ...before, gold: 40, shop: shop(1) };
+    expect(runSound(before, after)).toBeNull();
   });
 });

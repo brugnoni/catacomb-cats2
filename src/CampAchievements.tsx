@@ -3,6 +3,7 @@ import {
   ACHIEVEMENTS,
   REWARD_NAME,
   claimAchievements,
+  isEarned,
   progressOf,
   unlockMessage,
 } from "./achievements";
@@ -33,7 +34,7 @@ export function CampAchievements({
     const done = progressOf(a, progress, runs);
     const cat = CATS.find((c) => c.id === a.catId);
     const params = cat ? { name: t(cat.name) } : undefined;
-    return { a, done, earned: done >= a.goal, params };
+    return { a, done, earned: isEarned(a, progress, runs), params };
   });
   const earned = rows.filter((r) => r.earned).length;
   return (

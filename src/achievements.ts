@@ -181,6 +181,18 @@ export function progressOf(
   return count(a.progressOf({ progress, runs }), a.goal);
 }
 
+/** Earned now, or already seen earned (the Run log can be cleared; a seen Achievement stays). */
+export function isEarned(
+  a: Achievement,
+  progress: Progress,
+  runs: RunRecord[],
+) {
+  return (
+    progress.achievements.includes(a.id) ||
+    progressOf(a, progress, runs) >= a.goal
+  );
+}
+
 /** The ids of every Achievement earned so far; it only grows as Runs and purchases add up. */
 export function earnedAchievements(
   progress: Progress,

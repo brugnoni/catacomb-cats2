@@ -7,9 +7,9 @@ import { identityT } from "./i18n";
 describe("Field Guide numbers come from data", () => {
   const entry = (start: string) =>
     buildEntries(identityT).find(([q]) => q.startsWith(start))![1];
-  it("has about 14 entries, none with an unfilled placeholder", () => {
+  it("has 15 entries, none with an unfilled placeholder", () => {
     const all = buildEntries(identityT);
-    expect(all.length).toBe(14);
+    expect(all.length).toBe(15);
     for (const [q, a] of all) expect(`${q} ${a}`).not.toMatch(/\{\w+\}/);
   });
   it("quotes the Vendor, Gear and stop numbers the engine uses", () => {
