@@ -254,6 +254,7 @@ export const GAME: Record<string, string> = {
   // Enemy plans
   Attack: "Ataque",
   Curse: "Maldición",
+  Poison: "Veneno",
   "Heal an ally": "Curar a un aliado",
   "Inspire an ally": "Inspirar a un aliado",
   "Shield an ally": "Proteger a un aliado",
@@ -320,6 +321,10 @@ export const GAME: Record<string, string> = {
   "Your expedition has fallen. Banked treasures remain.":
     "Tu expedición ha caído. Los tesoros guardados se conservan.",
   "{1}'s Guard fades.": "La Guardia de {1} se desvanece.",
+  "{1} poisons {2}: {3} damage at the start of each of its next {4} turns.":
+    "{1} envenena a {2}: {3} de daño al inicio de sus próximos {4} turnos.",
+  "{1} suffers poison: {2} damage ({3}/{4} HP).":
+    "{1} sufre el veneno: {2} de daño ({3}/{4} PV).",
   "{1} is no longer cursed.": "{1} ya no sufre la maldición.",
   "{1} lifts the curse on {2}.": "{1} libera a {2} de la maldición.",
   "{1} is warded: recovers {2} HP and returns {3} damage for {4} turns.":

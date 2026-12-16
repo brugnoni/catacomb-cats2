@@ -126,6 +126,9 @@ export interface Unit {
   /** Damage taken at the start of each of its next turns, and how many remain. */
   burn: number;
   burnTurns: number;
+  /** Cat only: like burn, from a Warrens Spore imp. */
+  poison: number;
+  poisonTurns: number;
   /** Smoke bomb: the next attack against this unit misses. */
   smoke?: true;
   /** Recoveries still to come from Bramble ward. */
@@ -346,6 +349,7 @@ export interface DamagePreview {
 export type EnemyPlanKind =
   | "attack"
   | "curse"
+  | "poison"
   | "heal"
   | "inspire"
   | "ward"

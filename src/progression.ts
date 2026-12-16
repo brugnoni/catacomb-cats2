@@ -35,3 +35,7 @@ export const DIFFICULTY_GOLD: Record<Difficulty, number> = {
 export const BASH_SHIELD = 4;
 /** Mei's Thorn bloom: HP given to the most wounded ally after the blow. */
 export const BLOOM_HEAL = 4;
+
+/** Poison: HP lost as a Companion's turn begins, and for how many turns. */
+export const POISON_DAMAGE = 4;
+export const POISON_TURNS = 3;

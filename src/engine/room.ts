@@ -97,6 +97,8 @@ export function settleRoom(run: Run): boolean {
     );
     rollDrop(run, boss);
     for (const c of run.party) {
+      // Poison never outlives the Room.
+      c.poison = c.poisonTurns = 0;
       if (run.status === "victory") {
         c.hp = c.maxHp;
         clearEffects(c);

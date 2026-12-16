@@ -15,6 +15,9 @@ interface Line {
 /** Where each enemy's next-target label sits, by enemy id. */
 type TagSpots = Record<string, { x: number; y: number }>;
 /** Gap between the unit cards and the first thread, and between stacked threads. */
+/** Curses and poison share the violet thread: a spell, not a blow. */
+const isSpell = (kind: EnemyIntent["kind"]) =>
+  kind === "curse" || kind === "poison";
 const BASE_GAP = 14;
 const STACK_GAP = 7;
 /** Space between the label and the top of its enemy's card or status icons. */
@@ -84,7 +87,7 @@ export function IntentArrows({
       for (const { enemyId, intent } of entries) {
         const from = card(enemyId);
         for (const [id, kind] of [
-          [intent.targetId, intent.kind === "curse" ? "curse" : "hostile"],
+          [intent.targetId, isSpell(intent.kind) ? "curse" : "hostile"],
           [intent.allyId, "friendly"],
         ] as const) {
           const to = id ? card(id) : undefined;
@@ -151,7 +154,7 @@ export function IntentArrows({
         return tag && spot ? (
           <span
             key={enemyId}
-            className={`next-target ${tag.friendly ? "friendly" : intent.kind === "curse" ? "curse" : ""}`}
+            className={`next-target ${tag.friendly ? "friendly" : isSpell(intent.kind) ? "curse" : ""}`}
             style={{ left: spot.x, top: spot.y }}
           >
             {tag.text}

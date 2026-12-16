@@ -514,6 +514,8 @@ export function initialProgress(): Progress {
 export interface EnemyTraits {
   /** Plan for the rounds whose number modulo 3 is the key; it falls back to an attack when it has no one to act on. */
   cycle?: Partial<Record<0 | 1 | 2, EnemyPlanKind>>;
+  /** Replaces `cycle` in one Expedition, by its id. */
+  expeditionCycle?: Record<string, EnemyTraits["cycle"]>;
   armor?: number;
   /** Guard shield (lasting 2 turns) each room opens with. */
   openingGuard?: number;
@@ -552,7 +554,10 @@ export const ENEMY_TRAITS: Record<string, EnemyTraits> = {
     cycle: { 1: "inspire" },
     hardCycle: { 0: "inspire", 1: "inspire" },
   },
-  "Spore imp": { cycle: { 0: "mirror", 1: "curse", 2: "ward" } },
+  "Spore imp": {
+    cycle: { 0: "mirror", 1: "curse", 2: "ward" },
+    expeditionCycle: { warrens: { 0: "mirror", 1: "poison", 2: "ward" } },
+  },
   "The Hollow King": {
     cycle: { 1: "curse" },
     armor: 1,
