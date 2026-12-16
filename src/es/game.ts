@@ -263,10 +263,12 @@ export const GAME: Record<string, string> = {
   "Wind up": "Prepararse",
   "Heavy blow": "Golpe pesado",
   "Raise a fallen ally": "Alzar a un aliado caído",
+  "Call a Moss slime": "Llamar a un limo musgoso",
   "Blow to the whole team": "Golpe a todo el equipo",
   "Warning: a blow to the whole team comes next round.":
     "Aviso: la próxima ronda llega un golpe a todo el equipo.",
   "{1} begins its second phase!": "¡{1} inicia su segunda fase!",
+  "{1} calls for help: {2}.": "{1} pide ayuda: {2}.",
   "{1} gathers its strength: a blow to the whole team comes next round.":
     "{1} reúne fuerzas: la próxima ronda llega un golpe a todo el equipo.",
   // Rooms
