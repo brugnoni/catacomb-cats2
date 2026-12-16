@@ -113,3 +113,13 @@ test("a run can be started and fought with the keyboard, and is announced", asyn
   await skill.press("Enter");
   await expect(page.getByTestId("announcer")).toContainText(/hits|misses/);
 });
+
+test("the sound panel has named controls and readable text, and opens with the keyboard", async ({
+  page,
+}) => {
+  const button = page.getByRole("button", { name: "Sound", exact: true });
+  await button.press("Enter");
+  await expect(button).toHaveAttribute("aria-expanded", "true");
+  await expect(page.getByRole("checkbox", { name: "Mute all" })).toBeVisible();
+  expect(await problems(page)).toEqual([]);
+});

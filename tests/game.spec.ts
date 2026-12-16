@@ -2374,3 +2374,27 @@ test("a bought decoration shows in the camp, can be hidden and persists", async 
   await shop.getByRole("checkbox", { name: "Show in camp" }).first().uncheck();
   await expect(page.locator(".decor-rug")).toHaveCount(0);
 });
+
+test("the sound panel mutes, sets volumes and remembers them after a reload", async ({
+  page,
+}) => {
+  await seedSave(page);
+  await page.goto("/");
+  await page.getByRole("button", { name: "Sound", exact: true }).click();
+  const panel = page.getByRole("group", { name: "Sound settings" });
+  await expect(
+    panel.getByRole("slider", { name: /Effects volume/ }),
+  ).toHaveValue("50");
+  await expect(panel.getByRole("slider", { name: /Music volume/ })).toHaveValue(
+    "0",
+  );
+  await panel.getByRole("checkbox", { name: "Mute all" }).check();
+  await panel.getByRole("slider", { name: /Music volume/ }).fill("30");
+  await page.reload();
+  await page.getByRole("button", { name: "Sound off" }).click();
+  const again = page.getByRole("group", { name: "Sound settings" });
+  await expect(again.getByRole("checkbox", { name: "Mute all" })).toBeChecked();
+  await expect(again.getByRole("slider", { name: /Music volume/ })).toHaveValue(
+    "30",
+  );
+});
