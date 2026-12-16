@@ -106,8 +106,8 @@ export const EXPEDITIONS: readonly Expedition[] = [
     name: "Moss Warrens",
     theme: "Slimes, imps and bats led by a royal wisp.",
     rewardMultiplier: 1.5,
-    stops: STOPS.filter((s) => s.kind !== "event"),
-    events: [],
+    stops: STOPS,
+    events: ["toadstools", "pond", "roost", "snail"],
     unlock: { from: "catacombs", wins: 3 },
     rooms: [
       [

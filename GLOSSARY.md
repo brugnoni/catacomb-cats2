@@ -147,7 +147,7 @@ One Room of the Run map before the boss; the player takes one node of it.
 One choice of a step: an Elite, or a stop followed by a normal fight.
 
 **Stop**:
-What a non-Elite node does before its normal fight. Event (50%), Treasure (a 1-of-3 Relic offer, 25%) and Campfire (25%) exist so far; the kinds and weights are data on the Expedition.
+What a non-Elite node does before its normal fight. Event (30%), Vendor (30%), Campfire (20%) and Treasure (a 1-of-3 Relic offer, 20%); the kinds and weights are data on the Expedition.
 
 **Elite**:
 A harder fight on a map node: the dangerous enemy swap of its Room, which pays the usual Boon and then a guaranteed 1-of-3 Relic offer. It replaced the dangerous Path.

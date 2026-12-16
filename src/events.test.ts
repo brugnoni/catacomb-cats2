@@ -56,8 +56,8 @@ describe("Event stop", () => {
     expect(EVENTS[run.scene!.id]).toBeDefined();
     expect(open().scene!.id).toBe(run.scene!.id);
   });
-  it("has eight Events with 2 to 3 choices and at most one follow-up each", () => {
-    expect(Object.keys(EVENTS)).toHaveLength(8);
+  it("has twelve Events with 2 to 3 choices and at most one follow-up each", () => {
+    expect(Object.keys(EVENTS)).toHaveLength(12);
     for (const e of Object.values(EVENTS)) {
       expect(e.choices.length).toBeGreaterThanOrEqual(2);
       expect(e.choices.length).toBeLessThanOrEqual(3);
