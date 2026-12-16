@@ -2491,3 +2491,31 @@ test("Moss Warrens opens after three Catacombs wins and the choice is kept", asy
     page.getByRole("heading", { name: "Moss Warrens" }),
   ).toBeVisible();
 });
+
+test("the Warrens Spore imp announces poison and the status shows it", async ({
+  page,
+}, info) => {
+  await seedSave(page, { expeditionWins: { catacombs: 3 } });
+  await page.addInitScript(() =>
+    localStorage.setItem("catacomb-cats2.expedition", "warrens"),
+  );
+  await page.goto("/");
+  await enterDungeon(page);
+  await previewDone(page);
+  await page.getByRole("button", { name: "Target Spore imp" }).hover();
+  const note = page.getByTestId("intent-note");
+  await expect(note).toContainText("Poison");
+  await page.screenshot({ path: info.outputPath("intent.png") });
+  const badge = page.getByRole("button", { name: "Poison: 4" });
+  for (let i = 0; i < 4 && !(await badge.count()); i++)
+    await page.getByTestId("end-turn").click();
+  await badge.first().focus();
+  await page.screenshot({ path: info.outputPath("status.png") });
+  await page
+    .locator("select")
+    .filter({ hasText: "Español" })
+    .selectOption("es");
+  await expect(
+    page.getByRole("button", { name: "Veneno: 4" }).first(),
+  ).toBeVisible();
+});

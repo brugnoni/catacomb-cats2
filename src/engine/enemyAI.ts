@@ -1,3 +1,4 @@
+import { POISON_DAMAGE, POISON_TURNS } from "../progression";
 import { ENEMY_TRAITS, RAISE_HP, traitsOf } from "./data";
 import {
   type Unit,
@@ -26,6 +27,7 @@ import { settleRoom } from "./room";
 export const INTENT_LABELS: Record<EnemyPlanKind, string> = {
   attack: "Attack",
   curse: "Curse",
+  poison: "Poison",
   heal: "Heal an ally",
   inspire: "Inspire an ally",
   ward: "Shield an ally",
@@ -64,12 +66,13 @@ export function canAct(run: Run, actor: Unit): boolean {
 }
 
 export function resolveEnemies(run: Run) {
-  if (run.party.every((u) => u.hp <= 0)) {
-    settleRoom(run);
-    return;
-  }
   let safety = 0;
   while (run.status === "combat" && safety++ < 100) {
+    // Poison can fell the last cat as its own turn begins, so check every step.
+    if (run.party.every((u) => u.hp <= 0)) {
+      settleRoom(run);
+      return;
+    }
     const actor = currentUnit(run);
     if (!actor || actor.hp <= 0) {
       advance(run);
@@ -93,7 +96,7 @@ export function resolveEnemies(run: Run) {
       );
       const hostile =
         (plan.kind === "attack" && !plan.mirageId) ||
-        ["curse", "charge", "slam"].includes(plan.kind);
+        ["curse", "poison", "charge", "slam"].includes(plan.kind);
       // A cat that fell before this turn is replaced now; an attack asks Taunt first.
       const victim = hostile
         ? (run.party.find((u) => u.hp > 0 && u.id === plan.targetId) ??
@@ -187,6 +190,13 @@ export function resolveEnemies(run: Run) {
             `${actor.name} gathers its strength: a blow to the whole team comes next round.`,
           );
         }
+      } else if (plan.kind === "poison") {
+        // Poisoning again renews the turns; it never stacks.
+        victim!.poison = POISON_DAMAGE;
+        victim!.poisonTurns = POISON_TURNS;
+        run.log.push(
+          `${actor.name} poisons ${victim!.name}: ${POISON_DAMAGE} damage at the start of each of its next ${POISON_TURNS} turns.`,
+        );
       } else if (plan.kind === "charge") {
         actor.mark = victim!.id;
         run.log.push(`${actor.name} winds up a heavy blow at ${victim!.name}.`);

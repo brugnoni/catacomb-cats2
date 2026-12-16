@@ -17,6 +17,8 @@ export function statusFields() {
     reflectTurns: 0,
     burn: 0,
     burnTurns: 0,
+    poison: 0,
+    poisonTurns: 0,
     wardTurns: 0,
     energy: 0,
     bonusEnergy: 0,
