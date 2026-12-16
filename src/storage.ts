@@ -40,6 +40,7 @@ export const SAVE_KEY = "catacomb-cats2.progress.v1";
 /** The last save the game could not read, kept before a fresh one replaces it. */
 export const BACKUP_KEY = "catacomb-cats2.progress.backup";
 export const PARTY_KEY = "catacomb-cats2.party";
+export const EXPEDITION_KEY = "catacomb-cats2.expedition";
 const defaultParty = () => CATS.slice(0, 3).map((cat) => cat.id);
 /** The last chosen party, or the default when nothing valid was saved. */
 export function loadParty(): string[] {
