@@ -197,7 +197,7 @@ export function buildEntries(t: Translate): [string, string][] {
     [
       t("How do the difficulties work?"),
       t(
-        "Before a Run you choose Normal, Hard or Nightmare; winning on one opens the next. Hard also swaps in tougher enemy compositions and Nightmare adds one more enemy in the first two Rooms, and The Hollow King changes phase at {pct}% HP. Room Fishbones and Room gold are multiplied by x{hard} on Hard and x{nightmare} on Nightmare, rounded down.",
+        "Before a Run you choose Normal, Hard or Nightmare; winning on one opens the next. Hard also swaps in tougher enemy compositions and Nightmare adds one more enemy in two Rooms (the first two in The Catacombs, the last two in Moss Warrens), and The Hollow King changes phase at {pct}% HP. Room Fishbones and Room gold are multiplied by x{hard} on Hard and x{nightmare} on Nightmare, rounded down.",
         {
           pct: NIGHTMARE_PHASE_PCT,
           hard: DIFFICULTY_FISHBONES.hard,

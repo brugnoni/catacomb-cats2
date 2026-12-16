@@ -36,6 +36,15 @@ describe("Field Guide numbers come from data", () => {
       `Rooms pay ${roomReward(0).fishbones}, ${roomReward(1).fishbones} and ${roomReward(2).fishbones}`,
     );
   });
+  it("says where Nightmare adds a foe in each Expedition", () => {
+    const rooms = (id: string) =>
+      Object.keys(EXPEDITIONS.find((e) => e.id === id)!.nightmare!).join();
+    expect(rooms("catacombs")).toBe("0,1");
+    expect(rooms("warrens")).toBe("1,2");
+    expect(entry("How do the difficulties")).toContain(
+      "the first two in The Catacombs, the last two in Moss Warrens",
+    );
+  });
   it("quotes the Warrens poison, boss and content counts", () => {
     expect(entry("What is new in Moss Warrens")).toContain(
       `${POISON_DAMAGE} damage at the start of each of its next ${POISON_TURNS} turns`,
