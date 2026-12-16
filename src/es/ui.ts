@@ -280,6 +280,7 @@ export const UI: Record<string, string> = {
   "Wall shield": "Escudo de pared",
   Moon: "Luna",
   Pennant: "Banderín",
+  Mushroom: "Seta",
   Cushion: "Cojín",
   "Lantern string": "Guirnalda de faroles",
   "Fish banner": "Estandarte de pez",
@@ -575,4 +576,13 @@ export const UI: Record<string, string> = {
   "Buy both camp services.": "Compra los dos servicios del campamento.",
   "Expedition veteran": "Veterano de expedición",
   "Win 3 times in the Catacombs.": "Gana 3 veces en las Catacumbas.",
+  "Into the moss": "Entre el musgo",
+  "Win a Run in Moss Warrens.":
+    "Gana una expedición en las Madrigueras de Musgo.",
+  "Deep roots": "Raíces profundas",
+  "Win a Run in Moss Warrens on Hard.":
+    "Gana una expedición en las Madrigueras de Musgo en Difícil.",
+  "Everyone home": "Todos a casa",
+  "Win a Run in Moss Warrens with no Companion falling.":
+    "Gana una expedición en las Madrigueras de Musgo sin que caiga ningún Compañero.",
 };

@@ -450,6 +450,7 @@ export function applyAbility(
   const power = abilityPower(run, actor, ability);
   run.log.push(`${actor.name} uses ${ability.name}.`);
   if (ability.effect === "revive") {
+    run.fell = true;
     target.hp = Math.max(1, Math.ceil((target.maxHp * power) / 100));
     clearEffects(target);
     if (run.tauntId === target.id) delete run.tauntId;

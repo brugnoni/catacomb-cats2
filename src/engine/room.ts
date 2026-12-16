@@ -47,6 +47,8 @@ export function afterBoon(run: Run) {
  * Returns true when the room is over.
  */
 export function settleRoom(run: Run): boolean {
+  // Before anything revives them; a revive mid-fight records it too (actions.ts).
+  if (run.party.some((u) => u.hp <= 0)) run.fell = true;
   if (
     run.extra &&
     run.enemies.every((u) => u.hp <= 0) &&

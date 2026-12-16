@@ -152,6 +152,7 @@ describe("run record", () => {
     difficulty: "hard",
     route: ["elite", "treasure", "treasure"],
     rounds: [4, 5, 3],
+    fell: false,
   };
   // What a record kept before the new fields looked like.
   const old = {

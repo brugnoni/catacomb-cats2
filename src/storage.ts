@@ -91,6 +91,8 @@ export interface RunRecord {
   events?: string[];
   /** Per Room played: the rounds it took. */
   rounds?: number[];
+  /** Did any Companion fall. Absent in older records, which count as unknown. */
+  fell?: boolean;
 }
 const isList = (x: unknown, ok: (v: unknown) => boolean) =>
   Array.isArray(x) && x.every(ok);
@@ -104,6 +106,7 @@ const isRecord = (x: unknown): x is RunRecord => {
     Number.isInteger(r!.room) &&
     typeof r!.won === "boolean" &&
     // The fields added later may be absent, never malformed.
+    (r!.fell === undefined || typeof r!.fell === "boolean") &&
     (r!.skills === undefined ||
       (typeof r!.skills === "object" &&
         r!.skills !== null &&
@@ -145,6 +148,7 @@ export function recordRun(run: {
   camps?: string[];
   tales?: string[];
   rounds: number[];
+  fell?: true;
 }) {
   if (run.status !== "victory" && run.status !== "defeat") return;
   const log = loadRunLog();
@@ -166,6 +170,7 @@ export function recordRun(run: {
       camps: run.camps,
       events: run.tales,
       rounds: run.rounds,
+      fell: run.fell ?? false,
     },
   ]);
 }

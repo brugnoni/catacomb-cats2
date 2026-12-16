@@ -27,6 +27,7 @@ export const REWARD_DECORATIONS = [
   "shield",
   "moon",
   "pennant",
+  "mushroom",
 ] as const;
 export type RewardDecoration = (typeof REWARD_DECORATIONS)[number];
 export type Service = keyof typeof SERVICE_PRICE;
