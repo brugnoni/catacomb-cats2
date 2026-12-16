@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 
 import { Faq } from "./Faq";
+import { SoundPanel } from "./SoundPanel";
 
 import { LanguageScreen } from "./LanguageScreen";
 import { Lobby } from "./Lobby";
@@ -229,6 +230,7 @@ function Game({ onLanguage }: { onLanguage: (lang: Lang) => void }) {
             >
               {t("Field Guide")}
             </button>
+            <SoundPanel />
           </div>
         </header>
         {notice && (
