@@ -115,7 +115,7 @@ describe("saves with the shop", () => {
     delete v5.unlockedRelics;
     delete v5.services;
     const p = parseProgress(JSON.stringify(v5));
-    expect(p.version).toBe(7);
+    expect(p.version).toBe(8);
     expect(p.unlockedRelics).toEqual([]);
     expect(p.services).toEqual([]);
   });
