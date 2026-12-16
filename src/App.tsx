@@ -3,6 +3,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Faq } from "./Faq";
 import { playSound, runSound } from "./audio";
 import { SoundPanel } from "./SoundPanel";
+import { claimAchievements, unlockMessage } from "./achievements";
 
 import { LanguageScreen } from "./LanguageScreen";
 import { Lobby } from "./Lobby";
@@ -20,6 +21,7 @@ import {
   SAVE_KEY,
   loadParty,
   loadProgress,
+  loadRunLog,
   recordRun,
   runCrit,
   runGear,
@@ -158,8 +160,12 @@ function Game({ onLanguage }: { onLanguage: (lang: Lang) => void }) {
     setRun(next);
     if (practice) return;
     recordRun(next);
-    if (next.status === "victory" || next.status === "defeat")
-      storeProgress(releaseLootSeed(claimRewards(progress, next), next));
+    if (next.status === "victory" || next.status === "defeat") {
+      const banked = releaseLootSeed(claimRewards(progress, next), next);
+      const claimed = claimAchievements(banked, loadRunLog());
+      if (claimed !== banked) setNotice(unlockMessage(banked, claimed, t));
+      storeProgress(claimed);
+    }
   };
   // Equipping plays its own sound, and only when it changed something.
   const wear = (from: Run, cat: string, gear: string, slot?: number) => {
