@@ -3,8 +3,10 @@ import {
   ACHIEVEMENTS,
   claimAchievements,
   earnedAchievements,
+  unlockMessage,
 } from "./achievements";
-import { initialProgress } from "./game";
+import { initialProgress, readProgress } from "./game";
+import { makeT } from "./i18n";
 import type { RunRecord } from "./storage";
 
 const run = (extra: Partial<RunRecord> = {}): RunRecord => ({
@@ -66,5 +68,31 @@ describe("Achievements", () => {
     const claimed = claimAchievements(initialProgress(), runs);
     expect(claimed.achievements).toContain("first-win");
     expect(claimAchievements(claimed, runs)).toBe(claimed);
+  });
+
+  it("gives each reward decoration once, shown at once, and the save keeps it", () => {
+    const claimed = claimAchievements(initialProgress(), [run()]);
+    expect(claimed.decorations).toEqual(["candle"]);
+    expect(claimed.decorationsOn).toEqual(["candle"]);
+    const reread = readProgress(JSON.stringify(claimed));
+    expect(reread?.decorations).toEqual(["candle"]);
+    // Taking it off the wall keeps it owned and is not undone by a later claim.
+    const hidden = { ...claimed, decorationsOn: [] };
+    expect(claimAchievements(hidden, [run()])).toBe(hidden);
+  });
+
+  it("words the notice by name for one and by count for several", () => {
+    const t = makeT("en");
+    const before = initialProgress();
+    const one = { ...before, achievements: ["first-win"] };
+    expect(unlockMessage(before, one, t)).toBe(
+      "Achievement unlocked: First victory",
+    );
+    const cat = { ...before, achievements: ["win-with-miso"] };
+    expect(unlockMessage(before, cat, t)).toBe(
+      "Achievement unlocked: Victory with Miso",
+    );
+    const many = { ...before, achievements: ["first-win", "five-wins"] };
+    expect(unlockMessage(before, many, t)).toBe("2 Achievements unlocked.");
   });
 });

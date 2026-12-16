@@ -2434,3 +2434,36 @@ test("the camp lists Achievements earned from past Runs and remembers them", asy
   );
   expect(saved.achievements).toContain("first-win");
 });
+
+test("an unlocked Achievement is announced and its decoration can be hidden", async ({
+  page,
+}) => {
+  await seedSave(page);
+  await page.addInitScript(() => {
+    localStorage.setItem(
+      "catacomb-cats2.runs",
+      JSON.stringify([
+        {
+          id: "a",
+          expedition: "catacombs",
+          party: ["miso", "luna", "pip"],
+          room: 2,
+          won: true,
+          difficulty: "normal",
+        },
+      ]),
+    );
+  });
+  await page.goto("/");
+  await expect(page.getByRole("status")).toContainText(
+    "Achievements unlocked.",
+  );
+  await expect(page.locator(".decor-candle")).toHaveCount(1);
+  const item = page
+    .getByRole("region", { name: "Achievements" })
+    .getByRole("listitem")
+    .filter({ hasText: "First victory" });
+  await expect(item.getByText("Reward: Candle")).toBeVisible();
+  await item.getByRole("checkbox", { name: "Show in camp" }).uncheck();
+  await expect(page.locator(".decor-candle")).toHaveCount(0);
+});

@@ -102,6 +102,7 @@ export { RELICS, type Relic } from "./engine/relics";
 export { BOONS, skillBoons, type Boon, type Rarity } from "./engine/boons";
 export {
   DECORATION_PRICE,
+  REWARD_DECORATIONS,
   RELIC_UNLOCK_PRICE,
   SERVICE_PRICE,
   SKIN_PRICE,
@@ -114,6 +115,7 @@ export {
   setSatchelGear,
   spendFishbones,
   type Decoration,
+  type RewardDecoration,
   type Purchase,
   type Service,
 } from "./engine/shop";

@@ -1,4 +1,10 @@
-import { CATS, type Difficulty, type Progress } from "./game";
+import {
+  CATS,
+  type Difficulty,
+  type Progress,
+  type RewardDecoration,
+} from "./game";
+import type { Translate } from "./i18n";
 import { EXPEDITIONS } from "./expeditions";
 import type { RunRecord } from "./storage";
 
@@ -16,6 +22,8 @@ export interface Achievement {
   /** The Companion that fills the `{name}` slot. */
   catId?: string;
   /** How much of the goal is done (it can pass the goal); earned once it reaches `goal`. */
+  /** The camp decoration it unlocks, if any. */
+  reward?: RewardDecoration;
   goal: number;
   progressOf: (facts: Facts) => number;
 }
@@ -33,6 +41,7 @@ const wonOn =
 export const ACHIEVEMENTS: readonly Achievement[] = [
   {
     id: "first-win",
+    reward: "candle",
     name: "First victory",
     description: "Win a Run.",
     goal: 1,
@@ -40,6 +49,7 @@ export const ACHIEVEMENTS: readonly Achievement[] = [
   },
   {
     id: "five-wins",
+    reward: "trophy",
     name: "Seasoned explorers",
     description: "Win 5 Runs.",
     goal: 5,
@@ -47,6 +57,7 @@ export const ACHIEVEMENTS: readonly Achievement[] = [
   },
   {
     id: "ten-wins",
+    reward: "stars",
     name: "Catacomb legends",
     description: "Win 10 Runs.",
     goal: 10,
@@ -62,6 +73,7 @@ export const ACHIEVEMENTS: readonly Achievement[] = [
   })),
   {
     id: "hard-win",
+    reward: "shield",
     name: "Hard-boiled",
     description: "Win a Run on Hard.",
     goal: 1,
@@ -69,6 +81,7 @@ export const ACHIEVEMENTS: readonly Achievement[] = [
   },
   {
     id: "nightmare-win",
+    reward: "moon",
     name: "Nightmare cleared",
     description: "Win a Run on Nightmare.",
     goal: 1,
@@ -150,6 +163,7 @@ export const ACHIEVEMENTS: readonly Achievement[] = [
   },
   {
     id: "expedition-veteran",
+    reward: "pennant",
     name: "Expedition veteran",
     description: "Win 3 times in the Catacombs.",
     goal: 3,
@@ -177,7 +191,17 @@ export function earnedAchievements(
   ).map((a) => a.id);
 }
 
-/** Marks everything earned as seen; returns the same object when nothing is new. */
+/** English names of the reward decorations (translated where shown). */
+export const REWARD_NAME: Record<RewardDecoration, string> = {
+  candle: "Candle",
+  trophy: "Trophy",
+  stars: "Star garland",
+  shield: "Wall shield",
+  moon: "Moon",
+  pennant: "Pennant",
+};
+
+/** Marks everything earned as seen and gives its reward decoration (shown at once); returns the same object when nothing is new. */
 export function claimAchievements(
   progress: Progress,
   runs: RunRecord[],
@@ -185,7 +209,34 @@ export function claimAchievements(
   const fresh = earnedAchievements(progress, runs).filter(
     (id) => !progress.achievements.includes(id),
   );
-  return fresh.length
-    ? { ...progress, achievements: [...progress.achievements, ...fresh] }
-    : progress;
+  if (!fresh.length) return progress;
+  const rewards = ACHIEVEMENTS.filter((a) => fresh.includes(a.id))
+    .map((a) => a.reward)
+    .filter(
+      (d): d is RewardDecoration => !!d && !progress.decorations.includes(d),
+    );
+  return {
+    ...progress,
+    achievements: [...progress.achievements, ...fresh],
+    decorations: [...progress.decorations, ...rewards],
+    decorationsOn: [...progress.decorationsOn, ...rewards],
+  };
+}
+
+/** The notice for Achievements just unlocked: the name when there is one, a count when several. */
+export function unlockMessage(
+  before: Progress,
+  after: Progress,
+  t: Translate,
+): string {
+  const ids = after.achievements.filter(
+    (id) => !before.achievements.includes(id),
+  );
+  const one = ACHIEVEMENTS.find((a) => a.id === ids[0]);
+  if (ids.length !== 1 || !one)
+    return t("{n} Achievements unlocked.", { n: ids.length });
+  const cat = CATS.find((c) => c.id === one.catId);
+  return t("Achievement unlocked: {name}", {
+    name: t(one.name, cat ? { name: t(cat.name) } : undefined),
+  });
 }

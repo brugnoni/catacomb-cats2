@@ -19,6 +19,16 @@ export const DECORATION_PRICE = {
   window: 150,
 } as const;
 export type Decoration = keyof typeof DECORATION_PRICE;
+/** Decorations earned with Achievements, never sold; also drawn in CSS and toggled like the bought ones. */
+export const REWARD_DECORATIONS = [
+  "candle",
+  "trophy",
+  "stars",
+  "shield",
+  "moon",
+  "pennant",
+] as const;
+export type RewardDecoration = (typeof REWARD_DECORATIONS)[number];
 export type Service = keyof typeof SERVICE_PRICE;
 
 export type Purchase =
