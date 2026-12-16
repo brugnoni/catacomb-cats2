@@ -23,6 +23,7 @@ import {
 } from "./abilities";
 import { hurt } from "./damage";
 import { settleRoom } from "./room";
+import { summonFoe } from "./units";
 
 export const INTENT_LABELS: Record<EnemyPlanKind, string> = {
   attack: "Attack",
@@ -36,6 +37,7 @@ export const INTENT_LABELS: Record<EnemyPlanKind, string> = {
   charge: "Wind up",
   slam: "Heavy blow",
   raise: "Raise a fallen ally",
+  summon: "Call a Moss slime",
   blow: "Blow to the whole team",
 };
 
@@ -150,6 +152,11 @@ export function resolveEnemies(run: Run) {
         run.log.push(
           `${actor.name} raises ${ally!.name} (${ally!.hp}/${ally!.maxHp}).`,
         );
+      } else if (plan.kind === "summon") {
+        run.roomUses[actor.id + ":summon"] = 1;
+        const { foe } = traitsOf(actor.name).summon![run.expedition]!;
+        summonFoe(run, foe);
+        run.log.push(`${actor.name} calls a ${foe[0]}.`);
       } else if (plan.kind === "inspire") {
         fury(
           run,

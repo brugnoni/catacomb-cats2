@@ -4,6 +4,7 @@ import {
   type EnemyPlanKind,
   type Progress,
 } from "./model";
+import { type EnemySpec } from "../expeditions";
 
 export const strike: Ability = {
   id: "strike",
@@ -516,6 +517,8 @@ export interface EnemyTraits {
   cycle?: Partial<Record<0 | 1 | 2, EnemyPlanKind>>;
   /** Replaces `cycle` in one Expedition, by its id. */
   expeditionCycle?: Record<string, EnemyTraits["cycle"]>;
+  /** In one Expedition, by its id: calls `foe` once per Room at share `at` of max HP or below. */
+  summon?: Record<string, { at: number; foe: EnemySpec }>;
   armor?: number;
   /** Guard shield (lasting 2 turns) each room opens with. */
   openingGuard?: number;
@@ -549,7 +552,11 @@ export const RAISE_LIMIT = 1;
 export const RAISE_HP = 12;
 
 export const ENEMY_TRAITS: Record<string, EnemyTraits> = {
-  "Royal wisp": { cycle: { 1: "heal" }, hardCycle: { 0: "heal", 1: "heal" } },
+  "Royal wisp": {
+    cycle: { 1: "heal" },
+    hardCycle: { 0: "heal", 1: "heal" },
+    summon: { warrens: { at: 0.5, foe: ["Moss slime", 67, 7, 11] } },
+  },
   "Moss slime": {
     cycle: { 1: "inspire" },
     hardCycle: { 0: "inspire", 1: "inspire" },

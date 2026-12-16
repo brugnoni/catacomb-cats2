@@ -1,6 +1,6 @@
 import { GUARD_TURNS, type Difficulty } from "../progression";
 import { EXPEDITIONS, expeditionById, type EnemySpec } from "../expeditions";
-import { type Progress, type Unit } from "./model";
+import { type Progress, type Unit, type Run } from "./model";
 import { CATS, ENEMY_TRAITS, GEAR, type GearBonus } from "./data";
 import { equippedSkills } from "./skills";
 
@@ -163,6 +163,21 @@ export function roomEnemies(
   const extra = difficulty === "nightmare" ? nightmare?.[room] : undefined;
   if (extra) specs.push(extra);
   return enemyTeam(specs);
+}
+
+/** Adds a foe mid-fight, with the Room's power bonuses; it acts from the next round. */
+export function summonFoe(run: Run, spec: EnemySpec) {
+  const [foe] = enemyTeam([spec]);
+  foe!.id = `e${run.enemies.length}`;
+  empower(run, [foe!]);
+  run.enemies.push(foe!);
+}
+
+/** What a Relic or curse adds to the attack of foes entering the Room. */
+export function empower(run: Run, foes: readonly Unit[]) {
+  let bonus = run.relics.includes("Reckless torch") ? 2 : 0;
+  for (const curse of run.curses) if (curse === "Hollow chill") bonus += 2;
+  for (const e of foes) e.abilities[0]!.power += bonus;
 }
 
 /** Builds a team of foes from their specs, with the traits their names carry. */

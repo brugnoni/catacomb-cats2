@@ -112,6 +112,13 @@ export function planEnemyAction(run: Run, actor: Unit): EnemyPlan {
           targetId: pickLiving(run, run.party)?.id,
         };
   const traits = ENEMY_TRAITS[actor.name];
+  const summon = traits?.summon?.[run.expedition];
+  if (
+    summon &&
+    actor.hp <= actor.maxHp * summon.at &&
+    !run.roomUses[actor.id + ":summon"]
+  )
+    return { kind: "summon" };
   const cycle =
     run.difficulty !== "normal" && traits?.hardCycle
       ? traits.hardCycle

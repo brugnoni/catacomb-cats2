@@ -21,7 +21,7 @@ import {
 } from "./model";
 import { applyBoon, rollBoons } from "./boons";
 import { CATS, GEAR, GEAR_SLOTS } from "./data";
-import { applyGear, buildCat, enemyTeam, roomEnemies } from "./units";
+import { applyGear, buildCat, empower, enemyTeam, roomEnemies } from "./units";
 import { gearPoolFor, rollTreasureGear, slotsOf } from "./gear";
 import { deliver, healHelps, openShop, rerolled, rerollPrice } from "./vendor";
 import { EVENTS, applyOutcomes, type EventResult } from "./events";
@@ -422,11 +422,7 @@ export function enterRoom(run: Run) {
     roomSnack(run, cat);
     if (cat.hp > 0 && cat.roomGuard > 0) guard(run, cat, cat.roomGuard, 2);
   }
-  if (run.relics.includes("Reckless torch"))
-    for (const e of run.enemies) e.abilities[0]!.power += 2;
-  for (const curse of run.curses)
-    if (curse === "Hollow chill")
-      for (const e of run.enemies) e.abilities[0]!.power += 2;
+  empower(run, run.enemies);
   setOrder(run);
   planRound(run);
   beginTurn(run);

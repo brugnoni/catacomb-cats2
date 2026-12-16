@@ -133,6 +133,7 @@ export const RULES: [RegExp, string][] = [
     /^(.+) raises Mirror spores: reflect (\d+) damage for 2 turns \(does not stack\)\.$/,
     "{1} raises Mirror spores: reflect {2} damage for 2 turns (does not stack).",
   ],
+  [/^(.+) calls a (.+)\.$/, "{1} calls for help: {2}."],
   [/^(.+) begins its second phase!$/, "{1} begins its second phase!"],
   [
     /^(.+) gathers its strength: a blow to the whole team comes next round.$/,
