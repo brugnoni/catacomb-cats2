@@ -18,23 +18,35 @@ const indices: Record<string, number> = {
   "Grave charger": 7,
   "Bone caller": 7,
 };
+/** Enemies of Moss Warrens, in the order of their own one-row atlas. */
+const WARRENS = [
+  "Moss slime",
+  "Spore imp",
+  "Cave bat",
+  "Bone squire",
+  "Royal wisp",
+];
 export function Sprite({
   id,
   name,
   className = "",
+  expedition,
 }: {
+  /** Picks the enemy art of an Expedition that has its own. */
+  expedition?: string;
   id: string;
   name?: string;
   className?: string;
 }) {
-  const i = indices[id] ?? 0;
+  const warrens = expedition === "warrens" ? WARRENS.indexOf(id) : -1;
+  const i = warrens >= 0 ? warrens : (indices[id] ?? 0);
   const skin = useContext(SkinsContext)[id];
   return (
     <span
       role={name ? "img" : undefined}
       aria-label={name}
       aria-hidden={name ? undefined : true}
-      className={`sprite ${skin ? `skin-${skin}` : ""} ${className}`}
+      className={`sprite ${skin ? `skin-${skin}` : ""} ${warrens >= 0 ? "warrens" : ""} ${className}`}
       style={
         {
           "--sprite-x": `${(i % 5) * 25}%`,

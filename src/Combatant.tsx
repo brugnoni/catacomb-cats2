@@ -12,6 +12,7 @@ export function Combatant({
   units,
   taunting,
   sprite,
+  expedition,
   turn = "",
   targeted,
   marked,
@@ -29,6 +30,7 @@ export function Combatant({
   taunting: boolean;
   /** Key of the sprite: a cat's id or an enemy's name. */
   sprite: string;
+  expedition?: string;
   /** "active" for the cat whose turn it is, "acting" for the enemy playing its turn. */
   turn?: "active" | "acting" | "";
   targeted: boolean;
@@ -66,7 +68,7 @@ export function Combatant({
         onClick={onTarget}
         disabled={disabled}
       >
-        <Sprite id={sprite} />
+        <Sprite id={sprite} expedition={expedition} />
       </button>
       <h3>{t(unit.name)}</h3>
       {gear.length > 0 && (

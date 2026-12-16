@@ -135,7 +135,7 @@ export function Battle({
       <div className="battle-layout">
         <main>
           <div
-            className="battlefield"
+            className={`battlefield ${run.expedition}`}
             ref={battlefieldRef}
             data-previewing={previewing ? "true" : "false"}
           >
@@ -200,6 +200,7 @@ export function Battle({
                   units={units}
                   taunting={run.tauntId === unit.id}
                   sprite={unit.name}
+                  expedition={run.expedition}
                   turn={unit.id === actingId ? "acting" : ""}
                   targeted={unit.id === target}
                   marked={markedIds.has(unit.id)}

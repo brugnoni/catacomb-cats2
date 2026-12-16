@@ -154,6 +154,9 @@
 .battlefield {
   background-image: url("/art/crypt.png");
 }
+.battlefield.warrens {
+  background-image: url("/art/warrens.webp");
+}
 .combatant {
   background: #0e142070;
 }

@@ -1,5 +1,11 @@
 /** Pictures the battle needs. Loading them first keeps combat from starting on empty scenery. */
-const ART = ["art/crypt.png", "art/characters.png", "art/burrow.png"];
+const ART = [
+  "art/crypt.png",
+  "art/characters.png",
+  "art/burrow.png",
+  "art/warrens.webp",
+  "art/characters-warrens.png",
+];
 
 /**
  * Resolves when the battle art is loaded and at least `minMs` have passed, or
