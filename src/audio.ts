@@ -1,8 +1,22 @@
-import type { CombatEvent } from "./game";
+import type { CombatEvent, Run } from "./game";
 
 /** Every sound the game can make; each is synthesized, never loaded from a file. */
 export type SoundId =
-  "hit" | "crit" | "block" | "heal" | "miss" | "evade" | "defeat" | "ready";
+  | "hit"
+  | "crit"
+  | "block"
+  | "heal"
+  | "miss"
+  | "evade"
+  | "defeat"
+  | "ready"
+  | "round"
+  | "roomWon"
+  | "runWon"
+  | "runLost"
+  | "buy"
+  | "equip"
+  | "click";
 
 /**
  * Which sound an event makes, or null for silence. `defeated` says the event's
@@ -26,6 +40,27 @@ export function soundFor(
     case "act":
       return null;
   }
+}
+
+/** The sound a Run transition makes, or null: a round starting, a Room won, the Run ending, a Vendor purchase. */
+export function runSound(prev: Run, next: Run): SoundId | null {
+  if (next.status === "victory" && prev.status !== "victory") return "runWon";
+  if (next.status === "defeat" && prev.status !== "defeat") return "runLost";
+  if (
+    prev.status === "combat" &&
+    next.status !== "combat" &&
+    next.status !== "victory" &&
+    next.status !== "defeat"
+  )
+    return "roomWon";
+  if (
+    next.status === "combat" &&
+    next.room === prev.room &&
+    next.round > prev.round
+  )
+    return "round";
+  if (prev.status === "vendor" && next.gold < prev.gold) return "buy";
+  return null;
 }
 
 export interface AudioSettings {
@@ -107,6 +142,36 @@ export const TONES: Record<SoundId, Tone[]> = {
   evade: [{ wave: "sine", from: 300, to: 700, length: 0.12, gain: 0.25 }],
   defeat: [{ wave: "sawtooth", from: 260, to: 50, length: 0.32, gain: 0.5 }],
   ready: [{ wave: "triangle", from: 660, to: 990, length: 0.1, gain: 0.3 }],
+  round: [{ wave: "triangle", from: 330, to: 330, length: 0.18, gain: 0.3 }],
+  roomWon: [
+    { wave: "triangle", from: 520, to: 520, length: 0.12, gain: 0.45 },
+    {
+      wave: "triangle",
+      from: 660,
+      to: 660,
+      length: 0.12,
+      gain: 0.45,
+      at: 0.12,
+    },
+    { wave: "triangle", from: 780, to: 780, length: 0.2, gain: 0.45, at: 0.24 },
+  ],
+  runWon: [
+    { wave: "square", from: 520, to: 520, length: 0.14, gain: 0.4 },
+    { wave: "square", from: 660, to: 660, length: 0.14, gain: 0.4, at: 0.14 },
+    { wave: "square", from: 780, to: 780, length: 0.14, gain: 0.4, at: 0.28 },
+    { wave: "square", from: 1040, to: 1040, length: 0.4, gain: 0.4, at: 0.42 },
+  ],
+  runLost: [
+    { wave: "sawtooth", from: 330, to: 300, length: 0.25, gain: 0.4 },
+    { wave: "sawtooth", from: 262, to: 220, length: 0.25, gain: 0.4, at: 0.25 },
+    { wave: "sawtooth", from: 196, to: 120, length: 0.5, gain: 0.4, at: 0.5 },
+  ],
+  buy: [
+    { wave: "square", from: 880, to: 880, length: 0.06, gain: 0.3 },
+    { wave: "square", from: 1320, to: 1320, length: 0.1, gain: 0.3, at: 0.06 },
+  ],
+  equip: [{ wave: "triangle", from: 300, to: 450, length: 0.1, gain: 0.4 }],
+  click: [{ wave: "sine", from: 700, to: 600, length: 0.04, gain: 0.2 }],
 };
 
 let context: AudioContext | null = null;
@@ -124,6 +189,11 @@ function arm() {
   };
   window.addEventListener("pointerdown", open, { once: true });
   window.addEventListener("keydown", open, { once: true });
+  // A soft click on any enabled button, played after the control's own sound.
+  window.addEventListener("click", (event) => {
+    const button = (event.target as Element | null)?.closest?.("button");
+    if (button && !button.disabled) playSound("click");
+  });
 }
 
 /** Applies new settings to what plays from now on. */
