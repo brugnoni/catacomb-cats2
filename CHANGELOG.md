@@ -2,6 +2,7 @@
 
 One line per PR, newest first: date, title, PR number, and any deleted branch or file. Dependency, CI, hook, balance and save changes are named here.
 
+- 2026-12-16: M4 music player (#101): `src/music.ts` and `useMusic` (looped track per camp, Run and boss room, volume and mute from the Sound panel), empty `TRACKS`, `public/music/LICENSES.md`; settings changes now notify listeners. Save impact: none.
 - 2026-12-16: M4 sound panel (#97): top-bar `SoundPanel` with Mute all and effects and music volume, saved in `catacomb-cats2.audio`; English and Spanish text, browser and accessibility tests. Save impact: none.
 - 2026-12-15: M4 Achievements data, earned check and camp list (#96): `src/achievements.ts` (22 goals), `CampAchievements` in the camp, English and Spanish text. Save impact: version 8 adds `achievements` (older saves migrate to an empty list; storage key unchanged).
 - 2026-12-15: M4 audio core and combat sounds (#95): `src/audio.ts` (synthesized sounds, event-to-sound mapping, settings), `useCombatSounds` in the battle, new storage key `catacomb-cats2.audio` (not progress). Save impact: none.
