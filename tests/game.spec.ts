@@ -2467,3 +2467,27 @@ test("an unlocked Achievement is announced and its decoration can be hidden", as
   await item.getByRole("checkbox", { name: "Show in camp" }).uncheck();
   await expect(page.locator(".decor-candle")).toHaveCount(0);
 });
+
+test("Moss Warrens opens after three Catacombs wins and the choice is kept", async ({
+  page,
+}) => {
+  await seedSave(page, { expeditionWins: { catacombs: 1 } });
+  await page.goto("/");
+  await expect(
+    page.getByRole("radio", { name: /Moss Warrens/ }),
+  ).toBeDisabled();
+  await expect(page.getByText("The Catacombs wins 1/3")).toBeVisible();
+  await expect(page.getByRole("radio", { name: /Bone Vault/ })).toHaveCount(0);
+  await page.evaluate((key) => {
+    const save = JSON.parse(localStorage.getItem(key)!);
+    save.expeditionWins.catacombs = 3;
+    localStorage.setItem(key, JSON.stringify(save));
+  }, saveKey);
+  await page.reload();
+  await page.getByRole("radio", { name: /Moss Warrens/ }).check();
+  await page.reload();
+  await expect(page.getByRole("radio", { name: /Moss Warrens/ })).toBeChecked();
+  await expect(
+    page.getByRole("heading", { name: "Moss Warrens" }),
+  ).toBeVisible();
+});

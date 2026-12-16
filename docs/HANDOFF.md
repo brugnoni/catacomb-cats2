@@ -139,6 +139,7 @@ Permanent progress gives no numbers (`docs/adr/0002-options-instead-of-numeric-p
 
 ## Difficulty and Expeditions
 
+- **Expedition choice (M5, #112):** the camp offers the Catacombs and Moss Warrens (locked until 3 Catacombs wins, with the count shown); Bone Vault stays hidden. The choice is kept in `catacomb-cats2.expedition` and falls back to the Catacombs when locked.
 - Only **The Catacombs** is offered. The balance simulator is `src/sim.ts`.
 - **Difficulty** (`Run.difficulty`, chosen in the camp, `DifficultyPick`): Normal, Hard, Nightmare. Only Normal is open in a new save; winning a Run on a difficulty raises `unlockedDifficulty` to the next one (never lowers it, claimed once with the Fishbones). `createRun` refuses a locked one. A choice above the save's unlock (after an import) falls back to Normal.
   - **Hard** (`Expedition.hard`, `ENEMY_TRAITS.hardCycle`): Room 1 swaps its first enemy and Room 2 its second (the Grave charger) for a Bone caller, on every node (the Elite swap then applies on top: Hard Room 1 Elite is Bone caller plus Grave charger; Room 2 Elite holds two Bone callers). Support enemies plan their support more often: Royal wisp heals, Moss slime inspires and Bone squire rallies in rounds `% 3` of 0 and 1 instead of 1 only (the wisp's heal still stops after two per Room). Gold x1.25.

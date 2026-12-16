@@ -36,15 +36,17 @@ async function seedSave(page: Page, overrides: Record<string, unknown> = {}) {
   );
 }
 
-test("only The Catacombs is offered", async ({ page }) => {
+test("a saved choice of a hidden Expedition falls back to the Catacombs", async ({
+  page,
+}) => {
   await seedSave(page, {
     fishbones: 5000,
     claimedRuns: ["a", "b", "c"],
     expeditionWins: { catacombs: 3 },
   });
-  // A choice saved before the other routes were hidden is ignored.
+  // Bone Vault is not offered yet.
   await page.addInitScript(() =>
-    localStorage.setItem("catacomb-cats2.expedition", "warrens"),
+    localStorage.setItem("catacomb-cats2.expedition", "vault"),
   );
   await page.goto("/");
   await expect(page.locator(".expedition-gate > h2")).toHaveText(

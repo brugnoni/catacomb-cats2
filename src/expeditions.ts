@@ -51,8 +51,8 @@ const STOPS: readonly StopWeight[] = [
 ];
 
 /**
- * Every Expedition, in unlock order. Only the first one is offered; the others
- * are hidden until they are designed again.
+ * Every Expedition, in unlock order. Only OFFERED_EXPEDITIONS can be chosen in
+ * camp; the rest are hidden until they are designed again.
  */
 export const EXPEDITIONS: readonly Expedition[] = [
   {
@@ -154,6 +154,8 @@ export const EXPEDITIONS: readonly Expedition[] = [
     ],
   },
 ];
+
+export const OFFERED_EXPEDITIONS = EXPEDITIONS.slice(0, 2);
 
 type Wins = { expeditionWins: Record<string, number> };
 

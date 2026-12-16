@@ -18,6 +18,7 @@ import { BoonPick } from "./BoonPick";
 import { RelicPick } from "./RelicPick";
 import { useTutorial } from "./useTutorial";
 import {
+  EXPEDITION_KEY,
   PARTY_KEY,
   SAVE_KEY,
   loadParty,
@@ -35,7 +36,11 @@ import {
 import { TutorialCoach, TutorialOffer } from "./Tutorial";
 import { preloadArt } from "./preload";
 
-import { EXPEDITIONS } from "./expeditions";
+import {
+  EXPEDITIONS,
+  expeditionUnlocked,
+  OFFERED_EXPEDITIONS,
+} from "./expeditions";
 
 import {
   LangContext,
@@ -104,6 +109,21 @@ function Game({ onLanguage }: { onLanguage: (lang: Lang) => void }) {
     DIFFICULTIES.indexOf(difficulty) <= progress.unlockedDifficulty
       ? difficulty
       : "normal";
+  const [chosenExpedition, setExpedition] = useState(
+    () => localStorage.getItem(EXPEDITION_KEY) ?? "",
+  );
+  // An unknown or locked choice (an import) falls back to the first Expedition.
+  const destination =
+    OFFERED_EXPEDITIONS.find(
+      (e) => e.id === chosenExpedition && expeditionUnlocked(progress, e),
+    ) ?? EXPEDITIONS[0]!;
+  useEffect(() => {
+    try {
+      localStorage.setItem(EXPEDITION_KEY, destination.id);
+    } catch {
+      /* The choice simply is not remembered. */
+    }
+  }, [destination.id]);
   // Battle remounts for every room; its scroll position is put back before paint.
   const keptScroll = useRef<number | null>(null);
   useLayoutEffect(() => {
@@ -263,12 +283,14 @@ function Game({ onLanguage }: { onLanguage: (lang: Lang) => void }) {
             entering={entering}
             difficulty={level}
             onDifficulty={setDifficulty}
+            expedition={destination.id}
+            onExpedition={setExpedition}
             onChoose={choose}
             onStore={storeProgress}
             onNotice={setNotice}
             onEnter={() => {
               setNotice("");
-              const expedition = EXPEDITIONS[0]!.id;
+              const expedition = destination.id;
               // Saved before any offer is seen, so leaving cannot re-roll it.
               const held = holdLootSeed(progress, expedition, runSeed());
               storeProgress(held);

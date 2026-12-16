@@ -13,6 +13,9 @@ export const UI: Record<string, string> = {
   "Pack light. Stay together.": "Viaja ligero. Manteneos juntos.",
   "Selected expedition companions":
     "Compañeros seleccionados para la expedición",
+  Expedition: "Expedición",
+  "Locked: {name} wins {done}/{goal}":
+    "Bloqueada: victorias en {name} {done}/{goal}",
   "EXPEDITION 0{n}": "EXPEDICIÓN 0{n}",
   "The Hollow Below": "El Hueco Subterráneo",
   "The Catacombs": "Las Catacumbas",
