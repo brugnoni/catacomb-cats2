@@ -358,6 +358,7 @@ export type EnemyPlanKind =
   | "charge"
   | "slam"
   | "raise"
+  | "summon"
   | "blow";
 
 export interface EnemyPlan {
