@@ -1,8 +1,10 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 
 import { Faq } from "./Faq";
+import { playSound, runSound } from "./audio";
 import { SoundPanel } from "./SoundPanel";
 import { useMusic } from "./useMusic";
+import { claimAchievements, unlockMessage } from "./achievements";
 
 import { LanguageScreen } from "./LanguageScreen";
 import { Lobby } from "./Lobby";
@@ -20,6 +22,7 @@ import {
   SAVE_KEY,
   loadParty,
   loadProgress,
+  loadRunLog,
   recordRun,
   runCrit,
   runGear,
@@ -154,11 +157,23 @@ function Game({ onLanguage }: { onLanguage: (lang: Lang) => void }) {
   };
   // Rewards are banked the moment the Run ends, not when the player leaves.
   const updateRun = (next: Run) => {
+    const sound = run && runSound(run, next);
+    if (sound) playSound(sound);
     setRun(next);
     if (practice) return;
     recordRun(next);
-    if (next.status === "victory" || next.status === "defeat")
-      storeProgress(releaseLootSeed(claimRewards(progress, next), next));
+    if (next.status === "victory" || next.status === "defeat") {
+      const banked = releaseLootSeed(claimRewards(progress, next), next);
+      const claimed = claimAchievements(banked, loadRunLog());
+      if (claimed !== banked) setNotice(unlockMessage(banked, claimed, t));
+      storeProgress(claimed);
+    }
+  };
+  // Equipping plays its own sound, and only when it changed something.
+  const wear = (from: Run, cat: string, gear: string, slot?: number) => {
+    const next = equipGear(from, cat, gear, slot);
+    if (next !== from) playSound("equip");
+    updateRun(next);
   };
   const choose = (id: string) =>
     setParty((previous) =>
@@ -278,9 +293,7 @@ function Game({ onLanguage }: { onLanguage: (lang: Lang) => void }) {
             run={run}
             onPick={(index) => updateRun(chooseNode(run, index))}
             only={practice ? 0 : undefined}
-            onEquip={(cat, gear, slot) =>
-              updateRun(equipGear(run, cat, gear, slot))
-            }
+            onEquip={(cat, gear, slot) => wear(run, cat, gear, slot)}
             onUnequip={(cat, slot) => updateRun(unequipGear(run, cat, slot))}
             onLeave={leave}
           />
@@ -298,9 +311,7 @@ function Game({ onLanguage }: { onLanguage: (lang: Lang) => void }) {
             run={run}
             onBuy={(i) => updateRun(buyVendorItem(run, i))}
             onReroll={() => updateRun(rerollVendor(run))}
-            onEquip={(cat, gear, slot) =>
-              updateRun(equipGear(run, cat, gear, slot))
-            }
+            onEquip={(cat, gear, slot) => wear(run, cat, gear, slot)}
             onUnequip={(cat, slot) => updateRun(unequipGear(run, cat, slot))}
             onContinue={() =>
               practice ? leave() : updateRun(leaveVendor(run))

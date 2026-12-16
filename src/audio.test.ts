@@ -5,10 +5,11 @@ import {
   loadAudio,
   parseAudio,
   playSound,
+  runSound,
   soundFor,
   type SoundId,
 } from "./audio";
-import type { CombatEvent } from "./game";
+import { createRun, initialProgress, type CombatEvent, type Run } from "./game";
 
 const hit = (extra: Partial<CombatEvent> = {}): CombatEvent =>
   ({
@@ -42,6 +43,13 @@ describe("soundFor", () => {
 
   it("has a tone recipe for every sound it can return", () => {
     const ids: SoundId[] = [
+      "round",
+      "roomWon",
+      "runWon",
+      "runLost",
+      "buy",
+      "equip",
+      "click",
       "hit",
       "crit",
       "block",
@@ -77,5 +85,29 @@ describe("audio settings", () => {
 describe("playSound", () => {
   it("does nothing, without errors, when no gesture opened the audio context", () => {
     expect(() => playSound("hit")).not.toThrow();
+  });
+});
+
+describe("runSound", () => {
+  const base = createRun(initialProgress(), ["miso", "luna", "pip"], 1);
+  const at = (patch: Partial<Run>): Run => ({ ...base, ...patch });
+
+  it("marks a Room won, the end of a Run and a new round", () => {
+    const fight = at({ status: "combat", room: 0, round: 1 });
+    expect(runSound(fight, at({ status: "boon" }))).toBe("roomWon");
+    expect(runSound(fight, at({ status: "victory" }))).toBe("runWon");
+    expect(runSound(fight, at({ status: "defeat" }))).toBe("runLost");
+    expect(runSound(fight, at({ status: "combat", room: 0, round: 2 }))).toBe(
+      "round",
+    );
+    expect(runSound(fight, at({ status: "combat", room: 0, round: 1 }))).toBe(
+      null,
+    );
+  });
+
+  it("marks a Vendor purchase but not leaving the Vendor", () => {
+    const shop = at({ status: "vendor", gold: 50 });
+    expect(runSound(shop, at({ status: "vendor", gold: 20 }))).toBe("buy");
+    expect(runSound(shop, at({ status: "vendor", gold: 50 }))).toBeNull();
   });
 });

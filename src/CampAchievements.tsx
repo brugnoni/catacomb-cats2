@@ -1,6 +1,12 @@
 import { useEffect, useState } from "react";
-import { ACHIEVEMENTS, claimAchievements, progressOf } from "./achievements";
-import { CATS, type Progress } from "./game";
+import {
+  ACHIEVEMENTS,
+  REWARD_NAME,
+  claimAchievements,
+  progressOf,
+  unlockMessage,
+} from "./achievements";
+import { CATS, toggleDecoration, type Progress } from "./game";
 import { useT } from "./i18n";
 import { loadRunLog } from "./storage";
 
@@ -8,17 +14,21 @@ import { loadRunLog } from "./storage";
 export function CampAchievements({
   progress,
   onStore,
+  onNotice,
 }: {
   progress: Progress;
   onStore: (next: Progress) => void;
+  onNotice: (message: string) => void;
 }) {
   const { t } = useT();
   const [runs] = useState(loadRunLog);
   // Opening the camp counts as seeing what was earned.
   useEffect(() => {
     const next = claimAchievements(progress, runs);
-    if (next !== progress) onStore(next);
-  }, [progress, runs, onStore]);
+    if (next === progress) return;
+    onStore(next);
+    onNotice(unlockMessage(progress, next, t));
+  }, [progress, runs, onStore, onNotice, t]);
   const rows = ACHIEVEMENTS.map((a) => {
     const done = progressOf(a, progress, runs);
     const cat = CATS.find((c) => c.id === a.catId);
@@ -40,6 +50,23 @@ export function CampAchievements({
           <li key={a.id}>
             <strong>{t(a.name, params)}</strong>
             <small>{t(a.description, params)}</small>
+            {a.reward && (
+              <small>
+                {t("Reward: {item}", { item: t(REWARD_NAME[a.reward]) })}
+              </small>
+            )}
+            {isEarned && a.reward && (
+              <label>
+                <input
+                  type="checkbox"
+                  checked={progress.decorationsOn.includes(a.reward)}
+                  onChange={() =>
+                    onStore(toggleDecoration(progress, a.reward!))
+                  }
+                />{" "}
+                {t("Show in camp")}
+              </label>
+            )}
             {isEarned ? (
               <strong>{t("Earned")}</strong>
             ) : (

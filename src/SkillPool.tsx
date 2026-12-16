@@ -2,6 +2,7 @@ import { useState } from "react";
 import { AbilityHead } from "./AbilityCard";
 import { cooldownText } from "./abilityText";
 import { usageText } from "./CompanionSheet";
+import { playSound } from "./audio";
 import { useT } from "./i18n";
 import { Sprite } from "./Sprite";
 import {
@@ -90,6 +91,7 @@ export function SkillPool({
                       n: SKILL_PRICE,
                     })}
                     onClick={() => {
+                      playSound("buy");
                       onStore(buySkill(progress, ability.id));
                       onNotice(
                         t("{skill} unlocked.", { skill: t(ability.name) }),

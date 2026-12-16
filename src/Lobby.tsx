@@ -137,7 +137,11 @@ export function Lobby({
             onNotice={onNotice}
           />
           <CampShop progress={progress} onStore={onStore} onNotice={onNotice} />
-          <CampAchievements progress={progress} onStore={onStore} />
+          <CampAchievements
+            progress={progress}
+            onStore={onStore}
+            onNotice={onNotice}
+          />
         </section>
         <aside className="camp-upgrades">
           <span className="eyebrow">{t("At the hearth")}</span>

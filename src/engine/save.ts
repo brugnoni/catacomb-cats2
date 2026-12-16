@@ -4,7 +4,13 @@ import { type Progress, type Run } from "./model";
 import { GEAR, GEAR_IDS, SKINS, initialProgress } from "./data";
 import { readSkills } from "./skills";
 import { RELICS } from "./relics";
-import { DECORATION_PRICE, SERVICE_PRICE, skinKey, skinOwned } from "./shop";
+import {
+  DECORATION_PRICE,
+  REWARD_DECORATIONS,
+  SERVICE_PRICE,
+  skinKey,
+  skinOwned,
+} from "./shop";
 
 /**
  * Fishbones a finished Run pays: all it carries on victory, a share of the cleared
@@ -171,7 +177,13 @@ export function readProgress(raw: string | null): Progress | null {
       }),
     ]);
     const decorations = [
-      ...new Set(strings(x.decorations).filter((d) => d in DECORATION_PRICE)),
+      ...new Set(
+        strings(x.decorations).filter(
+          (d) =>
+            d in DECORATION_PRICE ||
+            (REWARD_DECORATIONS as readonly string[]).includes(d),
+        ),
+      ),
     ];
     return {
       version: 8,
