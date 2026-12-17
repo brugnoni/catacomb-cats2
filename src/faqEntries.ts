@@ -12,7 +12,6 @@ import {
 import {
   BOONS,
   CURSES,
-  DECORATION_PRICE,
   DIFFICULTY_FISHBONES,
   ELITE_GEAR_WEIGHTS,
   ENEMY_TRAITS,
@@ -23,7 +22,6 @@ import {
   GEAR_PRICE,
   GEAR_SLOTS,
   RELICS,
-  REWARD_DECORATIONS,
   RELIC_UNLOCK_PRICE,
   REROLL_START,
   REROLL_STEP,
@@ -58,7 +56,6 @@ const stopShare = (kind: string) => {
   );
 };
 const WARRENS = expeditionById("warrens");
-const decorationPrices = Object.values(DECORATION_PRICE);
 
 /** The Field Guide's entries, as [question, answer] pairs. Every number comes from game data. */
 export function buildEntries(t: Translate): [string, string][] {
@@ -160,7 +157,7 @@ export function buildEntries(t: Translate): [string, string][] {
     [
       t("What is the difference between gold and Fishbones?"),
       t(
-        "Gold is earned and spent inside one Run, at Vendors, and is lost when the Run ends: Room 1 pays {g1}, Room 2 {g2}, the boss none. Fishbones are permanent. Rooms pay {f1}, {f2} and {f3} on Normal; bank them by winning, or {share}% of the cleared Rooms on defeat. Retreat or reload pays nothing. Spend Fishbones in the camp on skills ({skill}), Gear, Relics, services, Skins and decorations.",
+        "Gold is earned and spent inside one Run, at Vendors, and is lost when the Run ends: Room 1 pays {g1}, Room 2 {g2}, the boss none. Fishbones are permanent. Rooms pay {f1}, {f2} and {f3} on Normal; bank them by winning, or {share}% of the cleared Rooms on defeat. Retreat or reload pays nothing. Spend Fishbones in the camp on skills ({skill}), Gear, Relics, services and Skins.",
         {
           g1: ROOM_GOLD[0],
           g2: ROOM_GOLD[1],
@@ -206,15 +203,12 @@ export function buildEntries(t: Translate): [string, string][] {
       ),
     ],
     [
-      t("What are Skins and decorations?"),
+      t("What are Skins?"),
       t(
-        "Skins change how a cat looks: {skins} are available at {skin} Fishbones each. The camp also has {n} decorations at {low} to {high} Fishbones, one slot each, that you can switch on and off. They are only cosmetic. The Packed satchel ({satchel} Fishbones) starts every Run with one Common Gear you own.",
+        "Skins change how a cat looks: {skins} are available at {skin} Fishbones each. They are only cosmetic. The Packed satchel ({satchel} Fishbones) starts every Run with one Common Gear you own.",
         {
           skins: Object.keys(SKINS).length,
           skin: SKIN_PRICE,
-          n: decorationPrices.length,
-          low: Math.min(...decorationPrices),
-          high: Math.max(...decorationPrices),
           satchel: SERVICE_PRICE.satchel,
         },
       ),
@@ -229,8 +223,8 @@ export function buildEntries(t: Translate): [string, string][] {
     [
       t("What are Achievements, and how do I change the sound?"),
       t(
-        "The camp lists {n} Achievements with your progress on each; a locked one shows what it asks for, and {rewards} of them give a camp decoration. They count the Runs you already played. The Sound button in the top bar sets the effects volume, the music volume and a mute; effects start at 50% and music starts off.",
-        { n: ACHIEVEMENTS.length, rewards: REWARD_DECORATIONS.length },
+        "The camp lists {n} Achievements with your progress on each; a locked one shows what it asks for. They count the Runs you already played. The Sound button in the top bar sets the effects volume, the music volume and a mute; effects start at 50% and music starts off.",
+        { n: ACHIEVEMENTS.length },
       ),
     ],
     [
