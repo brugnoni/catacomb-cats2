@@ -13,6 +13,7 @@ import {
 import { ENEMY_TRAITS } from "./engine/data";
 import {
   EXPEDITIONS,
+  expeditionById,
   expeditionUnlocked,
   roomReward,
   type Expedition,
@@ -136,6 +137,17 @@ describe("later Expeditions", () => {
     expect(
       createRun(won(3, 5), party, 1, { expedition: "vault" }).expedition,
     ).toBe("vault");
+  });
+
+  it("Bone Vault has Hard, Nightmare and Elite teams", () => {
+    const vault = (difficulty: "hard" | "nightmare") =>
+      createRun({ ...won(3, 5), unlockedDifficulty: 2 }, party, 1, {
+        expedition: "vault",
+        difficulty,
+      }).enemies.map((e) => e.name);
+    expect(vault("nightmare")).toHaveLength(4);
+    expect(vault("hard")).toHaveLength(3);
+    expect(Object.keys(expeditionById("vault").elite!)).toEqual(["0", "1"]);
   });
 
   it("have their own enemies", () => {

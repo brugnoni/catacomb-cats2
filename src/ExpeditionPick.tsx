@@ -1,10 +1,6 @@
 import { useT } from "./i18n";
 import { type Progress } from "./game";
-import {
-  expeditionById,
-  expeditionUnlocked,
-  OFFERED_EXPEDITIONS,
-} from "./expeditions";
+import { expeditionById, expeditionUnlocked, EXPEDITIONS } from "./expeditions";
 
 /** The camp's choice of Expedition; a locked one shows the wins still needed. */
 export function ExpeditionPick({
@@ -20,7 +16,7 @@ export function ExpeditionPick({
   return (
     <fieldset className="difficulty-pick">
       <legend>{t("Expedition")}</legend>
-      {OFFERED_EXPEDITIONS.map((e) => {
+      {EXPEDITIONS.map((e) => {
         const locked = !expeditionUnlocked(progress, e);
         return (
           <label key={e.id} className={locked ? "locked" : undefined}>

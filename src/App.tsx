@@ -36,11 +36,7 @@ import {
 import { TutorialCoach, TutorialOffer } from "./Tutorial";
 import { preloadArt } from "./preload";
 
-import {
-  EXPEDITIONS,
-  expeditionUnlocked,
-  OFFERED_EXPEDITIONS,
-} from "./expeditions";
+import { EXPEDITIONS, expeditionUnlocked } from "./expeditions";
 
 import {
   LangContext,
@@ -114,7 +110,7 @@ function Game({ onLanguage }: { onLanguage: (lang: Lang) => void }) {
   );
   // An unknown or locked choice (an import) falls back to the first Expedition.
   const destination =
-    OFFERED_EXPEDITIONS.find(
+    EXPEDITIONS.find(
       (e) => e.id === chosenExpedition && expeditionUnlocked(progress, e),
     ) ?? EXPEDITIONS[0]!;
   useEffect(() => {

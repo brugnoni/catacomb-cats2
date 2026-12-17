@@ -36,7 +36,7 @@ async function seedSave(page: Page, overrides: Record<string, unknown> = {}) {
   );
 }
 
-test("a saved choice of a hidden Expedition falls back to the Catacombs", async ({
+test("a saved choice of a locked Expedition falls back to the Catacombs", async ({
   page,
 }) => {
   await seedSave(page, {
@@ -44,7 +44,7 @@ test("a saved choice of a hidden Expedition falls back to the Catacombs", async 
     claimedRuns: ["a", "b", "c"],
     expeditionWins: { catacombs: 3 },
   });
-  // Bone Vault is not offered yet.
+  // Bone Vault is locked: no Warrens wins.
   await page.addInitScript(() =>
     localStorage.setItem("catacomb-cats2.expedition", "vault"),
   );
