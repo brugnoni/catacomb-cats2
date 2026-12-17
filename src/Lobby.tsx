@@ -8,7 +8,7 @@ import { Sprite } from "./Sprite";
 import { useT } from "./i18n";
 import { DifficultyPick } from "./DifficultyPick";
 import { CATS, lampBoost, type Difficulty, type Progress } from "./game";
-import { expeditionById, OFFERED_EXPEDITIONS } from "./expeditions";
+import { expeditionById, EXPEDITIONS } from "./expeditions";
 import { ExpeditionPick } from "./ExpeditionPick";
 
 /** The camp: choose the party, equip and enter the dungeon. */
@@ -78,7 +78,7 @@ export function Lobby({
         <div className="expedition-gate">
           <span className="eyebrow">
             {t("EXPEDITION 0{n}", {
-              n: OFFERED_EXPEDITIONS.findIndex((e) => e.id === expedition) + 1,
+              n: EXPEDITIONS.findIndex((e) => e.id === expedition) + 1,
             })}
           </span>
           <h2>{t(expeditionById(expedition).name)}</h2>

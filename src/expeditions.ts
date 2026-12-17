@@ -51,8 +51,7 @@ const STOPS: readonly StopWeight[] = [
 ];
 
 /**
- * Every Expedition, in unlock order. Only OFFERED_EXPEDITIONS can be chosen in
- * camp; the rest are hidden until they are designed again.
+ * Every Expedition, in unlock order; the camp offers each one once it is unlocked.
  */
 export const EXPEDITIONS: readonly Expedition[] = [
   {
@@ -150,27 +149,38 @@ export const EXPEDITIONS: readonly Expedition[] = [
     stops: STOPS.filter((s) => s.kind !== "event"),
     events: [],
     unlock: { from: "warrens", wins: 5 },
+    // M6 (#135): rough lift to Warrens strength so the Vault is playable; #143 tunes it.
+    hard: {
+      1: [1, ["Bone caller", 45, 8, 22]],
+      2: [1, ["Bone caller", 42, 8, 18]],
+    },
+    nightmare: {
+      0: ["Cave bat", 30, 22, 12],
+      1: ["Spore imp", 42, 9, 16],
+    },
+    elite: {
+      0: [1, ["Grave charger", 42, 10, 13]],
+      1: [2, ["Bone caller", 32, 8, 16]],
+    },
     rooms: [
       [
-        ["Bone sentry", 45, 13, 10],
-        ["Bone squire", 41, 8, 10],
-        ["Cave bat", 32, 22, 10],
+        ["Bone sentry", 41, 13, 13],
+        ["Bone squire", 38, 8, 12],
+        ["Cave bat", 28, 22, 13],
       ],
       [
-        ["Bone sentry", 50, 13, 11],
-        ["Bone squire", 44, 8, 10],
-        ["Spore imp", 43, 9, 10],
+        ["Bone sentry", 46, 13, 15],
+        ["Bone squire", 41, 8, 15],
+        ["Spore imp", 38, 9, 15],
       ],
       [
-        ["Bone sentry", 113, 13, 12],
-        ["Bone squire", 45, 8, 10],
-        ["Royal wisp", 34, 17, 10],
+        ["Bone sentry", 98, 13, 16],
+        ["Bone squire", 39, 8, 14],
+        ["Royal wisp", 33, 17, 14],
       ],
     ],
   },
 ];
-
-export const OFFERED_EXPEDITIONS = EXPEDITIONS.slice(0, 2);
 
 type Wins = { expeditionWins: Record<string, number> };
 

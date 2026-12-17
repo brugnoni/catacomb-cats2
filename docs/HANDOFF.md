@@ -143,7 +143,7 @@ Permanent progress gives no numbers (`docs/adr/0002-options-instead-of-numeric-p
 
 ## Difficulty and Expeditions
 
-- **Expedition choice (M5, #112):** the camp offers the Catacombs and Moss Warrens (locked until 3 Catacombs wins, with the count shown); Bone Vault stays hidden. The choice is kept in `catacomb-cats2.expedition` and falls back to the Catacombs when locked.
+- **Expedition choice (M5, #112):** the camp offers the Catacombs and Moss Warrens (locked until 3 Catacombs wins, with the count shown) and Bone Vault (M6, #135: locked until 5 Warrens wins). The choice is kept in `catacomb-cats2.expedition` and falls back to the Catacombs when locked.
 - **Warrens art (M5, #113):** a Warrens fight has its own background and its own art for the Moss slime, Spore imp, Cave bat, Bone squire and Royal wisp, made from images the owner generated (not derived from the existing art). Other enemies and the Catacombs keep their art.
 - **Warrens Events (M5, #116):** Moss Warrens draws Event stops again, only from its own four (`Expedition.events`): `toadstools` (heal or harm roll; 10% harm for a Boon offer; 15 gold), `pond` (heal 20%; Relic or a Moss slime and Spore imp fight; granted Boon), `roost` (Relic or a two Cave bat fight; granted Boon or Restless paws; heal 10%), `snail` (heal 25%; 30 gold or Hollow chill; 15% HP for a Relic). Adding the Event stop changes which stops old Warrens seeds draw. Balance measured in #119 (see Balance notes).
 - The balance simulator is `src/sim.ts`.
@@ -153,7 +153,7 @@ Permanent progress gives no numbers (`docs/adr/0002-options-instead-of-numeric-p
   - Hard's two Bone callers have 36 HP and power 20 (the boss and Elite Bone caller has power 14), which is what separates Hard from Normal; the extra Nightmare enemies are the Room 1 rat and slime at their Normal numbers. Measured by ticket 17, see `outputs/BALANCE_REPORT.md`.
   - A Bone caller never raises a boss (a foe with a second phase), and Stone den strengthens only Nine lives and Stand behind me, not Shield wall.
   - Bramble ward's returned damage no longer shares a field with Counter stance: both apply together (4 + 3). A raised foe comes back without burn, Lunar mark or wound-up blow.
-- Bone Vault keeps its data and unlock rule in `src/expeditions.ts`, but the camp has no way to choose it. Its balance is not maintained or tested.
+- **Bone Vault (M6, #135):** playable with the Catacombs and Warrens art and no Events yet. Its rooms were scaled from a Warrens-strength draft to a rough casual 68% on Normal (Hard 33%, Nightmare 9%; every trio wins at least 3 of 12); Hard swaps a Bone caller into Rooms 2 and 3, Nightmare adds a Cave bat and a Spore imp to Rooms 1 and 2, Elites swap like the Warrens. Ticket #143 tunes it; no Vault balance test yet.
 - `Progress.expeditionWins` still counts wins; the old `wins` field is read only to migrate.
 
 ## Battle interface

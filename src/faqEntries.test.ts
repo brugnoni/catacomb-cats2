@@ -41,8 +41,9 @@ describe("Field Guide numbers come from data", () => {
       Object.keys(EXPEDITIONS.find((e) => e.id === id)!.nightmare!).join();
     expect(rooms("catacombs")).toBe("0,1");
     expect(rooms("warrens")).toBe("1,2");
+    expect(rooms("vault")).toBe("0,1");
     expect(entry("How do the difficulties")).toContain(
-      "the first two in The Catacombs, the last two in Moss Warrens",
+      "the first two in The Catacombs, the last two in Moss Warrens, the first two in Bone Vault",
     );
   });
   it("quotes the Warrens poison, boss and content counts", () => {
