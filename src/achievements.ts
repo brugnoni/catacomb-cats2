@@ -39,6 +39,7 @@ const wonOn =
 
 const wonWarrens = (f: Facts) =>
   won(f).filter((r) => r.expedition === "warrens");
+const wonVault = (f: Facts) => won(f).filter((r) => r.expedition === "vault");
 
 /** The Achievements: data only, so a new one needs no engine change. */
 export const ACHIEVEMENTS: readonly Achievement[] = [
@@ -188,6 +189,29 @@ export const ACHIEVEMENTS: readonly Achievement[] = [
     description: "Win a Run in Moss Warrens with no Companion falling.",
     goal: 1,
     progressOf: (f) => wonWarrens(f).filter((r) => r.fell === false).length,
+  },
+  // No decoration reward here: the CSS decorations were hidden (#146) until they have pixel art.
+  {
+    id: "vault-win",
+    name: "Bones and all",
+    description: "Win a Run in Bone Vault.",
+    goal: 1,
+    progressOf: ({ progress }) => progress.expeditionWins["vault"] ?? 0,
+  },
+  {
+    id: "vault-hard-win",
+    name: "Hard bones",
+    description: "Win a Run in Bone Vault on Hard.",
+    goal: 1,
+    progressOf: (f) =>
+      wonVault(f).filter((r) => r.difficulty === "hard").length,
+  },
+  {
+    id: "vault-no-fall",
+    name: "Not one nap",
+    description: "Win a Run in Bone Vault with no Companion falling.",
+    goal: 1,
+    progressOf: (f) => wonVault(f).filter((r) => r.fell === false).length,
   },
 ];
 

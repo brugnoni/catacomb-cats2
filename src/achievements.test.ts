@@ -84,6 +84,26 @@ describe("Achievements", () => {
     ).not.toContain("warrens-no-fall");
   });
 
+  it("earns the Vault goals from wins there, the no-fall one only when recorded", () => {
+    const vault = (extra: Partial<RunRecord>) =>
+      earnedAchievements(
+        { ...initialProgress(), expeditionWins: { vault: 1 } },
+        [run({ expedition: "vault", ...extra })],
+      ).filter((id) => id.startsWith("vault"));
+    expect(vault({})).toEqual(["vault-win"]);
+    expect(vault({ difficulty: "hard", fell: true })).toEqual([
+      "vault-win",
+      "vault-hard-win",
+    ]);
+    expect(vault({ fell: false })).toEqual(["vault-win", "vault-no-fall"]);
+    // A Warrens win counts for none of them.
+    expect(
+      earnedAchievements(initialProgress(), [
+        run({ expedition: "warrens", fell: false }),
+      ]).filter((id) => id.startsWith("vault")),
+    ).toEqual([]);
+  });
+
   it("claims what is earned once and returns the same object when nothing is new", () => {
     const runs = [run()];
     const claimed = claimAchievements(initialProgress(), runs);

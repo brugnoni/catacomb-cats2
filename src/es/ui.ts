@@ -606,6 +606,14 @@ export const UI: Record<string, string> = {
   "Deep roots": "Raíces profundas",
   "Win a Run in Moss Warrens on Hard.":
     "Gana una expedición en las Madrigueras de Musgo en Difícil.",
+  "Bones and all": "Hasta los huesos",
+  "Win a Run in Bone Vault.": "Gana una expedición en La Cripta de Huesos.",
+  "Hard bones": "Huesos duros",
+  "Win a Run in Bone Vault on Hard.":
+    "Gana una expedición en La Cripta de Huesos en Difícil.",
+  "Not one nap": "Ni una siesta",
+  "Win a Run in Bone Vault with no Companion falling.":
+    "Gana una expedición en La Cripta de Huesos sin que caiga ningún Compañero.",
   "Everyone home": "Todos a casa",
   "Win a Run in Moss Warrens with no Companion falling.":
     "Gana una expedición en las Madrigueras de Musgo sin que caiga ningún Compañero.",
