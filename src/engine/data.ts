@@ -523,10 +523,8 @@ export const GEAR: Record<string, GearDef> = {
     guardTurns: 1,
     roomGuard: 2,
   }),
-  "Vault key": VAULT.mythic(["luna", "pip"], {
-    cooldownCut: 1,
-    critChance: 10,
-  }),
+  // cooldownCut with crit made it win 70% in the exploit run; this pair stays level with the rest.
+  "Vault key": VAULT.mythic(["luna", "pip"], { critChance: 10, firstHit: 2 }),
 };
 export const GEAR_IDS = Object.keys(GEAR);
 
