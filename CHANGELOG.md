@@ -2,6 +2,7 @@
 
 One line per PR, newest first: date, title, PR number, and any deleted branch or file. Dependency, CI, hook, balance and save changes are named here.
 
+- 2026-12-17: M6 Vault boss reassembles its allies (#139): the Vault boss Room's Bone sentry raises every fallen ally at half HP once per Room when it drops to half HP; English and Spanish. Game-rule and balance change (Vault is harder). Save impact: none.
 - 2026-12-17: M6 Vault Bone sentry shatters Guard (#138): in Bone Vault the Bone sentry removes its target's Guard before its attack; Catacombs unchanged, English and Spanish. Game-rule and balance change (Vault is a little harder). Save impact: none.
 - 2026-12-17: Hide the camp decorations: the CSS shapes are no longer drawn, sold or toggled, the reward line and the "Interior decorator" Achievement are removed, Field Guide text updated; `.decor-*` CSS deleted. Game-rule change (one Achievement fewer). Save impact: none (fields kept for #146).
 - 2026-12-17: M6 Choose Bone Vault in camp (#135): the camp offers Bone Vault after 5 Warrens wins; Vault Hard, Nightmare and Elite swaps; Vault rooms re-scaled (rough casual 68% on Normal, tuned later in #143); Field Guide Difficulty entry names the Vault; `OFFERED_EXPEDITIONS` removed. Balance change. Save impact: none.

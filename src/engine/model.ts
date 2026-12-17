@@ -360,6 +360,7 @@ export type EnemyPlanKind =
   | "charge"
   | "slam"
   | "shatter"
+  | "reassemble"
   | "raise"
   | "summon"
   | "blow";

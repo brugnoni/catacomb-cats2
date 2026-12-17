@@ -141,6 +141,10 @@ export const RULES: [RegExp, string][] = [
   ],
   [/^(.+) shatters (.+)'s Guard\.$/, "{1} shatters {2}'s Guard."],
   [
+    /^(.+) reassembles (.+) \((\d+)\/(\d+)\)\.$/,
+    "{1} reassembles {2} ({3}/{4}).",
+  ],
+  [
     /^(.+) winds up a heavy blow at (.+)\.$/,
     "{1} winds up a heavy blow at {2}.",
   ],

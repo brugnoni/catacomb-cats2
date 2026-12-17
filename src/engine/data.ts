@@ -545,6 +545,8 @@ export interface EnemyTraits {
   expeditionCycle?: Record<string, EnemyTraits["cycle"]>;
   /** In one Expedition, by its id: calls `foe` once per Room at share `at` of max HP or below. */
   summon?: Record<string, { at: number; foe: EnemySpec }>;
+  /** In one Expedition's boss Room, by its id: once per Room at share `at` of max HP or below, raises every fallen ally at half its HP. */
+  reassemble?: Record<string, { at: number }>;
   armor?: number;
   /** Guard shield (lasting 2 turns) each room opens with. */
   openingGuard?: number;
@@ -611,6 +613,8 @@ export const ENEMY_TRAITS: Record<string, EnemyTraits> = {
     openingGuard: 6,
     // M6 (#138): in the Vault the sentry breaks a cat's Guard before it strikes.
     expeditionCycle: { vault: { 2: "shatter" } },
+    // M6 (#139): the Vault's boss Room sentry, its captain, reassembles its fallen guard.
+    reassemble: { vault: { at: 0.5 } },
   },
   "Grave charger": { cycle: { 1: "charge", 2: "slam" } },
   "Bone caller": { armor: 2, cycle: { 0: "raise", 1: "raise", 2: "raise" } },
