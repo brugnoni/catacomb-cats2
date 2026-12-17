@@ -141,6 +141,30 @@ export const UI: Record<string, string> = {
   "Restless paws": "Patas inquietas",
   "Enemies deal 2 more damage.": "Los enemigos infligen 2 de daño más.",
   "-3 initiative for every cat.": "-3 de iniciativa para cada gato.",
+  "The humming ossuary": "El osario que tararea",
+  "Skulls are stacked in tidy rows along the wall, humming a tune that is almost a lullaby. One bone at the top sticks out, just begging to be batted.":
+    "Hay calaveras apiladas en filas ordenadas junto a la pared, tarareando una melodía casi de nana. Un hueso de arriba sobresale, pidiendo a gritos que lo toquen con la pata.",
+  "Hum along with the skulls": "Tararear con las calaveras",
+  "Bat the loose bone down": "Tirar de un zarpazo el hueso suelto",
+  "Bow politely and move on": "Hacer una reverencia y seguir",
+  "The coffin with a cat flap": "El ataúd con gatera",
+  "Someone has cut a neat little flap into a stone coffin. It swings gently, as if a very small paw has just left it.":
+    "Alguien ha abierto una gatera pequeña en un ataúd de piedra. Se mece suavemente, como si una patita acabara de salir.",
+  "Poke your head through the flap": "Asomar la cabeza por la gatera",
+  "Nap on the warm lid": "Dormir una siesta en la tapa tibia",
+  "Pry the lid open": "Forzar la tapa",
+  "A lantern that burns blue": "Un farol de llama azul",
+  "A lantern hangs in the dark with a cold blue flame. It does not flicker, and it does not seem to mind being watched.":
+    "Un farol cuelga en la oscuridad con una llama azul y fría. No parpadea y no parece molestarle que lo miren.",
+  "Warm your paws beside it": "Calentarse las patas a su lado",
+  "Carry it along": "Llevárselo",
+  "Snuff the flame with a paw": "Apagar la llama con la pata",
+  "A tiny crown on a bone pillow": "Una coronita sobre un cojín de huesos",
+  "On a pillow made of small bones rests a crown just big enough for a cat. Two sentries stand very still beside it, pretending not to look.":
+    "Sobre un cojín hecho de huesecitos descansa una corona justa para un gato. Dos centinelas están muy quietos a su lado, fingiendo no mirar.",
+  "Try the crown on": "Probarse la corona",
+  "Polish it with your sleeve": "Sacarle brillo con la manga",
+  "Sleep on the pillow instead": "Dormir en el cojín, mejor",
   "A ring of glowing toadstools": "Un corro de setas brillantes",
   "Soft green toadstools grow in a perfect ring, humming to themselves. The air inside smells of rain and something sweet.":
     "Unas setas verdes y blanditas crecen en un corro perfecto, tarareando. El aire de dentro huele a lluvia y a algo dulce.",

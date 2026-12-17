@@ -69,6 +69,16 @@ const BATS: readonly EnemySpec[] = [
   ["Cave bat", 40, 22, 9],
 ];
 
+const VAULT_BONES: readonly EnemySpec[] = [
+  ["Bone squire", 42, 8, 11],
+  ["Bone sentry", 46, 13, 11],
+];
+
+const VAULT_SENTRIES: readonly EnemySpec[] = [
+  ["Bone sentry", 46, 13, 11],
+  ["Bone sentry", 46, 13, 11],
+];
+
 /** Every Event; `Expedition.events` says where each is met. Ids and choice ids never change; the texts are translated. */
 export const EVENTS: Record<string, GameEvent> = {
   saucer: {
@@ -414,6 +424,117 @@ export const EVENTS: Record<string, GameEvent> = {
         id: "shell",
         label: "Rummage in the shell",
         fixed: [{ kind: "harm", percent: 15 }, { kind: "relic" }],
+      },
+    ],
+  },
+  ossuary: {
+    id: "ossuary",
+    title: "The humming ossuary",
+    story:
+      "Skulls are stacked in tidy rows along the wall, humming a tune that is almost a lullaby. One bone at the top sticks out, just begging to be batted.",
+    choices: [
+      {
+        id: "hum",
+        label: "Hum along with the skulls",
+        fixed: [{ kind: "heal", percent: 20 }],
+      },
+      {
+        id: "bat",
+        label: "Bat the loose bone down",
+        roll: {
+          chance: 55,
+          win: [{ kind: "relic" }],
+          lose: [{ kind: "fight", enemies: VAULT_BONES }],
+        },
+      },
+      {
+        id: "bow",
+        label: "Bow politely and move on",
+        fixed: [{ kind: "gold", amount: 20 }],
+      },
+    ],
+  },
+  coffin: {
+    id: "coffin",
+    title: "The coffin with a cat flap",
+    story:
+      "Someone has cut a neat little flap into a stone coffin. It swings gently, as if a very small paw has just left it.",
+    choices: [
+      {
+        id: "peek",
+        label: "Poke your head through the flap",
+        roll: {
+          chance: 50,
+          win: [{ kind: "gold", amount: 30 }],
+          lose: [{ kind: "curse", curse: "Hollow chill" }],
+        },
+      },
+      {
+        id: "nap",
+        label: "Nap on the warm lid",
+        fixed: [{ kind: "heal", percent: 15 }],
+      },
+      {
+        id: "pry",
+        label: "Pry the lid open",
+        fixed: [{ kind: "harm", percent: 15 }, { kind: "relic" }],
+      },
+    ],
+  },
+  lantern: {
+    id: "lantern",
+    title: "A lantern that burns blue",
+    story:
+      "A lantern hangs in the dark with a cold blue flame. It does not flicker, and it does not seem to mind being watched.",
+    choices: [
+      {
+        id: "warm",
+        label: "Warm your paws beside it",
+        fixed: [{ kind: "heal", percent: 20 }],
+      },
+      {
+        id: "carry",
+        label: "Carry it along",
+        roll: {
+          chance: 50,
+          win: [{ kind: "boon", mode: "grant" }],
+          lose: [{ kind: "curse", curse: "Restless paws" }],
+        },
+      },
+      {
+        id: "snuff",
+        label: "Snuff the flame with a paw",
+        fixed: [
+          { kind: "harm", percent: 10 },
+          { kind: "boon", mode: "offer" },
+        ],
+      },
+    ],
+  },
+  crown: {
+    id: "crown",
+    title: "A tiny crown on a bone pillow",
+    story:
+      "On a pillow made of small bones rests a crown just big enough for a cat. Two sentries stand very still beside it, pretending not to look.",
+    choices: [
+      {
+        id: "wear",
+        label: "Try the crown on",
+        roll: {
+          chance: 55,
+          win: [{ kind: "relic" }],
+          lose: [{ kind: "fight", enemies: VAULT_SENTRIES }],
+        },
+      },
+      {
+        id: "polish",
+        label: "Polish it with your sleeve",
+        fixed: [{ kind: "gold", amount: 25 }],
+      },
+      {
+        id: "pillow",
+        label: "Sleep on the pillow instead",
+        fixed: [{ kind: "boon", mode: "grant" }],
       },
     ],
   },
