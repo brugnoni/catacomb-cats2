@@ -1,13 +1,12 @@
 import { useEffect, useState } from "react";
 import {
   ACHIEVEMENTS,
-  REWARD_NAME,
   claimAchievements,
   isEarned,
   progressOf,
   unlockMessage,
 } from "./achievements";
-import { CATS, toggleDecoration, type Progress } from "./game";
+import { CATS, type Progress } from "./game";
 import { useT } from "./i18n";
 import { loadRunLog } from "./storage";
 
@@ -51,23 +50,6 @@ export function CampAchievements({
           <li key={a.id}>
             <strong>{t(a.name, params)}</strong>
             <small>{t(a.description, params)}</small>
-            {a.reward && (
-              <small>
-                {t("Reward: {item}", { item: t(REWARD_NAME[a.reward]) })}
-              </small>
-            )}
-            {isEarned && a.reward && (
-              <label>
-                <input
-                  type="checkbox"
-                  checked={progress.decorationsOn.includes(a.reward)}
-                  onChange={() =>
-                    onStore(toggleDecoration(progress, a.reward!))
-                  }
-                />{" "}
-                {t("Show in camp")}
-              </label>
-            )}
             {isEarned ? (
               <strong>{t("Earned")}</strong>
             ) : (

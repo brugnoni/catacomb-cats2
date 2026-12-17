@@ -151,13 +151,6 @@ export const ACHIEVEMENTS: readonly Achievement[] = [
     progressOf: ({ progress }) => progress.unlockedSkins.length,
   },
   {
-    id: "interior-decorator",
-    name: "Interior decorator",
-    description: "Buy all 6 camp decorations.",
-    goal: 6,
-    progressOf: ({ progress }) => progress.decorations.length,
-  },
-  {
     id: "camp-services",
     name: "Full service",
     description: "Buy both camp services.",
@@ -228,17 +221,6 @@ export function earnedAchievements(
     (a) => progressOf(a, progress, runs) >= a.goal,
   ).map((a) => a.id);
 }
-
-/** English names of the reward decorations (translated where shown). */
-export const REWARD_NAME: Record<RewardDecoration, string> = {
-  candle: "Candle",
-  trophy: "Trophy",
-  stars: "Star garland",
-  shield: "Wall shield",
-  moon: "Moon",
-  pennant: "Pennant",
-  mushroom: "Mushroom",
-};
 
 /** Marks everything earned as seen and gives its reward decoration (shown at once); returns the same object when nothing is new. */
 export function claimAchievements(

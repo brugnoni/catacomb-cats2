@@ -2,6 +2,7 @@
 
 One line per PR, newest first: date, title, PR number, and any deleted branch or file. Dependency, CI, hook, balance and save changes are named here.
 
+- 2026-12-17: Hide the camp decorations: the CSS shapes are no longer drawn, sold or toggled, the reward line and the "Interior decorator" Achievement are removed, Field Guide text updated; `.decor-*` CSS deleted. Game-rule change (one Achievement fewer). Save impact: none (fields kept for #146).
 - 2026-12-17: M6 Choose Bone Vault in camp (#135): the camp offers Bone Vault after 5 Warrens wins; Vault Hard, Nightmare and Elite swaps; Vault rooms re-scaled (rough casual 68% on Normal, tuned later in #143); Field Guide Difficulty entry names the Vault; `OFFERED_EXPEDITIONS` removed. Balance change. Save impact: none.
 - 2026-12-16: M5 milestone review (#120): Field Guide entry "What is new in Moss Warrens?" (16 entries, English and Spanish), the Difficulty entry now says where Nightmare adds a foe in each Expedition, `docs/PLAYTEST_M5.md`; no rule, balance or save change.
 - 2026-12-16: M5 Balance the Warrens (#119): Warrens foes get fewer HP and harder hits, new Hard, Nightmare and Elite swaps (Hard was easier than Normal); casual bot 75% on Normal, every trio can win; Warrens balance tests, Warrens exploit checks (`src/exploitWarrens.sim.test.ts`) and a Warrens table in `pnpm balance`. Balance change. Save impact: none.

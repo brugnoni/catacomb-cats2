@@ -2361,18 +2361,20 @@ test("Gear in the Run bag is equipped from the map screen and taken off again", 
   ).toBeVisible();
 });
 
-test("a bought decoration shows in the camp, can be hidden and persists", async ({
+test("the camp shows no decorations until they have pixel art", async ({
   page,
 }) => {
-  await seedSave(page, { fishbones: 500 });
+  // A save that bought and earned decorations before they were hidden.
+  await seedSave(page, {
+    fishbones: 500,
+    decorations: ["rug", "candle"],
+    decorationsOn: ["rug", "candle"],
+  });
   await page.goto("/");
-  const shop = page.getByRole("region", { name: "Camp shop" });
-  await shop.getByRole("button", { name: /^Buy Rug for/ }).click();
-  await expect(page.locator(".decor-rug")).toHaveCount(1);
-  await page.reload();
-  await expect(page.locator(".decor-rug")).toHaveCount(1);
-  await shop.getByRole("checkbox", { name: "Show in camp" }).first().uncheck();
-  await expect(page.locator(".decor-rug")).toHaveCount(0);
+  await expect(page.locator(".burrow-scene")).toBeVisible();
+  await expect(page.locator("[class*='decor']")).toHaveCount(0);
+  await expect(page.getByText(/decorations/i)).toHaveCount(0);
+  await expect(page.getByText("Show in camp")).toHaveCount(0);
 });
 
 test("the sound panel mutes, sets volumes and remembers them after a reload", async ({
@@ -2435,9 +2437,7 @@ test("the camp lists Achievements earned from past Runs and remembers them", asy
   expect(saved.achievements).toContain("first-win");
 });
 
-test("an unlocked Achievement is announced and its decoration can be hidden", async ({
-  page,
-}) => {
+test("an unlocked Achievement is announced", async ({ page }) => {
   await seedSave(page);
   await page.addInitScript(() => {
     localStorage.setItem(
@@ -2458,14 +2458,11 @@ test("an unlocked Achievement is announced and its decoration can be hidden", as
   await expect(page.getByRole("status")).toContainText(
     "Achievements unlocked.",
   );
-  await expect(page.locator(".decor-candle")).toHaveCount(1);
   const item = page
     .getByRole("region", { name: "Achievements" })
     .getByRole("listitem")
     .filter({ hasText: "First victory" });
-  await expect(item.getByText("Reward: Candle")).toBeVisible();
-  await item.getByRole("checkbox", { name: "Show in camp" }).uncheck();
-  await expect(page.locator(".decor-candle")).toHaveCount(0);
+  await expect(item.getByText("Earned")).toBeVisible();
 });
 
 test("Moss Warrens opens after three Catacombs wins and the choice is kept", async ({
