@@ -146,8 +146,8 @@ export const EXPEDITIONS: readonly Expedition[] = [
     name: "Bone Vault",
     theme: "Sentries and squires guarding a bone captain.",
     rewardMultiplier: 2,
-    stops: STOPS.filter((s) => s.kind !== "event"),
-    events: [],
+    stops: STOPS,
+    events: ["ossuary", "coffin", "lantern", "crown"],
     unlock: { from: "warrens", wins: 5 },
     // M6 (#135): rough lift to Warrens strength so the Vault is playable; #143 tunes it.
     hard: {
