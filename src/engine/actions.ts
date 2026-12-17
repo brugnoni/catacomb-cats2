@@ -516,7 +516,7 @@ export function applyAbility(
     run.tauntId = actor.id;
     // Only the attacks still pending move; curses and benefits keep their target.
     for (const { plan } of run.enemies)
-      if (plan?.kind === "attack")
+      if (plan?.kind === "attack" || plan?.kind === "shatter")
         Object.assign(plan, { targetId: actor.id, redirected: true });
     if (power > 0) guard(run, actor, power, ability.duration);
     run.log.push(

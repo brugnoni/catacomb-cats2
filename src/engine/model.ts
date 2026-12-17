@@ -359,6 +359,7 @@ export type EnemyPlanKind =
   | "rally"
   | "charge"
   | "slam"
+  | "shatter"
   | "raise"
   | "summon"
   | "blow";

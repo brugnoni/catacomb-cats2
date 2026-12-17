@@ -36,6 +36,7 @@ export const INTENT_LABELS: Record<EnemyPlanKind, string> = {
   rally: "Rally",
   charge: "Wind up",
   slam: "Heavy blow",
+  shatter: "Shatter Guard",
   raise: "Raise a fallen ally",
   summon: "Call a Moss slime",
   blow: "Blow to the whole team",
@@ -98,11 +99,11 @@ export function resolveEnemies(run: Run) {
       );
       const hostile =
         (plan.kind === "attack" && !plan.mirageId) ||
-        ["curse", "poison", "charge", "slam"].includes(plan.kind);
+        ["curse", "poison", "charge", "slam", "shatter"].includes(plan.kind);
       // A cat that fell before this turn is replaced now; an attack asks Taunt first.
       const victim = hostile
         ? (run.party.find((u) => u.hp > 0 && u.id === plan.targetId) ??
-          (plan.kind === "attack"
+          (plan.kind === "attack" || plan.kind === "shatter"
             ? run.party.find((u) => u.hp > 0 && u.id === run.tauntId)
             : undefined) ??
           pickLiving(run, run.party))
@@ -210,6 +211,12 @@ export function resolveEnemies(run: Run) {
       } else if (plan.kind === "slam") {
         delete actor.mark;
         hurt(run, actor, victim!, actor.abilities[0]!, SLAM_SCALE);
+      } else if (plan.kind === "shatter") {
+        if (victim!.guard > 0)
+          run.log.push(`${actor.name} shatters ${victim!.name}'s Guard.`);
+        victim!.guard = 0;
+        victim!.guardTurns = 0;
+        hurt(run, actor, victim!, actor.abilities[0]!);
       } else if (plan.kind === "blow") {
         actor.blowDue = false;
         const base = Math.max(
