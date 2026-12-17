@@ -647,6 +647,14 @@ export function playerAfter(wins: number): Progress {
   };
 }
 
+/** A save that just opened Bone Vault: 3 Catacombs wins and 5 Warrens wins. */
+export function playerAtVault(): Progress {
+  return {
+    ...playerAfter(3),
+    expeditionWins: { catacombs: 3, warrens: 5 },
+  };
+}
+
 /**
  * Wears every Gear in the Run bag, highest rarity first, on a Companion its hint names
  * (any Companion with a free slot when none of them is in the party or all are full).

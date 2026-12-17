@@ -5,6 +5,7 @@ import {
   idleRates,
   playRun,
   playerAfter,
+  playerAtVault,
   summarize,
   withLoadout,
   type PlayOptions,
@@ -253,6 +254,55 @@ describe("Moss Warrens targets (M5, #119)", () => {
             playRun(progress, team, seed, "tryhard", "warrens", {
               difficulty,
             }).won,
+        );
+        expect(won, `${difficulty} ${team.join("+")}`).toBe(true);
+      }
+  }, 600_000);
+});
+
+/** All ten trios in Bone Vault on a save that just opened it (5 Warrens wins). */
+function vault(options: PlayOptions, seeds = 30) {
+  return ALL_TEAMS.map((team) => {
+    const progress = withLoadout(playerAtVault(), team, "free");
+    return summarize(
+      Array.from({ length: seeds }, (_, i) =>
+        playRun(progress, team, i + 1, "casual", "vault", options),
+      ),
+    ).winRate;
+  });
+}
+
+describe("Bone Vault targets (M6, #143)", () => {
+  it("the casual bot wins about 70 percent on Normal, below the Warrens", () => {
+    const rates = vault({ difficulty: "normal" });
+    expect(average(rates)).toBeGreaterThanOrEqual(0.62);
+    expect(average(rates)).toBeLessThanOrEqual(0.78);
+    expect(average(rates)).toBeLessThan(
+      average(warrens({ difficulty: "normal" })),
+    );
+    // Miso + Luna + Pursian, with no healer, is the weakest trio (about 20%); the rest win a third or more.
+    expect(Math.min(...rates)).toBeGreaterThanOrEqual(0.1);
+    expect([...rates].sort((x, y) => x - y)[1]).toBeGreaterThanOrEqual(0.3);
+  });
+  it("Hard, Nightmare and the Elite route are harder than Normal", () => {
+    const normal = average(vault({ difficulty: "normal" }));
+    const hard = average(vault({ difficulty: "hard" }));
+    const nightmare = average(vault({ difficulty: "nightmare" }));
+    expect(hard).toBeLessThan(normal);
+    expect(nightmare).toBeLessThan(hard - 0.05);
+    expect(nightmare).toBeGreaterThan(0.1);
+    const elite = average(vault({ difficulty: "normal", route: "elite" }));
+    const stop = average(vault({ difficulty: "normal", route: "stop" }));
+    expect(elite).toBeLessThan(stop);
+  });
+  it("every trio can win on every difficulty with perfect play", () => {
+    for (const difficulty of ["normal", "hard", "nightmare"] as const)
+      for (const team of ALL_TEAMS) {
+        const progress = withLoadout(playerAtVault(), team, "free");
+        const won = Array.from({ length: 10 }, (_, i) => i + 1).some(
+          (seed) =>
+            playRun(progress, team, seed, "tryhard", "vault", { difficulty })
+              .won,
         );
         expect(won, `${difficulty} ${team.join("+")}`).toBe(true);
       }

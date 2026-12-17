@@ -39,3 +39,13 @@ Setup: Moss Warrens on a save with 3 Catacombs wins, otherwise as above. Casual 
 | normal     | 75%             | 5.0 / 5.7 / 8.2          | Miso + Luna + Pursian 8%  | Luna + Mei + Tuntun 100%    | 95%              |
 | hard       | 70%             | 4.9 / 5.9 / 8.8          | Miso + Luna + Pursian 17% | Pursian + Mei + Tuntun 100% | 90%              |
 | nightmare  | 23%             | 4.9 / 7.3 / 9.4          | Miso + Luna + Pursian 0%  | Pursian + Mei + Tuntun 42%  | 80%              |
+
+## Bone Vault
+
+Setup: Bone Vault on a save with 3 Catacombs and 5 Warrens wins, otherwise as above. Casual bot: 12 seeds per trio. Tryhard bot: 2 seeds per trio. The Normal target (about 70%) is a test in `src/balance.test.ts`.
+
+| Difficulty | Casual win rate | Rounds Room 1 / 2 / boss | Weakest trio              | Strongest trio              | Tryhard win rate |
+| ---------- | --------------- | ------------------------ | ------------------------- | --------------------------- | ---------------- |
+| normal     | 73%             | 5.1 / 5.3 / 6.4          | Miso + Luna + Pursian 25% | Luna + Mei + Tuntun 92%     | 85%              |
+| hard       | 61%             | 5.1 / 6.0 / 5.9          | Miso + Luna + Pursian 25% | Luna + Mei + Tuntun 100%    | 80%              |
+| nightmare  | 24%             | 5.1 / 7.2 / 6.5          | Miso + Luna + Pursian 0%  | Luna + Pursian + Tuntun 75% | 40%              |

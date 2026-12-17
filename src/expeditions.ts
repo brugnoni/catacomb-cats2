@@ -151,12 +151,12 @@ export const EXPEDITIONS: readonly Expedition[] = [
     unlock: { from: "warrens", wins: 5 },
     // M6 (#135): rough lift to Warrens strength so the Vault is playable; #143 tunes it.
     hard: {
-      1: [1, ["Bone caller", 45, 8, 22]],
-      2: [1, ["Bone caller", 42, 8, 18]],
+      1: [1, ["Bone caller", 40, 8, 15]],
+      2: [1, ["Bone caller", 38, 8, 13]],
     },
     nightmare: {
-      0: ["Cave bat", 30, 22, 12],
-      1: ["Spore imp", 42, 9, 16],
+      1: ["Spore imp", 34, 8, 12],
+      2: ["Cave bat", 26, 18, 10],
     },
     elite: {
       0: [1, ["Grave charger", 42, 10, 13]],
@@ -164,19 +164,19 @@ export const EXPEDITIONS: readonly Expedition[] = [
     },
     rooms: [
       [
-        ["Bone sentry", 41, 13, 13],
-        ["Bone squire", 38, 8, 12],
-        ["Cave bat", 28, 22, 13],
+        ["Bone sentry", 40, 12, 14],
+        ["Bone squire", 36, 8, 13],
+        ["Cave bat", 27, 20, 14],
       ],
       [
-        ["Bone sentry", 46, 13, 15],
-        ["Bone squire", 41, 8, 15],
-        ["Spore imp", 38, 9, 15],
+        ["Bone sentry", 40, 12, 13],
+        ["Bone squire", 35, 8, 13],
+        ["Spore imp", 33, 9, 13],
       ],
       [
-        ["Bone sentry", 98, 13, 16],
-        ["Bone squire", 39, 8, 14],
-        ["Royal wisp", 33, 17, 14],
+        ["Bone sentry", 66, 13, 18],
+        ["Bone squire", 34, 8, 14],
+        ["Royal wisp", 29, 16, 14],
       ],
     ],
   },

@@ -145,8 +145,9 @@ describe("later Expeditions", () => {
         expedition: "vault",
         difficulty,
       }).enemies.map((e) => e.name);
-    expect(vault("nightmare")).toHaveLength(4);
+    expect(vault("nightmare")).toHaveLength(3);
     expect(vault("hard")).toHaveLength(3);
+    expect(Object.keys(expeditionById("vault").nightmare!)).toEqual(["1", "2"]);
     expect(Object.keys(expeditionById("vault").elite!)).toEqual(["0", "1"]);
   });
 
