@@ -123,7 +123,7 @@ export function buildEntries(t: Translate): [string, string][] {
     [
       t("How does Gear work?"),
       t(
-        "Gear lasts for one Run: {total} pieces ({common} Common, {rare} Rare, {mythic} Mythic). Each cat has {slots} slots and any Gear fits any slot; the screen only hints who it suits best. A won normal fight drops one {chance}% of the time, a Treasure adds a Rare one (Mythic {tm}%), and a won Elite always drops one. Found Gear goes into the Run bag; equip or take it off from the map screen between fights. A piece is worn by one cat at a time and never drops twice in a Run. Some pieces start locked until you unlock them in the camp, and {warrens} drop only in Moss Warrens.",
+        "Gear lasts for one Run: {total} pieces ({common} Common, {rare} Rare, {mythic} Mythic). Each cat has {slots} slots and any Gear fits any slot; the screen only hints who it suits best. A won normal fight drops one {chance}% of the time, a Treasure adds a Rare one (Mythic {tm}%), and a won Elite always drops one. Found Gear goes into the Run bag; equip or take it off from the map screen between fights. A piece is worn by one cat at a time and never drops twice in a Run. Some pieces start locked until you unlock them in the camp; {warrens} drop only in Moss Warrens and {vault} only in Bone Vault.",
         {
           total: GEAR_IDS.length,
           common: gearCount("common"),
@@ -133,6 +133,8 @@ export function buildEntries(t: Translate): [string, string][] {
           chance: FIGHT_GEAR_CHANCE,
           tm: TREASURE_MYTHIC_CHANCE,
           warrens: GEAR_IDS.filter((id) => GEAR[id]!.expedition === "warrens")
+            .length,
+          vault: GEAR_IDS.filter((id) => GEAR[id]!.expedition === "vault")
             .length,
         },
       ),

@@ -1,3 +1,4 @@
+import { EXPEDITIONS } from "../expeditions";
 import { type Run } from "./model";
 import {
   ELITE_GEAR_WEIGHTS,
@@ -10,14 +11,18 @@ import {
 } from "./data";
 import { dropRandom } from "./state";
 
-/** Gear that may drop in a Run: the Catacombs pool plus the Expedition's own, starters and unlocked. */
+/** Gear that may drop in a Run: the pools of every Expedition up to this one in unlock order, starters and unlocked. */
 export function gearPoolFor(
   unlocked: readonly string[],
   expedition: string,
 ): string[] {
+  const pools = EXPEDITIONS.slice(
+    0,
+    EXPEDITIONS.findIndex((e) => e.id === expedition) + 1,
+  ).map((e) => e.id);
   return Object.keys(GEAR).filter(
     (id) =>
-      ["catacombs", expedition].includes(GEAR[id]!.expedition) &&
+      pools.includes(GEAR[id]!.expedition) &&
       (GEAR[id]!.starter || unlocked.includes(id)),
   );
 }

@@ -246,6 +246,12 @@ export const GAME: Record<string, string> = {
   "Bramble claws": "Zarpas de zarza",
   "Pond pearl": "Perla del estanque",
   "Royal jelly": "Jalea real",
+  "Bone whistle": "Silbato de hueso",
+  "Rib plate": "Placa de costilla",
+  "Femur club": "Maza de fémur",
+  "Lantern charm": "Amuleto de farol",
+  "Captain's crest": "Emblema del capitán",
+  "Vault key": "Llave de la cripta",
   // Enemies
   "Crypt rat": "Rata de cripta",
   "Moss slime": "Limo musgoso",
