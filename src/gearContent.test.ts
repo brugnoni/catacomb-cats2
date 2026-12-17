@@ -142,6 +142,42 @@ describe("the Warrens Gear set", () => {
   });
 });
 
+describe("the Vault Gear set", () => {
+  const set = Object.entries(GEAR).filter(([, g]) => g.expedition === "vault");
+  const ids = set.map(([id]) => id);
+  const won = {
+    ...owned,
+    expeditionWins: { catacombs: 3, warrens: 5 },
+    services: ["satchel"],
+  };
+  const pool = (expedition: string) =>
+    createRun(won, PARTY, 1, { expedition }).gearPool;
+
+  it("holds 2 pieces of each rarity, in the pool from the first Run", () => {
+    expect(set.map(([, g]) => g.rarity).sort()).toEqual(
+      ["common", "common", "mythic", "mythic", "rare", "rare"].sort(),
+    );
+    expect(set.every(([, g]) => g.starter)).toBe(true);
+  });
+
+  it("adds them to the Warrens pool in the Vault only", () => {
+    expect(pool("catacombs").filter((id) => ids.includes(id))).toEqual([]);
+    expect(pool("warrens").filter((id) => ids.includes(id))).toEqual([]);
+    expect(pool("vault").sort()).toEqual([...pool("warrens"), ...ids].sort());
+  });
+
+  it("never starts another Run through the Packed satchel", () => {
+    const item = set.find(([, g]) => g.rarity === "common")![0];
+    expect(ownedCommonGear(won)).not.toContain(item);
+    expect(createRun({ ...won, satchelGear: item }, PARTY, 1).gear).toEqual([]);
+  });
+
+  it.each(ids)("%s has a label and a 'suits best' hint", (id) => {
+    expect(itemBonusText(id, identityT)).not.toBe("()");
+    expect(gearSuitsText(id, identityT)).toMatch(/^Suits best: \w/);
+  });
+});
+
 describe("each new Gear changes a rule", () => {
   it("Padded collar and Iron paws add armor that comes off with the Gear", () => {
     const base = cat(createRun(owned, PARTY, 1), "miso").armor;

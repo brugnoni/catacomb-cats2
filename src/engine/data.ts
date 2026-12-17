@@ -455,6 +455,13 @@ const WARRENS = {
   mythic: piece("mythic", true, "warrens"),
 };
 
+/** Found only in Bone Vault (and not in the Catacombs or the Warrens), from the first Run there. */
+const VAULT = {
+  common: piece("common", true, "vault"),
+  rare: piece("rare", true, "vault"),
+  mythic: piece("mythic", true, "vault"),
+};
+
 /** Fishbones price of unlocking a locked Gear, by rarity. */
 export const GEAR_UNLOCK_PRICE: Record<GearRarity, number> = {
   common: 60,
@@ -464,7 +471,7 @@ export const GEAR_UNLOCK_PRICE: Record<GearRarity, number> = {
 
 /**
  * The Catacombs pool: 8 Common, 6 Rare, 4 Mythic; 10 start in it, 8 are locked.
- * Moss Warrens adds 2 of each rarity of its own.
+ * Moss Warrens adds 2 of each rarity of its own, and Bone Vault 2 more of each.
  * Saves hold these names, so never rename or remove one. The first four were the Trinkets.
  */
 export const GEAR: Record<string, GearDef> = {
@@ -504,6 +511,20 @@ export const GEAR: Record<string, GearDef> = {
     healPower: 2,
     roomHeal: 6,
   }),
+  "Bone whistle": VAULT.common(["pip", "luna"], { critChance: 5, firstHit: 1 }),
+  "Rib plate": VAULT.common(["miso", "ember"], { armor: 1, roomGuard: 2 }),
+  "Femur club": VAULT.rare(["ember", "pip"], { firstHit: 3, lifesteal: 10 }),
+  "Lantern charm": VAULT.rare(["clover", "luna"], {
+    healPower: 2,
+    guardPower: 2,
+  }),
+  "Captain's crest": VAULT.mythic(["miso", "clover"], {
+    guardPower: 2,
+    guardTurns: 1,
+    roomGuard: 2,
+  }),
+  // cooldownCut with crit made it win 70% in the exploit run; this pair stays level with the rest.
+  "Vault key": VAULT.mythic(["luna", "pip"], { critChance: 10, firstHit: 2 }),
 };
 export const GEAR_IDS = Object.keys(GEAR);
 

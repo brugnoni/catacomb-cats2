@@ -2,6 +2,7 @@
 
 One line per PR, newest first: date, title, PR number, and any deleted branch or file. Dependency, CI, hook, balance and save changes are named here.
 
+- 2026-12-17: M6 Vault Gear set (#141): six Gear pieces that drop only in Bone Vault (2 per rarity), on top of the Catacombs and Warrens pools; the Packed satchel stays Catacombs-only; Field Guide and Spanish text. Balance and game-rule change (old Vault seeds now drop Gear). Save impact: none.
 - 2026-12-17: M6 Vault Events (#140): four Events of its own (ossuary, coffin, lantern, crown) and the Vault map draws Event stops again, English and Spanish. Game-rule and balance change (old Vault seeds draw different stops). Save impact: none.
 - 2026-12-17: M6 Vault boss reassembles its allies (#139): the Vault boss Room's Bone sentry raises every fallen ally at half HP once per Room when it drops to half HP; English and Spanish. Game-rule and balance change (Vault is harder). Save impact: none.
 - 2026-12-17: M6 Vault Bone sentry shatters Guard (#138): in Bone Vault the Bone sentry removes its target's Guard before its attack; Catacombs unchanged, English and Spanish. Game-rule and balance change (Vault is a little harder). Save impact: none.
