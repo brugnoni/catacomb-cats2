@@ -139,6 +139,7 @@ export const RULES: [RegExp, string][] = [
     /^(.+) gathers its strength: a blow to the whole team comes next round.$/,
     "{1} gathers its strength: a blow to the whole team comes next round.",
   ],
+  [/^(.+) shatters (.+)'s Guard\.$/, "{1} shatters {2}'s Guard."],
   [
     /^(.+) winds up a heavy blow at (.+)\.$/,
     "{1} winds up a heavy blow at {2}.",

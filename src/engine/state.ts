@@ -155,9 +155,11 @@ export function planEnemyAction(run: Run, actor: Unit): EnemyPlan {
         pickLiving(run, run.party)?.id,
     };
   const taunter = run.party.find((u) => u.hp > 0 && u.id === run.tauntId);
+  // Shatter is an attack for Taunt: it moves to the taunter.
+  const strike = kind === "shatter" ? "shatter" : "attack";
   return taunter
-    ? { kind: "attack", targetId: taunter.id, redirected: true }
-    : { kind: "attack", targetId: pickLiving(run, run.party)?.id };
+    ? { kind: strike, targetId: taunter.id, redirected: true }
+    : { kind: strike, targetId: pickLiving(run, run.party)?.id };
 }
 
 /** As a round starts, every enemy declares what it will do and to whom. */

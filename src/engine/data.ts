@@ -606,7 +606,12 @@ export const ENEMY_TRAITS: Record<string, EnemyTraits> = {
     armor: 2,
     openingGuard: 6,
   },
-  "Bone sentry": { armor: 2, openingGuard: 6 },
+  "Bone sentry": {
+    armor: 2,
+    openingGuard: 6,
+    // M6 (#138): in the Vault the sentry breaks a cat's Guard before it strikes.
+    expeditionCycle: { vault: { 2: "shatter" } },
+  },
   "Grave charger": { cycle: { 1: "charge", 2: "slam" } },
   "Bone caller": { armor: 2, cycle: { 0: "raise", 1: "raise", 2: "raise" } },
 };

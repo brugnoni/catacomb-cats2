@@ -268,6 +268,7 @@ export const GAME: Record<string, string> = {
   Rally: "Arengar",
   "Wind up": "Prepararse",
   "Heavy blow": "Golpe pesado",
+  "Shatter Guard": "Romper la Guardia",
   "Raise a fallen ally": "Alzar a un aliado caído",
   "Call a Moss slime": "Llamar a un limo musgoso",
   "Blow to the whole team": "Golpe a todo el equipo",
@@ -360,6 +361,7 @@ export const GAME: Record<string, string> = {
   "{1} heals {2}: +{3} HP ({4}/{5}).": "{1} cura a {2}: +{3} PV ({4}/{5}).",
   "{1} raises Mirror spores: reflect {2} damage for 2 turns (does not stack).":
     "{1} alza esporas espejo: refleja {2} de daño durante 2 turnos (no se acumula).",
+  "{1} shatters {2}'s Guard.": "{1} rompe la Guardia de {2}.",
   "{1} winds up a heavy blow at {2}.":
     "{1} se prepara para un golpe pesado contra {2}.",
   "{1} curses {2}: -{3} to all skill output for 2 turns (active -{4}).":
