@@ -6,6 +6,7 @@ import {
 } from "../progression";
 import { type Unit, type Run, type EnemyPlan } from "./model";
 import { ENEMY_TRAITS, RAISE_LIMIT, traitsOf } from "./data";
+import { expeditionById } from "../expeditions";
 
 /** Energy a Companion gets when its own turn begins. */
 export const ENERGY_PER_TURN = 3;
@@ -119,6 +120,15 @@ export function planEnemyAction(run: Run, actor: Unit): EnemyPlan {
     !run.roomUses[actor.id + ":summon"]
   )
     return { kind: "summon" };
+  const reassemble = traits?.reassemble?.[run.expedition];
+  if (
+    reassemble &&
+    run.room === expeditionById(run.expedition).rooms.length - 1 &&
+    actor.hp <= actor.maxHp * reassemble.at &&
+    !run.roomUses[actor.id + ":reassemble"] &&
+    run.enemies.some((u) => u.hp <= 0 && u.id !== actor.id)
+  )
+    return { kind: "reassemble" };
   const cycle =
     run.difficulty !== "normal" && traits?.hardCycle
       ? traits.hardCycle

@@ -37,6 +37,7 @@ export const INTENT_LABELS: Record<EnemyPlanKind, string> = {
   charge: "Wind up",
   slam: "Heavy blow",
   shatter: "Shatter Guard",
+  reassemble: "Reassemble",
   raise: "Raise a fallen ally",
   summon: "Call a Moss slime",
   blow: "Blow to the whole team",
@@ -153,6 +154,17 @@ export function resolveEnemies(run: Run) {
         run.log.push(
           `${actor.name} raises ${ally!.name} (${ally!.hp}/${ally!.maxHp}).`,
         );
+      } else if (plan.kind === "reassemble") {
+        run.roomUses[actor.id + ":reassemble"] = 1;
+        for (const fallen of run.enemies.filter(
+          (u) => u.hp <= 0 && u.id !== actor.id,
+        )) {
+          fallen.hp = Math.ceil(fallen.maxHp / 2);
+          clearEffects(fallen);
+          run.log.push(
+            `${actor.name} reassembles ${fallen.name} (${fallen.hp}/${fallen.maxHp}).`,
+          );
+        }
       } else if (plan.kind === "summon") {
         run.roomUses[actor.id + ":summon"] = 1;
         const { foe } = traitsOf(actor.name).summon![run.expedition]!;
