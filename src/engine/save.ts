@@ -1,7 +1,7 @@
 import { DEFEAT_FISHBONES_PCT, EXPEDITIONS, roomReward } from "../expeditions";
 import { DIFFICULTIES } from "../progression";
 import { type Progress, type Run } from "./model";
-import { GEAR, GEAR_IDS, SKINS, initialProgress } from "./data";
+import { GEAR, GEAR_IDS, GOLDEN_SKIN, SKINS, initialProgress } from "./data";
 import { readSkills } from "./skills";
 import { RELICS } from "./relics";
 import {
@@ -118,7 +118,7 @@ export function setSkin(
 ): Progress {
   if (
     !(catId in SKINS) ||
-    ![0, 1, 2].includes(skin) ||
+    ![0, 1, 2, GOLDEN_SKIN].includes(skin) ||
     !skinOwned(progress, catId, skin)
   )
     return progress;
@@ -170,7 +170,15 @@ export function readProgress(raw: string | null): Progress | null {
         x.skins && typeof x.skins === "object" && !Array.isArray(x.skins)
           ? x.skins
           : {},
-      ).filter(([id, n]) => id in SKINS && (n === 1 || n === 2)),
+      ).filter(
+        ([id, n]) =>
+          id in SKINS &&
+          (n === 1 ||
+            n === 2 ||
+            // The Gilded Skin stays worn only while The Final Hall has a win.
+            (n === GOLDEN_SKIN &&
+              Number((x.expeditionWins as Record<string, number>)?.hall) > 0)),
+      ),
     ) as Record<string, number>;
     const strings = (v: unknown): string[] =>
       Array.isArray(v) ? v.filter((s) => typeof s === "string") : [];

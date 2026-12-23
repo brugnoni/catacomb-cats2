@@ -149,6 +149,9 @@
 .sprite.skin-2 {
   background-image: url("/art/characters-skin2.png");
 }
+.sprite.skin-3 {
+  background-image: url("/art/characters-skin3.png");
+}
 .sprite.warrens {
   background-image: url("/art/characters-warrens.png");
   background-size: 500% 100%;

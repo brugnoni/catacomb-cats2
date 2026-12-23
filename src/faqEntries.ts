@@ -208,7 +208,7 @@ export function buildEntries(t: Translate): [string, string][] {
     [
       t("What are Skins?"),
       t(
-        "Skins change how a cat looks: {skins} are available at {skin} Fishbones each. They are only cosmetic. The Packed satchel ({satchel} Fishbones) starts every Run with one Common Gear you own.",
+        "Skins change how a cat looks: {skins} are available at {skin} Fishbones each. They are only cosmetic. Finishing The Final Hall once also gives every cat a free Gilded Skin. The Packed satchel ({satchel} Fishbones) starts every Run with one Common Gear you own.",
         {
           skins: Object.keys(SKINS).length,
           skin: SKIN_PRICE,
