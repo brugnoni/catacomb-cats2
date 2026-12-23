@@ -29,6 +29,9 @@ export function ExpeditionPick({
               onChange={() => onPick(e.id)}
             />
             <span>{t(e.name)}</span>
+            {e.ending && (progress.expeditionWins[e.id] ?? 0) > 0 && (
+              <small>{t("Finished")}</small>
+            )}
             {locked && e.unlock && (
               <small>
                 {t("Locked: {name} wins {done}/{goal}", {

@@ -35,6 +35,7 @@ const ACTION_MS = 700;
 export function Battle({
   run,
   practice,
+  firstEnding,
   locked,
   turnLocked,
   onRun,
@@ -43,6 +44,8 @@ export function Battle({
 }: {
   run: Run;
   practice: boolean;
+  /** This win is the first of an Expedition with an ending. */
+  firstEnding?: boolean;
   /** The tutorial is explaining something: no actions until it moves on. */
   locked: boolean;
   turnLocked: boolean;
@@ -385,6 +388,7 @@ export function Battle({
             <BattleResult
               run={run}
               practice={practice}
+              firstEnding={firstEnding}
               onContinue={onContinue}
               onLeave={onLeave}
             />

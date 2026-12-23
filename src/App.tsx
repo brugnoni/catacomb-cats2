@@ -372,6 +372,9 @@ function Game({ onLanguage }: { onLanguage: (lang: Lang) => void }) {
                 key={`${run.id}:${run.room}`}
                 run={run}
                 practice={practice}
+                firstEnding={
+                  (progress.expeditionWins[run.expedition] ?? 0) === 1
+                }
                 locked={locked}
                 turnLocked={turnLocked}
                 onRun={updateRun}

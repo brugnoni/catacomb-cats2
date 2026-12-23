@@ -2618,3 +2618,18 @@ test("a Final Hall fight uses its own background and enemy art", async ({
     /characters-hall\.png/,
   );
 });
+
+test("the camp marks The Final Hall as finished after a win", async ({
+  page,
+}) => {
+  await seedSave(page, {
+    expeditionWins: { catacombs: 3, warrens: 5, vault: 5, hall: 1 },
+  });
+  await page.goto("/");
+  await expect(
+    page.locator("label", { hasText: "The Final Hall" }).getByText("Finished"),
+  ).toBeVisible();
+  await expect(
+    page.locator("label", { hasText: "Bone Vault" }).getByText("Finished"),
+  ).toHaveCount(0);
+});
