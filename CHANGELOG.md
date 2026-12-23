@@ -2,6 +2,7 @@
 
 One line per PR, newest first: date, title, PR number, and any deleted branch or file. Dependency, CI, hook, balance and save changes are named here.
 
+- 2026-12-23: Gilded Skin (#168): a free third Skin for every cat once The Final Hall is won, gold art, English and Spanish, Field Guide line. Save impact: none (read from `expeditionWins`; a worn Skin 3 without a Hall win is dropped on load).
 - 2026-12-23: Final Hall ending (#167): ending screen after a Hall win, a one-time 200 Fishbones bonus on the first win, a "Finished" mark in the camp, English and Spanish. Game-rule change. Save impact: none (read from `expeditionWins`, no new field).
 - 2026-12-23: Final Hall art (#171, #172): gold background, gold enemy atlas with Dr. Soggybottom and the Rubber duck, gold Companion atlas for the Golden Skin, all built by `scripts/make-hall-art.py` from existing art and the owner's boss drawing. Save impact: none.
 - 2026-12-23: Dr. Soggybottom, the Vacuum Vet (#166): the Final Hall boss with a Cold shower phase two, a once-per-Room Rubber duck call and a Reassemble; blow and summon intent labels follow the data; boss victory line names the boss. Game-rule change. Save impact: none.

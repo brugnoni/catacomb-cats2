@@ -2633,3 +2633,30 @@ test("the camp marks The Final Hall as finished after a win", async ({
     page.locator("label", { hasText: "Bone Vault" }).getByText("Finished"),
   ).toHaveCount(0);
 });
+
+test("finishing The Final Hall unlocks the Gilded Skin for every cat", async ({
+  page,
+}) => {
+  await seedSave(page, { expeditionWins: { catacombs: 3 } });
+  await page.goto("/");
+  await expect(
+    page.getByLabel("Skin for Miso").locator("option", { hasText: "Gilded" }),
+  ).toHaveCount(0);
+  await page.evaluate((key) => {
+    const save = JSON.parse(localStorage.getItem(key)!);
+    save.expeditionWins.hall = 1;
+    localStorage.setItem(key, JSON.stringify(save));
+  }, saveKey);
+  await page.reload();
+  await page
+    .getByLabel("Skin for Miso")
+    .selectOption({ label: "Gilded Knight" });
+  await expect(
+    page
+      .locator(".cat-card")
+      .filter({ hasText: "Miso" })
+      .locator(".sprite.skin-3"),
+  ).toBeVisible();
+  await page.reload();
+  await expect(page.getByLabel("Skin for Miso")).toHaveValue("3");
+});

@@ -1,5 +1,5 @@
 import { type Progress } from "./model";
-import { GEAR, GEAR_UNLOCK_PRICE, SKINS } from "./data";
+import { GEAR, GEAR_UNLOCK_PRICE, GOLDEN_SKIN, SKINS } from "./data";
 import { RELICS } from "./relics";
 import { buySkill } from "./skills";
 
@@ -44,13 +44,16 @@ export type Purchase =
 export const skinKey = (catId: string, skin: number): string =>
   `${catId}:${skin}`;
 
-/** Whether the Skin can be worn: the original always, the others once bought. */
+/** Whether the Skin can be worn: the original always, the Gilded one once The Final Hall is won, the others once bought. */
 export const skinOwned = (
   progress: Progress,
   catId: string,
   skin: number,
 ): boolean =>
-  skin === 0 || progress.unlockedSkins.includes(skinKey(catId, skin));
+  skin === 0 ||
+  (skin === GOLDEN_SKIN
+    ? (progress.expeditionWins.hall ?? 0) > 0
+    : progress.unlockedSkins.includes(skinKey(catId, skin)));
 
 const validSkin = (id: string): boolean => {
   const [cat, n, ...rest] = id.split(":");

@@ -528,14 +528,19 @@ export const GEAR: Record<string, GearDef> = {
 };
 export const GEAR_IDS = Object.keys(GEAR);
 
-/** Names of the two extra Skins of each Companion; Skin 0 is the original. */
-export const SKINS: Record<string, [string, string]> = {
-  miso: ["Iron Warden", "Golden Aegis"],
-  luna: ["Nightshade", "Light Moon"],
-  pip: ["Night Owl", "Muad'Dib"],
-  clover: ["Frost Healer", "Field Medic"],
-  ember: ["Karate Master", "Shaolin Monk"],
+/**
+ * Names of the extra Skins of each Companion; Skin 0 is the original. Skins 1 and 2 are
+ * bought in the camp; Skin 3 is the Gilded one, free for finishing The Final Hall (see `skinOwned`).
+ */
+export const SKINS: Record<string, [string, string, string]> = {
+  miso: ["Iron Warden", "Golden Aegis", "Gilded Knight"],
+  luna: ["Nightshade", "Light Moon", "Gilded Witch"],
+  pip: ["Night Owl", "Muad'Dib", "Gilded Rogue"],
+  clover: ["Frost Healer", "Field Medic", "Gilded Healer"],
+  ember: ["Karate Master", "Shaolin Monk", "Gilded Brawler"],
 };
+/** The Skin a finished Final Hall unlocks for every Companion. */
+export const GOLDEN_SKIN = 3;
 
 export function initialProgress(): Progress {
   return {

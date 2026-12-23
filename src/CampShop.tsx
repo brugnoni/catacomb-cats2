@@ -131,7 +131,7 @@ export function CampShop({
       <h4>{t("Skins")}</h4>
       <ul className="shop-list" aria-label={t("Skin unlocks")}>
         {CATS.flatMap((cat) =>
-          SKINS[cat.id]!.map((name, i) => {
+          SKINS[cat.id]!.slice(0, 2).map((name, i) => {
             const key = skinKey(cat.id, i + 1);
             const label = t("{skin}, {name}", {
               skin: t(name),
