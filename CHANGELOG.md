@@ -2,6 +2,7 @@
 
 One line per PR, newest first: date, title, PR number, and any deleted branch or file. Dependency, CI, hook, balance and save changes are named here.
 
+- 2026-12-23: Final Hall art (#171, #172): gold background, gold enemy atlas with Dr. Soggybottom and the Rubber duck, gold Companion atlas for the Golden Skin, all built by `scripts/make-hall-art.py` from existing art and the owner's boss drawing. Save impact: none.
 - 2026-12-23: Dr. Soggybottom, the Vacuum Vet (#166): the Final Hall boss with a Cold shower phase two, a once-per-Room Rubber duck call and a Reassemble; blow and summon intent labels follow the data; boss victory line names the boss. Game-rule change. Save impact: none.
 - 2026-12-23: The Final Hall Expedition (#165): fourth Expedition after 5 Vault wins, two Rooms, stand-in boss; the boss Room pays the last loot tier whatever the Room count; camp room count and Battle progress bar follow the Expedition. Game-rule change. Save impact: none.
 - 2026-12-23: M6 review and Field Guide (#144): "What is new in Bone Vault?" entry in English and Spanish (17 entries), stale Vault comment fixed, `docs/PLAYTEST_M6.md` added. Save impact: none.

@@ -157,6 +157,10 @@
   background-image: url("/art/characters-vault.png");
   background-size: 600% 100%;
 }
+.sprite.hall {
+  background-image: url("/art/characters-hall.png");
+  background-size: 700% 100%;
+}
 .selected-badge {
   position: absolute;
   top: 5px;

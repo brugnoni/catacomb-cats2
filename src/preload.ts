@@ -7,6 +7,8 @@ const ART = [
   "art/characters-warrens.png",
   "art/vault.webp",
   "art/characters-vault.png",
+  "art/hall.webp",
+  "art/characters-hall.png",
 ];
 
 /**
