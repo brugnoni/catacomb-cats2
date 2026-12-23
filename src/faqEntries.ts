@@ -56,6 +56,7 @@ const stopShare = (kind: string) => {
   );
 };
 const WARRENS = expeditionById("warrens");
+const VAULT = expeditionById("vault");
 
 /** The Field Guide's entries, as [question, answer] pairs. Every number comes from game data. */
 export function buildEntries(t: Translate): [string, string][] {
@@ -245,6 +246,23 @@ export function buildEntries(t: Translate): [string, string][] {
           gear: GEAR_IDS.filter((id) => GEAR[id]!.expedition === "warrens")
             .length,
           ach: ACHIEVEMENTS.filter((a) => a.id.startsWith("warrens-")).length,
+        },
+      ),
+    ],
+    [
+      t("What is new in Bone Vault?"),
+      t(
+        "Bone Vault opens after {wins} wins in Moss Warrens; choose it in the camp beside the Difficulty. Its Rooms pay x{mult} Fishbones. There the Bone sentry declares Shatter Guard at a cat: it strips that cat's Guard first, then hits, so the Guard cannot absorb the blow (Taunt moves it like an attack). The boss, a Bone sentry, also Reassembles once when it drops to {pct}% HP with a fallen ally: every fallen ally rises at half HP, and the Room is won only when all stand fallen. The Vault has its own {events} Events, {gear} Gear pieces found nowhere else, and {ach} Achievements.",
+        {
+          wins: VAULT.unlock!.wins,
+          mult: VAULT.rewardMultiplier,
+          pct: Math.round(
+            ENEMY_TRAITS["Bone sentry"]!.reassemble!.vault!.at * 100,
+          ),
+          events: VAULT.events?.length ?? 0,
+          gear: GEAR_IDS.filter((id) => GEAR[id]!.expedition === "vault")
+            .length,
+          ach: ACHIEVEMENTS.filter((a) => a.id.startsWith("vault-")).length,
         },
       ),
     ],

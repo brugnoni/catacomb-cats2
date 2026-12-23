@@ -8,9 +8,9 @@ import { POISON_DAMAGE, POISON_TURNS } from "./progression";
 describe("Field Guide numbers come from data", () => {
   const entry = (start: string) =>
     buildEntries(identityT).find(([q]) => q.startsWith(start))![1];
-  it("has 16 entries, none with an unfilled placeholder", () => {
+  it("has 17 entries, none with an unfilled placeholder", () => {
     const all = buildEntries(identityT);
-    expect(all.length).toBe(16);
+    expect(all.length).toBe(17);
     for (const [q, a] of all) expect(`${q} ${a}`).not.toMatch(/\{\w+\}/);
   });
   it("quotes the Vendor, Gear and stop numbers the engine uses", () => {
@@ -54,6 +54,15 @@ describe("Field Guide numbers come from data", () => {
       "opens after 3 wins",
     );
     expect(entry("What is new in Moss Warrens")).toContain(
+      "own 4 Events, 6 Gear pieces found nowhere else, and 3 Achievements",
+    );
+  });
+  it("quotes the Vault reassemble threshold and content counts", () => {
+    expect(entry("What is new in Bone Vault")).toContain(
+      "opens after 5 wins in Moss Warrens",
+    );
+    expect(entry("What is new in Bone Vault")).toContain("drops to 50% HP");
+    expect(entry("What is new in Bone Vault")).toContain(
       "own 4 Events, 6 Gear pieces found nowhere else, and 3 Achievements",
     );
   });
