@@ -57,6 +57,7 @@ const stopShare = (kind: string) => {
 };
 const WARRENS = expeditionById("warrens");
 const VAULT = expeditionById("vault");
+const HALL = expeditionById("hall");
 
 /** The Field Guide's entries, as [question, answer] pairs. Every number comes from game data. */
 export function buildEntries(t: Translate): [string, string][] {
@@ -263,6 +264,19 @@ export function buildEntries(t: Translate): [string, string][] {
           gear: GEAR_IDS.filter((id) => GEAR[id]!.expedition === "vault")
             .length,
           ach: ACHIEVEMENTS.filter((a) => a.id.startsWith("vault-")).length,
+        },
+      ),
+    ],
+    [
+      t("What is new in The Final Hall?"),
+      t(
+        "The Final Hall opens after {wins} wins in Bone Vault; choose it in the camp beside the Difficulty. It has two Rooms: a warm-up fight, then the boss, Dr. Soggybottom, the Vacuum Vet. Its Rooms pay x{mult} Fishbones, and the map offers only an Elite or a Treasure before the boss. Dr. Soggybottom curses a cat, warns, then lands a Cold shower; once, at {pct}% HP, he calls a Rubber duck. The first win shows the ending and pays {end} Fishbones once, and finishing the Hall unlocks the Gilded Skin for every cat. The Hall has {ach} Achievements.",
+        {
+          wins: HALL.unlock!.wins,
+          mult: HALL.rewardMultiplier,
+          pct: Math.round(ENEMY_TRAITS["Dr. Soggybottom"]!.phaseAt! * 100),
+          end: HALL.ending!.fishbones,
+          ach: ACHIEVEMENTS.filter((a) => a.id.startsWith("hall-")).length,
         },
       ),
     ],
