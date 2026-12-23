@@ -40,6 +40,7 @@ const wonOn =
 const wonWarrens = (f: Facts) =>
   won(f).filter((r) => r.expedition === "warrens");
 const wonVault = (f: Facts) => won(f).filter((r) => r.expedition === "vault");
+const wonHall = (f: Facts) => won(f).filter((r) => r.expedition === "hall");
 
 /** The Achievements: data only, so a new one needs no engine change. */
 export const ACHIEVEMENTS: readonly Achievement[] = [
@@ -212,6 +213,21 @@ export const ACHIEVEMENTS: readonly Achievement[] = [
     description: "Win a Run in Bone Vault with no Companion falling.",
     goal: 1,
     progressOf: (f) => wonVault(f).filter((r) => r.fell === false).length,
+  },
+  // M7 (#169): no decoration reward either; the Hall's reward is the Gilded Skin.
+  {
+    id: "hall-win",
+    name: "Squeaky clean",
+    description: "Win a Run in The Final Hall.",
+    goal: 1,
+    progressOf: ({ progress }) => progress.expeditionWins["hall"] ?? 0,
+  },
+  {
+    id: "hall-hard-win",
+    name: "Soaked to the bone",
+    description: "Win a Run in The Final Hall on Hard.",
+    goal: 1,
+    progressOf: (f) => wonHall(f).filter((r) => r.difficulty === "hard").length,
   },
 ];
 
