@@ -2,6 +2,7 @@
 
 One line per PR, newest first: date, title, PR number, and any deleted branch or file. Dependency, CI, hook, balance and save changes are named here.
 
+- 2026-12-23: The Final Hall Expedition (#165): fourth Expedition after 5 Vault wins, two Rooms, stand-in boss; the boss Room pays the last loot tier whatever the Room count; camp room count and Battle progress bar follow the Expedition. Game-rule change. Save impact: none.
 - 2026-12-23: M6 review and Field Guide (#144): "What is new in Bone Vault?" entry in English and Spanish (17 entries), stale Vault comment fixed, `docs/PLAYTEST_M6.md` added. Save impact: none.
 - 2026-12-23: Bone Vault art (#136, #137): own background and enemy atlas, the Bone captain art for the boss Room; `scripts/make-warrens-atlas.py` renamed `scripts/make-enemy-atlas.py` and takes `warrens` or `vault`. Save impact: none.
 - 2026-12-17: Balance Bone Vault (#143): Rooms eased to about Normal 66-73%, Hard 60%, Nightmare 21-24% casual; Nightmare extras move to Rooms 2 and 3; Vault balance tests, report section and exploit simulation added. Balance change. Save impact: none.

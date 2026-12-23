@@ -15,7 +15,11 @@ import {
   EXPEDITIONS,
   expeditionById,
   expeditionUnlocked,
+  ROOM_GOLD,
+  ROOM_REWARD,
+  roomGold,
   roomReward,
+  roomTier,
   type Expedition,
 } from "./expeditions";
 
@@ -192,5 +196,54 @@ describe("enemy traits", () => {
     );
     names.add("Bone sentry");
     for (const name of Object.keys(ENEMY_TRAITS)) expect(names).toContain(name);
+  });
+});
+
+describe("The Final Hall (M7, #165)", () => {
+  const hall = (vault: number) => ({
+    ...initialProgress(),
+    expeditionWins: { catacombs: 3, warrens: 5, vault },
+  });
+
+  it("stays locked until Bone Vault is won five times", () => {
+    expect(() => createRun(hall(4), party, 1, { expedition: "hall" })).toThrow(
+      "That expedition is still locked.",
+    );
+    expect(
+      createRun(hall(5), party, 1, { expedition: "hall" }).expedition,
+    ).toBe("hall");
+  });
+
+  it("has a warm-up Room and a boss Room, and the boss Room pays the last tier", () => {
+    expect(expeditionById("hall").rooms).toHaveLength(2);
+    expect(roomTier(0, "hall")).toBe(0);
+    expect(roomTier(1, "hall")).toBe(2);
+    expect(roomTier(1, "vault")).toBe(1);
+    expect(roomReward(1, "hall").fishbones).toBe(
+      Math.round(
+        ROOM_REWARD.fishbones[2] * expeditionById("hall").rewardMultiplier,
+      ),
+    );
+    expect(roomGold(1, false, "normal", "hall")).toBe(0);
+    expect(roomGold(1, false, "normal", "vault")).toBe(ROOM_GOLD[1]);
+  });
+
+  it("maps one step before the boss: an Elite or a Treasure", () => {
+    const run = createRun(hall(5), party, 1, {
+      expedition: "hall",
+      map: true,
+    });
+    expect(run.map).toHaveLength(1);
+    const kinds = run.map[0]!.nodes.map((n) =>
+      n.kind === "elite" ? "elite" : n.stop,
+    );
+    expect(kinds.sort()).toEqual(["elite", "treasure"]);
+  });
+
+  it("is won by clearing both Rooms", () => {
+    let run = createRun(hall(5), party, 1, { expedition: "hall" });
+    run = nextRoom({ ...run, status: "reward" } as Run);
+    expect(run.room).toBe(1);
+    expect(run.enemies.map((e) => e.name)).toContain("The Hollow King");
   });
 });

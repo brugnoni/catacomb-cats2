@@ -90,7 +90,12 @@ export function settleRoom(run: Run): boolean {
       run.fishbones += ELITE_FISHBONES;
       run.keptFishbones += ELITE_FISHBONES;
     }
-    const gold = roomGold(run.room, run.node?.kind === "elite", run.difficulty);
+    const gold = roomGold(
+      run.room,
+      run.node?.kind === "elite",
+      run.difficulty,
+      run.expedition,
+    );
     run.gold += gold;
     run.status = boss ? "victory" : "reward";
     if (gold) run.log.push(`Room gold: +${gold}.`);

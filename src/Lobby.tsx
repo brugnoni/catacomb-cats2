@@ -82,7 +82,11 @@ export function Lobby({
             })}
           </span>
           <h2>{t(expeditionById(expedition).name)}</h2>
-          <p>{t("3 chambers · 1 crown")}</p>
+          <p>
+            {t("{n} chambers · 1 crown", {
+              n: expeditionById(expedition).rooms.length,
+            })}
+          </p>
           <ExpeditionPick
             progress={progress}
             value={expedition}

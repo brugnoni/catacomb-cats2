@@ -21,12 +21,15 @@ export const UI: Record<string, string> = {
   "The Catacombs": "Las Catacumbas",
   "Moss Warrens": "Las Madrigueras de Musgo",
   "Bone Vault": "La Cripta de Huesos",
+  "The Final Hall": "El Salón Final",
   "Rats, slimes and a hollow king.": "Ratas, limos y un rey hueco.",
   "Slimes, imps and bats led by a royal wisp.":
     "Limos, duendes y murciélagos liderados por una voluta real.",
+  "A warm-up fight, then a king in a bathtub.":
+    "Un combate de calentamiento y luego un rey en una bañera.",
   "Sentries and squires guarding a bone captain.":
     "Centinelas y escuderos que custodian a un capitán de huesos.",
-  "3 chambers · 1 crown": "3 cámaras · 1 corona",
+  "{n} chambers · 1 crown": "{n} cámaras · 1 corona",
   "Entering the dungeon…": "Entrando en la mazmorra…",
   "Enter the dungeon →": "Entrar en la mazmorra →",
   "Your party is ready.": "Tu equipo está listo.",
