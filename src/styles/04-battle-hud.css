@@ -157,6 +157,9 @@
 .battlefield.warrens {
   background-image: url("/art/warrens.webp");
 }
+.battlefield.vault {
+  background-image: url("/art/vault.webp");
+}
 .combatant {
   background: #0e142070;
 }

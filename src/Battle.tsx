@@ -9,6 +9,7 @@ import { useEffect, useRef, useState } from "react";
 import { IntentArrows } from "./IntentArrows";
 import { useEnemyPhase } from "./useEnemyPhase";
 import { pace } from "./storage";
+import { expeditionById } from "./expeditions";
 
 import { useT } from "./i18n";
 import { translateEngine } from "./engineText";
@@ -199,7 +200,13 @@ export function Battle({
                   unit={unit}
                   units={units}
                   taunting={run.tauntId === unit.id}
-                  sprite={unit.name}
+                  sprite={
+                    run.expedition === "vault" &&
+                    unit.name === "Bone sentry" &&
+                    run.room === expeditionById("vault").rooms.length - 1
+                      ? "Bone captain"
+                      : unit.name
+                  }
                   expedition={run.expedition}
                   turn={unit.id === actingId ? "acting" : ""}
                   targeted={unit.id === target}
