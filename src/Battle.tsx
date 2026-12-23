@@ -9,7 +9,7 @@ import { useEffect, useRef, useState } from "react";
 import { IntentArrows } from "./IntentArrows";
 import { useEnemyPhase } from "./useEnemyPhase";
 import { pace } from "./storage";
-import { expeditionById } from "./expeditions";
+import { expeditionById, roomTier } from "./expeditions";
 
 import { useT } from "./i18n";
 import { translateEngine } from "./engineText";
@@ -51,6 +51,7 @@ export function Battle({
   onContinue: () => void;
 }) {
   const { t } = useT();
+  const roomCount = expeditionById(run.expedition).rooms.length;
   const [target, setTarget] = useState("");
   const battlefieldRef = useRef<HTMLDivElement>(null);
   // The round the screen showed before the last action, so a new round gets its banner.
@@ -113,7 +114,7 @@ export function Battle({
           <span className="eyebrow">
             {t("THE HOLLOW BELOW / CHAMBER 0{n}", { n: run.room + 1 })}
           </span>
-          <h1>{t(roomNames[run.room]!)}</h1>
+          <h1>{t(roomNames[roomTier(run.room, run.expedition)]!)}</h1>
           {practice && (
             <span className="practice-badge">
               {t("PRACTICE BATTLE · nothing is saved")}
@@ -122,7 +123,10 @@ export function Battle({
         </div>
       </header>
       <nav className="room-path" aria-label={t("Expedition progress")}>
-        {ROOM_PATH.map((room, index) => (
+        {Array.from(
+          { length: roomCount },
+          (_, index) => ROOM_PATH[roomTier(index, run.expedition)]!,
+        ).map((room, index) => (
           <span
             key={room}
             className={

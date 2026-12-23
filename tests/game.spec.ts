@@ -2474,7 +2474,7 @@ test("Moss Warrens opens after three Catacombs wins and the choice is kept", asy
     page.getByRole("radio", { name: /^Moss Warrens/ }),
   ).toBeDisabled();
   await expect(page.getByText("The Catacombs wins 1/3")).toBeVisible();
-  await expect(page.getByRole("radio", { name: /Bone Vault/ })).toBeDisabled();
+  await expect(page.getByRole("radio", { name: /^Bone Vault/ })).toBeDisabled();
   await page.evaluate((key) => {
     const save = JSON.parse(localStorage.getItem(key)!);
     save.expeditionWins.catacombs = 3;
@@ -2558,7 +2558,7 @@ test("Bone Vault opens after five Warrens wins and a Run starts there", async ({
 }) => {
   await seedSave(page, { expeditionWins: { catacombs: 3, warrens: 4 } });
   await page.goto("/");
-  await expect(page.getByRole("radio", { name: /Bone Vault/ })).toBeDisabled();
+  await expect(page.getByRole("radio", { name: /^Bone Vault/ })).toBeDisabled();
   await expect(page.getByText("Moss Warrens wins 4/5")).toBeVisible();
   await page.evaluate((key) => {
     const save = JSON.parse(localStorage.getItem(key)!);
@@ -2566,10 +2566,36 @@ test("Bone Vault opens after five Warrens wins and a Run starts there", async ({
     localStorage.setItem(key, JSON.stringify(save));
   }, saveKey);
   await page.reload();
-  await page.getByRole("radio", { name: /Bone Vault/ }).check();
+  await page.getByRole("radio", { name: /^Bone Vault/ }).check();
   await page.reload();
-  await expect(page.getByRole("radio", { name: /Bone Vault/ })).toBeChecked();
+  await expect(page.getByRole("radio", { name: /^Bone Vault/ })).toBeChecked();
   await page.getByRole("button", { name: "Enter the dungeon" }).click();
   await expect(page.locator(".enemies .combatant")).toHaveCount(3);
   await expect(page.locator(".enemies")).toContainText("Bone sentry");
+});
+
+test("The Final Hall opens after five Bone Vault wins and a Run starts there", async ({
+  page,
+}) => {
+  await seedSave(page, {
+    expeditionWins: { catacombs: 3, warrens: 5, vault: 4 },
+  });
+  await page.goto("/");
+  await expect(
+    page.getByRole("radio", { name: /The Final Hall/ }),
+  ).toBeDisabled();
+  await expect(page.getByText("Bone Vault wins 4/5")).toBeVisible();
+  await page.evaluate((key) => {
+    const save = JSON.parse(localStorage.getItem(key)!);
+    save.expeditionWins.vault = 5;
+    localStorage.setItem(key, JSON.stringify(save));
+  }, saveKey);
+  await page.reload();
+  await page.getByRole("radio", { name: /The Final Hall/ }).check();
+  await expect(page.getByText("2 chambers · 1 crown")).toBeVisible();
+  await page.getByRole("button", { name: "Enter the dungeon" }).click();
+  await expect(page.locator(".room-path span")).toHaveText([
+    "01 Entrance",
+    "02 Boss chamber",
+  ]);
 });

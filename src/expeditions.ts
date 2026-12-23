@@ -180,6 +180,30 @@ export const EXPEDITIONS: readonly Expedition[] = [
       ],
     ],
   },
+  {
+    id: "hall",
+    name: "The Final Hall",
+    theme: "A warm-up fight, then a king in a bathtub.",
+    rewardMultiplier: 2.5,
+    // Only the step before the boss: an Elite or a Treasure, no Event, Vendor or Campfire.
+    stops: [{ kind: "treasure", weight: 1 }],
+    events: [],
+    unlock: { from: "vault", wins: 5 },
+    // M7 (#165): stand-in numbers and boss until #166 and #170.
+    hard: { 0: [2, ["Bone caller", 40, 8, 15]] },
+    elite: { 0: [0, ["Grave charger", 44, 10, 14]] },
+    rooms: [
+      [
+        ["Bone sentry", 46, 13, 16],
+        ["Bone squire", 38, 8, 15],
+        ["Spore imp", 34, 9, 14],
+      ],
+      [
+        ["The Hollow King", 110, 11, 22],
+        ["Bone squire", 34, 8, 14],
+      ],
+    ],
+  },
 ];
 
 type Wins = { expeditionWins: Record<string, number> };
@@ -198,6 +222,9 @@ export const ROOM_REWARD = { fishbones: [40, 60, 80] } as const;
 export const DEFEAT_FISHBONES_PCT = 25;
 /** Fishbones a won Elite pays on top of its Room; kept on defeat. */
 export const ELITE_FISHBONES = 10;
+/** Which of the three loot tiers a Room pays: the boss Room always pays the last one, even in a two-Room Expedition. */
+export const roomTier = (room: number, expedition: string) =>
+  room >= expeditionById(expedition).rooms.length - 1 ? 2 : room;
 /** Room loot of an Expedition (the first one by default). */
 export const roomReward = (
   room: number,
@@ -206,7 +233,7 @@ export const roomReward = (
 ) => {
   const { rewardMultiplier } = expeditionById(expedition);
   const base = Math.round(
-    (ROOM_REWARD.fishbones[room] ?? 0) * rewardMultiplier,
+    (ROOM_REWARD.fishbones[roomTier(room, expedition)] ?? 0) * rewardMultiplier,
   );
   return { fishbones: Math.floor(base * DIFFICULTY_FISHBONES[difficulty]) };
 };
@@ -219,15 +246,16 @@ export const roomGold = (
   room: number,
   elite: boolean,
   difficulty: Difficulty = "normal",
+  expedition = EXPEDITIONS[0]!.id,
 ) =>
   Math.floor(
-    ((ROOM_GOLD[room] ?? 0) + (elite ? ELITE_GOLD : 0)) *
+    ((ROOM_GOLD[roomTier(room, expedition)] ?? 0) + (elite ? ELITE_GOLD : 0)) *
       DIFFICULTY_GOLD[difficulty],
   );
-/** Fishbones for clearing all three rooms of an Expedition. */
+/** Fishbones for clearing every room of an Expedition. */
 export const expeditionReward = (expedition: string) => ({
-  fishbones: [0, 1, 2].reduce(
-    (sum, room) => sum + roomReward(room, expedition).fishbones,
+  fishbones: expeditionById(expedition).rooms.reduce(
+    (sum, _, room) => sum + roomReward(room, expedition).fishbones,
     0,
   ),
 });
