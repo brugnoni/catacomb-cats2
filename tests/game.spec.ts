@@ -2599,3 +2599,22 @@ test("The Final Hall opens after five Bone Vault wins and a Run starts there", a
     "02 Boss chamber",
   ]);
 });
+
+test("a Final Hall fight uses its own background and enemy art", async ({
+  page,
+}) => {
+  await seedSave(page, {
+    expeditionWins: { catacombs: 3, warrens: 5, vault: 5 },
+  });
+  await page.goto("/");
+  await page.getByRole("radio", { name: /^The Final Hall/ }).check();
+  await page.getByRole("button", { name: "Enter the dungeon" }).click();
+  await expect(page.locator(".battlefield")).toHaveCSS(
+    "background-image",
+    /hall\.webp/,
+  );
+  await expect(page.locator(".enemies .sprite").first()).toHaveCSS(
+    "background-image",
+    /characters-hall\.png/,
+  );
+});

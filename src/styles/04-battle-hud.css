@@ -160,6 +160,9 @@
 .battlefield.vault {
   background-image: url("/art/vault.webp");
 }
+.battlefield.hall {
+  background-image: url("/art/hall.webp");
+}
 .combatant {
   background: #0e142070;
 }

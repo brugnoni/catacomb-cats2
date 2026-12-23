@@ -13,9 +13,6 @@ const indices: Record<string, number> = {
   "Cave bat": 8,
   "Spore imp": 6,
   "The Hollow King": 9,
-  // Stand-ins until the Final Hall art (#172).
-  "Dr. Soggybottom": 9,
-  "Rubber duck": 6,
   "Royal wisp": 8,
   "Bone squire": 7,
   "Grave charger": 7,
@@ -32,8 +29,17 @@ const ATLASES: Record<string, string[]> = {
     "Royal wisp",
     "Bone captain",
   ],
+  hall: [
+    "Bone sentry",
+    "Bone squire",
+    "Cave bat",
+    "Spore imp",
+    "Royal wisp",
+    "Dr. Soggybottom",
+    "Rubber duck",
+  ],
 };
-/** Vault enemies that wear the art of another one. */
+/** Enemies of the Vault and the Hall that wear the art of another one. */
 const VAULT_ALIAS: Record<string, string> = {
   "Bone caller": "Bone squire",
   "Grave charger": "Bone sentry",
@@ -52,7 +58,11 @@ export function Sprite({
 }) {
   const atlas = expedition ? ATLASES[expedition] : undefined;
   const own = atlas
-    ? atlas.indexOf((expedition === "vault" && VAULT_ALIAS[id]) || id)
+    ? atlas.indexOf(
+        ((expedition === "vault" || expedition === "hall") &&
+          VAULT_ALIAS[id]) ||
+          id,
+      )
     : -1;
   const i = own >= 0 ? own : (indices[id] ?? 0);
   const skin = useContext(SkinsContext)[id];
