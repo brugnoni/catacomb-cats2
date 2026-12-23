@@ -581,6 +581,8 @@ export interface EnemyTraits {
   phaseAt?: number;
   /** Power of the second-phase blow to every living cat. */
   blow?: number;
+  /** Name of the whole-team blow on the intent label (default "Blow to the whole team"). */
+  blowLabel?: string;
   /** A boss is never raised again by a Bone caller. */
   boss?: boolean;
   /** Heal an ally plans: HP restored (default 6) and uses per Room (default 2). */
@@ -622,6 +624,21 @@ export const ENEMY_TRAITS: Record<string, EnemyTraits> = {
     phaseAt: 0.5,
     nightmarePhaseAt: 0.75,
     blow: 16,
+  },
+  // M7 (#166): the Final Hall's boss. Phase two at half HP (three quarters on Nightmare)
+  // curses a cat, warns, then lands the Cold shower; once, in phase two, he calls a Rubber
+  // duck and reassembles it if it falls.
+  "Dr. Soggybottom": {
+    cycle: { 1: "curse" },
+    armor: 1,
+    curse: 2,
+    boss: true,
+    phaseAt: 0.5,
+    nightmarePhaseAt: 0.75,
+    blow: 16,
+    blowLabel: "Cold shower",
+    summon: { hall: { at: 0.5, foe: ["Rubber duck", 30, 9, 10] } },
+    reassemble: { hall: { at: 0.5 } },
   },
   "Bone squire": {
     cycle: { 1: "rally" },

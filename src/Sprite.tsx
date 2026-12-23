@@ -13,6 +13,9 @@ const indices: Record<string, number> = {
   "Cave bat": 8,
   "Spore imp": 6,
   "The Hollow King": 9,
+  // Stand-ins until the Final Hall art (#172).
+  "Dr. Soggybottom": 9,
+  "Rubber duck": 6,
   "Royal wisp": 8,
   "Bone squire": 7,
   "Grave charger": 7,

@@ -50,9 +50,16 @@ const SLAM_SCALE = 2;
 export function enemyIntent(run: Run, enemy: Unit): EnemyIntent | undefined {
   const { plan } = enemy;
   if (run.status !== "combat" || enemy.hp <= 0 || !plan) return undefined;
+  const traits = traitsOf(enemy.name);
+  const foe = traits.summon?.[run.expedition]?.foe;
   return {
     ...plan,
-    label: INTENT_LABELS[plan.kind],
+    label:
+      plan.kind === "summon" && foe
+        ? `Call a ${foe[0]}`
+        : plan.kind === "blow" && traits.blowLabel
+          ? traits.blowLabel
+          : INTENT_LABELS[plan.kind],
     targetId: plan.mirageId
       ? undefined
       : run.party.find((u) => u.hp > 0 && u.id === plan.targetId)?.id,

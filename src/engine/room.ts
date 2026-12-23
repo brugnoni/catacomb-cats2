@@ -1,4 +1,5 @@
 import { FIGHT_RAISE, ROOM_HEAL } from "../progression";
+import { traitsOf } from "./data";
 import {
   ELITE_FISHBONES,
   expeditionById,
@@ -145,7 +146,7 @@ export function settleRoom(run: Run): boolean {
     if (run.status === "reward") afterBoon(run);
     run.log.push(
       run.status === "victory"
-        ? "The Hollow King is defeated!"
+        ? `${run.enemies.find((u) => traitsOf(u.name).boss)?.name ?? "The Hollow King"} is defeated!`
         : "Room cleared. Choose your next descent.",
     );
     return true;

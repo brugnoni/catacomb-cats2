@@ -244,6 +244,6 @@ describe("The Final Hall (M7, #165)", () => {
     let run = createRun(hall(5), party, 1, { expedition: "hall" });
     run = nextRoom({ ...run, status: "reward" } as Run);
     expect(run.room).toBe(1);
-    expect(run.enemies.map((e) => e.name)).toContain("The Hollow King");
+    expect(run.enemies.map((e) => e.name)).toContain("Dr. Soggybottom");
   });
 });

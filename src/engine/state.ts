@@ -104,14 +104,8 @@ export function planEnemyAction(run: Run, actor: Unit): EnemyPlan {
   const wounded = allies
     .filter((u) => u.hp < u.maxHp)
     .sort((a, b) => b.maxHp - b.hp - (a.maxHp - a.hp))[0];
-  if (actor.phase2)
-    return actor.blowDue
-      ? { kind: "blow", wide: true }
-      : {
-          kind: "curse",
-          warns: true,
-          targetId: pickLiving(run, run.party)?.id,
-        };
+  // A warned blow always lands next round, before anything else.
+  if (actor.phase2 && actor.blowDue) return { kind: "blow", wide: true };
   const traits = ENEMY_TRAITS[actor.name];
   const summon = traits?.summon?.[run.expedition];
   if (
@@ -129,6 +123,12 @@ export function planEnemyAction(run: Run, actor: Unit): EnemyPlan {
     run.enemies.some((u) => u.hp <= 0 && u.id !== actor.id)
   )
     return { kind: "reassemble" };
+  if (actor.phase2)
+    return {
+      kind: "curse",
+      warns: true,
+      targetId: pickLiving(run, run.party)?.id,
+    };
   const cycle =
     run.difficulty !== "normal" && traits?.hardCycle
       ? traits.hardCycle
