@@ -8,9 +8,9 @@ import { POISON_DAMAGE, POISON_TURNS } from "./progression";
 describe("Field Guide numbers come from data", () => {
   const entry = (start: string) =>
     buildEntries(identityT).find(([q]) => q.startsWith(start))![1];
-  it("has 17 entries, none with an unfilled placeholder", () => {
+  it("has 18 entries, none with an unfilled placeholder", () => {
     const all = buildEntries(identityT);
-    expect(all.length).toBe(17);
+    expect(all.length).toBe(18);
     for (const [q, a] of all) expect(`${q} ${a}`).not.toMatch(/\{\w+\}/);
   });
   it("quotes the Vendor, Gear and stop numbers the engine uses", () => {

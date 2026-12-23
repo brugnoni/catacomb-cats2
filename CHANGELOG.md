@@ -2,6 +2,7 @@
 
 One line per PR, newest first: date, title, PR number, and any deleted branch or file. Dependency, CI, hook, balance and save changes are named here.
 
+- 2026-12-23: Review the Final Hall (#173): Field Guide entry "What is new in The Final Hall?" in English and Spanish, and `docs/PLAYTEST_M7.md`.
 - 2026-12-23: Balance the Final Hall (#170): warm-up and boss Room numbers, Hard and Nightmare swaps, `playerAtHall()`, Hall balance tests, report section and exploit simulation. Balance change. Save impact: none.
 - 2026-12-23: Hall Achievements (#169): first Final Hall win and a Hall win on Hard, English and Spanish. Game-rule change (two Achievements more). Save impact: none.
 - 2026-12-23: Gilded Skin (#168): a free third Skin for every cat once The Final Hall is won, gold art, English and Spanish, Field Guide line. Save impact: none (read from `expeditionWins`; a worn Skin 3 without a Hall win is dropped on load).
