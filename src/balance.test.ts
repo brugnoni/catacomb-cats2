@@ -5,6 +5,7 @@ import {
   idleRates,
   playRun,
   playerAfter,
+  playerAtHall,
   playerAtVault,
   summarize,
   withLoadout,
@@ -302,6 +303,51 @@ describe("Bone Vault targets (M6, #143)", () => {
         const won = Array.from({ length: 10 }, (_, i) => i + 1).some(
           (seed) =>
             playRun(progress, team, seed, "tryhard", "vault", { difficulty })
+              .won,
+        );
+        expect(won, `${difficulty} ${team.join("+")}`).toBe(true);
+      }
+  }, 600_000);
+});
+
+/** All ten trios in The Final Hall on a save that just opened it (5 Vault wins). */
+function hall(options: PlayOptions, seeds = 30) {
+  return ALL_TEAMS.map((team) => {
+    const progress = withLoadout(playerAtHall(), team, "free");
+    return summarize(
+      Array.from({ length: seeds }, (_, i) =>
+        playRun(progress, team, i + 1, "casual", "hall", options),
+      ),
+    ).winRate;
+  });
+}
+
+describe("The Final Hall targets (M7, #170)", () => {
+  it("the casual bot wins about 60 percent on Normal, below the Vault", () => {
+    const rates = hall({ difficulty: "normal" });
+    expect(average(rates)).toBeGreaterThanOrEqual(0.5);
+    expect(average(rates)).toBeLessThanOrEqual(0.72);
+    expect(average(rates)).toBeLessThan(
+      average(vault({ difficulty: "normal" })) + 0.05,
+    );
+    // Every trio can win, even without a healer.
+    expect(Math.min(...rates)).toBeGreaterThan(0);
+  });
+  it("Hard and Nightmare are harder than Normal, and Nightmare is for mastery", () => {
+    const normal = average(hall({ difficulty: "normal" }));
+    const hard = average(hall({ difficulty: "hard" }));
+    const nightmare = average(hall({ difficulty: "nightmare" }));
+    expect(hard).toBeLessThan(normal - 0.05);
+    expect(nightmare).toBeLessThan(hard - 0.05);
+    expect(nightmare).toBeGreaterThan(0.08);
+  });
+  it("every trio can win on every difficulty with perfect play", () => {
+    for (const difficulty of ["normal", "hard", "nightmare"] as const)
+      for (const team of ALL_TEAMS) {
+        const progress = withLoadout(playerAtHall(), team, "free");
+        const won = Array.from({ length: 10 }, (_, i) => i + 1).some(
+          (seed) =>
+            playRun(progress, team, seed, "tryhard", "hall", { difficulty })
               .won,
         );
         expect(won, `${difficulty} ${team.join("+")}`).toBe(true);

@@ -193,18 +193,19 @@ export const EXPEDITIONS: readonly Expedition[] = [
     unlock: { from: "vault", wins: 5 },
     // M7 (#167): a one-time payout on the first win; it can still be replayed.
     ending: { fishbones: 200 },
-    // M7 (#165): stand-in numbers until #170.
-    hard: { 0: [2, ["Bone caller", 40, 8, 15]] },
-    elite: { 0: [0, ["Grave charger", 44, 10, 14]] },
+    // M7 (#170): tuned to about 60% casual on Normal; Nightmare adds a foe to the boss Room only.
+    hard: { 1: [1, ["Bone sentry", 44, 13, 17]] },
+    nightmare: { 1: ["Spore imp", 30, 9, 12] },
+    elite: { 0: [0, ["Grave charger", 48, 10, 15]] },
     rooms: [
       [
-        ["Bone sentry", 46, 13, 16],
-        ["Bone squire", 38, 8, 15],
-        ["Spore imp", 34, 9, 14],
+        ["Bone sentry", 46, 13, 15],
+        ["Bone squire", 38, 8, 14],
+        ["Spore imp", 34, 9, 13],
       ],
       [
-        ["Dr. Soggybottom", 110, 11, 22],
-        ["Bone squire", 34, 8, 14],
+        ["Dr. Soggybottom", 185, 14, 26],
+        ["Bone squire", 42, 12, 17],
       ],
     ],
   },
