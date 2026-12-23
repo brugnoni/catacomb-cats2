@@ -2508,6 +2508,23 @@ test("a Warrens fight uses its own background and enemy art", async ({
   );
 });
 
+test("a Bone Vault fight uses its own background and enemy art", async ({
+  page,
+}) => {
+  await seedSave(page, { expeditionWins: { catacombs: 3, warrens: 5 } });
+  await page.goto("/");
+  await page.getByRole("radio", { name: /^Bone Vault/ }).check();
+  await page.getByRole("button", { name: "Enter the dungeon" }).click();
+  await expect(page.locator(".battlefield")).toHaveCSS(
+    "background-image",
+    /vault\.webp/,
+  );
+  await expect(page.locator(".enemies .sprite").first()).toHaveCSS(
+    "background-image",
+    /characters-vault\.png/,
+  );
+});
+
 test("the Warrens Spore imp announces poison and the status shows it", async ({
   page,
 }, info) => {

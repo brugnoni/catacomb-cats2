@@ -153,6 +153,10 @@
   background-image: url("/art/characters-warrens.png");
   background-size: 500% 100%;
 }
+.sprite.vault {
+  background-image: url("/art/characters-vault.png");
+  background-size: 600% 100%;
+}
 .selected-badge {
   position: absolute;
   top: 5px;
