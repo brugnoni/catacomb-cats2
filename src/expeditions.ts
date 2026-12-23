@@ -149,7 +149,7 @@ export const EXPEDITIONS: readonly Expedition[] = [
     stops: STOPS,
     events: ["ossuary", "coffin", "lantern", "crown"],
     unlock: { from: "warrens", wins: 5 },
-    // M6 (#135): rough lift to Warrens strength so the Vault is playable; #143 tunes it.
+    // M6: Hard swaps a Bone caller into Rooms 2 and 3; tuned in #143.
     hard: {
       1: [1, ["Bone caller", 40, 8, 15]],
       2: [1, ["Bone caller", 38, 8, 13]],
