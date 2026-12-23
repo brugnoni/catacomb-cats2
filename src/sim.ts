@@ -655,6 +655,14 @@ export function playerAtVault(): Progress {
   };
 }
 
+/** A save that just opened The Final Hall: 3 Catacombs, 5 Warrens and 5 Vault wins. */
+export function playerAtHall(): Progress {
+  return {
+    ...playerAfter(3),
+    expeditionWins: { catacombs: 3, warrens: 5, vault: 5 },
+  };
+}
+
 /**
  * Wears every Gear in the Run bag, highest rarity first, on a Companion its hint names
  * (any Companion with a free slot when none of them is in the party or all are full).

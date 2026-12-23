@@ -38,7 +38,8 @@ function plans(r: Run, n: number) {
   const end = r.round + n;
   while (r.round < end) {
     r = endTurn(r);
-    out.push(enemyIntent(r, boss(r))?.label ?? "");
+    const label = enemyIntent(r, boss(r))?.label;
+    if (label) out.push(label);
   }
   return out;
 }

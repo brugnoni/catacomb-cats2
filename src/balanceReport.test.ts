@@ -6,6 +6,7 @@ import {
   idleRates,
   playRun,
   playerAfter,
+  playerAtHall,
   playerAtVault,
   summarize,
   withLoadout,
@@ -32,11 +33,13 @@ function play(
   for (const team of ALL_TEAMS) {
     // Moss Warrens opens after 3 Catacombs wins and Bone Vault after 5 more Warrens ones; nothing else in the save grows.
     const save =
-      expedition === "vault"
-        ? playerAtVault()
-        : expedition
-          ? playerAfter(3)
-          : initialProgress();
+      expedition === "hall"
+        ? playerAtHall()
+        : expedition === "vault"
+          ? playerAtVault()
+          : expedition
+            ? playerAfter(3)
+            : initialProgress();
     const progress = withLoadout(save, team, "free");
     perTeam[team.map(name).join(" + ")] = Array.from({ length: n }, (_, i) =>
       playRun(progress, team, i + 1, bot, expedition, { difficulty }),
@@ -149,6 +152,28 @@ describe.skipIf(!outFile)("balance report (pnpm balance)", () => {
       );
       lines.push(
         `| ${difficulty} | ${pct(s.winRate)} | ${s.roundsByRoom.map(one).join(" / ")} | ${rates[0]![0]} ${pct(rates[0]![1])} | ${rates.at(-1)![0]} ${pct(rates.at(-1)![1])} | ${pct(tryhard.winRate)} |`,
+      );
+    }
+    lines.push(
+      "",
+      "## The Final Hall",
+      "",
+      `Setup: The Final Hall on a save with 3 Catacombs, 5 Warrens and 5 Vault wins, otherwise as above. Two Rooms: a warm-up fight and the boss (Dr. Soggybottom). Casual bot: ${seeds} seeds per trio. Tryhard bot: ${tryhardSeeds} seeds per trio. The Normal target (about 60%) is a test in \`src/balance.test.ts\`.`,
+      "",
+      "| Difficulty | Casual win rate | Rounds warm-up / boss | Weakest trio | Strongest trio | Tryhard win rate |",
+      "| --- | --- | --- | --- | --- | --- |",
+    );
+    for (const difficulty of DIFFICULTIES) {
+      const perTeam = play("casual", difficulty, seeds, "hall");
+      const s = summarize(Object.values(perTeam).flat());
+      const rates = Object.entries(perTeam)
+        .map(([team, r]) => [team, summarize(r).winRate] as const)
+        .sort((a, b) => a[1] - b[1]);
+      const tryhard = summarize(
+        Object.values(play("tryhard", difficulty, tryhardSeeds, "hall")).flat(),
+      );
+      lines.push(
+        `| ${difficulty} | ${pct(s.winRate)} | ${s.roundsByRoom.slice(0, 2).map(one).join(" / ")} | ${rates[0]![0]} ${pct(rates[0]![1])} | ${rates.at(-1)![0]} ${pct(rates.at(-1)![1])} | ${pct(tryhard.winRate)} |`,
       );
     }
     writeFileSync(outFile!, lines.join("\n") + "\n");
