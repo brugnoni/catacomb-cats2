@@ -60,6 +60,7 @@ export const RULES: [RegExp, string][] = [
     "{1} recovers {2} HP ({3}/{4}).",
   ],
   [/^The Hollow King is defeated!$/, "The Hollow King is defeated!"],
+  [/^Dr\. Soggybottom is defeated!$/, "Dr. Soggybottom is defeated!"],
   [
     /^Room cleared\. Choose your next descent\.$/,
     "Room cleared. Choose your next descent.",

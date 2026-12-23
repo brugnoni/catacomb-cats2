@@ -189,7 +189,7 @@ export const EXPEDITIONS: readonly Expedition[] = [
     stops: [{ kind: "treasure", weight: 1 }],
     events: [],
     unlock: { from: "vault", wins: 5 },
-    // M7 (#165): stand-in numbers and boss until #166 and #170.
+    // M7 (#165): stand-in numbers until #170.
     hard: { 0: [2, ["Bone caller", 40, 8, 15]] },
     elite: { 0: [0, ["Grave charger", 44, 10, 14]] },
     rooms: [
@@ -199,7 +199,7 @@ export const EXPEDITIONS: readonly Expedition[] = [
         ["Spore imp", 34, 9, 14],
       ],
       [
-        ["The Hollow King", 110, 11, 22],
+        ["Dr. Soggybottom", 110, 11, 22],
         ["Bone squire", 34, 8, 14],
       ],
     ],

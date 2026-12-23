@@ -259,6 +259,8 @@ export const GAME: Record<string, string> = {
   "Cave bat": "Murciélago de cueva",
   "Spore imp": "Duende de esporas",
   "The Hollow King": "El Rey Hueco",
+  "Dr. Soggybottom": "Dr. Culomojado",
+  "Rubber duck": "Patito de goma",
   "Royal wisp": "Voluta real",
   "Bone squire": "Escudero de huesos",
   "Grave charger": "Cargador de tumbas",
@@ -278,6 +280,8 @@ export const GAME: Record<string, string> = {
   Reassemble: "Recomponerse",
   "Raise a fallen ally": "Alzar a un aliado caído",
   "Call a Moss slime": "Llamar a un limo musgoso",
+  "Call a Rubber duck": "Llamar a un patito de goma",
+  "Cold shower": "Ducha fría",
   "Blow to the whole team": "Golpe a todo el equipo",
   "Warning: a blow to the whole team comes next round.":
     "Aviso: la próxima ronda llega un golpe a todo el equipo.",
@@ -332,6 +336,7 @@ export const GAME: Record<string, string> = {
     "{1} resucita con el 25% de PV ({2}/{3}); sin recuperación adicional de sala.",
   "{1} recovers {2} HP ({3}/{4}).": "{1} recupera {2} PV ({3}/{4}).",
   "The Hollow King is defeated!": "¡El Rey Hueco ha sido derrotado!",
+  "Dr. Soggybottom is defeated!": "¡El Dr. Culomojado ha sido derrotado!",
   "Room cleared. Choose your next descent.":
     "Sala superada. Elige tu próximo descenso.",
   "Your expedition has fallen. Banked treasures remain.":
