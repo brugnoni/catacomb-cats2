@@ -626,6 +626,11 @@ export const UI: Record<string, string> = {
   "Not one nap": "Ni una siesta",
   "Win a Run in Bone Vault with no Companion falling.":
     "Gana una expedición en La Cripta de Huesos sin que caiga ningún Compañero.",
+  "Squeaky clean": "Limpio y reluciente",
+  "Win a Run in The Final Hall.": "Gana una expedición en El Salón Final.",
+  "Soaked to the bone": "Empapado hasta los huesos",
+  "Win a Run in The Final Hall on Hard.":
+    "Gana una expedición en El Salón Final en Difícil.",
   "Everyone home": "Todos a casa",
   "Win a Run in Moss Warrens with no Companion falling.":
     "Gana una expedición en las Madrigueras de Musgo sin que caiga ningún Compañero.",

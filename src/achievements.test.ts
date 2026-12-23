@@ -104,6 +104,21 @@ describe("Achievements", () => {
     ).toEqual([]);
   });
 
+  it("earns the Hall goals from wins there, and a Vault win counts for none", () => {
+    const hall = (extra: Partial<RunRecord>, wins = 1) =>
+      earnedAchievements(
+        { ...initialProgress(), expeditionWins: { hall: wins } },
+        [run({ expedition: "hall", ...extra })],
+      ).filter((id) => id.startsWith("hall"));
+    expect(hall({})).toEqual(["hall-win"]);
+    expect(hall({ difficulty: "hard" })).toEqual(["hall-win", "hall-hard-win"]);
+    expect(
+      earnedAchievements(initialProgress(), [
+        run({ expedition: "vault", difficulty: "hard" }),
+      ]).filter((id) => id.startsWith("hall")),
+    ).toEqual([]);
+  });
+
   it("claims what is earned once and returns the same object when nothing is new", () => {
     const runs = [run()];
     const claimed = claimAchievements(initialProgress(), runs);
