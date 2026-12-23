@@ -2,7 +2,7 @@ import { translateEngine } from "./engineText";
 import { RelicText } from "./RelicPick";
 import { useT } from "./i18n";
 import { ROOM_HEAL } from "./progression";
-import { roomReward } from "./expeditions";
+import { expeditionById, roomReward } from "./expeditions";
 import { runPayout, type Run } from "./game";
 
 /** Puts keyboard and screen reader users on a screen that just appeared. */
@@ -22,15 +22,47 @@ function DropLine({ run }: { run: Run }) {
 export function BattleResult({
   run,
   practice,
+  firstEnding = false,
   onContinue,
   onLeave,
 }: {
   run: Run;
   practice: boolean;
+  /** This win is the first of an Expedition that has an ending, so it paid the bonus. */
+  firstEnding?: boolean;
   onContinue: () => void;
   onLeave: () => void;
 }) {
   const { t } = useT();
+  const ending = expeditionById(run.expedition).ending;
+  if (run.status === "victory" && ending)
+    return (
+      <section className="result ending">
+        <span className="eyebrow">{t("THE END")}</span>
+        <h2>{t("Dr. Soggybottom has had his last bath.")}</h2>
+        <p>
+          {t(
+            "The Final Hall is quiet at last. Every cat sleeps warm, dry and far from the vet tonight.",
+          )}
+        </p>
+        <p>
+          {t("Bring home {fishbones} Fishbones and your discoveries.", {
+            fishbones: run.fishbones,
+          })}
+        </p>
+        {firstEnding && !practice && (
+          <p className="trinket-drop">
+            {t("First time the story ends: +{fishbones} Fishbones.", {
+              fishbones: ending.fishbones,
+            })}
+          </p>
+        )}
+        <DropLine run={run} />
+        <button className="primary" ref={focusOnShow} onClick={onLeave}>
+          {t("Back to camp")}
+        </button>
+      </section>
+    );
   return (
     <>
       {run.status === "reward" && (

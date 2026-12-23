@@ -22,6 +22,15 @@ export const UI: Record<string, string> = {
   "Moss Warrens": "Las Madrigueras de Musgo",
   "Bone Vault": "La Cripta de Huesos",
   "The Final Hall": "El Salón Final",
+  "THE END": "FIN",
+  Finished: "Terminada",
+  "Dr. Soggybottom has had his last bath.":
+    "El Dr. Culomojado ha tomado su último baño.",
+  "The Final Hall is quiet at last. Every cat sleeps warm, dry and far from the vet tonight.":
+    "El Salón Final por fin está en silencio. Esta noche todos los gatos duermen calentitos, secos y lejos del veterinario.",
+  "First time the story ends: +{fishbones} Fishbones.":
+    "La primera vez que termina la historia: +{fishbones} raspas.",
+  "Back to camp": "Volver al campamento",
   "Rats, slimes and a hollow king.": "Ratas, limos y un rey hueco.",
   "Slimes, imps and bats led by a royal wisp.":
     "Limos, duendes y murciélagos liderados por una voluta real.",

@@ -27,8 +27,14 @@ export function runPayout(run: Run): number {
 }
 
 export function claimRewards(progress: Progress, run: Run): Progress {
-  const fishbones = runPayout(run);
   const won = run.status === "victory";
+  // The ending of the story pays once, on the Expedition's first win.
+  const ending = EXPEDITIONS.find((e) => e.id === run.expedition)?.ending;
+  const bonus =
+    won && ending && !(progress.expeditionWins[run.expedition] ?? 0)
+      ? ending.fishbones
+      : 0;
+  const fishbones = runPayout(run) + bonus;
   if ((!won && !fishbones) || progress.claimedRuns.includes(run.id))
     return progress;
   const claimed = {

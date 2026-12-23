@@ -27,6 +27,8 @@ export interface Expedition {
   theme: string;
   /** Multiplies the Fishbones of every room. */
   rewardMultiplier: number;
+  /** Winning this Expedition ends the game's story: it shows the ending screen and pays this once, on the first win. */
+  ending?: { fishbones: number };
   /** Victories in another Expedition needed to open this one. */
   unlock?: { from: string; wins: number };
   /** Enemy teams, one per room; the last room holds the boss. */
@@ -189,6 +191,8 @@ export const EXPEDITIONS: readonly Expedition[] = [
     stops: [{ kind: "treasure", weight: 1 }],
     events: [],
     unlock: { from: "vault", wins: 5 },
+    // M7 (#167): a one-time payout on the first win; it can still be replayed.
+    ending: { fishbones: 200 },
     // M7 (#165): stand-in numbers until #170.
     hard: { 0: [2, ["Bone caller", 40, 8, 15]] },
     elite: { 0: [0, ["Grave charger", 44, 10, 14]] },
