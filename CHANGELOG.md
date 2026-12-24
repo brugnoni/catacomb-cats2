@@ -2,6 +2,7 @@
 
 One line per PR, newest first: date, title, PR number, and any deleted branch or file. Dependency, CI, hook, balance and save changes are named here.
 
+- 2026-12-24: Needle strike heals 30% of its damage (#TBD): trio sweep showed Miso+Luna+Pursian (no healer) at 20% Hall Normal and 10% Warrens; it now reaches 35% and 18%, averages move up 1-6 points. Balance change. Save impact: none.
 - 2026-12-24: Clean the Final Hall boss art (#182): `scripts/make-hall-art.py` peels the pale halo and loose specks off Dr. Soggybottom and fills the holes in the Rubber duck; `characters-hall.png` regenerated. Save impact: none.
 - 2026-12-23: Review the Final Hall (#173): Field Guide entry "What is new in The Final Hall?" in English and Spanish, and `docs/PLAYTEST_M7.md`.
 - 2026-12-23: Balance the Final Hall (#170): warm-up and boss Room numbers, Hard and Nightmare swaps, `playerAtHall()`, Hall balance tests, report section and exploit simulation. Balance change. Save impact: none.
