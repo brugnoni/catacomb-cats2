@@ -20,6 +20,8 @@ ROOT = Path(__file__).resolve().parent.parent
 ART = ROOT / "public" / "art"
 SRC = ROOT / "assets" / "source"
 CELL = 396
+PEEL = 3  # pixels of pale fringe to peel
+SPECK = 300  # smaller loose pieces are dropped
 # Luminance 0..1 to colour, dark brown through gold to pale yellow.
 RAMP = [
     (0.0, (34, 20, 6)),
@@ -54,12 +56,67 @@ def fit(part, scale):
     return part.resize(size, Image.Resampling.NEAREST)
 
 
+def components(mask, diagonal=True):
+    """Lists of (y, x) for each connected piece of True pixels in `mask`."""
+    h, w = mask.shape
+    seen = ~mask
+    steps = [(dy, dx) for dy in (-1, 0, 1) for dx in (-1, 0, 1) if (dy or dx) and (diagonal or not (dy and dx))]
+    for start in zip(*np.nonzero(mask)):
+        if seen[start]:
+            continue
+        seen[start] = True
+        region, stack = [], [start]
+        while stack:
+            y, x = stack.pop()
+            region.append((y, x))
+            for dy, dx in steps:
+                q = (y + dy, x + dx)
+                if 0 <= q[0] < h and 0 <= q[1] < w and not seen[q]:
+                    seen[q] = True
+                    stack.append(q)
+        yield region
+
+
+def fill_holes(mask):
+    """`mask` with every empty area not connected to the border filled in."""
+    out = mask.copy()
+    for region in components(~mask, diagonal=False):
+        ys, xs = zip(*region)
+        h, w = mask.shape
+        if min(ys) > 0 and max(ys) < h - 1 and min(xs) > 0 and max(xs) < w - 1:
+            out[ys, xs] = True
+    return out
+
+
+def clean_edge(sheet):
+    """Peels the pale fringe left outside the black outline, and drops loose specks.
+
+    The drawing's background removal leaves a dotted off-white halo; the outline is
+    dark, so peeling light pixels that touch transparency stops at the outline.
+    """
+    rgba = np.array(sheet)
+    alpha = rgba[..., 3] > 0
+    light = rgba[..., :3].astype(int) @ [0.299, 0.587, 0.114] > 95
+    for _ in range(PEEL):
+        empty = ~alpha
+        touch = (
+            np.roll(empty, 1, 0) | np.roll(empty, -1, 0) | np.roll(empty, 1, 1) | np.roll(empty, -1, 1)
+        )
+        alpha = alpha & ~(touch & light)
+    for region in components(alpha):
+        if len(region) < SPECK:
+            alpha[tuple(zip(*region))] = False
+    rgba[..., 3] = np.where(alpha, 255, 0)
+    return Image.fromarray(rgba, "RGBA")
+
+
 def boss_parts():
     """Dr. Soggybottom with his tub, and the duck on its rim, on transparent cells."""
     atlas = load("make-enemy-atlas")
     rgb = np.array(Image.open(SRC / "hall-boss-dr-soggybottom.png").convert("RGB")).astype(int)
     alpha = np.where(atlas.background(rgb), 0, 255)
     sheet = Image.fromarray(np.dstack([rgb, alpha]).astype(np.uint8), "RGBA")
+    sheet = clean_edge(sheet)
     boss = sheet.crop(sheet.getbbox())
     # The duck: yellow and orange pixels in the lower left, plus their dark outline,
     # with the small gaps between them closed.
@@ -76,6 +133,7 @@ def boss_parts():
     near = grow(yellow, 4)
     keep = (yellow | ((rgb.max(2) < 90) & near)) & box
     closed = ~grow(~grow(keep, 3), 3) | keep  # fills holes of up to 3 px
+    closed = fill_holes(closed & box)  # and any hole fully inside
     duck_alpha = np.where(closed & box, 255, 0)
     duck = Image.fromarray(np.dstack([rgb, duck_alpha]).astype(np.uint8), "RGBA")
     return boss, duck.crop(duck.getbbox())
