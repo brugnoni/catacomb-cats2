@@ -1308,6 +1308,15 @@ describe("lifesteal and Miso's shield", () => {
       `Tuntun drains ${Math.ceil(power * 0.3)} HP from Crypt rat.`,
     );
   });
+  it("Needle strike drains 30 percent too, so Pursian sustains a team without a healer", () => {
+    let r = turnOf("pip");
+    foes(r);
+    r.party[0]!.hp = 10;
+    const pierce = r.party[0]!.abilities.find((a) => a.id === "pierce")!;
+    const power = abilityPower(r, r.party[0]!, pierce);
+    r = act(r, "pierce", "e0");
+    expect(r.party[0]!.hp).toBe(10 + Math.ceil(power * 0.3));
+  });
   it("only drains from damage that reaches HP and never over max HP", () => {
     let r = turnOf("ember");
     foes(r);

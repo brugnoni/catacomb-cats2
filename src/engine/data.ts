@@ -178,6 +178,7 @@ export const CATS: Cat[] = [
         target: "enemy",
         effect: "pierce",
         turnLimit: 1,
+        lifesteal: 30,
       },
       {
         id: "finish",
