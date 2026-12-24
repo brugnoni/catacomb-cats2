@@ -14,20 +14,22 @@ import importlib.util
 from pathlib import Path
 
 import numpy as np
-from PIL import Image
+from PIL import Image, ImageFilter
 
 ROOT = Path(__file__).resolve().parent.parent
 ART = ROOT / "public" / "art"
 SRC = ROOT / "assets" / "source"
 CELL = 396
+FEET = 378  # the row under the feet of the Vault enemies, so all stand on one line
 PEEL = 3  # pixels of pale fringe to peel
 SPECK = 300  # smaller loose pieces are dropped
-# Luminance 0..1 to colour, dark brown through gold to pale yellow.
+# Luminance 0..1 to colour: deep brown shadows, orange-gold mids, pale highlights.
 RAMP = [
-    (0.0, (34, 20, 6)),
-    (0.35, (140, 92, 18)),
-    (0.7, (232, 176, 48)),
-    (1.0, (255, 238, 150)),
+    (0.0, (22, 11, 2)),
+    (0.3, (104, 60, 6)),
+    (0.6, (212, 146, 22)),
+    (0.85, (255, 206, 62)),
+    (1.0, (255, 246, 190)),
 ]
 
 
@@ -40,10 +42,21 @@ def load(name):
     return module
 
 
-def gold(image):
-    """The image recoloured with the gold ramp; alpha is kept."""
+def gold(image, shine=0.0):
+    """The image recoloured with the gold ramp; alpha is kept.
+
+    The luminance of the visible pixels is stretched to the full ramp so shadows are
+    deep and highlights shine. `shine` adds local contrast (for the background).
+    """
     rgba = np.array(image.convert("RGBA")).astype(float)
     lum = (rgba[..., :3] @ [0.299, 0.587, 0.114]) / 255
+    lo, hi = np.percentile(lum[rgba[..., 3] > 0], [1, 99.5])
+    lum = np.clip((lum - lo) / (hi - lo), 0, 1)
+    if shine:
+        soft = np.array(
+            Image.fromarray((lum * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(6))
+        ) / 255
+        lum = np.clip(lum + (lum - soft) * shine, 0, 1)
     xs = [p for p, _ in RAMP]
     out = np.stack(
         [np.interp(lum, xs, [c[i] for _, c in RAMP]) for i in range(3)], axis=-1
@@ -141,7 +154,7 @@ def boss_parts():
 
 def main():
     vault = Image.open(ART / "vault.webp").convert("RGB")
-    gold(vault).convert("RGB").save(ART / "hall.webp", quality=90)
+    gold(vault, shine=0.7).convert("RGB").save(ART / "hall.webp", quality=90)
 
     gold(Image.open(ART / "characters.png")).save(ART / "characters-skin3.png", optimize=True)
 
@@ -150,12 +163,12 @@ def main():
     atlas = Image.new("RGBA", (CELL * 7, CELL))
     for i in range(5):
         cell = enemies.crop((i * CELL, 0, (i + 1) * CELL, CELL))
-        atlas.paste(gold(cell), (i * CELL, 0))
+        atlas.paste(gold(clean_edge(cell)), (i * CELL, 0))
     # Dr. Soggybottom fills a cell; the duck is drawn at a quarter of his height.
-    scale = (CELL - 8) / max(boss.width, boss.height)
+    scale = (CELL - 24) / max(boss.width, boss.height)
     for i, part, k in ((5, boss, scale), (6, duck, scale * 0.9)):
         part = fit(part, k if i == 5 else (CELL * 0.45) / max(part.width, part.height))
-        atlas.paste(part, (i * CELL + (CELL - part.width) // 2, CELL - 4 - part.height), part)
+        atlas.paste(part, (i * CELL + (CELL - part.width) // 2, FEET - part.height), part)
     atlas.save(ART / "characters-hall.png", optimize=True)
 
 
